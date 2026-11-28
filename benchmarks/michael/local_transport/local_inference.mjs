@@ -109,7 +109,9 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(
             Math.max(1, Math.floor(Math.min(condition.requestSeconds * 1000, remaining))))]);
         const sampling = Object.fromEntries(Object.entries(condition.sampling || {})
-            .filter(([key, value]) => SAMPLING_KEYS.includes(key) && Number.isFinite(value)));
+            .filter(([key, value]) => (SAMPLING_KEYS.includes(key) && Number.isFinite(value)) ||
+                (key === "reasoning_effort" && ["low", "medium", "high"].includes(value)) ||
+                (key === "enable_thinking" && typeof value === "boolean")));
         const body = { model: condition.model, messages, tools, stream: false,
             max_tokens: LOCAL_LIMITS.outputTokens, ...sampling };
         const started = clock();
@@ -150,6 +152,16 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                     nativeUsage.reasoningTokens > nativeUsage.outputTokens))
                 throw new Error("local_native_context_budget");
             const stats = {};
+            // The server's own tool-parse and request-policy evidence (Local AI setup), when present.
+            const parse = {};
+            for (const key of ["tool_parser_source", "tool_parse_status", "tool_calls_emitted", "tool_parse_success",
+                "tool_call_count", "tool_parse_fallback", "tool_parse_fallback_reason", "tool_parse_fallback_kind",
+                "raw_tool_markup_suppressed", "tool_calls_truncated_by_length", "request_reasoning_effort",
+                "request_enable_thinking"]) {
+                const value = response.mtplx_stats?.[key];
+                if (["string", "number", "boolean"].includes(typeof value))
+                    parse[key] = typeof value === "string" ? value.slice(0, 200) : value;
+            }
             if (response.mtplx_stats != null && (typeof response.mtplx_stats !== "object" ||
                 Array.isArray(response.mtplx_stats))) throw new Error("local_native_timing_shape");
             for (const key of ["prompt_eval_time_s", "new_prefill_tokens", "cached_tokens",
@@ -166,7 +178,7 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             finishReason = response.choices[0].finish_reason ?? null;
             record({ type: "local_request_finished", requestId, wallMs,
                 model: response.model, usage: usage ? nativeUsage : null, limitsVerified,
-                finishReason, nativeStats: stats,
+                finishReason, nativeStats: stats, nativeToolParse: parse,
                 exploratoryInput: nativeUsage.inputTokens === null ? null : nativeUsage.inputTokens > 131072,
                 tokensPerSecond: wallMs > 0 && nativeUsage.outputTokens !== null ?
                     nativeUsage.outputTokens * 1000 / wallMs : null,

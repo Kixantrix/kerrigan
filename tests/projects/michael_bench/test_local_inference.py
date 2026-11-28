@@ -507,7 +507,7 @@ assert.deepEqual(recoverToolCalls('Done. I used mb_action earlier.'),[]);
 assert.deepEqual(recoverToolCalls('<tool_call>{"name":"other","arguments":{}}</tool_call>'),[]);
 const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
  requestSeconds:2,windowStartMs:0,windowEndMs:3600000,concurrency:1,grading:'after-window-release',
- sampling:{temperature:0.6,top_p:0.95,seed:7}};
+ sampling:{temperature:0.6,top_p:0.95,seed:7,reasoning_effort:'medium',enable_thinking:true,bogus:'x'}};
 const run=async condition=>{
  let turn=0;const bodies=[],events=[],executed=[];let strict=0;
  const result=await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
@@ -522,7 +522,8 @@ const run=async condition=>{
 };
 const strict=await run(base);
 assert.equal(strict.result.status,'completed'); assert.equal(strict.bodies.length,1); assert.deepEqual(strict.executed,[]);
-assert.equal(strict.bodies[0].temperature,0.6); assert.equal(strict.bodies[0].top_p,0.95); assert(!('seed' in strict.bodies[0]));
+assert.equal(strict.bodies[0].temperature,0.6); assert.equal(strict.bodies[0].top_p,0.95); assert(!('seed' in strict.bodies[0]) && !('bogus' in strict.bodies[0]));
+assert.equal(strict.bodies[0].reasoning_effort,'medium'); assert.equal(strict.bodies[0].enable_thinking,true);
 assert(strict.events.some(e=>e.type==='local_final_reply'&&e.toolMarkup&&e.recoveredCalls===0));
 const recovered=await run({...base,toolCallRecovery:true});
 assert.equal(recovered.strict,1); assert.deepEqual(recovered.executed,['A']);
