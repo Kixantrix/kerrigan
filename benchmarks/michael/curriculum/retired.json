@@ -141,7 +141,10 @@
    "by": "MB-010r literal-overspecification audit",
    "superseded_by": "orchestrate-voice-integration-v5",
    "reason": "task-caused (native v4 admission needs_fix): L2 brief/plan said client-side budget accounting feeds R7 while the oracle meters on the server; the task said out-of-order controls are ignored while the oracle's start() was unguarded; round 2 finalizes on v3",
-   "evidence_pending": "native v4 admission (needs_fix) to be cited when pushed"
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR3-orchestrate-voice-integration-v4-admission.json",
+    "sha256": "3846988aeea686b354d8cd3dc3fcb279ccaebe22ff29da63627c753add2280f9"
+   }
   },
   "design-alethiometer-case-v3": {
    "by": "MB-010r literal-overspecification audit",
