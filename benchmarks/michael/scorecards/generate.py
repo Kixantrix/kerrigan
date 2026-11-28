@@ -256,6 +256,36 @@ def scorecard(card, value, blind):
     return "\n".join(lines)
 
 
+def matched_metrics(rows, task_list):
+    """Per task first, then across the same task list; missing tasks make a figure incomplete, never silent."""
+    by_task = defaultdict(list)
+    for r in rows:
+        by_task[r["task"]].append(r)
+    covered = [t for t in task_list if t in by_task]
+    mean = lambda values: sum(values) / len(values)
+    times = [median(v) for v in ([r["completion_seconds"] for r in by_task[t] if r["resolved"] and
+             not r.get("timing_excluded")] for t in covered) if v]
+    token_tasks = [t for t in covered if all(r["tokens"]["inputTokens"] is not None and
+                                             r["tokens"]["outputTokens"] is not None for r in by_task[t])]
+    cost_tasks = {t: mean([r["cost"] for r in by_task[t] if r["cost"] is not None]) for t in task_list
+                  if any(r["cost"] is not None for r in by_task.get(t, []))}
+    complete = len(cost_tasks) == len(task_list)
+    suite = sum(cost_tasks.values())
+    passes = sum(mean([r["resolved"] for r in by_task[t]]) for t in cost_tasks)
+    suffix = "" if complete else " (incomplete)"
+    return {
+        "time": f"{median(times):.0f}s" if times else "—",
+        "tokens": (f"{mean([mean([r['tokens']['inputTokens'] for r in by_task[t]]) for t in token_tasks]):,.0f} / "
+                   f"{mean([mean([r['tokens']['outputTokens'] for r in by_task[t]]) for t in token_tasks]):,.0f}")
+                  + ("" if len(token_tasks) == len(task_list) else f" ({len(token_tasks)}/{len(task_list)} tasks)")
+                  if token_tasks else "unknown",
+        "cost": (f"${mean(list(cost_tasks.values())):.3f} ({len(cost_tasks)}/{len(task_list)} tasks{', incomplete' if not complete else ''})"
+                 if cost_tasks else "unknown"),
+        "suite": f"${suite:.2f}{suffix}" if cost_tasks else "unknown",
+        "per_pass": (f"${suite / passes:.3f}{suffix}" if cost_tasks and passes else "—"),
+    }
+
+
 def anchor_cell(card):
     if not card["anchors"]:
         return "—"
@@ -271,9 +301,13 @@ def overview(cards, value):
              "pooled in one cell. " + COST_NOTE, "",
              f"**Matched score** = for each of the same {len(task_list)} tasks, the share of that model's scored "
              "repeats that passed, averaged across tasks, so every model is scored on the same task list.", "",
-             "| Model | Deployment | Matched score | Coverage | Not scored | Raw attempts (95% Wilson) | Median verified | "
-             "Tokens in / out per run | Cost | Top failure pattern | Anchors raw / adjusted |",
-             "|---|---|---:|---|---|---|---:|---:|---|---|---|"]
+             "Cost, tokens and time are matched the same way: per task first (mean over that model's measured runs), "
+             "then across the same tasks. Full-suite cost = running every task once; cost per verified pass = "
+             "full-suite cost ÷ expected passes (Σ per-task pass rates).", "",
+             "| Model | Deployment | Matched score | Coverage | Not scored | Matched median verified | "
+             "Matched tokens in / out per task | Matched cost per task (coverage) | Full-suite cost | Cost per verified pass | "
+             "Raw attempts (95% Wilson) | Raw cost per run | Top failure pattern | Anchors raw / adjusted |",
+             "|---|---|---:|---|---|---:|---:|---|---:|---:|---|---|---|---|"]
     for c in cards:
         top = c["failures"].most_common(1)
         per_task = defaultdict(list)
@@ -292,10 +326,12 @@ def overview(cards, value):
         task_faults = sum(1 for _, status in c.get("excluded", []) if status == "task-caused")
         not_scored = ", ".join(part for part in (f"{pending} pending rerun" if pending else "",
             f"{task_faults} excluded: task fault" if task_faults else "") if part) or "—"
+        m = matched_metrics(c["rows"], task_list)
         lines.append(f"| [{c['name']}]({c['model']}.md) | {c['deployment']} | "
                      f"{'—' if matched is None else f'{matched:.0%}'} | {label}: {len(covered)}/{len(task_list)}, "
-                     f"repeats: {span} | {not_scored} | {ci(c['successes'], c['n']) if c['n'] else '—'} | "
-                     f"{seconds(c['times']).split(' ')[0]} | {tokens(c['rows'])} | {cost(c['rows']).split(' (')[0]} | "
+                     f"repeats: {span} | {not_scored} | {m['time']} | {m['tokens']} | {m['cost']} | {m['suite']} | "
+                     f"{m['per_pass']} | {ci(c['successes'], c['n']) if c['n'] else '—'} | "
+                     f"{cost(c['rows']).split(' (')[0]} | "
                      f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} | {anchor_cell(c)} |")
     lines += ["", "## Cost reconciliation", "", "Native cost includes uncached input, cache reads and writes, output "
               "and reasoning; it is a list-price equivalent before plan allowances. The estimate uses the dated "

@@ -4,16 +4,18 @@ Generated from verified ledgers; do not hand-edit. Cloud and local are never poo
 
 **Matched score** = for each of the same 22 tasks, the share of that model's scored repeats that passed, averaged across tasks, so every model is scored on the same task list.
 
-| Model | Deployment | Matched score | Coverage | Not scored | Raw attempts (95% Wilson) | Median verified | Tokens in / out per run | Cost | Top failure pattern | Anchors raw / adjusted |
-|---|---|---:|---|---|---|---:|---:|---|---|---|
-| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 94% | tasks: 22/22, repeats: 1–3 | — | 48/52 (82%–97%) | 40s | 254,896 / 7,132 | $0.167/run | `stale-derived-document` ×2 | 9/9 / 9/9 |
-| [MAI Code 2](mai-code-2.md) | cloud | 88% | tasks: 22/22, repeats: 1–3 | — | 44/52 (72%–92%) | 126s | 403,311 / 7,659 | $0.061/run | `unsupported-defect-claim` ×3 | 9/9 / 9/9 |
-| [Claude Opus 5.5](claude-opus-5.5.md) | cloud | 91% | tasks: 22/22, repeats: 1 | — | 20/22 (72%–97%) | 58s | 342,043 / 9,829 | $0.393/run | `wrong-domain-rule` ×2 | 9/9 / 9/9 |
-| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 95% | tasks: 21/22, repeats: 1 | 1 pending rerun | 20/21 (77%–99%) | 89s | 574,246 / 7,096 | $0.191/run | `unsupported-defect-claim` ×1 | 9/9 / 9/9 |
-| [GPT 6.2 Astra](gpt-6.2-astra.md) | cloud | 100% | tasks: 22/22, repeats: 1 | — | 22/22 (85%–100%) | 75s | 259,635 / 4,091 | $0.434/run | none | 9/9 / 9/9 |
-| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 21/22, repeats: 1 | 1 pending rerun | 21/21 (85%–100%) | 158s | 159,357 / 19,179 | $0.437/run | none | 9/9 / 9/9 |
-| [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 100% | tasks: 21/22, repeats: 1 | 1 excluded: task fault | 21/21 (85%–100%) | 86s | 420,324 / 7,682 | $0.446/run | none | 8/9 / 8/9 |
-| [Inkling-2-mini (local)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 50% | tasks fitted: 16/22, repeats: 1 | 6 pending rerun | 8/16 (28%–72%) | 100s | 119,830 / 9,715 | $0.000/run | `premature-stop-without-edit` ×3 | — |
+Cost, tokens and time are matched the same way: per task first (mean over that model's measured runs), then across the same tasks. Full-suite cost = running every task once; cost per verified pass = full-suite cost ÷ expected passes (Σ per-task pass rates).
+
+| Model | Deployment | Matched score | Coverage | Not scored | Matched median verified | Matched tokens in / out per task | Matched cost per task (coverage) | Full-suite cost | Cost per verified pass | Raw attempts (95% Wilson) | Raw cost per run | Top failure pattern | Anchors raw / adjusted |
+|---|---|---:|---|---|---:|---:|---|---:|---:|---|---|---|---|
+| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 94% | tasks: 22/22, repeats: 1–3 | — | 37s | 217,290 / 6,252 | $0.167 (15/22 tasks, incomplete) | $2.51 (incomplete) | $0.183 (incomplete) | 48/52 (82%–97%) | $0.167/run | `stale-derived-document` ×2 | 9/9 / 9/9 |
+| [MAI Code 2](mai-code-2.md) | cloud | 88% | tasks: 22/22, repeats: 1–3 | — | 105s | 347,481 / 6,739 | $0.061 (15/22 tasks, incomplete) | $0.92 (incomplete) | $0.074 (incomplete) | 44/52 (72%–92%) | $0.061/run | `unsupported-defect-claim` ×3 | 9/9 / 9/9 |
+| [Claude Opus 5.5](claude-opus-5.5.md) | cloud | 91% | tasks: 22/22, repeats: 1 | — | 58s | 342,043 / 9,829 | $0.393 (22/22 tasks) | $8.64 | $0.432 | 20/22 (72%–97%) | $0.393/run | `wrong-domain-rule` ×2 | 9/9 / 9/9 |
+| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 95% | tasks: 21/22, repeats: 1 | 1 pending rerun | 89s | 574,246 / 7,096 (21/22 tasks) | $0.191 (21/22 tasks, incomplete) | $4.01 (incomplete) | $0.200 (incomplete) | 20/21 (77%–99%) | $0.191/run | `unsupported-defect-claim` ×1 | 9/9 / 9/9 |
+| [GPT 6.2 Astra](gpt-6.2-astra.md) | cloud | 100% | tasks: 22/22, repeats: 1 | — | 75s | 259,635 / 4,091 | $0.434 (22/22 tasks) | $9.55 | $0.434 | 22/22 (85%–100%) | $0.434/run | none | 9/9 / 9/9 |
+| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 21/22, repeats: 1 | 1 pending rerun | 158s | 159,357 / 19,179 (21/22 tasks) | $0.437 (21/22 tasks, incomplete) | $9.17 (incomplete) | $0.437 (incomplete) | 21/21 (85%–100%) | $0.437/run | none | 9/9 / 9/9 |
+| [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 100% | tasks: 21/22, repeats: 1 | 1 excluded: task fault | 86s | 420,324 / 7,682 (21/22 tasks) | $0.446 (21/22 tasks, incomplete) | $9.36 (incomplete) | $0.446 (incomplete) | 21/21 (85%–100%) | $0.446/run | none | 8/9 / 8/9 |
+| [Inkling-2-mini (local)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 50% | tasks fitted: 16/22, repeats: 1 | 6 pending rerun | 100s | 119,830 / 9,715 (16/22 tasks) | $0.000 (16/22 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 8/16 (28%–72%) | $0.000/run | `premature-stop-without-edit` ×3 | — |
 
 ## Cost reconciliation
 
