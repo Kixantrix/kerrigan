@@ -6,36 +6,37 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `gemini-4-neon`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
-- **Overall:** 21/21 (85%–100%) across 21 tasks; pass@1 100%
-- **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 21/21 tasks
-- **Verified time:** median [IQR] 158s [110–222]
-- **Tokens per run (in / out):** 159,357 / 19,179
-- **Cost:** $0.437/run ($9.17 total)
-- **Cost breakdown per run (list-price share):** uncached input 43,899 tok (30%), cache read 115,458 tok (4%), cache write 0 tok (0%), output 19,179 tok (66%), reasoning 9,781 tok (in output)
-- **List-price check:** estimate $0.437/run vs native $0.437/run (+0%; reasoning inside output)
+- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
+- **Overall:** 64/64 (94%–100%) across 22 tasks; pass@1 100%
+- **pass^3:** 21/21 tasks with ≥3 runs
+- **Pass-any:** 22/22 tasks
+- **Verified time:** median [IQR] 158s [109–229]
+- **Tokens per run (in / out):** 156,904 / 18,966
+- **Cost:** $0.424/run ($27.15 total)
+- **Cost breakdown per run (list-price share):** uncached input 40,744 tok (29%), cache read 116,161 tok (4%), cache write 0 tok (0%), output 18,966 tok (67%), reasoning 9,621 tok (in output)
+- **List-price check:** estimate $0.424/run vs native $0.424/run (+0%; reasoning inside output)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
-- **Use it for:** Implement × medium, Implement × small, Review and repair × medium
+- **Use it for:** Design × medium, Experiment × large, Experiment × medium, Experiment × small, Implement × medium, Implement × small, Operate × large, Operate × small, Orchestrate × large, Orchestrate × medium, Research × medium, Research × small, Review and repair × medium, Understand and plan × small
 - **Avoid it for:** no work type with ≥2 runs below 67%
 
 ## By work type
 
 | Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |
 |---|---:|---|---:|---:|
-| Design × medium | 2 | 2/2 (34%–100%) | 286s | 198,330 / 26,504 |
-| Experiment × large | 1 | 1/1 (21%–100%) | 225s | 213,316 / 21,432 |
-| Experiment × medium | 1 | 1/1 (21%–100%) | 145s | 126,228 / 13,696 |
-| Experiment × small | 1 | 1/1 (21%–100%) | 100s | 106,958 / 8,278 |
-| Implement × medium | 3 | 3/3 (44%–100%) | 209s | 131,445 / 18,706 |
-| Implement × small | 3 | 3/3 (44%–100%) | 170s | 121,072 / 14,525 |
-| Operate × small | 1 | 1/1 (21%–100%) | 51s | 56,358 / 3,722 |
-| Orchestrate × large | 1 | 1/1 (21%–100%) | 381s | 424,665 / 40,630 |
-| Orchestrate × medium | 1 | 1/1 (21%–100%) | 158s | 107,088 / 16,078 |
-| Research × medium | 1 | 1/1 (21%–100%) | 105s | 71,030 / 9,405 |
-| Research × small | 2 | 2/2 (34%–100%) | 150s | 101,812 / 15,074 |
-| Review and repair × medium | 3 | 3/3 (44%–100%) | 248s | 269,582 / 32,327 |
-| Understand and plan × small | 1 | 1/1 (21%–100%) | 118s | 74,269 / 9,679 |
+| Design × medium | 6 | 6/6 (61%–100%) | 229s | 195,783 / 24,797 |
+| Experiment × large | 3 | 3/3 (44%–100%) | 188s | 183,294 / 18,556 |
+| Experiment × medium | 3 | 3/3 (44%–100%) | 153s | 126,276 / 14,884 |
+| Experiment × small | 3 | 3/3 (44%–100%) | 100s | 106,761 / 9,057 |
+| Implement × medium | 9 | 9/9 (70%–100%) | 209s | 146,917 / 18,538 |
+| Implement × small | 9 | 9/9 (70%–100%) | 147s | 103,990 / 14,180 |
+| Operate × large | 3 | 3/3 (44%–100%) | 302s | 199,370 / 35,332 |
+| Operate × small | 3 | 3/3 (44%–100%) | 63s | 64,982 / 3,790 |
+| Orchestrate × large | 3 | 3/3 (44%–100%) | 342s | 369,942 / 36,767 |
+| Orchestrate × medium | 3 | 3/3 (44%–100%) | 168s | 96,739 / 16,218 |
+| Research × medium | 3 | 3/3 (44%–100%) | 105s | 70,589 / 9,480 |
+| Research × small | 4 | 4/4 (51%–100%) | 98s | 84,371 / 11,603 |
+| Review and repair × medium | 9 | 9/9 (70%–100%) | 248s | 268,558 / 29,248 |
+| Understand and plan × small | 3 | 3/3 (44%–100%) | 107s | 66,878 / 9,571 |
 
 ## Public anchors
 

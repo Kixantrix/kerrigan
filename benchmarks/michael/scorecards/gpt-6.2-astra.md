@@ -6,37 +6,37 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `gpt-6.2-astra`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
-- **Overall:** 22/22 (85%–100%) across 22 tasks; pass@1 100%
-- **pass^3:** not yet (fewer than 3 runs per task)
+- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
+- **Overall:** 66/66 (94%–100%) across 22 tasks; pass@1 100%
+- **pass^3:** 22/22 tasks with ≥3 runs
 - **Pass-any:** 22/22 tasks
-- **Verified time:** median [IQR] 75s [55–122]
-- **Tokens per run (in / out):** 259,635 / 4,091
-- **Cost:** $0.434/run ($9.55 total)
-- **Cost breakdown per run (list-price share):** uncached input 61 tok (0%), cache read 242,283 tok (22%), cache write 17,291 tok (40%), output 4,091 tok (38%), reasoning 114 tok (in output)
-- **List-price check:** estimate $0.434/run vs native $0.434/run (+0%; reasoning inside output)
+- **Verified time:** median [IQR] 72s [49–102]
+- **Tokens per run (in / out):** 247,258 / 3,964
+- **Cost:** $0.422/run ($27.85 total)
+- **Cost breakdown per run (list-price share):** uncached input 59 tok (0%), cache read 230,109 tok (22%), cache write 17,090 tok (41%), output 3,964 tok (38%), reasoning 108 tok (in output)
+- **List-price check:** estimate $0.422/run vs native $0.422/run (+0%; reasoning inside output)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
-- **Use it for:** Implement × medium, Implement × small, Review and repair × medium
+- **Use it for:** Design × medium, Experiment × large, Experiment × medium, Experiment × small, Implement × medium, Implement × small, Operate × large, Operate × small, Orchestrate × large, Orchestrate × medium, Research × medium, Research × small, Review and repair × medium, Understand and plan × small
 - **Avoid it for:** no work type with ≥2 runs below 67%
 
 ## By work type
 
 | Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |
 |---|---:|---|---:|---:|
-| Design × medium | 2 | 2/2 (34%–100%) | 93s | 182,276 / 5,360 |
-| Experiment × large | 1 | 1/1 (21%–100%) | 76s | 251,474 / 3,914 |
-| Experiment × medium | 1 | 1/1 (21%–100%) | 68s | 201,819 / 2,740 |
-| Experiment × small | 1 | 1/1 (21%–100%) | 49s | 130,221 / 1,827 |
-| Implement × medium | 3 | 3/3 (44%–100%) | 95s | 410,529 / 6,249 |
-| Implement × small | 3 | 3/3 (44%–100%) | 81s | 117,037 / 3,115 |
-| Operate × large | 1 | 1/1 (21%–100%) | 175s | 603,359 / 9,641 |
-| Operate × small | 1 | 1/1 (21%–100%) | 210s | 82,053 / 807 |
-| Orchestrate × large | 1 | 1/1 (21%–100%) | 211s | 1,002,269 / 13,288 |
-| Orchestrate × medium | 1 | 1/1 (21%–100%) | 120s | 362,266 / 5,132 |
-| Research × medium | 1 | 1/1 (21%–100%) | 46s | 137,537 / 1,598 |
-| Research × small | 2 | 2/2 (34%–100%) | 49s | 121,408 / 1,464 |
-| Review and repair × medium | 3 | 3/3 (44%–100%) | 56s | 222,819 / 2,828 |
-| Understand and plan × small | 1 | 1/1 (21%–100%) | 210s | 82,445 / 839 |
+| Design × medium | 6 | 6/6 (61%–100%) | 86s | 171,203 / 5,232 |
+| Experiment × large | 3 | 3/3 (44%–100%) | 76s | 246,109 / 3,762 |
+| Experiment × medium | 3 | 3/3 (44%–100%) | 69s | 211,403 / 2,859 |
+| Experiment × small | 3 | 3/3 (44%–100%) | 43s | 96,926 / 1,702 |
+| Implement × medium | 9 | 9/9 (70%–100%) | 90s | 385,019 / 5,858 |
+| Implement × small | 9 | 9/9 (70%–100%) | 51s | 110,168 / 3,074 |
+| Operate × large | 3 | 3/3 (44%–100%) | 161s | 481,134 / 9,323 |
+| Operate × small | 3 | 3/3 (44%–100%) | 36s | 81,868 / 801 |
+| Orchestrate × large | 3 | 3/3 (44%–100%) | 207s | 977,750 / 12,537 |
+| Orchestrate × medium | 3 | 3/3 (44%–100%) | 95s | 263,039 / 4,738 |
+| Research × medium | 3 | 3/3 (44%–100%) | 48s | 137,488 / 1,602 |
+| Research × small | 6 | 6/6 (61%–100%) | 44s | 120,280 / 1,491 |
+| Review and repair × medium | 9 | 9/9 (70%–100%) | 73s | 255,699 / 2,886 |
+| Understand and plan × small | 3 | 3/3 (44%–100%) | 41s | 108,333 / 989 |
 
 ## Public anchors
 
@@ -61,7 +61,10 @@ None observed in scored runs.
 
 ## Routing picks
 
-- Not currently a pick in any work type.
+- Design × medium: provisional (cloud, pooled across conditions)
+- Design × medium: most reliable (cloud, pooled across conditions)
+- Research × small: provisional (cloud, pooled across conditions)
+- Research × small: most reliable (cloud, pooled across conditions)
 
 ## Caveats
 
