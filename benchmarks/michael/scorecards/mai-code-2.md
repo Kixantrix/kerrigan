@@ -12,7 +12,8 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Pass-any:** 21/22 tasks
 - **Verified time:** median [IQR] 126s [86–217]
 - **Tokens per run (in / out):** 403,311 / 7,659
-- **Cost / peak memory / energy:** unknown / unknown / unknown (not measured; unknown is not zero)
+- **Cost:** $0.061/run ($2.75 total, 45/52 runs measured; rest unknown)
+- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Experiment × large, Implement × medium, Implement × small, Operate × large, Orchestrate × large, Research × medium, Research × small
 - **Avoid it for:** Design × medium, Experiment × medium, Orchestrate × medium
 

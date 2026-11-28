@@ -29,10 +29,10 @@ def test_scorecards_compare_latest_versions_and_disclose_selection_and_unknowns(
     assert "superseded versions excluded here (still in the matrix): fixture." in gemini
     assert "Selection role in admission" in gemini and "25 passed, 0 failed" in gemini
     assert "**pass^3:** 1/1 tasks" in gemini
-    assert "unknown / unknown / unknown" in gemini
+    assert "**Cost:** unknown" in gemini and "**Peak memory / energy:** unknown / unknown" in gemini
     sonnet = cards["claude-sonnet-5.5"]
     assert "`spec-misread` | 1 | fixture-v2 repeat 2 (R3)" in sonnet
-    assert "| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 3/3" in table
+    assert "| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 1/1, repeats: 3 | — | 3/3" in table
     assert table.index("Claude Sonnet 5.5") < table.index("Gemini 4 Neon")
 
 
@@ -45,13 +45,14 @@ def test_local_scorecard_is_separate_and_excludes_sleep_timing():
     cards, table = render(records)
     assert "local laptop" in cards[local] and "never pooled with cloud" in cards[local]
     assert "median [IQR] 40s; 1 host-sleep timing(s) excluded" in cards[local]
-    assert "| [Inkling-2-mini (local)](" + local + ".md) | local laptop | 2/2" in table
+    assert "| [Inkling-2-mini (local)](" + local + ".md) | local laptop | 100% | tasks fitted: 1/1, repeats: 2 |" in table
 
 
 def test_committed_scorecards_match_generation():
-    records, _ = generate.default_records()
+    records, sources = generate.default_records()
     value = generate.build(records)
     value["pooled_routing"] = pooled.pooled(records)
+    value["sources"] = sources
     cards, table = scorecards.build(records, value, scorecards.blind_record(
         generate.ROOT / "benchmarks/michael/curriculum"))
     assert (scorecards.HERE / "overview.md").read_text() == table
@@ -88,3 +89,19 @@ def test_generation_needs_no_anchor_cache(tmp_path, monkeypatch):
     cards, table = scorecards.build(records, value, scorecards.blind_record(
         generate.ROOT / "benchmarks/michael/curriculum"))
     assert (scorecards.HERE / "overview.md").read_text() == table
+
+
+def test_matched_score_averages_per_task_over_repeats_and_flags_pending_reruns():
+    records = [row("gpt-6.2-sol", "a", 1), row("gpt-6.2-sol", "b", 1, passed=False, modes=["spec-misread"]),
+               row("claude-sonnet-5.5", "a", 1), row("claude-sonnet-5.5", "a", 2, passed=False, modes=["spec-misread"]),
+               row("claude-sonnet-5.5", "a", 3), row("claude-sonnet-5.5", "b", 1)]
+    value = generate.build(records)
+    value["pooled_routing"] = pooled.pooled(records)
+    value["sources"] = [{"prior_attempts": [
+        {"task": "c", "model": "gpt-6.2-sol", "status": "ungraded", "closes_scheduled_slot": True},
+        {"task": "b", "model": "claude-sonnet-5.5", "status": "task-caused", "closes_scheduled_slot": True}]}]
+    _, table = scorecards.build(records, value)
+    # Sonnet: task a = 2/3, task b = 1/1 -> (0.667 + 1) / 2 = 83%; raw attempts 3/4.
+    assert "| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 83% | tasks: 2/2, repeats: 1–3 | 1 excluded: task fault | 3/4" in table
+    assert "| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 50% | tasks: 2/2, repeats: 1 | 1 pending rerun | 1/2" in table
+    assert "Raw attempt counts differ because" in table
