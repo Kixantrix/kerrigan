@@ -107,7 +107,9 @@ def test_matched_score_averages_per_task_over_repeats_and_flags_pending_reruns()
     sonnet_row = next(l for l in table.splitlines() if l.startswith("| [Claude Sonnet 5.5]"))
     assert sonnet_row.startswith("| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 83% | tasks: 2/2, repeats: 1–3 | 1 excluded: task fault |")
     assert "| 3/4" in sonnet_row
-    assert "| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 50% | tasks: 2/2, repeats: 1 | 1 pending rerun | 1/2" in table
+    sol_row = next(l for l in table.splitlines() if l.startswith("| [GPT 6.2 Sol]"))
+    assert sol_row.startswith("| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 50% | tasks: 2/2, repeats: 1 | 1 pending rerun |")
+    assert "| 1/2" in sol_row
     assert "Raw attempt counts differ because" in table
 
 
