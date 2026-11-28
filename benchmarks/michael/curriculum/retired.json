@@ -256,10 +256,31 @@
    }
   },
   "research-serverless-cost-v2": {
-   "by": "MBR3 round-4 known issue (coordinator)",
+   "by": "MBR3 executor task adjudications (coordinator-decided known issue)",
    "superseded_by": "research-serverless-cost-v3",
    "reason": "task-caused (hidden assumption): the post-fix check expected 86,400 GetBlob although the S5 fix downloads on every load (302,400, 216,000 not-found) and S2 did not say failed reads are unbilled; 2.677488 / 1.173744 was a valid reading",
-   "evidence_pending": "executor adjudication for research-serverless-cost-v2 (not-found GetBlob billing); cite once pushed"
+   "evidence": [
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-claude-opus-5.5-r3-task-adjudication.json",
+     "sha256": "579e8debe08094c99a0f629d41c3a0013d7df553ff34c0a5f86a5a7d4162ca4a"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-gemini-4-neon-r2-task-adjudication.json",
+     "sha256": "c52f14002c4469ccdebeecff286f4e188a7a0f7b33554523c4393c70fe092a76"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-gemini-4-neon-r3-task-adjudication.json",
+     "sha256": "b2ee67a551e2de5cea7adddc0e71296cef1f6691662413cda96cc5a6ea2e39d6"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-gpt-6.2-sol-r2-task-adjudication.json",
+     "sha256": "be69244d4fc1be5d7a6261892eb805b7cc13584da4b89df9cf67095d5cdb207f"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-gpt-6.2-sol-r3-task-adjudication.json",
+     "sha256": "5cfb85c445441c9a514d186b2b4c2a4d23b478833ab00888d196dfc1c8e5ad0e"
+    }
+   ]
   }
  },
  "note": "Retired v1 packages are preserved byte-for-byte for provenance and are never re-admitted or scored.",

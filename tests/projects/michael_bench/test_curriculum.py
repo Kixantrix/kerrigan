@@ -555,8 +555,9 @@ def test_v1_retired_and_preserved_v2_corrections():
             assert "evidence" not in retired[old]
         elif old not in {"plan-dashboard-waves", "review-conflict-predictor"}:  # MB-009r retirements predate evidence files
             evidence = retired[old]["evidence"]
-            assert (ROOT / evidence["path"]).is_file()
-            assert hashlib.sha256((ROOT / evidence["path"]).read_bytes()).hexdigest() == evidence["sha256"]
+            for item in evidence if isinstance(evidence, list) else [evidence]:  # one receipt or several
+                assert (ROOT / item["path"]).is_file()
+                assert hashlib.sha256((ROOT / item["path"]).read_bytes()).hexdigest() == item["sha256"]
     for v2, v1 in V2.items():
         assert curriculum.meta(v2)["supersedes"] == v1
         # v1 package bytes stay frozen and calibrated; v2 is a separate package.
