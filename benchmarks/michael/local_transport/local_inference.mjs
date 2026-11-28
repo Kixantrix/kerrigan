@@ -96,7 +96,9 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         // Not exact-token preflight certification; missing native usage already ends admissions.
         // v13c (Local AI setup, kirkland only): the same native-count stops at a 128 KiB JSON ceiling.
         const empirical = condition.inputBound === "empirical-v13" ? LOCAL_LIMITS.empiricalInput :
-            condition.inputBound === "empirical-v13c" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 131072 } : null;
+            condition.inputBound === "empirical-v13c" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 131072 } :
+            // v14 monitored empirical admission (Local AI setup, all tasks): 192 KiB JSON, same native stops.
+            condition.inputBound === "empirical-v14" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608 } : null;
         if (inputBytes > (empirical ? empirical.bytes : LOCAL_LIMITS.inputBytes) ||
             (!empirical && inputTokenHeuristic > LOCAL_LIMITS.inputTokens))
             throw new Error("local_context_budget");

@@ -260,6 +260,10 @@ const v13c={...base,inputBound:'empirical-v13c'};
 assert.equal((await run(v13c,120000,b=>Math.floor(b*0.4))).status,'completed');
 await assert.rejects(()=>run(v13,120000,b=>Math.floor(b*0.4)),/local_context_budget/);
 await assert.rejects(()=>run(v13c,132000,b=>Math.floor(b*0.4)),/local_context_budget/);
+const v14={...base,inputBound:'empirical-v14'};
+assert.equal((await run(v14,190000,b=>Math.floor(b*0.4))).status,'completed');
+await assert.rejects(()=>run(v14,197000,b=>Math.floor(b*0.4)),/local_context_budget/);
+await assert.rejects(()=>run(v14,150000,()=>172033),/local_context_budget/);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
                    check=True, timeout=20)
