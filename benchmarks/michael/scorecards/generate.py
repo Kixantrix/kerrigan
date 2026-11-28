@@ -61,6 +61,18 @@ def per_run(rows, key):
     return None if not values or any(v is None for v in values) else sum(values) / len(values)
 
 
+COST_NOTE = ("Cost = native copilotUsage.total_nano_aiu × 10⁻⁹ AI credits × $0.01 per credit "
+             "(GitHub's published rate, checked 2026-11-28). Local inference is $0 spend; energy unknown.")
+
+
+def cost(rows):
+    values = [r["cost"] for r in rows if r["cost"] is not None]
+    if not values:
+        return "unknown"
+    coverage = "" if len(values) == len(rows) else f", {len(values)}/{len(rows)} runs measured; rest unknown"
+    return f"${sum(values) / len(values):.3f}/run (${sum(values):.2f} total{coverage})"
+
+
 def tokens(rows):
     inp, out = per_run(rows, "inputTokens"), per_run(rows, "outputTokens")
     return "unknown" if inp is None or out is None else f"{inp:,.0f} / {out:,.0f}"
@@ -142,7 +154,8 @@ def scorecard(card, value, blind):
              f"- **Verified time:** median [IQR] {seconds(card['times'])}"
              + (f"; {card['excluded_times']} host-sleep timing(s) excluded" if card["excluded_times"] else ""),
              f"- **Tokens per run (in / out):** {tokens(card['rows'])}",
-             "- **Cost / peak memory / energy:** unknown / unknown / unknown (not measured; unknown is not zero)",
+             f"- **Cost:** {cost(card['rows'])}",
+             "- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)",
              f"- **Use it for:** {use}", f"- **Avoid it for:** {avoid}", "",
              "## By work type", "", "| Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |",
              "|---|---:|---|---:|---:|"]
@@ -204,14 +217,14 @@ def overview(cards, value):
     columns = sorted({f for c in cards for f in c["families"]})
     name = lambda m: NAMES.get(m, m) if m else "insufficient evidence"
     lines = ["# Model overview", "", "Generated from verified ledgers; do not hand-edit. Cloud and local are never "
-             "pooled in one cell. Cost is unknown for every model.", "",
+             "pooled in one cell. " + COST_NOTE, "",
              "| Model | Deployment | Pass (95% Wilson) | Tasks | Median verified | Tokens in / out per run | Cost | Top failure pattern | Anchors raw / adjusted |",
              "|---|---|---|---:|---:|---:|---|---|---|"]
     for c in cards:
         top = c["failures"].most_common(1)
         lines.append(f"| [{c['name']}]({c['model']}.md) | {c['deployment']} | "
                      f"{ci(c['successes'], c['n']) if c['n'] else '—'} | {c['tasks']} | "
-                     f"{seconds(c['times']).split(' ')[0]} | {tokens(c['rows'])} | unknown | "
+                     f"{seconds(c['times']).split(' ')[0]} | {tokens(c['rows'])} | {cost(c['rows']).split(' (')[0]} | "
                      f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} | {anchor_cell(c)} |")
     lines += ["", "## Pass rate by work type", "", "| Work type | " + " | ".join(c["name"] for c in cards) + " |",
               "|---|" + "---|" * len(cards)]
@@ -255,8 +268,8 @@ def build(records, value, blind=(0, 0)):
     note = ("Latest admitted task versions only; superseded versions excluded here (still in the matrix): "
             + (", ".join(superseded) or "none") + ".")
     return ({c["model"]: scorecard(c, value, blind).replace("\n\n- **Model ID", "\n\n" + note + "\n\n- **Model ID", 1)
-             for c in cards}, overview(cards, value).replace("Cost is unknown for every model.",
-                                                             "Cost is unknown for every model. " + note, 1))
+             for c in cards}, overview(cards, value).replace(COST_NOTE,
+                                                             COST_NOTE + " " + note, 1))
 
 
 def main():

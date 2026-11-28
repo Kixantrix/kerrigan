@@ -1,17 +1,17 @@
 # Model overview
 
-Generated from verified ledgers; do not hand-edit. Cloud and local are never pooled in one cell. Cost is unknown for every model. Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, review-conflict-predictor-v3, yv-relevance-instrument-v2.
+Generated from verified ledgers; do not hand-edit. Cloud and local are never pooled in one cell. Cost = native copilotUsage.total_nano_aiu × 10⁻⁹ AI credits × $0.01 per credit (GitHub's published rate, checked 2026-11-28). Local inference is $0 spend; energy unknown. Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, review-conflict-predictor-v3, yv-relevance-instrument-v2.
 
 | Model | Deployment | Pass (95% Wilson) | Tasks | Median verified | Tokens in / out per run | Cost | Top failure pattern | Anchors raw / adjusted |
 |---|---|---|---:|---:|---:|---|---|---|
-| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 48/52 (82%–97%) | 22 | 40s | 254,896 / 7,132 | unknown | `stale-derived-document` ×2 | 9/9 / 9/9 |
-| [MAI Code 2](mai-code-2.md) | cloud | 44/52 (72%–92%) | 22 | 126s | 403,311 / 7,659 | unknown | `unsupported-defect-claim` ×3 | 9/9 / 9/9 |
-| [Claude Opus 5.5](claude-opus-5.5.md) | cloud | 20/22 (72%–97%) | 22 | 58s | 342,043 / 9,829 | unknown | `wrong-domain-rule` ×2 | 9/9 / 9/9 |
-| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 20/21 (77%–99%) | 21 | 89s | 574,246 / 7,096 | unknown | `unsupported-defect-claim` ×1 | 9/9 / 9/9 |
-| [GPT 6.2 Astra](gpt-6.2-astra.md) | cloud | 22/22 (85%–100%) | 22 | 75s | 259,635 / 4,091 | unknown | none | 9/9 / 9/9 |
-| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 21/21 (85%–100%) | 21 | 158s | 159,357 / 19,179 | unknown | none | 9/9 / 9/9 |
-| [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 21/21 (85%–100%) | 21 | 86s | 420,324 / 7,682 | unknown | none | 8/9 / 8/9 |
-| [Inkling-2-mini (local)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 8/16 (28%–72%) | 16 | 100s | 119,830 / 9,715 | unknown | `premature-stop-without-edit` ×3 | — |
+| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 48/52 (82%–97%) | 22 | 40s | 254,896 / 7,132 | $0.167/run | `stale-derived-document` ×2 | 9/9 / 9/9 |
+| [MAI Code 2](mai-code-2.md) | cloud | 44/52 (72%–92%) | 22 | 126s | 403,311 / 7,659 | $0.061/run | `unsupported-defect-claim` ×3 | 9/9 / 9/9 |
+| [Claude Opus 5.5](claude-opus-5.5.md) | cloud | 20/22 (72%–97%) | 22 | 58s | 342,043 / 9,829 | $0.393/run | `wrong-domain-rule` ×2 | 9/9 / 9/9 |
+| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 20/21 (77%–99%) | 21 | 89s | 574,246 / 7,096 | $0.191/run | `unsupported-defect-claim` ×1 | 9/9 / 9/9 |
+| [GPT 6.2 Astra](gpt-6.2-astra.md) | cloud | 22/22 (85%–100%) | 22 | 75s | 259,635 / 4,091 | $0.434/run | none | 9/9 / 9/9 |
+| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 21/21 (85%–100%) | 21 | 158s | 159,357 / 19,179 | $0.437/run | none | 9/9 / 9/9 |
+| [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 21/21 (85%–100%) | 21 | 86s | 420,324 / 7,682 | $0.446/run | none | 8/9 / 8/9 |
+| [Inkling-2-mini (local)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 8/16 (28%–72%) | 16 | 100s | 119,830 / 9,715 | $0.000/run | `premature-stop-without-edit` ×3 | — |
 
 ## Pass rate by work type
 

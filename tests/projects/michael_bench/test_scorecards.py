@@ -29,7 +29,7 @@ def test_scorecards_compare_latest_versions_and_disclose_selection_and_unknowns(
     assert "superseded versions excluded here (still in the matrix): fixture." in gemini
     assert "Selection role in admission" in gemini and "25 passed, 0 failed" in gemini
     assert "**pass^3:** 1/1 tasks" in gemini
-    assert "unknown / unknown / unknown" in gemini
+    assert "**Cost:** unknown" in gemini and "**Peak memory / energy:** unknown / unknown" in gemini
     sonnet = cards["claude-sonnet-5.5"]
     assert "`spec-misread` | 1 | fixture-v2 repeat 2 (R3)" in sonnet
     assert "| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 3/3" in table
