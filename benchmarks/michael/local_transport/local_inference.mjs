@@ -114,8 +114,11 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             .filter(([key, value]) => (SAMPLING_KEYS.includes(key) && Number.isFinite(value)) ||
                 (key === "reasoning_effort" && ["low", "medium", "high"].includes(value)) ||
                 (key === "enable_thinking" && typeof value === "boolean")));
+        // Per-request server policy hints (Local AI setup source finding: Qwen on MTPLX 2.12.3 honours
+        // metadata.tool_prompt_mode; native is required for a native-template benchmark). Allowlisted only.
+        const metadata = condition.requestMetadata?.tool_prompt_mode === "native" ? { tool_prompt_mode: "native" } : null;
         const body = { model: condition.model, messages, tools, stream: false,
-            max_tokens: LOCAL_LIMITS.outputTokens, ...sampling };
+            max_tokens: LOCAL_LIMITS.outputTokens, ...sampling, ...(metadata ? { metadata } : {}) };
         const started = clock();
         const startedMonotonic = monotonic();
         record({ type: "local_request_started", requestId, sessionId, startedMs: started,
@@ -159,7 +162,8 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             for (const key of ["tool_parser_source", "tool_parse_status", "tool_calls_emitted", "tool_parse_success",
                 "tool_call_count", "tool_parse_fallback", "tool_parse_fallback_reason", "tool_parse_fallback_kind",
                 "raw_tool_markup_suppressed", "tool_calls_truncated_by_length", "request_reasoning_effort",
-                "request_enable_thinking"]) {
+                "request_enable_thinking", "tool_prompt_mode", "request_tool_prompt_mode", "tool_repair_applied",
+                "attempts"]) {
                 const value = response.mtplx_stats?.[key];
                 if (["string", "number", "boolean"].includes(typeof value))
                     parse[key] = typeof value === "string" ? value.slice(0, 200) : value;

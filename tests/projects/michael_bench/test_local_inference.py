@@ -540,3 +540,28 @@ assert.equal(recovered.bodies[1].messages.at(-1).content,'TEXT-A');
 assert(recovered.events.some(e=>e.type==='local_strict_stop'));
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=20)
+
+
+def test_request_metadata_is_allowlisted_to_native_tool_prompt_mode():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',
+ limits:LOCAL_LIMITS,requestSeconds:2,windowStartMs:0,windowEndMs:3600000,
+ concurrency:1,grading:'after-window-release'};
+const bodies=[];
+const run=condition=>localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
+ boundary:async()=>{},record:()=>{},clock:()=>1000,execute:async()=>({}),
+ fetcher:async(url,options)=>{bodies.push(JSON.parse(options.body));
+  return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},
+   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]}));}});
+await run({...base,requestMetadata:{tool_prompt_mode:'native'}});
+assert.deepEqual(bodies[0].metadata,{tool_prompt_mode:'native'});
+await run({...base,requestMetadata:{tool_prompt_mode:'hybrid',other:'x'}});
+assert.equal(bodies[1].metadata,undefined);
+await run(base);
+assert.equal(bodies[2].metadata,undefined);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=10)
