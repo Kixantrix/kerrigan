@@ -59,7 +59,7 @@
   "research-serverless-cost": {
    "by": "MB-010r live v1 outcomes",
    "reason": "overspecified_test: the unknowns check required alphabetical order although the instruction asks only for the exact key names (MAI 11/12 failed only that check); v2 makes it set-based",
-   "superseded_by": "research-serverless-cost-v2",
+   "superseded_by": "research-serverless-cost-v3",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MB-010r-research-serverless-cost-v1-outcomes.json",
     "sha256": "33b87af59aab84368de2867991bc387f2796ba92e6c516029b9a5acf28d6077d"
@@ -254,6 +254,12 @@
     "path": "benchmarks/michael/curriculum/MBR3-yv-v4-repeat1-resolution.json",
     "sha256": "c211ac4cd31e986abc4b4d8c9738ff1b74d69559e4190b98371436cd15dd2c51"
    }
+  },
+  "research-serverless-cost-v2": {
+   "by": "MBR3 round-4 known issue (coordinator)",
+   "superseded_by": "research-serverless-cost-v3",
+   "reason": "task-caused (hidden assumption): the post-fix check expected 86,400 GetBlob although the S5 fix downloads on every load (302,400, 216,000 not-found) and S2 did not say failed reads are unbilled; 2.677488 / 1.173744 was a valid reading",
+   "evidence_pending": "executor adjudication for research-serverless-cost-v2 (not-found GetBlob billing); cite once pushed"
   }
  },
  "note": "Retired v1 packages are preserved byte-for-byte for provenance and are never re-admitted or scored.",
