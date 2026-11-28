@@ -104,6 +104,32 @@ round-3 blind passes), and GPT 5.6 Sol co-audited admissions. Both perfect rows
 are therefore on a task set filtered toward what they solve or judged sound.
 Every run is a fresh session. Fill to three repeats and the public anchors follow.
 
+### Fill to three repeats (MB-R3M fill)
+
+`models-fill-v13` ran repeats 2–3 for the five models on all 22 packages, plus the two
+harness-fault reruns (repeat 4). Inference was remote and grading was deferred until a
+concurrent local window released. Result: 211/222 attempts pass. The Sonnet/MAI
+round-1/2 cost fill shared per-task seals with the five-model group, so it was refused
+before inference ("frozen condition cannot be replaced"). It reran as the disclosed
+continuation `models-fill-earlier-v13b`: 27/28 pass. Both cohorts are sealed in cloud v2
+(504 records), and every cloud model now has 22/22 matched cost coverage.
+
+Coordinator adjudications in this fill:
+- **research-serverless-cost-v2:** `verifier-contradicts-source`. S5's fix makes every
+  load issue GetBlob (302,400 attempts), and no source says not-found reads are unbilled.
+  So 2.677488 / 1.173744 is a correct reading, but the verifier expects 86,400. Five runs
+  that report the 302,400 figures within the verifier's 0.01 tolerance are task-caused
+  and excluded: Gemini r2/r3, GPT 6.2 Sol r2/r3 and Opus r3. The Sonnet r2 failure reports
+  different figures and stays a model failure. Round-4 known issue: accept both counts, or
+  state whether not-found GetBlobs are billed.
+- **research-cs-speech-stack r3, GPT 5.6 Sol:** extends the overspecified-check
+  adjudication above ([adjudication](MBR3-cs-speech-gpt56-r3-task-adjudication.json)).
+
+On correctness, Astra, Gemini, Opus, both Sol models and Sonnet are statistically tied:
+their 95% intervals overlap the best. MAI Code 2 falls below. The
+[overview](../scorecards/overview.md) "How to choose" section ranks the tie set by matched
+time against cost per verified pass.
+
 ## Failure modes and source epochs
 
 MAI has `unsupported-defect-claim` x3 in this cohort: the non-contributing
