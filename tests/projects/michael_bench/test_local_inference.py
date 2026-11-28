@@ -565,3 +565,26 @@ assert.equal(bodies[2].metadata,undefined);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
                    check=True, timeout=10)
+
+
+def test_admission_cutoff_refuses_every_later_request_including_followups():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS,validateLocalCondition} from './benchmarks/michael/local_transport/local_inference.mjs';
+const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:600,windowStartMs:0,windowEndMs:3600000,concurrency:1,grading:'after-window-release'};
+assert.throws(()=>validateLocalCondition({...base,admissionCutoffMs:3600000-614000}),/local_condition_denied/);
+validateLocalCondition({...base,admissionCutoffMs:3600000-615000});
+let now=1000;const sent=[];
+const condition={...base,admissionCutoffMs:5000};
+await assert.rejects(()=>localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
+ boundary:async()=>{},record:()=>{},clock:()=>now,execute:async()=>{now=6000;return {};},
+ fetcher:async(url,options)=>{sent.push(now);const deadlineOk=true;
+  return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},choices:[{message:{role:'assistant',content:null,
+   tool_calls:[{id:'c',type:'function',function:{name:'mb_action',arguments:'{}'}}]},finish_reason:'tool_calls'}]}));}}),
+ /local_admission_cutoff/);
+assert.deepEqual(sent,[1000]);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=10)

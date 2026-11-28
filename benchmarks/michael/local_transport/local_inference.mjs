@@ -23,6 +23,9 @@ export function validateLocalCondition(condition) {
         condition.requestSeconds > 900 ||
         !Number.isFinite(condition.windowStartMs) || !Number.isFinite(condition.windowEndMs) ||
         condition.windowEndMs <= condition.windowStartMs ||
+        // Optional per-request admission cutoff: every admitted request keeps its full deadline plus cleanup.
+        (condition.admissionCutoffMs !== undefined && (!Number.isFinite(condition.admissionCutoffMs) ||
+            condition.admissionCutoffMs > condition.windowEndMs - (condition.requestSeconds + 15) * 1000)) ||
         condition.windowEndMs - condition.windowStartMs > 3 * 3600000 ||
         condition.concurrency !== 1 || condition.grading !== "after-window-release" ||
         (!condition.synthetic && (condition.windowApproved !== true ||
@@ -85,6 +88,8 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         const now = clock();
         if (now < condition.windowStartMs || now >= condition.windowEndMs - 15000 || signal.aborted)
             throw new Error("local_window_closed");
+        if (condition.admissionCutoffMs !== undefined && now >= condition.admissionCutoffMs)
+            throw new Error("local_admission_cutoff");
         // Admission keeps the agreed 64 KiB JSON cap. The token estimate below is an UNVERIFIED
         // heuristic (runtime re-rendering is not bounded by added text); it is recorded, never used
         // to admit larger inputs. Exceeding the cap is input-admission-unavailable, not a model budget.
