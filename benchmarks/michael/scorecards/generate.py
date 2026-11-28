@@ -12,7 +12,16 @@ from benchmarks.michael.matrix import generate, pooled
 HERE = Path(__file__).resolve().parent
 NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "claude-opus-5.5": "Claude Opus 5.5",
          "gpt-6.2-sol": "GPT 6.2 Sol", "gpt-6.2-astra": "GPT 6.2 Astra", "gemini-4-neon": "Gemini 4 Neon",
-         "gpt-5.6-sol": "GPT 5.6 Sol", "mtplx-inkling-2-mini-optimized-quality": "Inkling-2-mini (local)"}
+         "gpt-5.6-sol": "GPT 5.6 Sol",
+         "mtplx-inkling-2-mini-optimized-quality-native-tokenizer": "Inkling-2-mini (local, native/tokenizer config)",
+         "mtplx-inkling-2-mini-optimized-quality": "Inkling-2-mini (local, earlier hybrid config)"}
+# Local server configurations are separate rows: a server template/tool-mode change is a different condition.
+LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer"}
+
+
+def config_row(record):
+    suffix = LOCAL_CONFIG_SUFFIX.get(record.get("condition"), "") if record.get("deployment_class") != "cloud" else ""
+    return {**record, "model": record["model"] + suffix} if suffix else record
 SELECTION = {
     "gemini-4-neon": "Selection role in admission: every admitted round-3 task required a passing Gemini 4 Neon "
                      "blind solve, so the task set is filtered toward tasks it can solve.",
@@ -453,12 +462,13 @@ def build(records, value, blind=(0, 0)):
         for prior in source.get("prior_attempts", []):
             if prior.get("closes_scheduled_slot"):
                 excluded[prior["model"]].append((prior["task"], prior["status"]))
-    records, superseded = latest_only(records)
+    records, superseded = latest_only([config_row(r) for r in records])
     by_model = defaultdict(list)
     for r in records:
         by_model[r["model"]].append(r)
     unscored = defaultdict(list)
     for r in value.get("unscored_attempts", []):
+        r = config_row(r)
         unscored[r["model"]].append(r)
     order = [m for m in NAMES if m in by_model] + sorted(m for m in by_model if m not in NAMES)
     cards = [{**summarize(m, by_model[m], unscored[m]), "excluded": excluded[m]} for m in order]
