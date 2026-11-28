@@ -216,16 +216,40 @@ def anchor_cell(card):
 def overview(cards, value):
     columns = sorted({f for c in cards for f in c["families"]})
     name = lambda m: NAMES.get(m, m) if m else "insufficient evidence"
+    task_list = sorted({r["task"] for c in cards if c["deployment"] == "cloud" for r in c["rows"]})
     lines = ["# Model overview", "", "Generated from verified ledgers; do not hand-edit. Cloud and local are never "
              "pooled in one cell. " + COST_NOTE, "",
-             "| Model | Deployment | Pass (95% Wilson) | Tasks | Median verified | Tokens in / out per run | Cost | Top failure pattern | Anchors raw / adjusted |",
-             "|---|---|---|---:|---:|---:|---|---|---|"]
+             f"**Matched score** = for each of the same {len(task_list)} tasks, the share of that model's scored "
+             "repeats that passed, averaged across tasks, so every model is scored on the same task list.", "",
+             "| Model | Deployment | Matched score | Coverage | Not scored | Raw attempts (95% Wilson) | Median verified | "
+             "Tokens in / out per run | Cost | Top failure pattern | Anchors raw / adjusted |",
+             "|---|---|---:|---|---|---|---:|---:|---|---|---|"]
     for c in cards:
         top = c["failures"].most_common(1)
+        per_task = defaultdict(list)
+        for r in c["rows"]:
+            per_task[r["task"]].append(r["resolved"])
+        covered = [t for t in task_list if t in per_task]
+        matched = sum(sum(per_task[t]) / len(per_task[t]) for t in covered) / len(covered) if covered else None
+        repeats = sorted({len(per_task[t]) for t in covered})
+        span = "—" if not repeats else str(repeats[0]) if len(repeats) == 1 else f"{repeats[0]}–{repeats[-1]}"
+        label = "tasks fitted" if c["deployment"] != "cloud" else "tasks"
+        full = max((len(v) for v in per_task.values()), default=0)
+        # Pending: an excluded harness slot not yet made up by a disclosed rerun on that task.
+        pending = sum(1 for task, status in c.get("excluded", []) if status != "task-caused" and
+                      len(per_task.get(task, [])) < max(full, 1))
+        pending += len({u["task"] for u in c["unscored"] if u["task"] in task_list and u["task"] not in per_task})
+        task_faults = sum(1 for _, status in c.get("excluded", []) if status == "task-caused")
+        not_scored = ", ".join(part for part in (f"{pending} pending rerun" if pending else "",
+            f"{task_faults} excluded: task fault" if task_faults else "") if part) or "—"
         lines.append(f"| [{c['name']}]({c['model']}.md) | {c['deployment']} | "
-                     f"{ci(c['successes'], c['n']) if c['n'] else '—'} | {c['tasks']} | "
+                     f"{'—' if matched is None else f'{matched:.0%}'} | {label}: {len(covered)}/{len(task_list)}, "
+                     f"repeats: {span} | {not_scored} | {ci(c['successes'], c['n']) if c['n'] else '—'} | "
                      f"{seconds(c['times']).split(' ')[0]} | {tokens(c['rows'])} | {cost(c['rows']).split(' (')[0]} | "
                      f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} | {anchor_cell(c)} |")
+    lines += ["", "Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with three repeats, the "
+              "newer models started with one screen attempt per task, and harness-fault, task-fault and local "
+              "input-admission runs are not scored (shown under Not scored)."]
     lines += ["", "## Pass rate by work type", "", "| Work type | " + " | ".join(c["name"] for c in cards) + " |",
               "|---|" + "---|" * len(cards)]
     for column in columns:
@@ -256,6 +280,11 @@ def latest_only(records):
 
 
 def build(records, value, blind=(0, 0)):
+    excluded = defaultdict(list)
+    for source in value.get("sources", []):
+        for prior in source.get("prior_attempts", []):
+            if prior.get("closes_scheduled_slot"):
+                excluded[prior["model"]].append((prior["task"], prior["status"]))
     records, superseded = latest_only(records)
     by_model = defaultdict(list)
     for r in records:
@@ -264,7 +293,7 @@ def build(records, value, blind=(0, 0)):
     for r in value.get("unscored_attempts", []):
         unscored[r["model"]].append(r)
     order = [m for m in NAMES if m in by_model] + sorted(m for m in by_model if m not in NAMES)
-    cards = [summarize(m, by_model[m], unscored[m]) for m in order]
+    cards = [{**summarize(m, by_model[m], unscored[m]), "excluded": excluded[m]} for m in order]
     note = ("Latest admitted task versions only; superseded versions excluded here (still in the matrix): "
             + (", ".join(superseded) or "none") + ".")
     return ({c["model"]: scorecard(c, value, blind).replace("\n\n- **Model ID", "\n\n" + note + "\n\n- **Model ID", 1)
@@ -274,9 +303,10 @@ def build(records, value, blind=(0, 0)):
 
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
-    records, _ = generate.default_records()
+    records, sources = generate.default_records()
     value = generate.build(records)
     value["pooled_routing"] = pooled.pooled(records)
+    value["sources"] = sources
     cards, table = build(records, value, blind_record(generate.ROOT / "benchmarks/michael/curriculum"))
     for model, text in cards.items():
         (HERE / f"{model}.md").write_text(text)

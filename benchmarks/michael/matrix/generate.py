@@ -463,6 +463,7 @@ def epoch_records(plan_path):
         safe_priors.append({
             "task": prior["task"], "model": prior["model"], "round": "v3",
             "status": {"harness": "ungraded", "task": "task-caused"}.get(cause, "excluded-pending-adjudication"),
+            "closes_scheduled_slot": bool(prior.get("closesScheduledSlot")),
             "failure_modes": prior.get("failure_modes", ["harness-error"]),
             "provenance": {"attribution_sha256": prior["attributionSha256"],
                            "outcome_sha256": prior["outcomeSha256"],
