@@ -35,7 +35,8 @@ def test_scorecards_compare_latest_versions_and_disclose_selection_and_unknowns(
     gemini_row = next(l for l in table.splitlines() if l.startswith("| [Gemini 4 Neon]"))
     assert gemini_row.startswith("| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 1/1, repeats: 3 | — |")
     assert "| 3/3" in gemini_row
-    assert table.index("Claude Sonnet 5.5") < table.index("Gemini 4 Neon")
+    listing = table[table.index("## All models"):]
+    assert listing.index("Claude Sonnet 5.5") < listing.index("Gemini 4 Neon")
 
 
 def test_local_scorecard_is_separate_and_excludes_sleep_timing():
@@ -156,3 +157,26 @@ def test_matched_cost_averages_per_task_and_marks_missing_tasks_incomplete():
     assert "(2/3 tasks)" in partial["tokens"]
     unmeasured = [r("a", True, None)]
     assert scorecards.matched_metrics(unmeasured, ["a"])["cost"] == "unknown"
+
+
+def test_how_to_choose_ties_on_correctness_marks_frontier_and_flags_weak_work_types():
+    tasks = [f"t{i}" for i in range(8)]
+    def runs(model, passes, time, price, family="Implement"):
+        out = []
+        for i, task in enumerate(tasks):
+            for repeat in (1, 2, 3):
+                out.append(row(model, task, repeat, passed=(i * 3 + repeat) <= passes, time=time,
+                               cost=price, family=family))
+        return out
+    fast = runs("fast", 24, 10, 0.5)
+    cheap = runs("cheap", 24, 50, 0.1)
+    dominated = runs("dominated", 24, 60, 0.6)
+    weak = runs("weak", 6, 20, 0.05, family="Review")
+    cards = [scorecards.summarize(m, rows, []) for m, rows in
+             (("fast", fast), ("cheap", cheap), ("dominated", dominated), ("weak", weak))]
+    text = "\n".join(scorecards.choose_section(cards, tasks))
+    table = {line.split(" | ")[0][2:]: line for line in text.splitlines() if line.startswith("| ")}
+    assert table["fast"].endswith("★ |") and table["cheap"].endswith("★ |")
+    assert not table["dominated"].endswith("★ |")
+    assert "weak" not in table and "Not tied (clearly lower correctness): weak" in text
+    assert "Cost per verified pass" in text and "failed attempts included" in text

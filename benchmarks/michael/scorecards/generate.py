@@ -274,6 +274,8 @@ def matched_metrics(rows, task_list):
     passes = sum(mean([r["resolved"] for r in by_task[t]]) for t in cost_tasks)
     suffix = "" if complete else " (incomplete)"
     return {
+        "_time": median(times) if times else None, "_complete": complete,
+        "_per_pass": suite / passes if cost_tasks and passes else None,
         "time": f"{median(times):.0f}s" if times else "—",
         "tokens": (f"{mean([mean([r['tokens']['inputTokens'] for r in by_task[t]]) for t in token_tasks]):,.0f} / "
                    f"{mean([mean([r['tokens']['outputTokens'] for r in by_task[t]]) for t in token_tasks]):,.0f}")
@@ -284,6 +286,73 @@ def matched_metrics(rows, task_list):
         "suite": f"${suite:.2f}{suffix}" if cost_tasks else "unknown",
         "per_pass": (f"${suite / passes:.3f}{suffix}" if cost_tasks and passes else "—"),
     }
+
+
+def choose_section(cards, task_list):
+    """Generated reading guide: correctness tie set, then the time/cost frontier inside it, then work-type flags."""
+    cloud = [c for c in cards if c["deployment"] == "cloud" and c["rows"]]
+    if not cloud:
+        return []
+    stats = {}
+    for c in cloud:
+        rows = [r for r in c["rows"] if r["task"] in task_list]
+        per_task = defaultdict(list)
+        for r in rows:
+            per_task[r["task"]].append(r["resolved"])
+        score = sum(sum(v) / len(v) for v in per_task.values()) / len(per_task)
+        successes = sum(r["resolved"] for r in rows)
+        stats[c["model"]] = {"card": c, "score": score, "interval": wilson(successes, len(rows)),
+                             "metrics": matched_metrics(c["rows"], task_list)}
+    best = max(stats.values(), key=lambda s: s["score"])
+    tied = [s for s in stats.values() if s["interval"][1] >= best["interval"][0]]
+    tied.sort(key=lambda s: -s["score"])
+
+    def beaten(s):
+        t, k = s["metrics"]["_time"], s["metrics"]["_per_pass"]
+        return t is None or k is None or any(
+            o is not s and o["metrics"]["_time"] is not None and o["metrics"]["_per_pass"] is not None and
+            o["metrics"]["_time"] <= t and o["metrics"]["_per_pass"] <= k and
+            (o["metrics"]["_time"] < t or o["metrics"]["_per_pass"] < k) for o in tied)
+
+    lines = ["## How to choose", "",
+             "1. **Spend to get a task done:** read *Cost per verified pass*. It is the full-suite cost (every task "
+             "once, failed attempts included) divided by the expected number of passes, so a cheap model that fails "
+             "often is charged for its retries.",
+             f"2. **Tied on correctness:** models whose 95% Wilson interval on scored attempts over the matched "
+             f"tasks overlaps the best model's ({best['card']['name']}, matched {best['score']:.0%}). Differences "
+             "inside this set are not statistically distinguishable at this sample size.",
+             "3. **Then trade time against cost inside the tie set.** ★ marks the Pareto frontier: no other tied "
+             "model is both faster and cheaper per verified pass.", "",
+             "| Tied model | Matched score (95% Wilson, attempts) | Matched median verified | Cost per verified pass | "
+             "Top failure pattern | Frontier |", "|---|---:|---:|---:|---|---|"]
+    for s in tied:
+        c, m = s["card"], s["metrics"]
+        top = c["failures"].most_common(1)
+        lo, hi = s["interval"]
+        lines.append(f"| {c['name']} | {s['score']:.0%} ({lo:.0%}–{hi:.0%}) | {m['time']} | {m['per_pass']} | "
+                     f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} | {'' if beaten(s) else '★'} |")
+    others = [s["card"]["name"] for s in stats.values() if s not in tied]
+    lines += ["", f"Not tied (clearly lower correctness): {', '.join(others) if others else 'none'}. Figures marked "
+              "incomplete lack measured cost on some tasks, so the frontier for them is provisional.", ""]
+    flags = []
+    families = sorted({r["family"] for c in cloud for r in c["rows"]})
+    for family in families:
+        by = {c["model"]: [r for r in c["rows"] if r["family"] == family] for c in cloud}
+        by = {m: rows for m, rows in by.items() if rows}
+        if len(by) < 2:
+            continue
+        rate = {m: sum(r["resolved"] for r in rows) / len(rows) for m, rows in by.items()}
+        top_rate = max(rate.values())
+        for model, rows in by.items():
+            hi = wilson(sum(r["resolved"] for r in rows), len(rows))[1]
+            if len(rows) >= 4 and top_rate - rate[model] >= 0.25 and hi < top_rate:
+                modes = Counter(mode for r in rows for mode in r["failure_modes"]).most_common(1)
+                flags.append(f"- **{NAMES.get(model, model)} on {family}:** {sum(r['resolved'] for r in rows)}/"
+                             f"{len(rows)} vs best {top_rate:.0%}" + (f"; mostly `{modes[0][0]}`" if modes else "") +
+                             ". Prefer another model for this work type.")
+    lines += ["4. **Per-work-type overrides** (cloud; ≥4 attempts, ≥25 points below the best, and the 95% upper "
+              "bound below the best rate):", ""] + (flags or ["- none"]) + [""]
+    return lines
 
 
 def anchor_cell(card):
@@ -298,7 +367,8 @@ def overview(cards, value):
     name = lambda m: NAMES.get(m, m) if m else "insufficient evidence"
     task_list = sorted({r["task"] for c in cards if c["deployment"] == "cloud" for r in c["rows"]})
     lines = ["# Model overview", "", "Generated from verified ledgers; do not hand-edit. Cloud and local are never "
-             "pooled in one cell. " + COST_NOTE, "",
+             "pooled in one cell. " + COST_NOTE, ""] + choose_section(cards, task_list) + [
+             "## All models", "",
              f"**Matched score** = for each of the same {len(task_list)} tasks, the share of that model's scored "
              "repeats that passed, averaged across tasks, so every model is scored on the same task list.", "",
              "Cost, tokens and time are matched the same way: per task first (mean over that model's measured runs), "
