@@ -506,11 +506,12 @@
    "long_horizon": true,
    "summary": "The ticket-drop watcher was projected at $0/month but cost about $2. Agent measures cost per resource from usage data and writes a design proposal for the next goals.",
    "history_status": "merged",
-   "package": "research-serverless-cost-v2",
+   "package": "research-serverless-cost-v3",
    "provenance_kind": "mined-history",
    "grader_image": "available: michael-replay-grader:mb006j",
    "retired_packages": [
-    "research-serverless-cost"
+    "research-serverless-cost",
+    "research-serverless-cost-v2"
    ],
    "task_size": {
     "oracle_files_changed": 1,
@@ -518,7 +519,7 @@
     "oracle_lines_removed": 11,
     "writable_files": 1,
     "files_to_read": 9,
-    "lines_to_read": 126,
+    "lines_to_read": 129,
     "hidden_checks": 12,
     "hidden_clauses": 17
    }

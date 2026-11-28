@@ -512,7 +512,8 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 # --- MB-010c: harder, broader curriculum ------------------------------------------------
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
-CURRENT = {"yv-relevance-instrument-v4": "yv-relevance-instrument-v5",
+CURRENT = {"research-serverless-cost-v2": "research-serverless-cost-v3",
+           "yv-relevance-instrument-v4": "yv-relevance-instrument-v5",
            "plan-dashboard-decomposition": "plan-dashboard-decomposition-v2",
            "research-cs-speech-stack": "research-cs-speech-stack-v2",
            "plan-custom-action-briefing": "plan-custom-action-briefing-v2",
@@ -539,7 +540,7 @@ CURRENT = {"yv-relevance-instrument-v4": "yv-relevance-instrument-v5",
            "emv-thumbnails-gallery": "emv-thumbnails-gallery-v3",
            "orchestrate-voice-integration": "orchestrate-voice-integration-v5",
            "orchestrate-voice-integration-v2": "orchestrate-voice-integration-v5",
-           "research-serverless-cost": "research-serverless-cost-v2"}
+           "research-serverless-cost": "research-serverless-cost-v3"}
 NON_PYTHON = {"typescript", "javascript"}
 APP_OR_GAME_REPOS = {"Kixantrix/your-voice", "Kixantrix/event-media-vault", "Kixantrix/clinical-scribe",
                      "Kixantrix/sunday-league", "Kixantrix/foal-rescue-meadow", "Kixantrix/voxel-solar-wallpaper"}
@@ -1510,3 +1511,33 @@ def test_wave_is_a_fresh_round4_plan_package():
     info = curriculum.meta(WAVE)
     assert info["round"] == 4 and info["family"] == "Understand and plan" and "supersedes" not in info
     assert info["source"]["repo"] == "Kixantrix/personal-selfhost" and info["source"]["pr"] == 224
+
+
+COST_V3 = "research-serverless-cost-v3"
+COST_ROWS = {"post-fix": "post-fix blob cost removes container creation and the existence check, and bills every download",
+             "savings": "two-minute timer savings computed with the constant list traffic"}
+
+
+def _cost(after, savings):
+    def mutate(findings):
+        findings["blob_cost_after_fix_usd"], findings["two_minute_timer_savings_usd"] = after, savings
+    return mutate
+
+
+def test_cost_v3_states_failed_reads_are_billed_and_keeps_everything_else():
+    old, new = curriculum.agent_files("research-serverless-cost-v2"), curriculum.agent_files(COST_V3)
+    assert {k for k in old if old[k] != new[k]} == {"sources/S2-pricing.md", "sources/S5-store-excerpt.ts", "policy.json"}
+    assert "a GetBlob that returns not-found is billed as one read-class operation" in new["sources/S2-pricing.md"].decode()
+    info = curriculum.meta(COST_V3)
+    assert info["round"] == 4 and info["supersedes"] == "research-serverless-cost-v2"
+    assert json.loads(curriculum.verifier_files(COST_V3)["reference"])["blob_cost_after_fix_usd"] == 2.6775
+
+
+def test_cost_v3_accepts_billed_not_found_reading_and_rejects_the_v2_value(tmp_path):
+    billed = _json_reference(COST_V3, "FINDINGS.json", _cost(2.677488, 1.173744))
+    assert _failed(billed, COST_V3, tmp_path) == []
+    assert set(_failed(billed, "research-serverless-cost-v2", tmp_path)) == {COST_ROWS["post-fix"].replace(
+        "removes container creation and the existence check, and bills every download", "removes only the application-level operations"),
+        COST_ROWS["savings"]}
+    unbilled = _json_reference(COST_V3, "FINDINGS.json", _cost(2.582448, 1.126224))
+    assert set(_failed(unbilled, COST_V3, tmp_path)) == set(COST_ROWS.values())
