@@ -6,34 +6,37 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `gpt-6.2-sol`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
-- **Overall:** 20/21 (77%–99%) across 21 tasks; pass@1 95%
-- **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 20/21 tasks
-- **Verified time:** median [IQR] 89s [60–122]
-- **Tokens per run (in / out):** 574,246 / 7,096
-- **Cost / peak memory / energy:** unknown / unknown / unknown (not measured; unknown is not zero)
-- **Use it for:** Implement × medium, Implement × small, Review and repair × medium
-- **Avoid it for:** no work type with ≥2 runs below 67%
+- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
+- **Overall:** 61/64 (87%–98%) across 22 tasks; pass@1 95%
+- **pass^3:** 20/21 tasks with ≥3 runs
+- **Pass-any:** 21/22 tasks
+- **Verified time:** median [IQR] 96s [60–126]
+- **Tokens per run (in / out):** 555,725 / 7,019
+- **Cost:** $0.188/run ($12.01 total)
+- **Cost breakdown per run (list-price share):** uncached input 95 tok (0%), cache read 529,895 tok (28%), cache write 25,735 tok (34%), output 7,019 tok (37%), reasoning 956 tok (in output)
+- **List-price check:** estimate $0.188/run vs native $0.188/run (+0%; reasoning inside output)
+- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
+- **Use it for:** Design × medium, Experiment × large, Experiment × medium, Experiment × small, Implement × medium, Implement × small, Operate × large, Operate × small, Orchestrate × large, Research × medium, Research × small, Review and repair × medium, Understand and plan × small
+- **Avoid it for:** Orchestrate × medium
 
 ## By work type
 
 | Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |
 |---|---:|---|---:|---:|
-| Design × medium | 1 | 1/1 (21%–100%) | 64s | 163,728 / 3,544 |
-| Experiment × large | 1 | 1/1 (21%–100%) | 138s | 1,472,525 / 7,496 |
-| Experiment × medium | 1 | 1/1 (21%–100%) | 120s | 428,705 / 7,799 |
-| Experiment × small | 1 | 1/1 (21%–100%) | 48s | 145,383 / 2,484 |
-| Implement × medium | 3 | 3/3 (44%–100%) | 116s | 808,403 / 8,516 |
-| Implement × small | 3 | 3/3 (44%–100%) | 70s | 481,891 / 4,387 |
-| Operate × large | 1 | 1/1 (21%–100%) | 357s | 990,979 / 27,673 |
-| Operate × small | 1 | 1/1 (21%–100%) | 35s | 139,333 / 1,167 |
-| Orchestrate × large | 1 | 1/1 (21%–100%) | 311s | 1,928,260 / 21,218 |
-| Orchestrate × medium | 1 | 0/1 (0%–79%) | — | 552,468 / 8,678 |
-| Research × medium | 1 | 1/1 (21%–100%) | 49s | 230,581 / 2,064 |
-| Research × small | 2 | 2/2 (34%–100%) | 74s | 269,612 / 3,950 |
-| Review and repair × medium | 3 | 3/3 (44%–100%) | 111s | 483,339 / 6,261 |
-| Understand and plan × small | 1 | 1/1 (21%–100%) | 38s | 147,087 / 1,506 |
+| Design × medium | 6 | 6/6 (61%–100%) | 101s | 260,432 / 7,215 |
+| Experiment × large | 3 | 3/3 (44%–100%) | 138s | 1,349,264 / 8,321 |
+| Experiment × medium | 3 | 3/3 (44%–100%) | 98s | 387,694 / 6,251 |
+| Experiment × small | 3 | 3/3 (44%–100%) | 57s | 173,342 / 3,234 |
+| Implement × medium | 9 | 9/9 (70%–100%) | 113s | 673,763 / 8,380 |
+| Implement × small | 9 | 9/9 (70%–100%) | 96s | 543,937 / 5,057 |
+| Operate × large | 3 | 3/3 (44%–100%) | 288s | 871,011 / 23,122 |
+| Operate × small | 3 | 3/3 (44%–100%) | 35s | 138,942 / 1,223 |
+| Orchestrate × large | 3 | 3/3 (44%–100%) | 288s | 1,807,651 / 18,784 |
+| Orchestrate × medium | 3 | 0/3 (0%–56%) | — | 609,477 / 9,571 |
+| Research × medium | 3 | 3/3 (44%–100%) | 56s | 249,309 / 2,279 |
+| Research × small | 4 | 4/4 (51%–100%) | 56s | 263,935 / 3,178 |
+| Review and repair × medium | 9 | 9/9 (70%–100%) | 99s | 531,970 / 5,498 |
+| Understand and plan × small | 3 | 3/3 (44%–100%) | 38s | 146,989 / 1,484 |
 
 ## Public anchors
 
@@ -52,11 +55,11 @@ Public anchors are scored only here, never in work-type routing. Raw is upstream
 
 | Pattern | Count | Example |
 |---|---:|---|
-| `unsupported-defect-claim` | 1 | orchestrate-voice-integration-v5 repeat 1 (MB-R3/models-screen-v12b) |
+| `unsupported-defect-claim` | 3 | orchestrate-voice-integration-v5 repeat 1 (MB-R3/models-screen-v12b) |
 
 ## Quality panel
 
-1 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
+3 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
 
 ## Routing picks
 

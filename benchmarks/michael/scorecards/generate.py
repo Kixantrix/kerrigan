@@ -61,6 +61,50 @@ def per_run(rows, key):
     return None if not values or any(v is None for v in values) else sum(values) / len(values)
 
 
+COST_NOTE = ("Cost = native copilotUsage.total_nano_aiu × 10⁻⁹ AI credits × $0.01 per credit "
+             "(GitHub's published rate, checked 2026-11-28). Local inference is $0 spend; energy unknown.")
+
+
+def cost(rows):
+    values = [r["cost"] for r in rows if r["cost"] is not None]
+    if not values:
+        return "unknown"
+    coverage = "" if len(values) == len(rows) else f", {len(values)}/{len(rows)} runs measured; rest unknown"
+    return f"${sum(values) / len(values):.3f}/run (${sum(values):.2f} total{coverage})"
+
+
+PRICES = json.loads((generate.HERE / "prices-2026-11-28.json").read_text())
+CATEGORIES = (("uncached_input", "input"), ("cache_read", "cache_read"), ("cache_write", "cache_write"),
+              ("output", "output"), ("reasoning", "output"))
+
+
+def list_estimate(rows, model, *, reasoning_separate=True):
+    """List-price equivalent (USD) per category from token counters and the dated rate snapshot."""
+    rates = PRICES["rates"].get(model)
+    priced = [r for r in rows if r.get("token_breakdown") and r["cost"] is not None]
+    if not rates or not priced:
+        return None
+    usd = {}
+    for category, rate in CATEGORIES:
+        if category == "reasoning" and not reasoning_separate:
+            continue
+        tokens = sum(r["token_breakdown"][category] for r in priced)
+        usd[category] = tokens * rates.get(rate, 0) * 1e-9 * PRICES["usdPerAiCredit"]
+    native = sum(r["cost"] for r in priced)
+    return {"runs": len(priced), "usd": usd, "estimate": sum(usd.values()), "native": native}
+
+
+def reconcile(rows, model, threshold=0.15):
+    options = [(False, list_estimate(rows, model, reasoning_separate=False)),
+               (True, list_estimate(rows, model, reasoning_separate=True))]
+    options = [(separate, value) for separate, value in options if value and value["native"] > 0]
+    if not options:
+        return None
+    separate, best = min(options, key=lambda item: abs(item[1]["estimate"] / item[1]["native"] - 1))
+    difference = best["estimate"] / best["native"] - 1
+    return {**best, "reasoningSeparate": separate, "difference": difference, "flag": abs(difference) > threshold}
+
+
 def tokens(rows):
     inp, out = per_run(rows, "inputTokens"), per_run(rows, "outputTokens")
     return "unknown" if inp is None or out is None else f"{inp:,.0f} / {out:,.0f}"
@@ -118,6 +162,23 @@ def routing(value, model):
     return picks
 
 
+def breakdown_lines(card):
+    check = reconcile(card["rows"], card["model"])
+    if not check:
+        return []
+    n = check["runs"]
+    per_run = {c: sum(r["token_breakdown"][c] for r in card["rows"] if r.get("token_breakdown") and
+                      r["cost"] is not None) / n for c, _ in CATEGORIES}
+    total = sum(check["usd"].values()) or 1
+    parts = ", ".join(f"{c.replace('_', ' ')} {per_run[c]:,.0f} tok"
+                      + (f" ({check['usd'][c] / total:.0%})" if c in check["usd"] else " (in output)")
+                      for c, _ in CATEGORIES)
+    return [f"- **Cost breakdown per run (list-price share):** {parts}",
+            f"- **List-price check:** estimate ${check['estimate'] / n:.3f}/run vs native ${check['native'] / n:.3f}/run "
+            f"({check['difference']:+.0%}; reasoning {'billed at output rate' if check['reasoningSeparate'] else 'inside output'})"
+            + (" — **differs by more than 15%**" if check["flag"] else "")]
+
+
 def verdict(card):
     rate = lambda rs: sum(r["resolved"] for r in rs) / len(rs)
     use = [f for f, rs in card["families"].items() if len(rs) >= 3 and rate(rs) >= USE]
@@ -146,7 +207,9 @@ def scorecard(card, value, blind):
              f"- **Verified time:** median [IQR] {seconds(card['times'])}"
              + (f"; {card['excluded_times']} host-sleep timing(s) excluded" if card["excluded_times"] else ""),
              f"- **Tokens per run (in / out):** {tokens(card['rows'])}",
-             "- **Cost / peak memory / energy:** unknown / unknown / unknown (not measured; unknown is not zero)",
+             f"- **Cost:** {cost(card['rows'])}",
+             *breakdown_lines(card),
+             "- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)",
              f"- **Use it for:** {use}", f"- **Avoid it for:** {avoid}", "",
              "## By work type", "", "| Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |",
              "|---|---:|---|---:|---:|"]
@@ -197,6 +260,105 @@ def scorecard(card, value, blind):
     return "\n".join(lines)
 
 
+def matched_metrics(rows, task_list):
+    """Per task first, then across the same task list; missing tasks make a figure incomplete, never silent."""
+    by_task = defaultdict(list)
+    for r in rows:
+        by_task[r["task"]].append(r)
+    covered = [t for t in task_list if t in by_task]
+    mean = lambda values: sum(values) / len(values)
+    times = [median(v) for v in ([r["completion_seconds"] for r in by_task[t] if r["resolved"] and
+             not r.get("timing_excluded")] for t in covered) if v]
+    token_tasks = [t for t in covered if all(r["tokens"]["inputTokens"] is not None and
+                                             r["tokens"]["outputTokens"] is not None for r in by_task[t])]
+    cost_tasks = {t: mean([r["cost"] for r in by_task[t] if r["cost"] is not None]) for t in task_list
+                  if any(r["cost"] is not None for r in by_task.get(t, []))}
+    complete = len(cost_tasks) == len(task_list)
+    suite = sum(cost_tasks.values())
+    passes = sum(mean([r["resolved"] for r in by_task[t]]) for t in cost_tasks)
+    suffix = "" if complete else " (incomplete)"
+    return {
+        "_time": median(times) if times else None, "_complete": complete,
+        "_per_pass": suite / passes if cost_tasks and passes else None,
+        "time": f"{median(times):.0f}s" if times else "—",
+        "tokens": (f"{mean([mean([r['tokens']['inputTokens'] for r in by_task[t]]) for t in token_tasks]):,.0f} / "
+                   f"{mean([mean([r['tokens']['outputTokens'] for r in by_task[t]]) for t in token_tasks]):,.0f}")
+                  + ("" if len(token_tasks) == len(task_list) else f" ({len(token_tasks)}/{len(task_list)} tasks)")
+                  if token_tasks else "unknown",
+        "cost": (f"${mean(list(cost_tasks.values())):.3f} ({len(cost_tasks)}/{len(task_list)} tasks{', incomplete' if not complete else ''})"
+                 if cost_tasks else "unknown"),
+        "suite": f"${suite:.2f}{suffix}" if cost_tasks else "unknown",
+        "per_pass": (f"${suite / passes:.3f}{suffix}" if cost_tasks and passes else "—"),
+    }
+
+
+def choose_section(cards, task_list):
+    """Generated reading guide: correctness tie set, then the time/cost frontier inside it, then work-type flags."""
+    cloud = [c for c in cards if c["deployment"] == "cloud" and c["rows"]]
+    if not cloud:
+        return []
+    stats = {}
+    for c in cloud:
+        rows = [r for r in c["rows"] if r["task"] in task_list]
+        per_task = defaultdict(list)
+        for r in rows:
+            per_task[r["task"]].append(r["resolved"])
+        score = sum(sum(v) / len(v) for v in per_task.values()) / len(per_task)
+        successes = sum(r["resolved"] for r in rows)
+        stats[c["model"]] = {"card": c, "score": score, "interval": wilson(successes, len(rows)),
+                             "metrics": matched_metrics(c["rows"], task_list)}
+    best = max(stats.values(), key=lambda s: s["score"])
+    tied = [s for s in stats.values() if s["interval"][1] >= best["interval"][0]]
+    tied.sort(key=lambda s: -s["score"])
+
+    def beaten(s):
+        t, k = s["metrics"]["_time"], s["metrics"]["_per_pass"]
+        return t is None or k is None or any(
+            o is not s and o["metrics"]["_time"] is not None and o["metrics"]["_per_pass"] is not None and
+            o["metrics"]["_time"] <= t and o["metrics"]["_per_pass"] <= k and
+            (o["metrics"]["_time"] < t or o["metrics"]["_per_pass"] < k) for o in tied)
+
+    lines = ["## How to choose", "",
+             "1. **Spend to get a task done:** read *Cost per verified pass*. It is the full-suite cost (every task "
+             "once, failed attempts included) divided by the expected number of passes, so a cheap model that fails "
+             "often is charged for its retries.",
+             f"2. **Tied on correctness:** models whose 95% Wilson interval on scored attempts over the matched "
+             f"tasks overlaps the best model's ({best['card']['name']}, matched {best['score']:.0%}). Differences "
+             "inside this set are not statistically distinguishable at this sample size.",
+             "3. **Then trade time against cost inside the tie set.** ★ marks the Pareto frontier: no other tied "
+             "model is both faster and cheaper per verified pass.", "",
+             "| Tied model | Matched score (95% Wilson, attempts) | Matched median verified | Cost per verified pass | "
+             "Top failure pattern | Frontier |", "|---|---:|---:|---:|---|---|"]
+    for s in tied:
+        c, m = s["card"], s["metrics"]
+        top = c["failures"].most_common(1)
+        lo, hi = s["interval"]
+        lines.append(f"| {c['name']} | {s['score']:.0%} ({lo:.0%}–{hi:.0%}) | {m['time']} | {m['per_pass']} | "
+                     f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} | {'' if beaten(s) else '★'} |")
+    others = [s["card"]["name"] for s in stats.values() if s not in tied]
+    lines += ["", f"Not tied (clearly lower correctness): {', '.join(others) if others else 'none'}. Figures marked "
+              "incomplete lack measured cost on some tasks, so the frontier for them is provisional.", ""]
+    flags = []
+    families = sorted({r["family"] for c in cloud for r in c["rows"]})
+    for family in families:
+        by = {c["model"]: [r for r in c["rows"] if r["family"] == family] for c in cloud}
+        by = {m: rows for m, rows in by.items() if rows}
+        if len(by) < 2:
+            continue
+        rate = {m: sum(r["resolved"] for r in rows) / len(rows) for m, rows in by.items()}
+        top_rate = max(rate.values())
+        for model, rows in by.items():
+            hi = wilson(sum(r["resolved"] for r in rows), len(rows))[1]
+            if len(rows) >= 4 and top_rate - rate[model] >= 0.25 and hi < top_rate:
+                modes = Counter(mode for r in rows for mode in r["failure_modes"]).most_common(1)
+                flags.append(f"- **{NAMES.get(model, model)} on {family}:** {sum(r['resolved'] for r in rows)}/"
+                             f"{len(rows)} vs best {top_rate:.0%}" + (f"; mostly `{modes[0][0]}`" if modes else "") +
+                             ". Prefer another model for this work type.")
+    lines += ["4. **Per-work-type overrides** (cloud; ≥4 attempts, ≥25 points below the best, and the 95% upper "
+              "bound below the best rate):", ""] + (flags or ["- none"]) + [""]
+    return lines
+
+
 def anchor_cell(card):
     if not card["anchors"]:
         return "—"
@@ -207,16 +369,59 @@ def anchor_cell(card):
 def overview(cards, value):
     columns = sorted({f for c in cards for f in c["families"]})
     name = lambda m: NAMES.get(m, m) if m else "insufficient evidence"
+    task_list = sorted({r["task"] for c in cards if c["deployment"] == "cloud" for r in c["rows"]})
     lines = ["# Model overview", "", "Generated from verified ledgers; do not hand-edit. Cloud and local are never "
-             "pooled in one cell. Cost is unknown for every model.", "",
-             "| Model | Deployment | Pass (95% Wilson) | Tasks | Median verified | Tokens in / out per run | Cost | Top failure pattern | Anchors raw / adjusted |",
-             "|---|---|---|---:|---:|---:|---|---|---|"]
+             "pooled in one cell. " + COST_NOTE, ""] + choose_section(cards, task_list) + [
+             "## All models", "",
+             f"**Matched score** = for each of the same {len(task_list)} tasks, the share of that model's scored "
+             "repeats that passed, averaged across tasks, so every model is scored on the same task list.", "",
+             "Cost, tokens and time are matched the same way: per task first (mean over that model's measured runs), "
+             "then across the same tasks. Full-suite cost = running every task once; cost per verified pass = "
+             "full-suite cost ÷ expected passes (Σ per-task pass rates).", "",
+             "| Model | Deployment | Matched score | Coverage | Not scored | Matched median verified | "
+             "Matched tokens in / out per task | Matched cost per task (coverage) | Full-suite cost | Cost per verified pass | "
+             "Raw attempts (95% Wilson) | Raw cost per run | Top failure pattern | Anchors raw / adjusted |",
+             "|---|---|---:|---|---|---:|---:|---|---:|---:|---|---|---|---|"]
     for c in cards:
         top = c["failures"].most_common(1)
+        per_task = defaultdict(list)
+        for r in c["rows"]:
+            per_task[r["task"]].append(r["resolved"])
+        covered = [t for t in task_list if t in per_task]
+        matched = sum(sum(per_task[t]) / len(per_task[t]) for t in covered) / len(covered) if covered else None
+        repeats = sorted({len(per_task[t]) for t in covered})
+        span = "—" if not repeats else str(repeats[0]) if len(repeats) == 1 else f"{repeats[0]}–{repeats[-1]}"
+        label = "tasks fitted" if c["deployment"] != "cloud" else "tasks"
+        full = max((len(v) for v in per_task.values()), default=0)
+        # Pending: an excluded harness slot not yet made up by a disclosed rerun on that task.
+        pending = sum(1 for task, status in c.get("excluded", []) if status != "task-caused" and
+                      len(per_task.get(task, [])) < max(full, 1))
+        pending += len({u["task"] for u in c["unscored"] if u["task"] in task_list and u["task"] not in per_task})
+        task_faults = sum(1 for _, status in c.get("excluded", []) if status == "task-caused")
+        not_scored = ", ".join(part for part in (f"{pending} pending rerun" if pending else "",
+            f"{task_faults} excluded: task fault" if task_faults else "") if part) or "—"
+        m = matched_metrics(c["rows"], task_list)
         lines.append(f"| [{c['name']}]({c['model']}.md) | {c['deployment']} | "
-                     f"{ci(c['successes'], c['n']) if c['n'] else '—'} | {c['tasks']} | "
-                     f"{seconds(c['times']).split(' ')[0]} | {tokens(c['rows'])} | unknown | "
+                     f"{'—' if matched is None else f'{matched:.0%}'} | {label}: {len(covered)}/{len(task_list)}, "
+                     f"repeats: {span} | {not_scored} | {m['time']} | {m['tokens']} | {m['cost']} | {m['suite']} | "
+                     f"{m['per_pass']} | {ci(c['successes'], c['n']) if c['n'] else '—'} | "
+                     f"{cost(c['rows']).split(' (')[0]} | "
                      f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} | {anchor_cell(c)} |")
+    lines += ["", "## Cost reconciliation", "", "Native cost includes uncached input, cache reads and writes, output "
+              "and reasoning; it is a list-price equivalent before plan allowances. The estimate uses the dated "
+              f"rate snapshot ({PRICES['date']}).", "",
+              "| Model | Native $/run | List-price estimate $/run | Difference | Reasoning accounting | Flag (>15%) |",
+              "|---|---:|---:|---:|---|---|"]
+    for c in cards:
+        check = reconcile(c["rows"], c["model"])
+        if check:
+            n = check["runs"]
+            lines.append(f"| {c['name']} | {check['native'] / n:.3f} | {check['estimate'] / n:.3f} | "
+                         f"{check['difference']:+.0%} | {'billed at output rate' if check['reasoningSeparate'] else 'inside output'} | "
+                         f"{'yes' if check['flag'] else 'no'} |")
+    lines += ["", "Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with three repeats, the "
+              "newer models started with one screen attempt per task, and harness-fault, task-fault and local "
+              "input-admission runs are not scored (shown under Not scored)."]
     lines += ["", "## Pass rate by work type", "", "| Work type | " + " | ".join(c["name"] for c in cards) + " |",
               "|---|" + "---|" * len(cards)]
     for column in columns:
@@ -247,6 +452,11 @@ def latest_only(records):
 
 
 def build(records, value, blind=(0, 0)):
+    excluded = defaultdict(list)
+    for source in value.get("sources", []):
+        for prior in source.get("prior_attempts", []):
+            if prior.get("closes_scheduled_slot"):
+                excluded[prior["model"]].append((prior["task"], prior["status"]))
     records, superseded = latest_only(records)
     by_model = defaultdict(list)
     for r in records:
@@ -255,19 +465,20 @@ def build(records, value, blind=(0, 0)):
     for r in value.get("unscored_attempts", []):
         unscored[r["model"]].append(r)
     order = [m for m in NAMES if m in by_model] + sorted(m for m in by_model if m not in NAMES)
-    cards = [summarize(m, by_model[m], unscored[m]) for m in order]
+    cards = [{**summarize(m, by_model[m], unscored[m]), "excluded": excluded[m]} for m in order]
     note = ("Latest admitted task versions only; superseded versions excluded here (still in the matrix): "
             + (", ".join(superseded) or "none") + ".")
     return ({c["model"]: scorecard(c, value, blind).replace("\n\n- **Model ID", "\n\n" + note + "\n\n- **Model ID", 1)
-             for c in cards}, overview(cards, value).replace("Cost is unknown for every model.",
-                                                             "Cost is unknown for every model. " + note, 1))
+             for c in cards}, overview(cards, value).replace(COST_NOTE,
+                                                             COST_NOTE + " " + note, 1))
 
 
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
-    records, _ = generate.default_records()
+    records, sources = generate.default_records()
     value = generate.build(records)
     value["pooled_routing"] = pooled.pooled(records)
+    value["sources"] = sources
     cards, table = build(records, value, blind_record(generate.ROOT / "benchmarks/michael/curriculum"))
     for model, text in cards.items():
         (HERE / f"{model}.md").write_text(text)

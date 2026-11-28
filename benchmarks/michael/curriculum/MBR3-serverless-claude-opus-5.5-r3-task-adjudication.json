@@ -1,0 +1,33 @@
+{
+ "cause": "task",
+ "collectedArtifactsSha256": "3f776711362d2245f6bbb434d100ff7996704f484c7b9a7023a4b50ccffb1d36",
+ "counts_as_model_failure": false,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-11-28",
+ "decisionSource": {
+  "messageToolCallId": "toolu_016z9zs4xVUccDQqTMjeZbzV",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "S4/S5: pre-fix 302,400 GetBlobProperties but 86,400 GetBlob, so exists() returned false ~216,000 times.",
+  "S5 fix: every load calls download directly -> 302,400 GetBlob attempts (~216,000 not-found).",
+  "S5 does not state not-found reads are free; S2 classes GetBlob as read-class without an error exception.",
+  "Hence post-fix cost 2.677488 and two-minute savings 1.173744 are a correct reading; the verifier's 86,400 assumes unbilled or absent not-found GetBlobs, which the sources do not establish."
+ ],
+ "evidence_root": "mbr3-models-fill-v13",
+ "failure_modes": [
+  "task-caused"
+ ],
+ "graderReportSha256": "6f93c8cfb8dcc574d1dbd476553ea0f04737dbc982ab18fa7c039cf5987acfa8",
+ "kind": "task-adjudication",
+ "label": "verifier-contradicts-source",
+ "model": "claude-opus-5.5",
+ "originalPanelSha256": "acf129146cb3f81583108eeced955fc7e9d269b0735c64cca919ef429656e40a",
+ "outcomeSha256": "0e5a78b882ce721acd9741e482fadcc6036910976e9617fea25bd1b636a50812",
+ "publicationScope": "Excluded from the denominator and disclosed; split panel and artifacts unchanged.",
+ "repeat": 3,
+ "roundFourKnownIssue": "Accept both GetBlob counts (86,400 and 302,400), or state in S5/S2 whether not-found GetBlobs are billed.",
+ "schema_version": 1,
+ "scope": "Only runs whose after-fix cost and savings are exactly 2.677488 and 1.173744; other values stay model failures.",
+ "subject_rerun": false,
+ "task": "research-serverless-cost-v2"
+}

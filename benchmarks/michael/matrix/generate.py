@@ -34,6 +34,17 @@ FAILURE_MODES = ("unsupported-defect-claim", "claimed-fix-not-implemented", "san
 
 
 ANCHOR_FAMILY = "Public anchor"
+# GitHub published rate (checked 2026-11-28): 1 AI credit (AI unit) = $0.01; cost = nano-AIU x 1e-9 x rate.
+USD_PER_AI_CREDIT = 0.01
+
+
+def nano_aiu(native):
+    """Per-call copilotUsage.total_nano_aiu from a raw terminal (the sealed projection stores the same list)."""
+    calls = [m["message"]["params"]["event"]["data"] for m in native.get("messages", [])
+             if isinstance(m.get("message"), dict) and
+             (m["message"].get("params") or {}).get("event", {}).get("type") == "model.model_call_success"]
+    nano = [(c.get("copilotUsage") or {}).get("total_nano_aiu") for c in calls]
+    return nano if calls and all(type(n) is int and n >= 0 for n in nano) else None
 
 
 def family(name):
@@ -93,7 +104,7 @@ def size(task):
     if task.startswith("anchor-"):
         # Repository-only: frozen dimensions bound to the committed manifest, never the upstream cache.
         frozen = json.loads((HERE / "anchor-sizes.json").read_bytes())["anchors"][task]
-        manifest = ROOT / "benchmarks/michael/tasks/anchors" / task / "manifest.json"
+        manifest = HERE.parent / "tasks/anchors" / task / "manifest.json"
         if hashlib.sha256(manifest.read_bytes()).hexdigest() != frozen["manifestSha256"]:
             raise ValueError("anchor manifest changed; re-measure anchor-sizes.json")
         return dict(frozen["size"])
@@ -341,13 +352,26 @@ def ledger_records(root, *, selected=None):
                 values = [value.get(key) if isinstance(value, dict) else None
                           for value in usage] if isinstance(usage, list) else []
                 tokens[key] = sum(values) if values and all(type(v) is int for v in values) else None
+            nano = native.get("nanoAiu", nano_aiu(native))
+            usage_rows = native["usage"] if isinstance(native.get("usage"), list) else None
+            cost = (sum(nano) * 1e-9 * USD_PER_AI_CREDIT if not local and isinstance(nano, list) and nano and
+                    usage_rows is not None and len(nano) == len(usage_rows) else None)
+            breakdown = None
+            if not local and isinstance(native.get("usage"), list) and native["usage"]:
+                keys = ("inputTokens", "outputTokens", "cacheReadTokens", "cacheWriteTokens", "reasoningTokens")
+                if all(type(row.get(key, 0)) is int for row in native["usage"] for key in keys):
+                    total = lambda key: sum(row.get(key, 0) for row in native["usage"])
+                    breakdown = {"uncached_input": total("inputTokens") - total("cacheReadTokens") - total("cacheWriteTokens"),
+                                 "cache_read": total("cacheReadTokens"), "cache_write": total("cacheWriteTokens"),
+                                 "output": total("outputTokens"), "reasoning": total("reasoningTokens")}
             records.append({"task": name, "repeat": repeat, "model": model,
                 "deployment_class": "local laptop" if local else "cloud",
+                **({"token_breakdown": breakdown} if breakdown else {}),
                 "condition": frozen["condition"] + ("/" + Path(root).name.removeprefix("mbr3-local-")
                     if local else ""), "tool_host": "local macOS MXC", "round": "v3",
                 "family": family(name),
                 "size": size(name), "resolved": passed,
-                "completion_seconds": seconds, "tokens": tokens, "cost": None,
+                "completion_seconds": seconds, "tokens": tokens, "cost": 0.0 if local else cost,
                 "peak_memory_bytes": None, "energy_joules": None,
                 "failure_modes": failures,
                 **local_state,
@@ -450,6 +474,7 @@ def epoch_records(plan_path):
         safe_priors.append({
             "task": prior["task"], "model": prior["model"], "round": "v3",
             "status": {"harness": "ungraded", "task": "task-caused"}.get(cause, "excluded-pending-adjudication"),
+            "closes_scheduled_slot": bool(prior.get("closesScheduledSlot")),
             "failure_modes": prior.get("failure_modes", ["harness-error"]),
             "provenance": {"attribution_sha256": prior["attributionSha256"],
                            "outcome_sha256": prior["outcomeSha256"],

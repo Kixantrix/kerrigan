@@ -1,0 +1,51 @@
+{
+ "date": "2026-11-28",
+ "rates": {
+  "claude-opus-5.5": {
+   "cache_read": 20000.0,
+   "cache_write": 500000.0,
+   "input": 400000.0,
+   "output": 2000000.0
+  },
+  "claude-sonnet-5.5": {
+   "cache_read": 10000.0,
+   "cache_write": 250000.0,
+   "input": 200000.0,
+   "output": 1000000.0
+  },
+  "gemini-4-neon": {
+   "cache_read": 15000.0,
+   "cache_write": 0.0,
+   "input": 300000.0,
+   "output": 1500000.0
+  },
+  "gpt-5.6-sol": {
+   "cache_read": 40000.0,
+   "cache_write": 500000.0,
+   "input": 400000.0,
+   "output": 2000000.0
+  },
+  "gpt-6.2-astra": {
+   "cache_read": 40000.0,
+   "cache_write": 1000000.0,
+   "input": 800000.0,
+   "output": 4000000.0
+  },
+  "gpt-6.2-sol": {
+   "cache_read": 10000.0,
+   "cache_write": 250000.0,
+   "input": 200000.0,
+   "output": 1000000.0
+  },
+  "mai-code-2": {
+   "cache_read": 2500.0,
+   "cache_write": 0.0,
+   "input": 50000.0,
+   "output": 250000.0
+  }
+ },
+ "schema_version": 1,
+ "source": "Observed native copilotUsage.token_details rates (cost_per_batch / batch_size) in round-3 cloud terminals; GitHub list-price equivalents before plan allowances.",
+ "unit": "nano-AIU per token",
+ "usdPerAiCredit": 0.01
+}

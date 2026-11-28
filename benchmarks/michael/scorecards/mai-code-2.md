@@ -6,14 +6,17 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `mai-code-2`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-009r, MB-010r, MB-R3/anchors-v13, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/foal-v6, MB-R3/gapfill-v8, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/successors-v7c
-- **Overall:** 44/52 (72%–92%) across 22 tasks; pass@1 85%
-- **pass^3:** 11/15 tasks with ≥3 runs
+- **Conditions/epochs:** MB-009r, MB-010r, MB-R3/anchors-v13, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/foal-v6, MB-R3/gapfill-v8, MB-R3/models-fill-earlier-v13b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/successors-v7c
+- **Overall:** 58/66 (78%–94%) across 22 tasks; pass@1 88%
+- **pass^3:** 18/22 tasks with ≥3 runs
 - **Pass-any:** 21/22 tasks
-- **Verified time:** median [IQR] 126s [86–217]
-- **Tokens per run (in / out):** 403,311 / 7,659
-- **Cost / peak memory / energy:** unknown / unknown / unknown (not measured; unknown is not zero)
-- **Use it for:** Experiment × large, Implement × medium, Implement × small, Operate × large, Orchestrate × large, Research × medium, Research × small
+- **Verified time:** median [IQR] 112s [70–205]
+- **Tokens per run (in / out):** 356,957 / 6,966
+- **Cost:** $0.053/run ($3.15 total, 59/66 runs measured; rest unknown)
+- **Cost breakdown per run (list-price share):** uncached input 53,160 tok (50%), cache read 329,524 tok (15%), cache write 0 tok (0%), output 7,398 tok (35%), reasoning 2,524 tok (in output)
+- **List-price check:** estimate $0.053/run vs native $0.053/run (+0%; reasoning inside output)
+- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
+- **Use it for:** Experiment × large, Experiment × small, Implement × medium, Implement × small, Operate × large, Operate × small, Orchestrate × large, Research × medium, Research × small, Understand and plan × small
 - **Avoid it for:** Design × medium, Experiment × medium, Orchestrate × medium
 
 ## By work type
@@ -23,17 +26,17 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Design × medium | 6 | 3/6 (19%–81%) | 103s | 313,128 / 10,947 |
 | Experiment × large | 3 | 3/3 (44%–100%) | 213s | 813,962 / 7,815 |
 | Experiment × medium | 3 | 1/3 (6%–79%) | 119s | 268,201 / 6,711 |
-| Experiment × small | 1 | 1/1 (21%–100%) | 52s | 75,399 / 2,101 |
+| Experiment × small | 3 | 3/3 (44%–100%) | 57s | 93,907 / 2,500 |
 | Implement × medium | 9 | 9/9 (70%–100%) | 154s | 333,223 / 8,481 |
-| Implement × small | 3 | 3/3 (44%–100%) | 91s | 193,699 / 5,511 |
+| Implement × small | 9 | 9/9 (70%–100%) | 133s | 250,659 / 6,734 |
 | Operate × large | 3 | 3/3 (44%–100%) | 278s | 762,581 / 13,618 |
-| Operate × small | 1 | 1/1 (21%–100%) | 46s | 122,376 / 1,103 |
+| Operate × small | 3 | 3/3 (44%–100%) | 46s | 112,603 / 1,386 |
 | Orchestrate × large | 3 | 3/3 (44%–100%) | 258s | 1,299,714 / 11,570 |
 | Orchestrate × medium | 3 | 2/3 (21%–94%) | 202s | 261,729 / 8,536 |
 | Research × medium | 3 | 3/3 (44%–100%) | 62s | 152,149 / 2,560 |
-| Research × small | 4 | 4/4 (51%–100%) | 64s | 142,381 / 2,054 |
+| Research × small | 6 | 6/6 (61%–100%) | 64s | 140,541 / 2,124 |
 | Review and repair × medium | 9 | 7/9 (45%–94%) | 149s | 442,671 / 8,249 |
-| Understand and plan × small | 1 | 1/1 (21%–100%) | 50s | 86,926 / 1,641 |
+| Understand and plan × small | 3 | 3/3 (44%–100%) | 56s | 101,202 / 2,026 |
 
 ## Public anchors
 

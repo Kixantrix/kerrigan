@@ -6,34 +6,37 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `claude-opus-5.5`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
-- **Overall:** 20/22 (72%–97%) across 22 tasks; pass@1 91%
-- **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 20/22 tasks
-- **Verified time:** median [IQR] 58s [38–73]
-- **Tokens per run (in / out):** 342,043 / 9,829
-- **Cost / peak memory / energy:** unknown / unknown / unknown (not measured; unknown is not zero)
-- **Use it for:** Implement × medium, Implement × small, Review and repair × medium
-- **Avoid it for:** Design × medium
+- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
+- **Overall:** 63/65 (89%–99%) across 22 tasks; pass@1 97%
+- **pass^3:** 19/21 tasks with ≥3 runs
+- **Pass-any:** 22/22 tasks
+- **Verified time:** median [IQR] 61s [40–88]
+- **Tokens per run (in / out):** 329,796 / 10,061
+- **Cost:** $0.395/run ($25.70 total)
+- **Cost breakdown per run (list-price share):** uncached input 33 tok (0%), cache read 303,085 tok (15%), cache write 26,678 tok (34%), output 10,061 tok (51%), reasoning 2,250 tok (in output)
+- **List-price check:** estimate $0.395/run vs native $0.395/run (+0%; reasoning inside output)
+- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
+- **Use it for:** Experiment × large, Experiment × medium, Experiment × small, Implement × medium, Implement × small, Operate × large, Operate × small, Orchestrate × medium, Research × medium, Research × small, Review and repair × medium, Understand and plan × small
+- **Avoid it for:** Orchestrate × large
 
 ## By work type
 
 | Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |
 |---|---:|---|---:|---:|
-| Design × medium | 2 | 1/2 (9%–91%) | 56s | 530,272 / 18,658 |
-| Experiment × large | 1 | 1/1 (21%–100%) | 67s | 199,089 / 7,104 |
-| Experiment × medium | 1 | 1/1 (21%–100%) | 66s | 149,741 / 7,119 |
-| Experiment × small | 1 | 1/1 (21%–100%) | 38s | 74,042 / 3,801 |
-| Implement × medium | 3 | 3/3 (44%–100%) | 88s | 425,601 / 12,847 |
-| Implement × small | 3 | 3/3 (44%–100%) | 61s | 102,680 / 6,126 |
-| Operate × large | 1 | 1/1 (21%–100%) | 252s | 1,110,315 / 28,910 |
-| Operate × small | 1 | 1/1 (21%–100%) | 25s | 97,035 / 1,739 |
-| Orchestrate × large | 1 | 0/1 (0%–79%) | — | 1,442,143 / 29,714 |
-| Orchestrate × medium | 1 | 1/1 (21%–100%) | 73s | 234,441 / 7,161 |
-| Research × medium | 1 | 1/1 (21%–100%) | 38s | 173,772 / 3,320 |
-| Research × small | 2 | 2/2 (34%–100%) | 37s | 147,763 / 3,110 |
-| Review and repair × medium | 3 | 3/3 (44%–100%) | 74s | 340,497 / 8,283 |
-| Understand and plan × small | 1 | 1/1 (21%–100%) | 26s | 81,974 / 2,066 |
+| Design × medium | 6 | 5/6 (44%–97%) | 56s | 412,821 / 17,880 |
+| Experiment × large | 3 | 3/3 (44%–100%) | 67s | 211,534 / 7,076 |
+| Experiment × medium | 3 | 3/3 (44%–100%) | 63s | 127,847 / 6,442 |
+| Experiment × small | 3 | 3/3 (44%–100%) | 38s | 108,235 / 3,152 |
+| Implement × medium | 9 | 9/9 (70%–100%) | 87s | 366,286 / 11,527 |
+| Implement × small | 9 | 9/9 (70%–100%) | 61s | 108,082 / 6,161 |
+| Operate × large | 3 | 3/3 (44%–100%) | 276s | 1,076,240 / 34,220 |
+| Operate × small | 3 | 3/3 (44%–100%) | 27s | 106,343 / 1,864 |
+| Orchestrate × large | 3 | 2/3 (21%–94%) | 318s | 1,557,164 / 33,858 |
+| Orchestrate × medium | 3 | 3/3 (44%–100%) | 86s | 285,466 / 8,595 |
+| Research × medium | 3 | 3/3 (44%–100%) | 39s | 173,649 / 3,288 |
+| Research × small | 5 | 5/5 (57%–100%) | 39s | 151,916 / 3,116 |
+| Review and repair × medium | 9 | 9/9 (70%–100%) | 86s | 303,609 / 7,793 |
+| Understand and plan × small | 3 | 3/3 (44%–100%) | 26s | 86,338 / 2,097 |
 
 ## Public anchors
 
