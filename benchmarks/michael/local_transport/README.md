@@ -498,3 +498,28 @@ claimed. Exact native counting/acceptance of the proposed response ceiling and
 end-to-end MAI readiness remain **unvalidated**; a separately authorized native
 check would be required. No live request, prompt, slot or scoring is authorized
 by this offline correction.
+
+## Optional split tool shape (`toolShape: "split-v1"`, proposed condition)
+
+By default the local adapter exposes the broker as one multiplexed tool, `mb_action {op, path, data, offset}`.
+In the v15 Inkling window, 5 of 22 tasks stopped on turn 2 when the model emitted the call as text. In every
+case it nested a second `args` object inside `args` (`{"name":"mb_action","args":{"op":"read","args":{...}}}`),
+which suggests the multiplexed shape is unusual for small models. The stock CLI exposes separate tools.
+
+`split-v1` exposes the same broker as three single-purpose tools, derived from the `mb_action` schema:
+
+| Tool | Maps to | Parameters |
+|---|---|---|
+| `read_file` | `mb_action {op: "read"}` | `path`, optional `offset` |
+| `write_file` | `mb_action {op: "write"}` | `path`, `data` |
+| `run_file` | `mb_action {op: "run"}` | `path` |
+
+Each call maps to exactly one broker request, so the action budget, allowlists, byte limits and sandbox
+are unchanged. Calls naming `mb_action`, or passing `op` themselves, are denied (`local_tool_contract_denied`).
+Without an opt-in condition nothing changes. Only the tool shape varies: every condition that enables it
+is labeled separately, and it is never pooled with `mb_action` results.
+
+The proposed experiment runs every local model under both shapes on the same tasks, with Claude Sonnet 5.5
+as a cloud control on the split shape (adapter-side mapping only), to measure whether tool shape matters.
+The 5 failing transcripts cannot be replayed through the server parser offline; that needs live inference
+in an announced window.

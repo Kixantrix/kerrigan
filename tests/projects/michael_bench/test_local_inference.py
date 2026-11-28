@@ -588,3 +588,41 @@ assert.deepEqual(sent,[1000]);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
                    check=True, timeout=10)
+
+
+def test_split_tool_shape_maps_three_tools_onto_the_same_broker_action():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS,splitTools} from './benchmarks/michael/local_transport/local_inference.mjs';
+const mb={type:'function',function:{name:'mb_action',description:'Confined action.',parameters:{type:'object',
+ additionalProperties:false,properties:{op:{enum:['read','write','run']},path:{type:'string'},data:{type:'string'},
+ offset:{type:'integer'}},required:['op','path']}}};
+const split=splitTools([mb]);
+assert.deepEqual(split.map(t=>t.function.name),['read_file','write_file','run_file']);
+assert.ok(split.every(t=>!('op' in t.function.parameters.properties)));
+assert.deepEqual(split[1].function.parameters.required,['path','data']);
+const condition={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:2,windowStartMs:0,windowEndMs:3600000,concurrency:1,grading:'after-window-release',toolShape:'split-v1'};
+const executed=[],bodies=[];let turn=0;
+const calls=[['read_file',{path:'TASK.md',offset:10}],['write_file',{path:'a.py',data:'x'}],['run_file',{path:'a.py'}]];
+const result=await localLoop({condition,prompt:'p',tools:[mb],signal:new AbortController().signal,boundary:async()=>{},
+ record:()=>{},clock:()=>1000,execute:async(id,args)=>{executed.push(args);return {ok:true};},
+ fetcher:async(url,options)=>{bodies.push(JSON.parse(options.body));const c=calls[turn++];
+  const message=c?{role:'assistant',content:null,tool_calls:[{id:'c'+turn,type:'function',
+   function:{name:c[0],arguments:JSON.stringify(c[1])}}]}:{role:'assistant',content:'done'};
+  return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},choices:[{message,finish_reason:c?'tool_calls':'stop'}]}));}});
+assert.equal(result.status,'completed');
+assert.deepEqual(executed,[{op:'read',path:'TASK.md',offset:10},{op:'write',path:'a.py',data:'x'},{op:'run',path:'a.py'}]);
+assert.deepEqual(bodies[0].tools.map(t=>t.function.name),['read_file','write_file','run_file']);
+for (const bad of [['mb_action',{op:'read',path:'x'}],['read_file',{op:'write',path:'x'}]]) {
+ await assert.rejects(()=>localLoop({condition,prompt:'p',tools:[mb],signal:new AbortController().signal,
+  boundary:async()=>{},record:()=>{},clock:()=>1000,execute:async()=>({}),
+  fetcher:async(url,options)=>new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},choices:[{message:{role:'assistant',content:null,
+   tool_calls:[{id:'b',type:'function',function:{name:bad[0],arguments:JSON.stringify(bad[1])}}]},finish_reason:'tool_calls'}]}))}),
+  /local_tool_contract_denied/);
+}
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=10)
