@@ -356,8 +356,17 @@ def ledger_records(root, *, selected=None):
             usage_rows = native["usage"] if isinstance(native.get("usage"), list) else None
             cost = (sum(nano) * 1e-9 * USD_PER_AI_CREDIT if not local and isinstance(nano, list) and nano and
                     usage_rows is not None and len(nano) == len(usage_rows) else None)
+            breakdown = None
+            if not local and isinstance(native.get("usage"), list) and native["usage"]:
+                keys = ("inputTokens", "outputTokens", "cacheReadTokens", "cacheWriteTokens", "reasoningTokens")
+                if all(type(row.get(key, 0)) is int for row in native["usage"] for key in keys):
+                    total = lambda key: sum(row.get(key, 0) for row in native["usage"])
+                    breakdown = {"uncached_input": total("inputTokens") - total("cacheReadTokens") - total("cacheWriteTokens"),
+                                 "cache_read": total("cacheReadTokens"), "cache_write": total("cacheWriteTokens"),
+                                 "output": total("outputTokens"), "reasoning": total("reasoningTokens")}
             records.append({"task": name, "repeat": repeat, "model": model,
                 "deployment_class": "local laptop" if local else "cloud",
+                **({"token_breakdown": breakdown} if breakdown else {}),
                 "condition": frozen["condition"] + ("/" + Path(root).name.removeprefix("mbr3-local-")
                     if local else ""), "tool_host": "local macOS MXC", "round": "v3",
                 "family": family(name),

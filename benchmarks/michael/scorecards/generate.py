@@ -73,6 +73,38 @@ def cost(rows):
     return f"${sum(values) / len(values):.3f}/run (${sum(values):.2f} total{coverage})"
 
 
+PRICES = json.loads((generate.HERE / "prices-2026-11-28.json").read_text())
+CATEGORIES = (("uncached_input", "input"), ("cache_read", "cache_read"), ("cache_write", "cache_write"),
+              ("output", "output"), ("reasoning", "output"))
+
+
+def list_estimate(rows, model, *, reasoning_separate=True):
+    """List-price equivalent (USD) per category from token counters and the dated rate snapshot."""
+    rates = PRICES["rates"].get(model)
+    priced = [r for r in rows if r.get("token_breakdown") and r["cost"] is not None]
+    if not rates or not priced:
+        return None
+    usd = {}
+    for category, rate in CATEGORIES:
+        if category == "reasoning" and not reasoning_separate:
+            continue
+        tokens = sum(r["token_breakdown"][category] for r in priced)
+        usd[category] = tokens * rates.get(rate, 0) * 1e-9 * PRICES["usdPerAiCredit"]
+    native = sum(r["cost"] for r in priced)
+    return {"runs": len(priced), "usd": usd, "estimate": sum(usd.values()), "native": native}
+
+
+def reconcile(rows, model, threshold=0.15):
+    options = [(False, list_estimate(rows, model, reasoning_separate=False)),
+               (True, list_estimate(rows, model, reasoning_separate=True))]
+    options = [(separate, value) for separate, value in options if value and value["native"] > 0]
+    if not options:
+        return None
+    separate, best = min(options, key=lambda item: abs(item[1]["estimate"] / item[1]["native"] - 1))
+    difference = best["estimate"] / best["native"] - 1
+    return {**best, "reasoningSeparate": separate, "difference": difference, "flag": abs(difference) > threshold}
+
+
 def tokens(rows):
     inp, out = per_run(rows, "inputTokens"), per_run(rows, "outputTokens")
     return "unknown" if inp is None or out is None else f"{inp:,.0f} / {out:,.0f}"
@@ -130,6 +162,23 @@ def routing(value, model):
     return picks
 
 
+def breakdown_lines(card):
+    check = reconcile(card["rows"], card["model"])
+    if not check:
+        return []
+    n = check["runs"]
+    per_run = {c: sum(r["token_breakdown"][c] for r in card["rows"] if r.get("token_breakdown") and
+                      r["cost"] is not None) / n for c, _ in CATEGORIES}
+    total = sum(check["usd"].values()) or 1
+    parts = ", ".join(f"{c.replace('_', ' ')} {per_run[c]:,.0f} tok"
+                      + (f" ({check['usd'][c] / total:.0%})" if c in check["usd"] else " (in output)")
+                      for c, _ in CATEGORIES)
+    return [f"- **Cost breakdown per run (list-price share):** {parts}",
+            f"- **List-price check:** estimate ${check['estimate'] / n:.3f}/run vs native ${check['native'] / n:.3f}/run "
+            f"({check['difference']:+.0%}; reasoning {'billed at output rate' if check['reasoningSeparate'] else 'inside output'})"
+            + (" — **differs by more than 15%**" if check["flag"] else "")]
+
+
 def verdict(card):
     rate = lambda rs: sum(r["resolved"] for r in rs) / len(rs)
     use = [f for f, rs in card["families"].items() if len(rs) >= 3 and rate(rs) >= USE]
@@ -155,6 +204,7 @@ def scorecard(card, value, blind):
              + (f"; {card['excluded_times']} host-sleep timing(s) excluded" if card["excluded_times"] else ""),
              f"- **Tokens per run (in / out):** {tokens(card['rows'])}",
              f"- **Cost:** {cost(card['rows'])}",
+             *breakdown_lines(card),
              "- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)",
              f"- **Use it for:** {use}", f"- **Avoid it for:** {avoid}", "",
              "## By work type", "", "| Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |",
@@ -247,6 +297,18 @@ def overview(cards, value):
                      f"repeats: {span} | {not_scored} | {ci(c['successes'], c['n']) if c['n'] else '—'} | "
                      f"{seconds(c['times']).split(' ')[0]} | {tokens(c['rows'])} | {cost(c['rows']).split(' (')[0]} | "
                      f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} | {anchor_cell(c)} |")
+    lines += ["", "## Cost reconciliation", "", "Native cost includes uncached input, cache reads and writes, output "
+              "and reasoning; it is a list-price equivalent before plan allowances. The estimate uses the dated "
+              f"rate snapshot ({PRICES['date']}).", "",
+              "| Model | Native $/run | List-price estimate $/run | Difference | Reasoning accounting | Flag (>15%) |",
+              "|---|---:|---:|---:|---|---|"]
+    for c in cards:
+        check = reconcile(c["rows"], c["model"])
+        if check:
+            n = check["runs"]
+            lines.append(f"| {c['name']} | {check['native'] / n:.3f} | {check['estimate'] / n:.3f} | "
+                         f"{check['difference']:+.0%} | {'billed at output rate' if check['reasoningSeparate'] else 'inside output'} | "
+                         f"{'yes' if check['flag'] else 'no'} |")
     lines += ["", "Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with three repeats, the "
               "newer models started with one screen attempt per task, and harness-fault, task-fault and local "
               "input-admission runs are not scored (shown under Not scored)."]

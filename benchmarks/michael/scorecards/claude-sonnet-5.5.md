@@ -13,6 +13,8 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Verified time:** median [IQR] 40s [26–49]
 - **Tokens per run (in / out):** 254,896 / 7,132
 - **Cost:** $0.167/run ($7.52 total, 45/52 runs measured; rest unknown)
+- **Cost breakdown per run (list-price share):** uncached input 30 tok (0%), cache read 257,031 tok (15%), cache write 25,413 tok (38%), output 7,778 tok (47%), reasoning 1,496 tok (in output)
+- **List-price check:** estimate $0.167/run vs native $0.167/run (+0%; reasoning inside output)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Experiment × large, Experiment × medium, Implement × medium, Implement × small, Operate × large, Orchestrate × medium, Research × medium, Research × small, Review and repair × medium
 - **Avoid it for:** Design × medium, Orchestrate × large

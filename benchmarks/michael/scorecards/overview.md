@@ -15,6 +15,20 @@ Generated from verified ledgers; do not hand-edit. Cloud and local are never poo
 | [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 100% | tasks: 21/22, repeats: 1 | 1 excluded: task fault | 21/21 (85%–100%) | 86s | 420,324 / 7,682 | $0.446/run | none | 8/9 / 8/9 |
 | [Inkling-2-mini (local)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 50% | tasks fitted: 16/22, repeats: 1 | 6 pending rerun | 8/16 (28%–72%) | 100s | 119,830 / 9,715 | $0.000/run | `premature-stop-without-edit` ×3 | — |
 
+## Cost reconciliation
+
+Native cost includes uncached input, cache reads and writes, output and reasoning; it is a list-price equivalent before plan allowances. The estimate uses the dated rate snapshot (2026-11-28).
+
+| Model | Native $/run | List-price estimate $/run | Difference | Reasoning accounting | Flag (>15%) |
+|---|---:|---:|---:|---|---|
+| Claude Sonnet 5.5 | 0.167 | 0.167 | +0% | inside output | no |
+| MAI Code 2 | 0.061 | 0.061 | +0% | inside output | no |
+| Claude Opus 5.5 | 0.393 | 0.393 | +0% | inside output | no |
+| GPT 6.2 Sol | 0.191 | 0.191 | +0% | inside output | no |
+| GPT 6.2 Astra | 0.434 | 0.434 | +0% | inside output | no |
+| Gemini 4 Neon | 0.437 | 0.437 | +0% | inside output | no |
+| GPT 5.6 Sol | 0.446 | 0.446 | +0% | inside output | no |
+
 Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with three repeats, the newer models started with one screen attempt per task, and harness-fault, task-fault and local input-admission runs are not scored (shown under Not scored).
 
 ## Pass rate by work type
