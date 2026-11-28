@@ -98,7 +98,9 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         const empirical = condition.inputBound === "empirical-v13" ? LOCAL_LIMITS.empiricalInput :
             condition.inputBound === "empirical-v13c" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 131072 } :
             // v14 monitored empirical admission (Local AI setup, all tasks): 192 KiB JSON, same native stops.
-            condition.inputBound === "empirical-v14" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608 } : null;
+            condition.inputBound === "empirical-v14" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608 } :
+            // v15 (Local AI setup, future windows): same cap and native stop; the byte ratio is ADVISORY (flagged only).
+            condition.inputBound === "empirical-v15" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608, ratioAdvisory: true } : null;
         if (inputBytes > (empirical ? empirical.bytes : LOCAL_LIMITS.inputBytes) ||
             (!empirical && inputTokenHeuristic > LOCAL_LIMITS.inputTokens))
             throw new Error("local_context_budget");
@@ -179,6 +181,13 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             record({ type: "local_request_finished", requestId, wallMs,
                 model: response.model, usage: usage ? nativeUsage : null, limitsVerified,
                 finishReason, nativeStats: stats, nativeToolParse: parse,
+                // Reasoning channel shape (field, type, bytes) and the history policy applied to it; no content.
+                reasoningChannel: Object.fromEntries(["reasoning_content", "reasoning", "thinking"].map(key => {
+                    const value = response.choices[0].message?.[key];
+                    return [key, value === undefined ? null : { type: Array.isArray(value) ? "array" : typeof value,
+                        bytes: typeof value === "string" ? Buffer.byteLength(value) : null }];
+                })),
+                historyPolicy: "resend content, tool_calls and string reasoning_content verbatim",
                 exploratoryInput: nativeUsage.inputTokens === null ? null : nativeUsage.inputTokens > 131072,
                 tokensPerSecond: wallMs > 0 && nativeUsage.outputTokens !== null ?
                     nativeUsage.outputTokens * 1000 / wallMs : null,
@@ -195,8 +204,15 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         calls++;
         if (!limitsVerified) throw new Error("local_ambiguous_native_fit");
         previous = { inputTokens: nativeUsage.inputTokens, inputBytes, messages: messages.length };
-        if (empirical && (nativeUsage.inputTokens > empirical.nativeTokens ||
-                          nativeUsage.inputTokens / inputBytes > empirical.maxTokensPerByte))
+        const ratio = nativeUsage.inputTokens / inputBytes;
+        if (empirical?.ratioAdvisory) {
+            if (ratio > empirical.maxTokensPerByte)
+                record({ type: "local_ratio_advisory_exceedance", requestId, inputBytes,
+                    inputTokens: nativeUsage.inputTokens, cachedTokens: nativeUsage.cachedTokens, ratio,
+                    limit: empirical.maxTokensPerByte, policy: "advisory (Local AI setup v15); not a stop" });
+            if (nativeUsage.inputTokens > empirical.nativeTokens) throw new Error("local_native_admission_stop");
+        } else if (empirical && (nativeUsage.inputTokens > empirical.nativeTokens ||
+                          ratio > empirical.maxTokensPerByte))
             throw new Error("local_context_budget");
         if (finishReason === "length") return { calls, status: "output-cap", limitsVerified };
         const message = response.choices[0].message;

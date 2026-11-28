@@ -239,10 +239,10 @@ import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local
 const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',
  limits:LOCAL_LIMITS,requestSeconds:2,windowStartMs:0,windowEndMs:3600000,
  concurrency:1,grading:'after-window-release'};
-const run=async(condition,toolResultBytes,tokens)=>{
+const run=async(condition,toolResultBytes,tokens,records=[])=>{
  let turn=0;
  return localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
-  boundary:async()=>{},record:()=>{},clock:()=>1000,execute:async()=>({data:'x'.repeat(toolResultBytes)}),
+  boundary:async()=>{},record:r=>records.push(r),clock:()=>1000,execute:async()=>({data:'x'.repeat(toolResultBytes)}),
   fetcher:async(url,options)=>{turn++;const bytes=Buffer.byteLength(options.body);
    const message=turn===1?{role:'assistant',content:null,tool_calls:[{id:'c',type:'function',
      function:{name:'mb_action',arguments:'{}'}}]}:{role:'assistant',content:'done'};
@@ -264,6 +264,14 @@ const v14={...base,inputBound:'empirical-v14'};
 assert.equal((await run(v14,190000,b=>Math.floor(b*0.4))).status,'completed');
 await assert.rejects(()=>run(v14,197000,b=>Math.floor(b*0.4)),/local_context_budget/);
 await assert.rejects(()=>run(v14,150000,()=>172033),/local_context_budget/);
+await assert.rejects(()=>run(v14,1000,b=>Math.floor(b*0.99)),/local_context_budget/);
+// v15: same byte cap and native stop; the ratio is advisory and flagged, never a stop.
+const v15={...base,inputBound:'empirical-v15'},flagged=[];
+assert.equal((await run(v15,1000,b=>Math.floor(b*0.99),flagged)).status,'completed');
+assert.ok(flagged.some(r=>r.type==='local_ratio_advisory_exceedance'&&r.ratio>r.limit));
+assert.ok(flagged.find(r=>r.type==='local_request_finished').reasoningChannel);
+await assert.rejects(()=>run(v15,150000,()=>172033),/local_native_admission_stop/);
+await assert.rejects(()=>run(v15,197000,b=>Math.floor(b*0.4)),/local_context_budget/);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
                    check=True, timeout=20)
