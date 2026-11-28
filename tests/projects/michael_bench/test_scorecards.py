@@ -32,7 +32,9 @@ def test_scorecards_compare_latest_versions_and_disclose_selection_and_unknowns(
     assert "**Cost:** unknown" in gemini and "**Peak memory / energy:** unknown / unknown" in gemini
     sonnet = cards["claude-sonnet-5.5"]
     assert "`spec-misread` | 1 | fixture-v2 repeat 2 (R3)" in sonnet
-    assert "| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 1/1, repeats: 3 | — | 3/3" in table
+    gemini_row = next(l for l in table.splitlines() if l.startswith("| [Gemini 4 Neon]"))
+    assert gemini_row.startswith("| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 1/1, repeats: 3 | — |")
+    assert "| 3/3" in gemini_row
     assert table.index("Claude Sonnet 5.5") < table.index("Gemini 4 Neon")
 
 
@@ -102,8 +104,12 @@ def test_matched_score_averages_per_task_over_repeats_and_flags_pending_reruns()
         {"task": "b", "model": "claude-sonnet-5.5", "status": "task-caused", "closes_scheduled_slot": True}]}]
     _, table = scorecards.build(records, value)
     # Sonnet: task a = 2/3, task b = 1/1 -> (0.667 + 1) / 2 = 83%; raw attempts 3/4.
-    assert "| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 83% | tasks: 2/2, repeats: 1–3 | 1 excluded: task fault | 3/4" in table
-    assert "| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 50% | tasks: 2/2, repeats: 1 | 1 pending rerun | 1/2" in table
+    sonnet_row = next(l for l in table.splitlines() if l.startswith("| [Claude Sonnet 5.5]"))
+    assert sonnet_row.startswith("| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 83% | tasks: 2/2, repeats: 1–3 | 1 excluded: task fault |")
+    assert "| 3/4" in sonnet_row
+    sol_row = next(l for l in table.splitlines() if l.startswith("| [GPT 6.2 Sol]"))
+    assert sol_row.startswith("| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 50% | tasks: 2/2, repeats: 1 | 1 pending rerun |")
+    assert "| 1/2" in sol_row
     assert "Raw attempt counts differ because" in table
 
 
@@ -132,3 +138,21 @@ def test_committed_cloud_costs_reconcile_within_fifteen_percent():
             cloud.setdefault(r["model"], []).append(r)
     checks = {m: scorecards.reconcile(rows, m) for m, rows in cloud.items()}
     assert {m for m, c in checks.items() if c and c["flag"]} == set()
+
+
+def test_matched_cost_averages_per_task_and_marks_missing_tasks_incomplete():
+    def r(task, resolved, cost):
+        x = row("m", task, 1)
+        x.update(resolved=resolved, cost=cost, completion_seconds=10.0)
+        x["tokens"] = {"inputTokens": 100, "outputTokens": 10}
+        return x
+    # Task a: three cheap runs; task b: one expensive run. Raw per-run mean would be 0.4; matched is 0.55.
+    rows = [r("a", True, 0.1), r("a", True, 0.1), r("a", False, 0.1), r("b", True, 1.0)]
+    m = scorecards.matched_metrics(rows, ["a", "b"])
+    assert m["cost"] == "$0.550 (2/2 tasks)" and m["suite"] == "$1.10"
+    assert m["per_pass"] == f"${1.1 / (2 / 3 + 1):.3f}"
+    partial = scorecards.matched_metrics(rows, ["a", "b", "c"])
+    assert "incomplete" in partial["cost"] and partial["suite"].endswith("(incomplete)")
+    assert "(2/3 tasks)" in partial["tokens"]
+    unmeasured = [r("a", True, None)]
+    assert scorecards.matched_metrics(unmeasured, ["a"])["cost"] == "unknown"
