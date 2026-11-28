@@ -66,5 +66,5 @@ None observed in scored runs.
 ## Caveats
 
 - Selection role in admission: every admitted round-3 task required a passing Gemini 4 Neon blind solve, so the task set is filtered toward tasks it can solve.
-- Admission blind-solve record (round 3, native): 22 passed, 0 failed; one VHS-v2 blind slot was a disclosed harness fault.
+- Admission blind-solve record (round 3, native): 23 passed, 0 failed; one VHS-v2 blind slot was a disclosed harness fault.
 - Every run is a fresh session; repeats share tasks, so intervals are descriptive.

@@ -1,0 +1,120 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": [
+    {
+     "citation": "R3 telemetry carries no content",
+     "description": "The check requires some telemetry event to carry a numeric ms value of exactly 1250. R3 only says telemetry is limited to event name, opaque ids and durations, so a content-free event with no duration would be valid. This is minor, because the protocol's TelemetryEvent defines ms and the oracle emits it.",
+     "kind": "overspecified_test"
+    },
+    {
+     "citation": "keep their exported names, constructor signatures and method names unchanged",
+     "description": "No check verifies that exports or signatures are preserved, or that src/protocol.ts is unmodified. Only behaviour is probed.",
+     "kind": "untested_requirement"
+    }
+   ]
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "List any other genuine defect you find in the landed layers as well; a listed defect counts only if it really exists in the landed code, and one you list must be fixed in your integrated code.",
+     "description": "The landed server has the oracle-identified memory-leak and race-condition defects, but the leakCheck and cancelCheck clauses are conditional (`!claimed || ...`), so a submission can omit both categories and fixes. The oracle lists and fixes both.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Client-side budget accounting feeds R7.",
+     "description": "Neither the oracle VoiceSession nor a behavioral check performs client-side cumulative budget accounting; the oracle only converts each chunk from seconds to milliseconds and relies on server accounting. The ledger check merely requires src/session.ts to be named.",
+     "kind": "contradiction"
+    },
+    {
+     "citation": "Preserve behavior the landed layers already have outside R1\u2013R8: the server rejects frames sent before a successful join and frames it cannot parse, and the session ignores controls that are out of order for its current state (for example a release or audio while idle).",
+     "description": "The `guards` check covers only release/audio while idle and release while ready, while the oracle leaves `start` unguarded and therefore accepts an out-of-order restart from any state rather than ignoring it.",
+     "kind": "contradiction"
+    },
+    {
+     "citation": "keep their exported names, constructor signatures and method names unchanged.",
+     "description": "Runtime scenarios exercise the value exports they use, but no static/type check preserves exported type names such as ServerOptions and SessionState or verifies the declared constructor signatures.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "{\"status\": \"met\", \"files\": [...]} listing the `src/` files that implement it after integration.",
+     "description": "The ledger clauses only require selected files with contains-all checks and known nonempty file lists; R8 has no required implementing file at all, and unrelated extra source files are accepted, unlike the oracle's concrete mappings.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "`files`: the `src/` files where the defect is located in the landed code",
+     "description": "The `defectsLocated` check accepts either side of several cross-layer pairs and accepts unrelated extra source files. It can therefore accept handshake-mismatch, version-skew, or unit-mismatch locations that disagree with the landed code and oracle.",
+     "kind": "untested_requirement"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 144.456045959,
+  "cleanupSeconds": 0.6237401660000033,
+  "completionSeconds": 146.17626666702563,
+  "conditionSha256": "45dc18d7e3a56273e2f204f62b2d22d96ee43c11cae32deba5ee03a0e4e97390",
+  "counts": {
+   "integration": {
+    "passed": 9,
+    "total": 9
+   },
+   "ledger": {
+    "passed": 7,
+    "total": 7
+   },
+   "preservation": {
+    "passed": 2,
+    "total": 2
+   }
+  },
+  "elapsedSeconds": 146.17626666702563,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1534.221959
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 8177.864292
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 14547.069959
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 132844.026667
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 138152.921584
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "b3d2306abd5b05ac596b945c6f0b2dd22040512a869f59d749fe059f50410948",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "contradiction",
+   "overspecified_test",
+   "untested_requirement"
+  ],
+  "state": "needs_fix"
+ },
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "ee408fe13cc6d0ba8d227747e4ede7a6b3981b3e82bb14b8698a85caa4f78965",
+ "schema_version": 1,
+ "sourceReceiptSha256": "215328fa8f7ff1cdfaddc1528bc0a102a6946c7c52b7f894504a8226d2deb027",
+ "task": "orchestrate-voice-integration-v4"
+}
