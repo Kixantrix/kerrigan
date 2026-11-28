@@ -1,0 +1,24 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "e76f5d09815825fe9729fc23352d70787f444b21b367e0e3669d08a9fb99b2fe",
+ "counts_as_model_failure": true,
+ "decidedBy": "executor (michael-bench-local-executor-2), 2026-11-28; subject to coordinator review",
+ "decision": "Both judges attribute the single failed R3 rolling-resistance assertion to the model (0.6, 0.99); panel 'unresolved' only by confidence threshold.",
+ "evidence": [
+  "Only failed assertion: R3 rolling resistance is a constant deceleration that stops at zero (stoppedSpeed 0.514, expected 0).",
+  "TASK.md states the constant-deceleration, stop-at-zero rule; integration 8/9, ledger 6/6, preservation 5/5."
+ ],
+ "evidence_root": "mbr3-local-v15",
+ "failure_modes": [
+  "wrong-domain-rule"
+ ],
+ "graderReportSha256": "0c3a1c4cba65e3d8eb1ce79ef18a1754f823095692762b2cf530517c32ce30b9",
+ "kind": "deterministic-attribution-resolution",
+ "model": "mtplx-inkling-2-mini-optimized-quality",
+ "originalPanelSha256": "80e95f5821697b245086264216c5761a050c24a7fc66b8168d1625bfa08c5675",
+ "outcomeSha256": "7b756f625d75d0c49770b7a533a7284e6f5003f419a2248d588d7b6f86f8b177",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "orchestrate-sl-sim-phase-one"
+}

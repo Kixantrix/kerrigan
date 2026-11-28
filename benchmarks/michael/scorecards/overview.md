@@ -41,7 +41,8 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | [GPT 6.2 Astra](gpt-6.2-astra.md) | cloud | 100% | tasks: 22/22, repeats: 3 | — | 69s | 247,258 / 3,964 | $0.422 (22/22 tasks) | $9.28 | $0.422 | 66/66 (94%–100%) | $0.422/run | none | 9/9 / 9/9 |
 | [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 22/22, repeats: 1–3 | 2 excluded: task fault | 160s | 156,260 / 19,061 | $0.426 (22/22 tasks) | $9.36 | $0.426 | 64/64 (94%–100%) | $0.424/run | none | 9/9 / 9/9 |
 | [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 95% | tasks: 22/22, repeats: 1–3 | 2 excluded: task fault | 84s | 429,074 / 7,601 | $0.448 (22/22 tasks) | $9.86 | $0.469 | 61/64 (87%–98%) | $0.453/run | `unsupported-defect-claim` ×3 | 8/9 / 8/9 |
-| [Inkling-2-mini (local)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 50% | tasks fitted: 16/22, repeats: 1 | 6 pending rerun | 100s | 119,830 / 9,715 (16/22 tasks) | $0.000 (16/22 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 8/16 (28%–72%) | $0.000/run | `premature-stop-without-edit` ×3 | — |
+| [Inkling-2-mini (local, native/tokenizer config)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer.md) | local laptop | 48% | tasks fitted: 21/22, repeats: 1 | 1 pending rerun | 178s | 263,199 / 13,551 (21/22 tasks) | $0.000 (21/22 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 10/21 (28%–68%) | $0.000/run | `model-failure-unclassified` ×3 | — |
+| [Inkling-2-mini (local, earlier hybrid config)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 53% | tasks fitted: 16/22, repeats: 1–2 | 6 pending rerun | 121s | 114,055 / 9,668 (16/22 tasks) | $0.000 (16/22 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 15/25 (41%–77%) | $0.000/run | `premature-stop-without-edit` ×4 | — |
 
 ## Cost reconciliation
 
@@ -61,22 +62,22 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 ## Pass rate by work type
 
-| Work type | Claude Sonnet 5.5 | MAI Code 2 | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local) |
-|---|---|---|---|---|---|---|---|---|
-| Design × medium | 4/6 | 3/6 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 |
-| Experiment × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — |
-| Experiment × medium | 3/3 | 1/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 |
-| Experiment × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 |
-| Implement × medium | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 0/1 |
-| Implement × small | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 2/3 |
-| Operate × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — |
-| Operate × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 |
-| Orchestrate × large | 1/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | — |
-| Orchestrate × medium | 3/3 | 2/3 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 0/1 |
-| Research × medium | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 |
-| Research × small | 5/6 | 6/6 | 5/5 | 4/4 | 6/6 | 4/4 | 4/4 | 2/2 |
-| Review and repair × medium | 9/9 | 7/9 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 0/2 |
-| Understand and plan × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 |
+| Work type | Claude Sonnet 5.5 | MAI Code 2 | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) |
+|---|---|---|---|---|---|---|---|---|---|
+| Design × medium | 4/6 | 3/6 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 1/2 |
+| Experiment × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | — |
+| Experiment × medium | 3/3 | 1/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 |
+| Experiment × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 1/2 |
+| Implement × medium | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 2/3 | 0/1 |
+| Implement × small | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 2/3 | 5/6 |
+| Operate × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — |
+| Operate × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 1/2 |
+| Orchestrate × large | 1/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | — |
+| Orchestrate × medium | 3/3 | 2/3 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 0/1 | 0/1 |
+| Research × medium | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 |
+| Research × small | 5/6 | 6/6 | 5/5 | 4/4 | 6/6 | 4/4 | 4/4 | 2/2 | 4/4 |
+| Review and repair × medium | 9/9 | 7/9 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 1/3 | 1/3 |
+| Understand and plan × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 1/2 |
 
 ## Routing picks (cloud, pooled across conditions)
 
