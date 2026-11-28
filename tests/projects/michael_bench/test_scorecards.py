@@ -105,3 +105,30 @@ def test_matched_score_averages_per_task_over_repeats_and_flags_pending_reruns()
     assert "| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 83% | tasks: 2/2, repeats: 1–3 | 1 excluded: task fault | 3/4" in table
     assert "| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 50% | tasks: 2/2, repeats: 1 | 1 pending rerun | 1/2" in table
     assert "Raw attempt counts differ because" in table
+
+
+def test_cost_reconciliation_against_dated_rates_flags_over_fifteen_percent(monkeypatch):
+    monkeypatch.setitem(scorecards.PRICES["rates"], "fixture-model",
+                        {"input": 1000.0, "cache_read": 100.0, "cache_write": 1250.0, "output": 5000.0})
+    def priced(cost, reasoning=0):
+        r = row("fixture-model", "t", 1)
+        r["token_breakdown"] = {"uncached_input": 1000, "cache_read": 10000, "cache_write": 0,
+                                "output": 200, "reasoning": reasoning}
+        r["cost"] = cost
+        return r
+    exact = (1000 * 1000 + 10000 * 100 + 200 * 5000) * 1e-9 * 0.01
+    check = scorecards.reconcile([priced(exact)], "fixture-model")
+    assert abs(check["difference"]) < 1e-9 and not check["flag"] and not check["reasoningSeparate"]
+    separate = scorecards.reconcile([priced(exact + 100 * 5000 * 1e-11, reasoning=100)], "fixture-model")
+    assert separate["reasoningSeparate"] and abs(separate["difference"]) < 1e-9
+    assert scorecards.reconcile([priced(exact * 1.5)], "fixture-model")["flag"]
+
+
+def test_committed_cloud_costs_reconcile_within_fifteen_percent():
+    records, sources = generate.default_records()
+    cloud = {}
+    for r in records:
+        if r["deployment_class"] == "cloud":
+            cloud.setdefault(r["model"], []).append(r)
+    checks = {m: scorecards.reconcile(rows, m) for m, rows in cloud.items()}
+    assert {m for m, c in checks.items() if c and c["flag"]} == set()
