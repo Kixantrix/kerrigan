@@ -490,3 +490,40 @@ import {{discardScratch}} from './benchmarks/michael/local_transport/scratch.mjs
 assert.deepEqual(discardScratch('{scratch}',[0,0]),{{discarded:true}});
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_v14_tool_text_parity_sampling_and_dual_reported_recovery():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS,recoverToolCalls,toolText} from './benchmarks/michael/local_transport/local_inference.mjs';
+assert.equal(toolText({resultType:'success',textResultForLlm:'{"stdoutText":"a\\\\nb"}',toolTelemetry:{x:1}}),'{"stdoutText":"a\\\\nb"}');
+assert.deepEqual(recoverToolCalls('<tool_call>{"name":"mb_action","arguments":{"op":"read","path":"TASK.md"}}</tool_call>'),[{op:'read',path:'TASK.md'}]);
+assert.deepEqual(recoverToolCalls('{"name":"mb_action","arguments":"{\\\\"op\\\\":\\\\"read\\\\",\\\\"path\\\\":\\\\"a\\\\"}"}'),[{op:'read',path:'a'}]);
+assert.deepEqual(recoverToolCalls('Done. I used mb_action earlier.'),[]);
+assert.deepEqual(recoverToolCalls('<tool_call>{"name":"other","arguments":{}}</tool_call>'),[]);
+const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:2,windowStartMs:0,windowEndMs:3600000,concurrency:1,grading:'after-window-release',
+ sampling:{temperature:0.6,top_p:0.95,seed:7}};
+const run=async condition=>{
+ let turn=0;const bodies=[],events=[],executed=[];let strict=0;
+ const result=await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
+  boundary:async()=>{},record:e=>events.push(e),clock:()=>1000,onStrictStop:async()=>{strict++},
+  execute:async(id,args)=>{executed.push(args.path);return {resultType:'success',textResultForLlm:'TEXT-'+args.path,toolTelemetry:{}}},
+  fetcher:async(url,options)=>{turn++;const body=JSON.parse(options.body);bodies.push(body);
+   const message=turn===1?{role:'assistant',content:'<tool_call>{"name":"mb_action","arguments":{"op":"read","path":"A"}}</tool_call>'}:
+    {role:'assistant',content:'all done'};
+   return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+    usage:{prompt_tokens:10,completion_tokens:1,total_tokens:11},choices:[{message,finish_reason:'stop'}]}));}});
+ return {result,bodies,events,executed,strict};
+};
+const strict=await run(base);
+assert.equal(strict.result.status,'completed'); assert.equal(strict.bodies.length,1); assert.deepEqual(strict.executed,[]);
+assert.equal(strict.bodies[0].temperature,0.6); assert.equal(strict.bodies[0].top_p,0.95); assert(!('seed' in strict.bodies[0]));
+assert(strict.events.some(e=>e.type==='local_final_reply'&&e.toolMarkup&&e.recoveredCalls===0));
+const recovered=await run({...base,toolCallRecovery:true});
+assert.equal(recovered.strict,1); assert.deepEqual(recovered.executed,['A']);
+assert.equal(recovered.result.toolCallRecovered,true);
+assert.equal(recovered.bodies[1].messages.at(-1).content,'TEXT-A');
+assert(recovered.events.some(e=>e.type==='local_strict_stop'));
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=20)

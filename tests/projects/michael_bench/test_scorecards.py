@@ -88,3 +88,13 @@ def test_generation_needs_no_anchor_cache(tmp_path, monkeypatch):
     cards, table = scorecards.build(records, value, scorecards.blind_record(
         generate.ROOT / "benchmarks/michael/curriculum"))
     assert (scorecards.HERE / "overview.md").read_text() == table
+
+
+def test_local_strict_is_primary_and_recovered_is_shown_beside_it():
+    local = "mtplx-inkling-2-mini-optimized-quality"
+    records = [row(local, "fixture", 1, passed=False, deployment="local laptop", condition="L/v14",
+                   modes=["premature-stop-without-edit"], tool_call_recovered=True),
+               row(local, "fixture", 2, deployment="local laptop", condition="L/v14")]
+    cards, _ = render(records)
+    assert "**Overall:** 1/2" in cards[local]
+    assert "**Strict / with tool-call recovery:** 1/2 / 2/2" in cards[local]

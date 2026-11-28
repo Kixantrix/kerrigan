@@ -52,12 +52,34 @@ async function boundedJson(response, signal) {
     }
 }
 
+const SAMPLING_KEYS = ["temperature", "top_p", "top_k", "min_p", "presence_penalty", "repetition_penalty"];
+
+/** Tool calls the server left in text, in the documented Hermes/Qwen `<tool_call>` or bare JSON form. */
+export function recoverToolCalls(content) {
+    if (typeof content !== "string" || !content.includes("mb_action")) return [];
+    const blocks = [...content.matchAll(/<tool_call>\s*([\s\S]*?)\s*<\/tool_call>/g)].map(m => m[1]);
+    if (!blocks.length) {
+        const trimmed = content.trim();
+        if (trimmed.startsWith("{") && trimmed.endsWith("}")) blocks.push(trimmed);
+    }
+    const calls = [];
+    for (const block of blocks) {
+        let value;
+        try { value = JSON.parse(block); } catch { return []; }
+        const args = typeof value?.arguments === "string" ? (() => { try { return JSON.parse(value.arguments); }
+            catch { return null; } })() : value?.arguments;
+        if (value?.name !== "mb_action" || !args || typeof args !== "object" || Array.isArray(args)) return [];
+        calls.push(args);
+    }
+    return calls.length <= LOCAL_LIMITS.toolCallsPerResponse ? calls : [];
+}
+
 export async function localLoop({ condition, prompt, tools, execute, boundary, record, signal,
-    fetcher = fetch, clock = Date.now, monotonic = () => performance.now() }) {
+    fetcher = fetch, clock = Date.now, monotonic = () => performance.now(), onStrictStop = null }) {
     validateLocalCondition(condition);
     const messages = [{ role: "user", content: prompt }];
     const sessionId = `${condition.requestNamespace || "mbr3-synthetic"}-${randomUUID()}`;
-    let calls = 0, previous = null;
+    let calls = 0, previous = null, strictStopped = false;
     while (true) {
         if (calls >= LOCAL_LIMITS.requests) throw new Error("local_request_budget");
         const now = clock();
@@ -84,8 +106,10 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         const requestId = `chatcmpl-${condition.requestNamespace || "mbr3-synthetic"}-${randomUUID()}`;
         const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(
             Math.max(1, Math.floor(Math.min(condition.requestSeconds * 1000, remaining))))]);
+        const sampling = Object.fromEntries(Object.entries(condition.sampling || {})
+            .filter(([key, value]) => SAMPLING_KEYS.includes(key) && Number.isFinite(value)));
         const body = { model: condition.model, messages, tools, stream: false,
-            max_tokens: LOCAL_LIMITS.outputTokens };
+            max_tokens: LOCAL_LIMITS.outputTokens, ...sampling };
         const started = clock();
         const startedMonotonic = monotonic();
         record({ type: "local_request_started", requestId, sessionId, startedMs: started,
@@ -168,7 +192,30 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         messages.push({ role: "assistant", content: message.content ?? null,
             ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
             ...(typeof message.reasoning_content === "string" ? { reasoning_content: message.reasoning_content } : {}) });
-        if (!toolCalls.length) return { calls, status: "completed", limitsVerified };
+        if (!toolCalls.length) {
+            const content = typeof message.content === "string" ? message.content : "";
+            const recovered = condition.toolCallRecovery === true ? recoverToolCalls(content) : [];
+            // Bounded task-content diagnostic only (model text about the task; no credentials).
+            record({ type: "local_final_reply", calls, finishReason, contentBytes: Buffer.byteLength(content),
+                content: content.slice(0, 4096), toolMarkup: /<tool_call>|"name"\s*:\s*"mb_action"/.test(content),
+                recoveredCalls: recovered.length });
+            if (!recovered.length) return { calls, status: "completed", limitsVerified, ...(strictStopped ? {
+                toolCallRecovered: true } : {}) };
+            if (!strictStopped) {
+                strictStopped = true;
+                record({ type: "local_strict_stop", calls, atMs: clock() });
+                if (onStrictStop) await onStrictStop();
+            }
+            messages[messages.length - 1] = { ...messages[messages.length - 1], content: null,
+                tool_calls: recovered.map((args, index) => ({ id: `recovered-${calls}-${index}`, type: "function",
+                    function: { name: "mb_action", arguments: JSON.stringify(args) } })) };
+            for (const [index, args] of recovered.entries()) {
+                const id = `recovered-${calls}-${index}`;
+                const result = await execute(id, args);
+                messages.push({ role: "tool", tool_call_id: id, content: toolText(result) });
+            }
+            continue;
+        }
         const parsed = toolCalls.map(call => {
             if (call?.type !== "function" || call.function?.name !== "mb_action" ||
                 typeof call.id !== "string" || typeof call.function.arguments !== "string")
@@ -182,7 +229,12 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         // Stock-CLI parity: several calls in one response run one at a time, in order, each charged.
         for (const [id, args] of parsed) {
             const result = await execute(id, args);
-            messages.push({ role: "tool", tool_call_id: id, content: JSON.stringify(result) });
+            messages.push({ role: "tool", tool_call_id: id, content: toolText(result) });
         }
     }
+}
+
+/** Stock-CLI parity: the model sees the tool's text result, not the RPC envelope. */
+export function toolText(result) {
+    return typeof result?.textResultForLlm === "string" ? result.textResultForLlm : JSON.stringify(result);
 }

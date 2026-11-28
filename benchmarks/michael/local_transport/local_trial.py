@@ -144,16 +144,43 @@ def finalize(root, release):
             verification = time.monotonic() - began
         if report["image_id"] != frozen["imageId"] or report["cleanup"]["proven"] is not True:
             raise api.TrialError("local post-window grader image/cleanup mismatch")
+    strict = None
+    snapshot_path = run / "receipt/strict-snapshot.json"
+    if snapshot_path.exists() and report is not None:
+        # Dual reporting (v14): the strict run ends at the first tool-less reply, as the stock CLI would.
+        import base64
+        snapshot = read(snapshot_path)
+        files = snapshot["files"]
+        strict = {"atSeconds": snapshot["atMs"] / 1000, "recovered": {
+            "status": {"pass": "pass", "fail": "fail"}.get(report["verdict"], "ungraded"), "counts": report["counts"]}}
+        if all(isinstance(files.get(p), str) and files[p] != "denied" for p in snapshot["paths"]):
+            collected = {p: base64.b64decode(files[p]) for p in snapshot["paths"]}
+            strict_source = specs.bundle(collected) if len(collected) > 1 else collected[snapshot["paths"][0]]
+            (run / "strict-source.bin").write_bytes(strict_source)
+            began_strict = time.monotonic()
+            strict_report = api.grader.grade(strict_source, run / "independent-grader-strict", task=name, seconds=30)
+            strict["verificationSeconds"] = time.monotonic() - began_strict
+            if strict_report["image_id"] != frozen["imageId"] or strict_report["cleanup"]["proven"] is not True:
+                raise api.TrialError("local strict grader image/cleanup mismatch")
+            strict.update(sourceSha256=api.sha(strict_source), counts=strict_report["counts"])
+            report, verification = strict_report, strict["verificationSeconds"]
+            terminal = {**terminal, "activeSeconds": min(terminal["activeSeconds"], strict["atSeconds"])}
+        else:
+            strict["status"] = "ungraded"
+            report = None
     bundle = handoff.bundle(None, model, task_name=name, configuration=frozen)
     # Python's monotonic clock pauses during host sleep while the owner's clock does not;
     # use the wall-clock span when larger and disclose the difference as suspected sleep.
     wall = (outcome["finishedAtMs"] - outcome["startedAtMs"]) / 1000
     sleep_gap = max(0.0, wall - outcome["elapsedSeconds"])
     slot_seconds = outcome["elapsedSeconds"] + sleep_gap if sleep_gap > 1 else outcome["elapsedSeconds"]
+    if strict:
+        slot_seconds = min(slot_seconds, strict["atSeconds"] + 1)
     timings = {"agent_work": terminal["activeSeconds"], "verification": verification,
                "end_to_end": slot_seconds + verification}
     result = handoff.terminal(bundle, terminal, report, timings, owner_exited=outcome["quiescent"],
-                             source_sha=outcome["sourceSha256"],
+                             source_sha=strict["sourceSha256"] if strict and strict.get("sourceSha256") else
+                             outcome["sourceSha256"],
                              expected_assertions=sum(specs.spec(name)["denominators"].values()))
     partial = None
     if terminal.get("partialBudgetExhausted") and report and report["status"] == "graded":
@@ -169,6 +196,7 @@ def finalize(root, release):
                    counts=report["counts"] if report else None,
                    completionSeconds=timings["end_to_end"] if verdict == "passed" else None,
                    verificationSeconds=verification,
+                   **({"toolCallRecovered": True, "strict": strict} if strict else {}),
                    hostSleepSuspectedSeconds=sleep_gap if sleep_gap > 1 else 0.0,
                    excludedQueueSeconds=max(0, release["releasedAtMs"] - outcome["finishedAtMs"]) / 1000,
                    grading="post-window verification; waiting queue excluded")
