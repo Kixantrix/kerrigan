@@ -1,0 +1,33 @@
+{
+ "cause": "task",
+ "collectedArtifactsSha256": "7d84d18e9ad41fcc1141570951515c8e27055fc64cb0f0b28361d415c40fa497",
+ "counts_as_model_failure": false,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-11-28",
+ "decisionSource": {
+  "messageToolCallId": "toolu_016z9zs4xVUccDQqTMjeZbzV",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "S4/S5: pre-fix 302,400 GetBlobProperties but 86,400 GetBlob, so exists() returned false ~216,000 times.",
+  "S5 fix: every load calls download directly -> 302,400 GetBlob attempts (~216,000 not-found).",
+  "S5 does not state not-found reads are free; S2 classes GetBlob as read-class without an error exception.",
+  "Hence post-fix cost 2.677488 and two-minute savings 1.173744 are a correct reading; the verifier's 86,400 assumes unbilled or absent not-found GetBlobs, which the sources do not establish."
+ ],
+ "evidence_root": "mbr3-models-fill-v13",
+ "failure_modes": [
+  "task-caused"
+ ],
+ "graderReportSha256": "416f48f1b1621a81de6c439f99a5094622aab72e5d154a61b5d807ced224edc4",
+ "kind": "task-adjudication",
+ "label": "verifier-contradicts-source",
+ "model": "gpt-6.2-sol",
+ "originalPanelSha256": "599dcfbb5f64e354aec826ae0b3e2550914a0e57c788a2e19c4054b90424f4e4",
+ "outcomeSha256": "2811ab7297a2d3aadc96874fc21ab7dc3a003e7f2920c8a9d80e456783d07493",
+ "publicationScope": "Excluded from the denominator and disclosed; split panel and artifacts unchanged.",
+ "repeat": 2,
+ "roundFourKnownIssue": "Accept both GetBlob counts (86,400 and 302,400), or state in S5/S2 whether not-found GetBlobs are billed.",
+ "schema_version": 1,
+ "scope": "Only runs whose after-fix cost and savings are exactly 2.677488 and 1.173744; other values stay model failures.",
+ "subject_rerun": false,
+ "task": "research-serverless-cost-v2"
+}
