@@ -74,9 +74,38 @@ export function recoverToolCalls(content) {
     return calls.length <= LOCAL_LIMITS.toolCallsPerResponse ? calls : [];
 }
 
+// Optional split tool shape (condition.toolShape === "split-v1"): the same single mb_action broker,
+// exposed to the model as three single-purpose tools, closer to the stock CLI's view/edit/bash split.
+// Each call maps back to exactly one mb_action request; the broker's limits and validation are unchanged.
+const SPLIT_TOOLS = { read_file: "read", write_file: "write", run_file: "run" };
+
+export function splitTools(tools) {
+    const base = tools.find(tool => tool.function?.name === "mb_action");
+    if (tools.length !== 1 || !base) throw new Error("local_tool_shape_requires_single_mb_action");
+    const { op, data, offset, ...rest } = base.function.parameters.properties;
+    const shared = base.function.description;
+    const make = (name, purpose, properties, required) => ({ type: "function", function: { name,
+        description: `${purpose} ${shared}`, parameters: { type: "object", additionalProperties: false,
+            properties: { ...rest, ...properties }, required } } });
+    return [
+        make("read_file", "Read an allowed file (use offset to continue a long file).",
+            offset ? { offset } : {}, ["path"]),
+        make("write_file", "Write the full contents of an allowed file.", { data }, ["path", "data"]),
+        make("run_file", "Run an allowed script file and return its output.", {}, ["path"])];
+}
+
+export function splitCallArgs(name, args) {
+    const op = SPLIT_TOOLS[name];
+    if (!op || !args || typeof args !== "object" || Array.isArray(args) || "op" in args)
+        throw new Error("local_tool_contract_denied");
+    return { op, ...args };
+}
+
 export async function localLoop({ condition, prompt, tools, execute, boundary, record, signal,
     fetcher = fetch, clock = Date.now, monotonic = () => performance.now(), onStrictStop = null }) {
     validateLocalCondition(condition);
+    const split = condition.toolShape === "split-v1";
+    if (split) tools = splitTools(tools);
     const messages = [{ role: "user", content: prompt }];
     const sessionId = `${condition.requestNamespace || "mbr3-synthetic"}-${randomUUID()}`;
     let calls = 0, previous = null, strictStopped = false;
@@ -251,10 +280,14 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             continue;
         }
         const parsed = toolCalls.map(call => {
-            if (call?.type !== "function" || call.function?.name !== "mb_action" ||
-                typeof call.id !== "string" || typeof call.function.arguments !== "string")
+            if (call?.type !== "function" || typeof call.id !== "string" ||
+                typeof call.function?.arguments !== "string" ||
+                (split ? !(call.function.name in SPLIT_TOOLS) : call.function.name !== "mb_action"))
                 throw new Error("local_tool_contract_denied");
-            try { return [call.id, JSON.parse(call.function.arguments)]; }
+            try {
+                const args = JSON.parse(call.function.arguments);
+                return [call.id, split ? splitCallArgs(call.function.name, args) : args];
+            }
             catch (error) {
                 if (error instanceof SyntaxError) throw new Error("local_tool_arguments_json_invalid");
                 throw error;
