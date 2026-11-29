@@ -14,11 +14,11 @@ Generated from verified ledgers; do not hand-edit. Cloud and local are never poo
 | Gemini 4 Neon | 100% (95%–100%) | 156s | $0.416 | none |  |
 | Claude Opus 5.5 | 97% (90%–99%) | 64s | $0.399 | `wrong-domain-rule` ×2 |  |
 | GPT 6.2 Sol | 96% (88%–99%) | 82s | $0.202 | `unsupported-defect-claim` ×3 |  |
-| Claude Sonnet 5.5 (split tools control) | 95% (75%–99%) | 34s | $0.152 (incomplete) | `wrong-domain-rule` ×1 |  |
+| Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | 95% (75%–99%) | 34s | $0.152 (incomplete) | `wrong-domain-rule` ×1 |  |
 | GPT 5.6 Sol | 94% (86%–98%) | 84s | $0.471 | `unsupported-defect-claim` ×3 |  |
 | Claude Sonnet 5.5 | 90% (81%–95%) | 30s | $0.145 | `model-failure-unclassified` ×3 | ★ |
 
-Not tied (clearly lower correctness): MAI Code 2, MAI Code 2 (split tools control). Figures marked incomplete lack measured cost on some tasks, so the frontier for them is provisional.
+Not tied (clearly lower correctness): MAI Code 2, MAI Code 2 (split tools control, single repeat, not pooled). Figures marked incomplete lack measured cost on some tasks, so the frontier for them is provisional.
 
 4. **Per-work-type overrides** (cloud; ≥4 attempts, ≥25 points below the best, and the 95% upper bound below the best rate):
 
@@ -49,8 +49,8 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | [Inkling-2-mini (local, earlier hybrid config)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 54% | tasks fitted: 14/24, repeats: 1–2 | 5 pending rerun | 122s | 108,441 / 9,696 (14/24 tasks) | $0.000 (14/24 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 13/22 (39%–77%) | $0.000/run | `premature-stop-without-edit` ×4 | — |
 | [Qwen 3.8 27B (local, native config, split tools)](mtplx-qwen38-27b-optimized-speed-split.md) | local laptop | 67% | tasks fitted: 9/24, repeats: 1–2 | — | 314s | 101,746 / 17,157 (9/24 tasks) | $0.000 (9/24 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 7/10 (40%–89%) | $0.000/run | `budget-noncompletion` ×3 | — |
 | [Bonsai 2 27B (local, native config, split tools)](mtplx-bonsai-2-27b-optimized-speed-split.md) | local laptop | 45% | tasks fitted: 11/24, repeats: 1 | 1 excluded: task fault | 688s | 250,901 / 25,698 (11/24 tasks) | $0.000 (11/24 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 5/11 (21%–72%) | $0.000/run | `budget-noncompletion` ×5 | — |
-| [Claude Sonnet 5.5 (split tools control)](claude-sonnet-5.5-split.md) | cloud | 95% | tasks: 19/24, repeats: 1 | — | 34s | 227,494 / 6,760 (19/24 tasks) | $0.144 (19/24 tasks, incomplete) | $2.73 (incomplete) | $0.152 (incomplete) | 18/19 (75%–99%) | $0.144/run | `wrong-domain-rule` ×1 | — |
-| [MAI Code 2 (split tools control)](mai-code-2-split.md) | cloud | 79% | tasks: 19/24, repeats: 1 | — | 117s | 303,786 / 8,095 (19/24 tasks) | $0.046 (19/24 tasks, incomplete) | $0.87 (incomplete) | $0.058 (incomplete) | 15/19 (57%–91%) | $0.046/run | `stale-derived-document` ×1 | — |
+| [Claude Sonnet 5.5 (split tools control, single repeat, not pooled)](claude-sonnet-5.5-split.md) | cloud | 95% | tasks: 19/24, repeats: 1 | — | 34s | 227,494 / 6,760 (19/24 tasks) | $0.144 (19/24 tasks, incomplete) | $2.73 (incomplete) | $0.152 (incomplete) | 18/19 (75%–99%) | $0.144/run | `wrong-domain-rule` ×1 | — |
+| [MAI Code 2 (split tools control, single repeat, not pooled)](mai-code-2-split.md) | cloud | 79% | tasks: 19/24, repeats: 1 | — | 117s | 303,786 / 8,095 (19/24 tasks) | $0.046 (19/24 tasks, incomplete) | $0.87 (incomplete) | $0.058 (incomplete) | 15/19 (57%–91%) | $0.046/run | `stale-derived-document` ×1 | — |
 
 ## Cost reconciliation
 
@@ -70,7 +70,7 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 ## Pass rate by work type
 
-| Work type | Claude Sonnet 5.5 | MAI Code 2 | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | Claude Sonnet 5.5 (split tools control) | MAI Code 2 (split tools control) |
+| Work type | Claude Sonnet 5.5 | MAI Code 2 | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 (split tools control, single repeat, not pooled) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Design × medium | 4/6 | 3/6 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 1/2 | 1/2 | 0/1 | 0/1 | 2/2 | 0/2 |
 | Experiment × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | — | — | 1/1 | 1/1 |
