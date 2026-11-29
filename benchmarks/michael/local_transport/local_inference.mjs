@@ -109,17 +109,25 @@ function pcErrorPresent(mapping) {
 // post-commit resource fault or failure/unknown-completion stops ALL further admissions under the existing global
 // resource/harness fault policy, even after an HTTP 200 with native usage (which is retained). Documented
 // stored=false skips, 0 and false are not failures. Absent snapshot = UNKNOWN, not a fault.
-const PC_FAULT_MODES = new Set(["async_error", "aborted", "async_pending"]);
-const PC_FAULT_REASONS = new Set(["async_postcommit_raised", "session_commit_error", "postcommit_abort_requested"]);
+// Universal (any condition): source-defined post-commit resource fault or failure.
+const PC_UNIVERSAL_FAULT_MODES = new Set(["async_error"]);
+const PC_UNIVERSAL_FAULT_REASONS = new Set(["async_postcommit_raised", "session_commit_error"]);
+// Only under condition.postcommitRequired (serial own-await): unresolved or non-benign final outcomes.
+const PC_REQUIRED_FAULT_MODES = new Set(["async_pending", "aborted", "abandoned_stale", "abandoned_foreground_busy"]);
 export function postcommitFault(projection, required = false) {
-    // required (condition.postcommitRequired, set for a serving condition that must report post-commit completion):
-    // an absent/null/invalid snapshot or an UNKNOWN mode is an unknown required completion -> harness fault.
-    if (!projection || projection.snapshot_state !== "PRESENT")
-        return required ? "local_postcommit_unknown_completion_fault" : null;
-    if (required && projection.mode === PC_UNKNOWN) return "local_postcommit_unknown_completion_fault";
-    if (projection.reason === "memory_pressure_critical") return "local_postcommit_memory_pressure_resource_fault";
-    if (PC_FAULT_MODES.has(projection.mode) || PC_FAULT_REASONS.has(projection.reason) ||
-        projection.error_present === true) return "local_postcommit_harness_fault";
+    const present = projection && projection.snapshot_state === "PRESENT";
+    if (present) {
+        if (projection.reason === "memory_pressure_critical") return "local_postcommit_memory_pressure_resource_fault";
+        if (PC_UNIVERSAL_FAULT_MODES.has(projection.mode) || PC_UNIVERSAL_FAULT_REASONS.has(projection.reason) ||
+            projection.error_present === true) return "local_postcommit_harness_fault";
+    }
+    if (!required) return null;  // stock async: async_pending/absent/unknown are ordinary, not faults
+    if (!present) return "local_postcommit_unknown_completion_fault";
+    if (PC_REQUIRED_FAULT_MODES.has(projection.mode) || projection.reason === "postcommit_abort_requested")
+        return "local_postcommit_unresolved_completion_fault";
+    // Malformed required outcome fields never become valid skips.
+    if (projection.mode === PC_UNKNOWN || projection.reason === PC_UNKNOWN || typeof projection.stored !== "boolean")
+        return "local_postcommit_unknown_completion_fault";
     return null;
 }
 

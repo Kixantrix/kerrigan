@@ -699,9 +699,12 @@ const run=async snapshot=>{let sent=0;const records=[];
      function:{name:'mb_action',arguments:'{}'}}]}:{role:'assistant',content:'done'},finish_reason:first?'tool_calls':'stop'}]}));}})
   .then(r=>r,e=>({error:e.message}));
  return {result,sent,usage:records.filter(r=>r.type==='local_request_finished').length};};
+// Durable usage is retained (one finished record with usage) and no next request is sent.
 let r=await run({stored:false,mode:'aborted',reason:'memory_pressure_critical'});
 assert.equal(r.result.error,'local_postcommit_memory_pressure_resource_fault');assert.equal(r.sent,1);assert.equal(r.usage,1);
 r=await run({stored:false,mode:'async_error',reason:'async_postcommit_raised:Boom',error:'x'});
+assert.equal(r.result.error,'local_postcommit_harness_fault');assert.equal(r.sent,1);assert.equal(r.usage,1);
+r=await run({stored:false,mode:'skipped',reason:'session_commit_error:IOError'});
 assert.equal(r.result.error,'local_postcommit_harness_fault');assert.equal(r.sent,1);
 r=await run({stored:false,mode:'skipped',reason:'sessionbank_snapshot_skipped',prefix_len:0,error:null});
 assert.equal(r.result.status,'completed');assert.equal(r.sent,2);
@@ -715,6 +718,15 @@ const runReq=async snapshot=>{let sent=0;
    usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},mtplx_stats:snapshot===undefined?{}:{session_postcommit_snapshot:snapshot},
    choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]}));}}).then(r=>r,e=>({error:e.message}));
  return {result,sent};};
+// Stock async (not required): async_pending is an ordinary response and continues.
+r=await run({stored:false,mode:'async_pending',reason:null});
+assert.equal(r.result.status,'completed');assert.equal(r.sent,2);
+assert.equal((await runReq({stored:false,mode:'async_pending',reason:null})).result.error,'local_postcommit_unresolved_completion_fault');
+assert.equal((await runReq({stored:false,mode:'aborted',reason:null})).result.error,'local_postcommit_unresolved_completion_fault');
+assert.equal((await runReq({stored:false,mode:'abandoned_stale',reason:'stale_session_revision'})).result.error,'local_postcommit_unresolved_completion_fault');
+assert.equal((await runReq({stored:false,mode:'abandoned_foreground_busy',reason:'foreground_preempted_postcommit'})).result.error,'local_postcommit_unresolved_completion_fault');
+assert.equal((await runReq({mode:'skipped',reason:'no_session_id'})).result.error,'local_postcommit_unknown_completion_fault');
+assert.equal((await runReq({stored:false,mode:'skipped',reason:'something_new'})).result.error,'local_postcommit_unknown_completion_fault');
 assert.equal((await runReq(undefined)).result.error,'local_postcommit_unknown_completion_fault');
 assert.equal((await runReq({stored:true,reason:'token_identical'})).result.error,'local_postcommit_unknown_completion_fault');
 assert.equal((await runReq({stored:false,mode:'skipped',reason:'no_session_id'})).result.status,'completed');
