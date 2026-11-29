@@ -59,7 +59,9 @@ export function localFetch(url, { method = "GET", headers = {}, body, signal } =
 }
 
 // Diagnostic-only projection of mtplx_stats.session_postcommit_snapshot, ported verbatim from Local AI evaluation
-// prep's reviewed diagnostic_projection.py (sha256 a74fe0e4...2da84; schema 8f9dfd58...84e3bf). Typed values only:
+// prep's reviewed diagnostic_projection.py (sha256 a74fe0e4...2da84; schema 8f9dfd58...84e3bf); parity is proven on
+// the reviewed fixtures, not unrestricted equivalence. Disclosed JS boundaries: JSON integral floats (3.0, 3e0) are
+// counts here (Python: UNKNOWN); counts above Number.MAX_SAFE_INTEGER are UNKNOWN (Python keeps them). Typed values only:
 // 0/false/null preserved; missing/invalid -> "UNKNOWN"; categories copied only when documented; error is
 // presence-only. No exception text, session IDs, hashes, prefixes or cache strings are retained.
 const PC_UNKNOWN = "UNKNOWN";

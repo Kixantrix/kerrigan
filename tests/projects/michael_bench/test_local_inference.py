@@ -663,3 +663,20 @@ for (const [raw, present, expected] of {json.dumps(POSTCOMMIT_PARITY_CASES)})
   assert.deepEqual(projectPostcommitSnapshot(raw, present), expected);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_postcommit_projection_wire_json_boundaries_are_disclosed_divergences():
+    # Disclosed difference from the Python projection: JSON integral floats (3.0, 3e0) parse to the JS number 3 and
+    # are accepted as counts (Python: UNKNOWN). Counts above Number.MAX_SAFE_INTEGER are UNKNOWN in JS (never a
+    # rounded value), whereas Python keeps arbitrary-precision integers.
+    script = """
+import assert from 'node:assert/strict';
+import {projectPostcommitSnapshot} from './benchmarks/michael/local_transport/local_inference.mjs';
+const wire = JSON.parse('{"prefix_len":3.0,"nbytes":3e0,"cached_tokens":9007199254740993,"suffix_tokens":9007199254740991}');
+const out = projectPostcommitSnapshot(wire, true);
+assert.equal(out.prefix_len, 3);
+assert.equal(out.nbytes, 3);
+assert.equal(out.cached_tokens, 'UNKNOWN');
+assert.equal(out.suffix_tokens, 9007199254740991);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
