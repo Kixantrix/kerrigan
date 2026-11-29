@@ -29,7 +29,7 @@ LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
 
 def config_row(record):
     if record.get("deployment_class") == "cloud":
-        suffix = "-split" if str(record.get("condition", "")).endswith("/split-v1") else ""
+        suffix = "-split" if "/split-v1" in str(record.get("condition", "")) else ""
     else:
         suffix = LOCAL_CONFIG_SUFFIX.get(record.get("condition"), "")
     return {**record, "model": record["model"] + suffix} if suffix else record

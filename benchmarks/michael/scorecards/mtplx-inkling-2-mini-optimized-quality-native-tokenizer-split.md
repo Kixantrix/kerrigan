@@ -2,16 +2,16 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, review-conflict-predictor-v3, yv-relevance-instrument-v2.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split`
 - **Deployment:** local laptop
 - **Conditions/epochs:** MB-R3/local-laptop/v16
-- **Overall:** 14/20 (48%–85%) across 20 tasks; pass@1 70%
+- **Overall:** 13/18 (49%–88%) across 18 tasks; pass@1 72%
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 14/20 tasks
-- **Verified time:** median [IQR] 215s [115–255]
-- **Tokens per run (in / out):** 302,147 / 16,776
+- **Pass-any:** 13/18 tasks
+- **Verified time:** median [IQR] 221s [116–257]
+- **Tokens per run (in / out):** 315,123 / 17,411
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Implement × medium, Implement × small
@@ -23,7 +23,6 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 |---|---:|---|---:|---:|
 | Design × medium | 2 | 1/2 (9%–91%) | 249s | 206,168 / 16,828 |
 | Experiment × large | 1 | 1/1 (21%–100%) | 248s | 271,806 / 16,432 |
-| Experiment × medium | 1 | 0/1 (0%–79%) | — | 249,425 / 14,702 |
 | Experiment × small | 1 | 1/1 (21%–100%) | 80s | 115,214 / 6,779 |
 | Implement × medium | 3 | 3/3 (44%–100%) | 265s | 520,075 / 24,698 |
 | Implement × small | 3 | 3/3 (44%–100%) | 221s | 208,592 / 17,665 |
@@ -31,7 +30,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Orchestrate × large | 1 | 0/1 (0%–79%) | — | 1,429,344 / 43,047 |
 | Orchestrate × medium | 1 | 0/1 (0%–79%) | — | 123,171 / 17,337 |
 | Research × medium | 1 | 1/1 (21%–100%) | 116s | 100,787 / 7,635 |
-| Research × small | 2 | 2/2 (34%–100%) | 111s | 162,208 / 6,901 |
+| Research × small | 1 | 1/1 (21%–100%) | 108s | 203,126 / 6,390 |
 | Review and repair × medium | 2 | 1/2 (9%–91%) | 336s | 341,439 / 20,554 |
 | Understand and plan × small | 1 | 0/1 (0%–79%) | — | 67,230 / 10,607 |
 
@@ -42,11 +41,10 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | `budget-noncompletion` | 3 | design-alethiometer-gear-mesh repeat 1 (MB-R3/local-laptop/v16) |
 | `wrong-domain-rule` | 1 | orchestrate-sl-sim-phase-one repeat 1 (MB-R3/local-laptop/v16) |
 | `ignored-existing-state` | 1 | plan-dashboard-waves-v2 repeat 1 (MB-R3/local-laptop/v16) |
-| `spec-misread` | 1 | yv-relevance-instrument-v4 repeat 1 (MB-R3/local-laptop/v16) |
 
 ## Quality panel
 
-6 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
+5 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
 
 ## Routing picks
 
