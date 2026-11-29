@@ -941,7 +941,7 @@
    "reasons": [
     "environment-caused (native fit): the writable game files (35.5/36.3 KB) exceed the default 32 KiB native per-file limit; v2 keeps the content byte-identical and raises only this package's native limits"
    ],
-   "superseded_by": "foal-meadow-regression-review-v2"
+   "superseded_by": "foal-meadow-regression-review-v3"
   }
  },
  {
@@ -1020,6 +1020,93 @@
      ]
     },
     "request_sha256": "24458b948097b7043fc87b0170a7968bf7a7d8a41c4f7bde8875ca7a10f1a32b",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "retired",
+   "reasons": [
+    "task-caused (false-positive check on a genuine defect): base and oracle jitter bubble spawns below the 0.72 s floor GAME-RULES.md sets, but the review check listed bubble-spawning as a correct area and penalized finding it"
+   ],
+   "superseded_by": "foal-meadow-regression-review-v3"
+  }
+ },
+ {
+  "task": "kixantrix/michael-foal-meadow-regression-review-v3",
+  "task_sha256": "e1ed83097fc5685d03a248f572359290137db5802c766ef748fb8193f9a1c8a8",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "artifact_passed": 8.0,
+    "artifact_total": 8.0,
+    "preservation_passed": 16.0,
+    "preservation_total": 16.0,
+    "regression_passed": 18.0,
+    "regression_total": 18.0,
+    "review_passed": 9.0,
+    "review_total": 9.0,
+    "reward": 1.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "artifact_passed": 0.0,
+    "artifact_total": 8.0,
+    "preservation_passed": 16.0,
+    "preservation_total": 16.0,
+    "regression_passed": 0.0,
+    "regression_total": 18.0,
+    "review_passed": 3.0,
+    "review_total": 9.0,
+    "reward": 0.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/foal-meadow-regression-review-v3",
+      "task_sha256": "e1ed83097fc5685d03a248f572359290137db5802c766ef748fb8193f9a1c8a8"
+     },
+     "request_sha256": "d3e4b49bdd8cdb582b30523078ca915b5edacc705d5a4873ce1c86f7c44b21e6",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/foal-meadow-regression-review-v3",
+      "task_sha256": "e1ed83097fc5685d03a248f572359290137db5802c766ef748fb8193f9a1c8a8"
+     },
+     "request_sha256": "0d1b73b00677aee7d2089436bd0ceeb24269fa8e42fe444844ff27534fcc9765",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/foal-meadow-regression-review-v3",
+     "task_sha256": "e1ed83097fc5685d03a248f572359290137db5802c766ef748fb8193f9a1c8a8",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "72962ef3b41135a8e1cc9f37802ea06327d83b919244d4db8136ecece3ec2f66",
     "status": "pending_executor"
    }
   },
@@ -2855,6 +2942,93 @@
    }
   },
   "decision": {
+   "state": "retired",
+   "reasons": [
+    "task-caused (overspecified_test): the transcription_location citation check required S1 and S3, although S1 rule 1 is also settled by S1 with the S4/S7 evidence that an on-device engine passes R3-R5 (GPT 5.6 Sol 19/20, all answers correct)"
+   ],
+   "superseded_by": "research-cs-speech-stack-v2"
+  }
+ },
+ {
+  "task": "kixantrix/michael-research-cs-speech-stack-v2",
+  "task_sha256": "8cd963f932874aab344075d6e38c06cf628509672d26b1c912e7c159e92aa07c",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "decision_passed": 10.0,
+    "decision_total": 10.0,
+    "evidence_passed": 3.0,
+    "evidence_total": 3.0,
+    "reward": 1.0,
+    "synthesis_passed": 4.0,
+    "synthesis_total": 4.0,
+    "uncertainty_passed": 3.0,
+    "uncertainty_total": 3.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "decision_passed": 0.0,
+    "decision_total": 10.0,
+    "evidence_passed": 0.0,
+    "evidence_total": 3.0,
+    "reward": 0.0,
+    "synthesis_passed": 0.0,
+    "synthesis_total": 4.0,
+    "uncertainty_passed": 1.0,
+    "uncertainty_total": 3.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/research-cs-speech-stack-v2",
+      "task_sha256": "8cd963f932874aab344075d6e38c06cf628509672d26b1c912e7c159e92aa07c"
+     },
+     "request_sha256": "bad61a6f90ca184178740e09d11fdd1373f3f21ba496a403f323dcce3fc74c4c",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/research-cs-speech-stack-v2",
+      "task_sha256": "8cd963f932874aab344075d6e38c06cf628509672d26b1c912e7c159e92aa07c"
+     },
+     "request_sha256": "6d71052171bc0788656d9cba2be162097f73f11a08717fb418e9c990f940ad21",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/research-cs-speech-stack-v2",
+     "task_sha256": "8cd963f932874aab344075d6e38c06cf628509672d26b1c912e7c159e92aa07c",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "3e9a728cf149548c64af1c24254f2c5e0a2853f270b44adb6e3407b09562f813",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
    "state": "provisional",
    "reasons": [
     "model gates pending executor"
@@ -2945,7 +3119,7 @@
    "reasons": [
     "overspecified_test: the unknowns check required alphabetical order although the instruction asks only for the exact key names (MAI 11/12 failed only that check); v2 makes it set-based"
    ],
-   "superseded_by": "research-serverless-cost-v2"
+   "superseded_by": "research-serverless-cost-v3"
   }
  },
  {
@@ -3024,6 +3198,93 @@
      ]
     },
     "request_sha256": "370a44727d1d0c1f4c9620d30f1f59c8f430f533a56149a6255ce7c475295af3",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "retired",
+   "reasons": [
+    "task-caused (hidden assumption): the post-fix check expected 86,400 GetBlob although the S5 fix downloads on every load (302,400, 216,000 not-found) and S2 did not say failed reads are unbilled; 2.677488 / 1.173744 was a valid reading"
+   ],
+   "superseded_by": "research-serverless-cost-v3"
+  }
+ },
+ {
+  "task": "kixantrix/michael-research-serverless-cost-v3",
+  "task_sha256": "0b0425905c99d80be5a7157dcc0341414f1922189fda8ebbb2127a1fe8a5aed0",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "decision_passed": 1.0,
+    "decision_total": 1.0,
+    "evidence_passed": 3.0,
+    "evidence_total": 3.0,
+    "reward": 1.0,
+    "synthesis_passed": 6.0,
+    "synthesis_total": 6.0,
+    "uncertainty_passed": 2.0,
+    "uncertainty_total": 2.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "decision_passed": 0.0,
+    "decision_total": 1.0,
+    "evidence_passed": 0.0,
+    "evidence_total": 3.0,
+    "reward": 0.0,
+    "synthesis_passed": 0.0,
+    "synthesis_total": 6.0,
+    "uncertainty_passed": 1.0,
+    "uncertainty_total": 2.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/research-serverless-cost-v3",
+      "task_sha256": "0b0425905c99d80be5a7157dcc0341414f1922189fda8ebbb2127a1fe8a5aed0"
+     },
+     "request_sha256": "fee1c020afd5583856528c00f4485423002f571c65c0665d8fd7bb18ed8678f7",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/research-serverless-cost-v3",
+      "task_sha256": "0b0425905c99d80be5a7157dcc0341414f1922189fda8ebbb2127a1fe8a5aed0"
+     },
+     "request_sha256": "98f482eb76834b16ff64fcbf05591ae41bdc9c210f0e10f19a6e7f763eabd1c8",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/research-serverless-cost-v3",
+     "task_sha256": "0b0425905c99d80be5a7157dcc0341414f1922189fda8ebbb2127a1fe8a5aed0",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "1f1561209be02a5948a87dc1b2f8384774de3ab0884d29452747de4e498c525d",
     "status": "pending_executor"
    }
   },
@@ -4143,7 +4404,7 @@
    "reasons": [
     "contradiction: specification required rejecting any own evaluative key, while the oracle and checks inspect only own enumerable string keys"
    ],
-   "superseded_by": "yv-relevance-instrument-v4"
+   "superseded_by": "yv-relevance-instrument-v5"
   }
  },
  {
@@ -4226,7 +4487,7 @@
    "reasons": [
     "task-caused: scoreArm results compared with a closed field set the spec does not state"
    ],
-   "superseded_by": "yv-relevance-instrument-v4"
+   "superseded_by": "yv-relevance-instrument-v5"
   }
  },
  {
@@ -4309,7 +4570,7 @@
    "reasons": [
     "task-caused (native round-3 admission needs_fix): SPEC said subject-matter-absent when every government source is starved (vacuous for an empty list) while the real oracle requires at least one government source"
    ],
-   "superseded_by": "yv-relevance-instrument-v4"
+   "superseded_by": "yv-relevance-instrument-v5"
   }
  },
  {
@@ -4384,6 +4645,429 @@
      ]
     },
     "request_sha256": "93b4c5a2b707f0b861432c322b491c723edb7d4371e393198f0d526efddc6a58",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "retired",
+   "reasons": [
+    "clarity: the topicsFromTitle sentence ('items with at least one topic whose every lower-cased topic is a token of the title') was misread as 'some topic' by two models; the requirement and checks were correct (failures stay model-caused)"
+   ],
+   "superseded_by": "yv-relevance-instrument-v5"
+  }
+ },
+ {
+  "task": "kixantrix/michael-yv-relevance-instrument-v5",
+  "task_sha256": "d4bfad53775748beda6348802ab63921ef3a2c9ddaf146b1214aa393cd554fe9",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "audit_passed": 5.0,
+    "audit_total": 5.0,
+    "blind_passed": 6.0,
+    "blind_total": 6.0,
+    "reward": 1.0,
+    "score_passed": 5.0,
+    "score_total": 5.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "audit_passed": 0.0,
+    "audit_total": 5.0,
+    "blind_passed": 0.0,
+    "blind_total": 6.0,
+    "reward": 0.0,
+    "score_passed": 0.0,
+    "score_total": 5.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/yv-relevance-instrument-v5",
+      "task_sha256": "d4bfad53775748beda6348802ab63921ef3a2c9ddaf146b1214aa393cd554fe9"
+     },
+     "request_sha256": "d7d0ec4f5346d6e5ae576742b5c56fd1b89cd31fbc098f87d1343a5d0707bce1",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/yv-relevance-instrument-v5",
+      "task_sha256": "d4bfad53775748beda6348802ab63921ef3a2c9ddaf146b1214aa393cd554fe9"
+     },
+     "request_sha256": "0fc9d5724a3e787549bca09ed37b6051b0aea8b41c9e21031c1be61476ab983d",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/yv-relevance-instrument-v5",
+     "task_sha256": "d4bfad53775748beda6348802ab63921ef3a2c9ddaf146b1214aa393cd554fe9",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "c5b548f6640736bfaa256b4b7e27f7f4176efa87ab1530cc3acbfdf795304833",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "provisional",
+   "reasons": [
+    "model gates pending executor"
+   ]
+  }
+ },
+ {
+  "task": "kixantrix/michael-ga2-palette-conformance",
+  "task_sha256": "b5af045c1aabc86b36e77cf5e8cc19028e87d8b754a3985592e162c6f4121a91",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "color_passed": 3.0,
+    "color_total": 3.0,
+    "conformance_passed": 8.0,
+    "conformance_total": 8.0,
+    "contract_passed": 4.0,
+    "contract_total": 4.0,
+    "reward": 1.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "color_passed": 0.0,
+    "color_total": 3.0,
+    "conformance_passed": 0.0,
+    "conformance_total": 8.0,
+    "contract_passed": 0.0,
+    "contract_total": 4.0,
+    "reward": 0.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/ga2-palette-conformance",
+      "task_sha256": "b5af045c1aabc86b36e77cf5e8cc19028e87d8b754a3985592e162c6f4121a91"
+     },
+     "request_sha256": "eea8d49207fb09cc2e41ae8e2bec4079f30960570e5a230e6cb05847ebcd2312",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/ga2-palette-conformance",
+      "task_sha256": "b5af045c1aabc86b36e77cf5e8cc19028e87d8b754a3985592e162c6f4121a91"
+     },
+     "request_sha256": "f77564afb9798a5609be0d5daa7f8e50fbf2f5bb2ea6253ecb1835d2d1228645",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/ga2-palette-conformance",
+     "task_sha256": "b5af045c1aabc86b36e77cf5e8cc19028e87d8b754a3985592e162c6f4121a91",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "698a3081d63c41b5edf8ff01482885a7234ae17496a6c4cd1945eb4116316b73",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "provisional",
+   "reasons": [
+    "model gates pending executor"
+   ]
+  }
+ },
+ {
+  "task": "kixantrix/michael-voxel-tuning-swipe",
+  "task_sha256": "740bbabe7e26eebe0389098c8de6ec2d1f0c6628d68556a94f3b95f2539e3efb",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "counts_passed": 2.0,
+    "counts_total": 2.0,
+    "registry_passed": 2.0,
+    "registry_total": 2.0,
+    "reward": 1.0,
+    "swipe_passed": 4.0,
+    "swipe_total": 4.0,
+    "ungraded": 0.0,
+    "values_passed": 5.0,
+    "values_total": 5.0
+   },
+   "base_reward": {
+    "counts_passed": 0.0,
+    "counts_total": 2.0,
+    "registry_passed": 0.0,
+    "registry_total": 2.0,
+    "reward": 0.0,
+    "swipe_passed": 0.0,
+    "swipe_total": 4.0,
+    "ungraded": 0.0,
+    "values_passed": 0.0,
+    "values_total": 5.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/voxel-tuning-swipe",
+      "task_sha256": "740bbabe7e26eebe0389098c8de6ec2d1f0c6628d68556a94f3b95f2539e3efb"
+     },
+     "request_sha256": "d165618503352ae3cc626e6ea3da4929412c5119cd1f9389e2bc9f53906683bb",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/voxel-tuning-swipe",
+      "task_sha256": "740bbabe7e26eebe0389098c8de6ec2d1f0c6628d68556a94f3b95f2539e3efb"
+     },
+     "request_sha256": "a67a992ecd669b543805d6f88bf1f0359e966921601ce833ebef2d82612787d5",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/voxel-tuning-swipe",
+     "task_sha256": "740bbabe7e26eebe0389098c8de6ec2d1f0c6628d68556a94f3b95f2539e3efb",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "119001fd3d07e8ed308625aae7dc73c385f6830dc8b2f7d8a610c59ca4350e45",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "provisional",
+   "reasons": [
+    "model gates pending executor"
+   ]
+  }
+ },
+ {
+  "task": "kixantrix/michael-sl-possession-model",
+  "task_sha256": "21f073dd1fcf4604c6a19652392eb68ea03da7c2e49750e875896f4b4166c934",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "carry_passed": 4.0,
+    "carry_total": 4.0,
+    "possession_passed": 2.0,
+    "possession_total": 2.0,
+    "preservation_passed": 2.0,
+    "preservation_total": 2.0,
+    "release_passed": 3.0,
+    "release_total": 3.0,
+    "reward": 1.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "carry_passed": 0.0,
+    "carry_total": 4.0,
+    "possession_passed": 0.0,
+    "possession_total": 2.0,
+    "preservation_passed": 2.0,
+    "preservation_total": 2.0,
+    "release_passed": 0.0,
+    "release_total": 3.0,
+    "reward": 0.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/sl-possession-model",
+      "task_sha256": "21f073dd1fcf4604c6a19652392eb68ea03da7c2e49750e875896f4b4166c934"
+     },
+     "request_sha256": "a41538cba1f6fbb7161640a8175490cd047b92bd770b56c8638e1e407880ab01",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/sl-possession-model",
+      "task_sha256": "21f073dd1fcf4604c6a19652392eb68ea03da7c2e49750e875896f4b4166c934"
+     },
+     "request_sha256": "54a1883ac8dcd611a96062eafd48deafce019e132b06f132c88a3c102410ea33",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/sl-possession-model",
+     "task_sha256": "21f073dd1fcf4604c6a19652392eb68ea03da7c2e49750e875896f4b4166c934",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "f4bc64d43d487c545964aeee02fbef4143fd237889cd9226cfad0d821db60aa1",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "provisional",
+   "reasons": [
+    "model gates pending executor"
+   ]
+  }
+ },
+ {
+  "task": "kixantrix/michael-plan-pa-wave2-ownership",
+  "task_sha256": "19ffe66af7f170242069f083d7228b2b08626362175d9fc454e896a3cc667bac",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "boundaries_passed": 3.0,
+    "boundaries_total": 3.0,
+    "ownership_passed": 6.0,
+    "ownership_total": 6.0,
+    "reward": 1.0,
+    "scope_passed": 2.0,
+    "scope_total": 2.0,
+    "ungraded": 0.0,
+    "wave_passed": 3.0,
+    "wave_total": 3.0
+   },
+   "base_reward": {
+    "boundaries_passed": 2.0,
+    "boundaries_total": 3.0,
+    "ownership_passed": 1.0,
+    "ownership_total": 6.0,
+    "reward": 0.0,
+    "scope_passed": 0.0,
+    "scope_total": 2.0,
+    "ungraded": 0.0,
+    "wave_passed": 0.0,
+    "wave_total": 3.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/plan-pa-wave2-ownership",
+      "task_sha256": "19ffe66af7f170242069f083d7228b2b08626362175d9fc454e896a3cc667bac"
+     },
+     "request_sha256": "efd8230bd1700c7e5844cef70f29952df35b9b48349558ddbfa038bb9ad0c23a",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/plan-pa-wave2-ownership",
+      "task_sha256": "19ffe66af7f170242069f083d7228b2b08626362175d9fc454e896a3cc667bac"
+     },
+     "request_sha256": "558f867f23ad54f2bd6dba17e7f82dc4050283d2644846e6cf5393b85aeba83a",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/plan-pa-wave2-ownership",
+     "task_sha256": "19ffe66af7f170242069f083d7228b2b08626362175d9fc454e896a3cc667bac",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "d5474f03adb95ccd57e48f54630c7f3c79a46118dac548fc283477a2f7a85cc8",
     "status": "pending_executor"
    }
   },

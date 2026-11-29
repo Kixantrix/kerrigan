@@ -512,14 +512,18 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 # --- MB-010c: harder, broader curriculum ------------------------------------------------
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
-CURRENT = {"plan-dashboard-decomposition": "plan-dashboard-decomposition-v2",
+CURRENT = {"foal-meadow-regression-review-v2": "foal-meadow-regression-review-v3",
+           "research-serverless-cost-v2": "research-serverless-cost-v3",
+           "yv-relevance-instrument-v4": "yv-relevance-instrument-v5",
+           "plan-dashboard-decomposition": "plan-dashboard-decomposition-v2",
+           "research-cs-speech-stack": "research-cs-speech-stack-v2",
            "plan-custom-action-briefing": "plan-custom-action-briefing-v2",
            "orchestrate-dashboard-stages": "orchestrate-dashboard-stages-v2",
            "vhs-room-registry-sync-v2": "vhs-room-registry-sync-v3",
            "cs-mismatch-stage-authority": "cs-mismatch-stage-authority-v2",
            "vhs-room-registry-sync": "vhs-room-registry-sync-v3",
-           "foal-meadow-regression-review": "foal-meadow-regression-review-v2",
-           "yv-relevance-instrument-v3": "yv-relevance-instrument-v4",
+           "foal-meadow-regression-review": "foal-meadow-regression-review-v3",
+           "yv-relevance-instrument-v3": "yv-relevance-instrument-v5",
            "kerrigan-plan-conflict-queue-v3": "kerrigan-plan-conflict-queue-v4",
            "design-alethiometer-case-v3": "design-alethiometer-case-v4",
            "orchestrate-voice-integration-v4": "orchestrate-voice-integration-v5",
@@ -527,17 +531,17 @@ CURRENT = {"plan-dashboard-decomposition": "plan-dashboard-decomposition-v2",
            "review-conflict-predictor-v3": "review-conflict-predictor-v4",
            "design-alethiometer-case-v2": "design-alethiometer-case-v4",
            "kerrigan-plan-conflict-queue-v2": "kerrigan-plan-conflict-queue-v4",
-           "yv-relevance-instrument-v2": "yv-relevance-instrument-v4",
+           "yv-relevance-instrument-v2": "yv-relevance-instrument-v5",
            "emv-thumbnails-gallery-v2": "emv-thumbnails-gallery-v3",
            "orchestrate-voice-integration-v3": "orchestrate-voice-integration-v5",
            "plan-dashboard-waves": "plan-dashboard-waves-v2", "review-conflict-predictor": "review-conflict-predictor-v4",
            "review-conflict-predictor-v2": "review-conflict-predictor-v4",
            "design-alethiometer-case": "design-alethiometer-case-v4",
-           "yv-relevance-instrument": "yv-relevance-instrument-v4",
+           "yv-relevance-instrument": "yv-relevance-instrument-v5",
            "emv-thumbnails-gallery": "emv-thumbnails-gallery-v3",
            "orchestrate-voice-integration": "orchestrate-voice-integration-v5",
            "orchestrate-voice-integration-v2": "orchestrate-voice-integration-v5",
-           "research-serverless-cost": "research-serverless-cost-v2"}
+           "research-serverless-cost": "research-serverless-cost-v3"}
 NON_PYTHON = {"typescript", "javascript"}
 APP_OR_GAME_REPOS = {"Kixantrix/your-voice", "Kixantrix/event-media-vault", "Kixantrix/clinical-scribe",
                      "Kixantrix/sunday-league", "Kixantrix/foal-rescue-meadow", "Kixantrix/voxel-solar-wallpaper"}
@@ -552,8 +556,9 @@ def test_v1_retired_and_preserved_v2_corrections():
             assert "evidence" not in retired[old]
         elif old not in {"plan-dashboard-waves", "review-conflict-predictor"}:  # MB-009r retirements predate evidence files
             evidence = retired[old]["evidence"]
-            assert (ROOT / evidence["path"]).is_file()
-            assert hashlib.sha256((ROOT / evidence["path"]).read_bytes()).hexdigest() == evidence["sha256"]
+            for item in evidence if isinstance(evidence, list) else [evidence]:  # one receipt or several
+                assert (ROOT / item["path"]).is_file()
+                assert hashlib.sha256((ROOT / item["path"]).read_bytes()).hexdigest() == item["sha256"]
     for v2, v1 in V2.items():
         assert curriculum.meta(v2)["supersedes"] == v1
         # v1 package bytes stay frozen and calibrated; v2 is a separate package.
@@ -1271,3 +1276,314 @@ def test_orchestrate_v2_checks_unknown_after_stage(tmp_path):
     variant = _edited_reference(ORCH_V2, "src/plan-update.ts", *UNKNOWN_AFTER_THROWS)
     assert _failed(variant, "orchestrate-dashboard-stages", tmp_path) == []  # the v1 gap
     assert _failed(variant, ORCH_V2, tmp_path) == [ORCH_PRESERVED]
+
+
+SPEECH_V2 = "research-cs-speech-stack-v2"
+SPEECH_ROW = "location and engine cite rules, survey, benchmark and catalog"
+
+
+def _cite_location(sources):
+    def mutate(decision):
+        decision["citations"]["transcription_location"] = sources
+    return mutate
+
+
+def test_speech_v2_keeps_oracle_and_cites_the_adjudication():
+    old = "research-cs-speech-stack"
+    assert curriculum.verifier_files(SPEECH_V2)["reference"] == curriculum.verifier_files(old)["reference"]
+    info = curriculum.meta(SPEECH_V2)
+    assert info["round"] == 4 and info["supersedes"] == old and info["grader"]["harness"] == "json_artifact_sets_v2.py"
+    evidence = info["admission_evidence"]
+    assert evidence["path"].endswith("MBR3-cs-speech-gpt56-task-adjudication.json")
+    assert hashlib.sha256((ROOT / evidence["path"]).read_bytes()).hexdigest() == evidence["sha256"]
+    assert curriculum.retired()[old]["evidence"] == evidence
+    assert "any one sufficient line" in curriculum.agent_files(SPEECH_V2)["TASK.md"].decode()
+
+
+@pytest.mark.parametrize("sources", [["S1", "S3"], ["S7", "S4", "S1"], ["S1", "S3", "S4", "S7", "S2"]])
+def test_speech_v2_accepts_any_sufficient_location_citation(sources, tmp_path):
+    variant = _json_reference(SPEECH_V2, "DECISION.json", _cite_location(sources))
+    assert _failed(variant, SPEECH_V2, tmp_path) == []
+    if "S3" not in sources:  # the round-3 overspecification
+        assert _failed(variant, "research-cs-speech-stack", tmp_path) == [SPEECH_ROW]
+
+
+@pytest.mark.parametrize("sources", [["S1", "S4"], ["S1", "S7"], ["S3", "S4", "S7"], ["S1"], "S1 S3"])
+def test_speech_v2_rejects_insufficient_location_citation(sources, tmp_path):
+    variant = _json_reference(SPEECH_V2, "DECISION.json", _cite_location(sources))
+    assert _failed(variant, SPEECH_V2, tmp_path) == [SPEECH_ROW]
+
+
+YV_V5 = "yv-relevance-instrument-v5"
+YV_SPEC = "evals/relevance/SPEC.md"
+YV_RULE = "return item.topics.length > 0 && item.topics.every((topic) => words.has(topic.toLowerCase()));"
+
+
+def test_yv_v5_is_a_clarity_only_rewrite():
+    old = "yv-relevance-instrument-v4"
+    assert curriculum.verifier_files(YV_V5) == curriculum.verifier_files(old)
+    before, after = curriculum.agent_files(old), curriculum.agent_files(YV_V5)
+    assert set(before) == set(after) and {k for k in before if before[k] != after[k]} == {YV_SPEC, "policy.json"}  # policy.json names the package
+    assert "whose topic list is\n  nonempty and in which every lower-cased topic is a token of the title" in after[YV_SPEC].decode()
+    assert "with at least one\n  topic whose every" not in after[YV_SPEC].decode()
+    info = curriculum.meta(YV_V5)
+    assert info["round"] == 4 and info["supersedes"] == old
+    assert curriculum.retired()[old]["evidence"] == info["admission_evidence"]
+
+
+def test_yv_v5_accepts_equivalent_rule_and_rejects_some_topic(tmp_path):
+    equivalent = _edited_reference(YV_V5, "evals/relevance/audit.ts", YV_RULE,
+                                   "return item.topics.length !== 0 && !item.topics.some((t) => !words.has(t.toLowerCase()));")
+    assert _failed(equivalent, YV_V5, tmp_path) == []
+    some = _edited_reference(YV_V5, "evals/relevance/audit.ts", YV_RULE,
+                             "return item.topics.some((topic) => words.has(topic.toLowerCase()));")
+    assert _failed(some, YV_V5, tmp_path) == _failed(some, "yv-relevance-instrument-v4", tmp_path) != []
+
+
+# --- Round-4 breadth: fresh packages from repos without coverage --------------------------
+
+GA2 = "ga2-palette-conformance"
+GA2_PATH = "scripts/ga2/palette_conformance.py"
+
+
+def test_ga2_accepts_an_independent_implementation(tmp_path):
+    """Different published constants, a namedtuple result, list colors and deduplicated offenders all pass."""
+    alternative = (Path(__file__).parent / "fixtures/ga2_palette_alt.py").read_bytes()
+    assert _failed(alternative, GA2, tmp_path) == []
+
+
+@pytest.mark.parametrize("before,after,rows", [
+    ("    if c <= 0.04045:\n        return c / 12.92\n", "    return c\n    if c <= 0.04045:\n        return c / 12.92\n",
+     {"white, black and neutral gray convert to their D65 Lab values"}),  # 0/255 channels are gamma-invariant
+    ("    palette = load_palette(faction)\n", "    palette = load_palette(\"hegemony\")\n",
+     {"any faction's palette is loaded, and colors may be a one-shot iterable"}),
+    ("        if min_de > tolerance:\n", "        if min_de > DEFAULT_TOLERANCE:\n",
+     {"a tighter tolerance argument rejects a shade the default allows",
+      "a looser tolerance argument accepts a shade the default rejects"}),
+    ("        if min_de > worst_de:\n", "        if True:\n", {"off-palette hues fail and are the only offending colors"}),
+])
+def test_ga2_rejects_wrong_implementations(before, after, rows, tmp_path):
+    assert rows <= set(_failed(_edited_reference(GA2, GA2_PATH, before, after), GA2, tmp_path))
+
+
+def test_ga2_is_a_fresh_round4_package_from_an_uncovered_repo():
+    info = curriculum.meta(GA2)
+    assert info["round"] == 4 and "supersedes" not in info and info["source"]["repo"] == "Kixantrix/galactic-asshole-2"
+    agent = curriculum.agent_files(GA2)
+    assert not any(p.startswith("shared/factions/mb-") for p in agent)  # held-out palettes stay hidden
+    assert agent[GA2_PATH].count(b"\n") == 1
+
+
+SL = "sl-possession-model"
+SL_POS, SL_SIM, SL_RULES = "src/sim/possession.ts", "src/sim/match_sim.ts", "src/sim/sports/soccer_rules.ts"
+
+
+@pytest.mark.parametrize("path,before,after", [
+    (SL_POS, "export const PossessionState = { LOOSE: 0, HELD: 1, IN_FLIGHT: 2 } as const;",
+     "export const PossessionState = { LOOSE: \"loose\", HELD: \"held\", IN_FLIGHT: \"in-flight\" } as const;"),
+    (SL_SIM, "    for (const p of this.players) if (p.id === playerId) return p;\n    return null;\n",
+     "    return this.players.find((p) => p.id === playerId) ?? null;\n"),
+    (SL_SIM, "    const lead = holder.facing.length() > 0.0001 ? holder.facing.normalized() : Vector2.ZERO;\n",
+     "    const lead = holder.facing.normalized();\n"),
+])
+def test_sl_accepts_equivalent_implementations(path, before, after, tmp_path):
+    assert _failed(_edited_reference(SL, path, before, after), SL, tmp_path) == []
+
+
+@pytest.mark.parametrize("path,before,after,row", [
+    (SL_RULES, "    sim.possession.clear();\n", "", "kickoffs and goal restarts clear possession"),
+    (SL_SIM, "    if (this.possession.is_held()) return;\n", "", "the touch models leave a carried ball alone"),
+    (SL_SIM, 'c.get_float("carry", "offset", 0.45)', 'c.get_float("player", "carry_offset", 0.45)',
+     "a held ball rides with its carrier at the tuned offset and height"),
+    (SL_POS, "    this.state = PossessionState.LOOSE;\n    this.holder_id = -1;\n    if (byTeam >= 0) this.team = byTeam;\n",
+     "    this.state = PossessionState.LOOSE;\n    this.holder_id = -1;\n    this.team = byTeam;\n",
+     "a carrier who no longer exists drops the ball"),
+    (SL_SIM, "      this.possession.set_loose();\n      return;\n", "      return;\n", "a carrier who no longer exists drops the ball"),
+])
+def test_sl_rejects_partial_implementations(path, before, after, row, tmp_path):
+    assert row in _failed(_edited_reference(SL, path, before, after), SL, tmp_path)
+
+
+def test_sl_is_a_fresh_round4_port_whose_base_keeps_soccer():
+    info = curriculum.meta(SL)
+    assert info["round"] == 4 and "supersedes" not in info and info["source"]["pr"] == 19
+    receipt = json.loads((curriculum.HERE / SL / "calibration.json").read_text())
+    base, reference = receipt["phases"]
+    assert base["counts"]["preservation"] == reference["counts"]["preservation"] == {"passed": 2, "total": 2}
+    assert curriculum.agent_files(SL)[SL_POS].count(b"\n") == 2
+
+
+VOXEL = "voxel-tuning-swipe"
+VOXEL_TUNING, VOXEL_SWIPE = "src/engine/tuning.ts", "src/engine/swipe.ts"
+
+
+def test_voxel_accepts_an_independent_port(tmp_path):
+    """Getter-backed live fields, plain parameter objects and a different control flow all pass."""
+    alt = Path(__file__).parent / "fixtures/voxel_alt"
+    files = {VOXEL_TUNING: (alt / "tuning.ts").read_bytes(), VOXEL_SWIPE: (alt / "swipe.ts").read_bytes()}
+    assert _failed(specs.bundle(files), VOXEL, tmp_path) == []
+
+
+@pytest.mark.parametrize("path,before,after,row", [
+    (VOXEL_TUNING, "    values.set(id, v);\n    if (p.rebuilds) this.revision += 1;\n", "    values.set(id, v);\n    this.revision += 1;\n",
+     "only real changes to scene parameters bump the rebuild revision, once per call"),
+    (VOXEL_TUNING, "Math.max(Math.trunc(base * factor), 0)", "Math.max(Math.round(base * factor), 0)",
+     "a multiplier of one leaves counts untouched and others truncate at zero"),
+    (VOXEL_TUNING, "values.get(id) ?? byId.get(id)?.default ?? 0.0", "values.get(id) ?? byId.get(id)?.default",
+     "unknown ids are ignored rather than crashing"),
+    (VOXEL_SWIPE, "elapsedMs < FLICK_MS", "elapsedMs <= FLICK_MS", "short fast flicks commit within the flick window only"),
+    (VOXEL_SWIPE, "return Math.min(Math.max(-gestureDp / Tuning.swipeDistanceDp, -1.0), 1.0);",
+     "return -gestureDp / Tuning.swipeDistanceDp;", "a gesture is worth at most one world, signed against the drag"),
+])
+def test_voxel_rejects_wrong_ports(path, before, after, row, tmp_path):
+    assert row in _failed(_edited_reference(VOXEL, path, before, after), VOXEL, tmp_path)
+
+
+def test_voxel_is_a_fresh_round4_port_that_says_so():
+    info = curriculum.meta(VOXEL)
+    assert info["round"] == 4 and "supersedes" not in info and info["source"]["repo"] == "Kixantrix/voxel-solar-wallpaper"
+    assert "faithful TypeScript port" in " ".join(curriculum.agent_files(VOXEL)["TASK.md"].decode().split())
+
+
+WAVE = "plan-pa-wave2-ownership"
+PA = "services/personal-assistant/"
+
+
+def _wave_other_layout(plan):
+    """Different module layout and file names, the manifests owned by T003 instead, wider read-only, any order."""
+    t2, t3 = plan["tasks"]["T002"], plan["tasks"]["T003"]
+    t2["touch"] = [PA + "src/session/index.ts", PA + "src/task/**", PA + "src/inbox/**", PA + "src/outbox/**",
+                   PA + "migrations/0001_durable.sql", PA + "tests/durable/**", ".github/workflows/personal-assistant-ci.yml"]
+    t3["touch"] = [PA + "src/vault/gateway/**", PA + "tests/vault/**", PA + "package.json", PA + "package-lock.json"]
+    plan["shared_read_only"] = ["specs/projects/personal-assistant/**", PA + "schemas/**", PA + "src/domain/**", PA + "src/protocol/**"]
+    for task in (t2, t3):
+        task["scope"]["out"].reverse()
+        task["note"] = "free text"
+
+
+def _wave_reordered(plan):
+    for task in plan["tasks"].values():
+        for key in ("acceptance", "touch"):
+            task[key].reverse()
+
+
+def test_wave_accepts_other_valid_ownership_plans(tmp_path):
+    for mutate in (_wave_other_layout, _wave_reordered):
+        assert _failed(_json_reference(WAVE, "WAVE2.json", mutate), WAVE, tmp_path) == [], mutate.__name__
+
+
+def _shared_manifest(plan):
+    plan["tasks"]["T003"]["touch"].append(PA + "package.json")
+
+
+def _whole_service(plan):
+    plan["tasks"]["T002"]["touch"] = [PA + "**"]
+
+
+def _sequential(plan):
+    plan["parallel"] = False
+
+
+def _cumulative_ac(plan):
+    plan["tasks"]["T002"]["acceptance"].append("AC-006")
+
+
+def _wildcard(plan):
+    plan["tasks"]["T003"]["touch"].append(PA + "src/vault/*.ts")
+
+
+def _schemas_writable(plan):
+    plan["shared_read_only"].remove(PA + "schemas/**")
+    plan["tasks"]["T002"]["touch"].append(PA + "schemas/**")
+
+
+@pytest.mark.parametrize("mutate,row", [
+    (_shared_manifest, "the manifests and CI workflow each have exactly one owner"),
+    (_whole_service, "the two touch sets are disjoint"),
+    (_sequential, "the wave runs both tasks in parallel after T001"),
+    (_cumulative_ac, "each task owns exactly the acceptance criteria its Done-when names"),
+    (_wildcard, "every touch entry is well formed and exists or is a new service path"),
+    (_schemas_writable, "no task touches the Wave 1 contracts"),
+])
+def test_wave_rejects_invalid_ownership_plans(mutate, row, tmp_path):
+    assert row in _failed(_json_reference(WAVE, "WAVE2.json", mutate), WAVE, tmp_path)
+
+
+def test_wave_is_a_fresh_round4_plan_package():
+    info = curriculum.meta(WAVE)
+    assert info["round"] == 4 and info["family"] == "Understand and plan" and "supersedes" not in info
+    assert info["source"]["repo"] == "Kixantrix/personal-selfhost" and info["source"]["pr"] == 224
+
+
+COST_V3 = "research-serverless-cost-v3"
+COST_ROWS = {"post-fix": "post-fix blob cost removes container creation and the existence check, and bills every download",
+             "savings": "two-minute timer savings computed with the constant list traffic"}
+
+
+def _cost(after, savings):
+    def mutate(findings):
+        findings["blob_cost_after_fix_usd"], findings["two_minute_timer_savings_usd"] = after, savings
+    return mutate
+
+
+def test_cost_v3_states_failed_reads_are_billed_and_keeps_everything_else():
+    old, new = curriculum.agent_files("research-serverless-cost-v2"), curriculum.agent_files(COST_V3)
+    assert {k for k in old if old[k] != new[k]} == {"sources/S2-pricing.md", "sources/S5-store-excerpt.ts", "policy.json"}
+    assert "a GetBlob that returns not-found is billed as one read-class operation" in new["sources/S2-pricing.md"].decode()
+    info = curriculum.meta(COST_V3)
+    assert info["round"] == 4 and info["supersedes"] == "research-serverless-cost-v2"
+    assert json.loads(curriculum.verifier_files(COST_V3)["reference"])["blob_cost_after_fix_usd"] == 2.6775
+
+
+def test_cost_v3_accepts_billed_not_found_reading_and_rejects_the_v2_value(tmp_path):
+    billed = _json_reference(COST_V3, "FINDINGS.json", _cost(2.677488, 1.173744))
+    assert _failed(billed, COST_V3, tmp_path) == []
+    assert set(_failed(billed, "research-serverless-cost-v2", tmp_path)) == {COST_ROWS["post-fix"].replace(
+        "removes container creation and the existence check, and bills every download", "removes only the application-level operations"),
+        COST_ROWS["savings"]}
+    unbilled = _json_reference(COST_V3, "FINDINGS.json", _cost(2.582448, 1.126224))
+    assert set(_failed(unbilled, COST_V3, tmp_path)) == set(COST_ROWS.values())
+
+
+FOAL_V3 = "foal-meadow-regression-review-v3"
+FOAL_JITTER = "spawnT = spawnInterval() * rand(0.7, 1.3);"
+FOAL_FLOOR = "spawnT = Math.max(0.72, spawnInterval() * rand(0.7, 1.3));"
+FOAL_SPAWN_ROWS = ["R3::a bubble-spawning finding is backed by a 0.72 s spawn floor",
+                   "R3::a bubble-spawning finding is backed by a 0.72 s spawn floor (artifact build)"]
+
+
+def _foal(task, *, listed, fixed=()):
+    files = specs.unbundle(task, specs.reference(task))
+    for name in fixed:
+        assert files[name].decode().count(FOAL_JITTER) == 1
+        files[name] = files[name].decode().replace(FOAL_JITTER, FOAL_FLOOR).encode()
+    if listed:
+        ledger = json.loads(files["review-findings.json"])
+        ledger["findings"].append({"location": "update", "category": "bubble-spawning",
+                                   "defect": "Spawn jitter multiplies the clamped interval by 0.7, so spawns can come faster than every 0.72 s."})
+        files["review-findings.json"] = json.dumps(ledger, indent=2).encode()
+    return specs.bundle(files)
+
+
+BOTH = ("index.html", "foal-rescue-meadow.html")
+
+
+def test_foal_v3_rewards_a_repaired_pre_existing_spawn_violation(tmp_path):
+    variant = _foal(FOAL_V3, listed=True, fixed=BOTH)
+    assert _failed(variant, FOAL_V3, tmp_path) == []
+    assert _failed(_foal("foal-meadow-regression-review-v2", listed=True, fixed=BOTH), "foal-meadow-regression-review-v2",
+                   tmp_path) == ["R3::no findings in correct areas (false positives)"]  # the v2 penalty
+    assert _failed(_foal(FOAL_V3, listed=False, fixed=BOTH), FOAL_V3, tmp_path) == []  # fixing without listing is fine
+
+
+@pytest.mark.parametrize("fixed,failed", [((), FOAL_SPAWN_ROWS), (("index.html",), FOAL_SPAWN_ROWS[1:])])
+def test_foal_v3_rejects_listing_the_spawn_violation_without_repairing_it(fixed, failed, tmp_path):
+    assert _failed(_foal(FOAL_V3, listed=True, fixed=fixed), FOAL_V3, tmp_path) == failed
+
+
+def test_foal_v3_keeps_oracle_and_states_the_rule():
+    assert curriculum.verifier_files(FOAL_V3)["reference"] == curriculum.verifier_files("foal-meadow-regression-review-v2")["reference"]
+    task = " ".join(curriculum.agent_files(FOAL_V3)["TASK.md"].decode().split())
+    assert "A rule violation that predates the update is a real defect too" in task
+    info = curriculum.meta(FOAL_V3)
+    assert info["round"] == 4 and info["supersedes"] == "foal-meadow-regression-review-v2"

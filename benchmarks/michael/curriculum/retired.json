@@ -31,7 +31,7 @@
   },
   "yv-relevance-instrument": {
    "by": "MB-010r native automated admission",
-   "superseded_by": "yv-relevance-instrument-v4",
+   "superseded_by": "yv-relevance-instrument-v5",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MB-010r-yv-relevance-instrument-admission.json",
     "sha256": "95c33e662663c48d164300905a0050b245db4f11d00d1a8ba8821a36870fb4fb"
@@ -59,7 +59,7 @@
   "research-serverless-cost": {
    "by": "MB-010r live v1 outcomes",
    "reason": "overspecified_test: the unknowns check required alphabetical order although the instruction asks only for the exact key names (MAI 11/12 failed only that check); v2 makes it set-based",
-   "superseded_by": "research-serverless-cost-v2",
+   "superseded_by": "research-serverless-cost-v3",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MB-010r-research-serverless-cost-v1-outcomes.json",
     "sha256": "33b87af59aab84368de2867991bc387f2796ba92e6c516029b9a5acf28d6077d"
@@ -94,7 +94,7 @@
   },
   "yv-relevance-instrument-v2": {
    "by": "MB-010r literal-overspecification audit",
-   "superseded_by": "yv-relevance-instrument-v4",
+   "superseded_by": "yv-relevance-instrument-v5",
    "reason": "task-caused: scoreArm results compared with a closed field set the spec does not state",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MB-010r-literal-audit.json",
@@ -141,7 +141,10 @@
    "by": "MB-010r literal-overspecification audit",
    "superseded_by": "orchestrate-voice-integration-v5",
    "reason": "task-caused (native v4 admission needs_fix): L2 brief/plan said client-side budget accounting feeds R7 while the oracle meters on the server; the task said out-of-order controls are ignored while the oracle's start() was unguarded; round 2 finalizes on v3",
-   "evidence_pending": "native v4 admission (needs_fix) to be cited when pushed"
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR3-orchestrate-voice-integration-v4-admission.json",
+    "sha256": "3846988aeea686b354d8cd3dc3fcb279ccaebe22ff29da63627c753add2280f9"
+   }
   },
   "design-alethiometer-case-v3": {
    "by": "MB-010r literal-overspecification audit",
@@ -163,7 +166,7 @@
   },
   "yv-relevance-instrument-v3": {
    "by": "MB-010r literal-overspecification audit",
-   "superseded_by": "yv-relevance-instrument-v4",
+   "superseded_by": "yv-relevance-instrument-v5",
    "reason": "task-caused (native round-3 admission needs_fix): SPEC said subject-matter-absent when every government source is starved (vacuous for an empty list) while the real oracle requires at least one government source",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR3-yv-relevance-instrument-v3-admission.json",
@@ -172,7 +175,7 @@
   },
   "foal-meadow-regression-review": {
    "by": "MB-010r literal-overspecification audit",
-   "superseded_by": "foal-meadow-regression-review-v2",
+   "superseded_by": "foal-meadow-regression-review-v3",
    "reason": "environment-caused (native fit): the writable game files (35.5/36.3 KB) exceed the default 32 KiB native per-file limit; v2 keeps the content byte-identical and raises only this package's native limits",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR3-foal-meadow-regression-review-v2-native-fit.json",
@@ -235,6 +238,60 @@
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR3-orchestrate-dashboard-stages-admission.json",
     "sha256": "2a344f4394779ffb67961d667b313d1cd7ea305929e582ae20662422d2edab93"
+   }
+  },
+  "research-cs-speech-stack": {
+   "by": "MBR3 coordinator task adjudication (overspecified-check)",
+   "superseded_by": "research-cs-speech-stack-v2",
+   "reason": "task-caused (overspecified_test): the transcription_location citation check required S1 and S3, although S1 rule 1 is also settled by S1 with the S4/S7 evidence that an on-device engine passes R3-R5 (GPT 5.6 Sol 19/20, all answers correct)",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR3-cs-speech-gpt56-task-adjudication.json",
+    "sha256": "52992cf74b78a1f084698554a6b0daa86c9b20b23861d7d78317547069b702c5"
+   }
+  },
+  "yv-relevance-instrument-v4": {
+   "by": "MBR3 round-4 clarity known issue (coordinator)",
+   "superseded_by": "yv-relevance-instrument-v5",
+   "reason": "clarity: the topicsFromTitle sentence ('items with at least one topic whose every lower-cased topic is a token of the title') was misread as 'some topic' by two models; the requirement and checks were correct (failures stay model-caused)",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR3-yv-v4-repeat1-resolution.json",
+    "sha256": "c211ac4cd31e986abc4b4d8c9738ff1b74d69559e4190b98371436cd15dd2c51"
+   }
+  },
+  "research-serverless-cost-v2": {
+   "by": "MBR3 executor task adjudications (coordinator-decided known issue)",
+   "superseded_by": "research-serverless-cost-v3",
+   "reason": "task-caused (hidden assumption): the post-fix check expected 86,400 GetBlob although the S5 fix downloads on every load (302,400, 216,000 not-found) and S2 did not say failed reads are unbilled; 2.677488 / 1.173744 was a valid reading",
+   "evidence": [
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-claude-opus-5.5-r3-task-adjudication.json",
+     "sha256": "579e8debe08094c99a0f629d41c3a0013d7df553ff34c0a5f86a5a7d4162ca4a"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-gemini-4-neon-r2-task-adjudication.json",
+     "sha256": "c52f14002c4469ccdebeecff286f4e188a7a0f7b33554523c4393c70fe092a76"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-gemini-4-neon-r3-task-adjudication.json",
+     "sha256": "b2ee67a551e2de5cea7adddc0e71296cef1f6691662413cda96cc5a6ea2e39d6"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-gpt-6.2-sol-r2-task-adjudication.json",
+     "sha256": "be69244d4fc1be5d7a6261892eb805b7cc13584da4b89df9cf67095d5cdb207f"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-serverless-gpt-6.2-sol-r3-task-adjudication.json",
+     "sha256": "5cfb85c445441c9a514d186b2b4c2a4d23b478833ab00888d196dfc1c8e5ad0e"
+    }
+   ]
+  },
+  "foal-meadow-regression-review-v2": {
+   "by": "MBR3 executor task adjudication (coordinator-decided known issue)",
+   "superseded_by": "foal-meadow-regression-review-v3",
+   "reason": "task-caused (false-positive check on a genuine defect): base and oracle jitter bubble spawns below the 0.72 s floor GAME-RULES.md sets, but the review check listed bubble-spawning as a correct area and penalized finding it",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR3-foal-meadow-v2-mtplx-inkling-2-mini-optimized-quality-local-v16-task-adjudication.json",
+    "sha256": "92565fa0129ec2e4ff9ce29005e5d87219309e4ae7635230f83c2e8ddb66ff3a"
    }
   }
  },
