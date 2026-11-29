@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { loadavg } from "node:os";
 import { basename } from "node:path";
-import { localLoop, validateLocalCondition, LOCAL_LIMITS, localFetch } from "./local_inference.mjs";
+import { localLoop, validateLocalCondition, LOCAL_LIMITS, localFetch, PC_ACKNOWLEDGED } from "./local_inference.mjs";
 
 // MTPLX /health carries growing diagnostic counters (~76 KB observed 2026-11-27); stay bounded.
 export const LOCAL_METADATA_BYTES = 1048576;
@@ -139,7 +139,8 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
         // disconnect-monitor ACK, so only a validated HTTP 200 response acknowledges an owned request's
         // completion (even with a post-commit fault). HTTP error/timeout/invalid leaves completion UNKNOWN.
         const required = condition.postcommitRequired === true;
-        const acknowledged = new Set(events.filter(event => event.type === "local_request_finished")
+        const acknowledged = new Set(events.filter(event => event.type === "local_request_finished" &&
+            event.httpStatus === 200 && PC_ACKNOWLEDGED.has(event.postcommitAcknowledgement))
             .map(event => event.requestId));
         const unacknowledged = [...ownIds].filter(id => !acknowledged.has(id));
         const completionKnown = !required || unacknowledged.length === 0;
@@ -148,7 +149,7 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             ownRequestIds: [...ownIds], endpointIdle,
             ownedRequestsDrained: endpointIdle && completionKnown, error,
             ownedCompletion: { required, acknowledged: [...ownIds].filter(id => acknowledged.has(id)),
-                unacknowledged, basis: required ? "validated HTTP 200 per owned request" :
+                unacknowledged, basis: required ? "literal HTTP 200 with awaited post-commit outcome per owned request" :
                     "stock comparator: health idle" },
             nativeRestoration: !completionKnown ? "blocked_unknown_owned_completion" :
                 endpointIdle ? "observed_idle" : "unknown",

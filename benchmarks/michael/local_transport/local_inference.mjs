@@ -155,6 +155,19 @@ export function postcommitFault(projection, required = false, raw = undefined) {
     return "local_postcommit_unknown_completion_fault";  // stored null/UNKNOWN is not a completion
 }
 
+// Required OWN-await: whether a validated HTTP 200 acknowledges that the owned post-commit was awaited.
+// Documented awaited failures (critical pressure, harness error) are acknowledged-but-faulted; unresolved
+// or unknown/malformed completion metadata is NOT acknowledged, even though a finished event exists.
+export const PC_ACKNOWLEDGED = new Set(["awaited_completed_or_documented_skip", "awaited_resource_fault",
+    "awaited_harness_fault"]);
+export function postcommitAcknowledgement(fault, required) {
+    if (!required) return "not_required";
+    return fault === null ? "awaited_completed_or_documented_skip" :
+        fault === "local_postcommit_memory_pressure_resource_fault" ? "awaited_resource_fault" :
+        fault === "local_postcommit_harness_fault" ? "awaited_harness_fault" :
+        fault === "local_postcommit_unresolved_completion_fault" ? "unresolved" : "unknown";
+}
+
 export function projectPostcommitSnapshot(raw, present = true) {
     const result = { snapshot_state: pcPlain(raw) ? "PRESENT" : !present ? "ABSENT" : raw === null ? "NULL" : "INVALID" };
     const values = pcPlain(raw) ? raw : {};
@@ -297,13 +310,20 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         record({ type: "local_request_started", requestId, sessionId, startedMs: started,
             inputBytes, inputTokenHeuristic,
             inputEstimate: "unverified heuristic (previous native input + added bytes + template margin); admission uses the 64 KiB cap" });
-        let response, nativeUsage, limitsVerified, finishReason;
+        let response, nativeUsage, limitsVerified, finishReason, httpStatus = null;
         try {
-            response = await boundedJson(await fetcher(condition.endpoint + "/chat/completions", {
+            const httpResponse = await fetcher(condition.endpoint + "/chat/completions", {
                 method: "POST", headers: { "content-type": "application/json", "x-mtplx-request-id": requestId,
                     "x-mtplx-session-id": sessionId },
                 body: JSON.stringify(body), signal: requestSignal, redirect: "error"
-            }), requestSignal);
+            });
+            httpStatus = httpResponse.status;
+            // Required OWN-await: only a literal 200 can acknowledge owned completion (not any 2xx).
+            if (condition.postcommitRequired === true && httpResponse.status !== 200) {
+                await httpResponse.body?.cancel();
+                throw new Error(`local_http_status:${httpResponse.status}`);
+            }
+            response = await boundedJson(httpResponse, requestSignal);
             if (response.id !== requestId || response.model !== condition.model ||
                 response.choices?.length !== 1 || response.choices[0].message?.role !== "assistant")
                 throw new Error("local_response_identity_or_shape");
@@ -355,11 +375,16 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             }
             const wallMs = monotonic() - startedMonotonic;
             finishReason = response.choices[0].finish_reason ?? null;
-            record({ type: "local_request_finished", requestId, wallMs,
+            const pcRawAtFinish = response.mtplx_stats?.session_postcommit_snapshot;
+            const pcProjection = projectPostcommitSnapshot(pcRawAtFinish,
+                pcPlain(response.mtplx_stats) && Object.hasOwn(response.mtplx_stats, "session_postcommit_snapshot"));
+            record({ type: "local_request_finished", requestId, wallMs, httpStatus,
                 model: response.model, usage: usage ? nativeUsage : null, limitsVerified,
                 finishReason, nativeStats: stats, nativeToolParse: parse,
-                postcommitSnapshot: projectPostcommitSnapshot(response.mtplx_stats?.session_postcommit_snapshot,
-                    pcPlain(response.mtplx_stats) && Object.hasOwn(response.mtplx_stats, "session_postcommit_snapshot")),
+                postcommitSnapshot: pcProjection,
+                postcommitAcknowledgement: postcommitAcknowledgement(
+                    postcommitFault(pcProjection, condition.postcommitRequired === true, pcRawAtFinish),
+                    condition.postcommitRequired === true),
                 // Reasoning channel shape (field, type, bytes) and the history policy applied to it; no content.
                 reasoningChannel: Object.fromEntries(["reasoning_content", "reasoning", "thinking"].map(key => {
                     const value = response.choices[0].message?.[key];
@@ -375,7 +400,7 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 prefillTokensPerSecond: stats.prefill_compute_tok_s ?? stats.prefill_tok_s,
                 decodeTokensPerSecond: stats.decode_tok_s, energyJoules: null });
         } catch (error) {
-            record({ type: "local_request_failed", requestId, wallMs: monotonic() - startedMonotonic,
+            record({ type: "local_request_failed", requestId, httpStatus, wallMs: monotonic() - startedMonotonic,
                 reason: error.name === "TimeoutError" ? "deadline" : error.message,
                 errorName: error.name ?? null, causeCode: error.cause?.code ?? error.code ?? null,
                 causeMessage: typeof error.cause?.message === "string" ? error.cause.message.slice(0, 200) : null,

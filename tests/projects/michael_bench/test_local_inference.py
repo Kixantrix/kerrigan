@@ -881,7 +881,10 @@ writeFileSync(out+'/receipt/terminal.json',JSON.stringify({stopReason:stop,local
 @pytest.mark.parametrize("mode,required,drained", [
     ("http500", True, False), ("timeout", True, False), ("invalid", True, False),
     ("forged", True, False),           # adapter receipt claims drained; durable events lack the HTTP 200
-    ("error200", True, True),          # validated HTTP 200 acknowledges completion despite the PC fault
+    ("http204", True, False),          # 2xx is not the literal 200 required for acknowledgement
+    ("malformedpc", True, False),      # finished event exists, but PC completion metadata is malformed
+    ("error200", True, True),          # literal 200 + awaited harness fault (error:true): drained, still a stop
+    ("pressure200", True, True),       # literal 200 + awaited critical-pressure outcome: drained, still a stop
     ("http500", False, True),          # stock comparator: health idle remains the drain basis
 ])
 def test_required_owned_completion_is_not_drained_by_health_idle_alone(tmp_path, monkeypatch, mode, required, drained):
@@ -908,9 +911,11 @@ const server=createServer((req,res)=>{const reply=(v,s=200)=>{res.writeHead(s,{'
   if(mode==='http500'||mode==='forged')return reply({error:'x'},500);
   if(mode==='timeout')return;
   if(mode==='invalid')return res.end('not json');
+  const pc={malformedpc:{stored:true,mode:'garbage'},pressure200:{stored:false,mode:'aborted',reason:'memory_pressure_critical'}}[mode]
+   ??{stored:true,mode:'retokenized_history',error:true};
   reply({id:req.headers['x-mtplx-request-id'],model:'synthetic-only',usage:{prompt_tokens:9,completion_tokens:2,total_tokens:11},
-   mtplx_stats:{session_postcommit_snapshot:{stored:true,mode:'retokenized_history',error:true}},
-   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]});});});
+   mtplx_stats:{session_postcommit_snapshot:pc},
+   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]},mode==='http204'?204:200);});});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const now=Date.now();
 const condition={endpoint:`http://127.0.0.1:${server.address().port}/v1`,synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
@@ -935,6 +940,7 @@ writeFileSync(out+'/local-outcome.json',JSON.stringify({quiescent:true,backendDr
     (tmp_path / "condition.json").write_text(json.dumps({"model": model, "requestNamespace": ns,
         "owningSession": "synthetic", "postcommitRequired": required}))
     (tmp_path / "schedule.json").write_text(json.dumps([{"task": "first", "slot": "trials/first/repeat-1"}]))
+    (tmp_path / "execution-ended.json").write_text(json.dumps({"executed": ["first"]}))  # positive closure
     health_calls = []
     monkeypatch.setattr(controller, "health", lambda c: health_calls.append(1) or {"ok": True, "activeRequests": 0})
     monkeypatch.setattr(controller, "metadata", lambda: {})
@@ -958,6 +964,128 @@ writeFileSync(out+'/local-outcome.json',JSON.stringify({quiescent:true,backendDr
     supervisor = controller.supervisor_release(tmp_path)
     assert supervisor["complete_drain"] is drained
     assert (supervisor["owned_completion_unacknowledged"] == []) is drained
+    by_type = lambda kind: [e for e in terminal["localInference"]["events"] if e["type"] == kind]
+    if required and mode == "http204":
+        assert by_type("local_request_failed")[0]["httpStatus"] == 204 and not by_type("local_request_finished")
+    elif required and mode in ("malformedpc", "error200", "pressure200"):
+        finished = by_type("local_request_finished")[0]
+        assert finished["httpStatus"] == 200
+        assert finished["postcommitAcknowledgement"] == {"malformedpc": "unknown", "error200": "awaited_harness_fault",
+                                                         "pressure200": "awaited_resource_fault"}[mode]
     outcome = json.loads((slot / model / "local-outcome.json").read_text())
     stops = controller.window_stop(outcome, terminal, terminal["localInference"], {})
     assert stops is True                                            # every arm, incl. error200, is a global stop
+    if not drained:
+        # Coordinator path: the supervisor terminates the candidate tree, restores and seals native, and the
+        # window becomes a harness-fault stop with the affected task unscored.
+        termination = {"kind": controller.TERMINATION_KIND, "candidate_process_tree_terminated": True,
+                       "native_restored_and_sealed": True, "terminated_at": "2026-11-30T00:00:00Z",
+                       "controller_release_sha256": controller.digest(tmp_path / "release.json")}
+        with pytest.raises(api.TrialError, match="not bound"):
+            controller.accept_supervisor_termination(tmp_path, {**termination, "controller_release_sha256": "0" * 64})
+        with pytest.raises(api.TrialError, match="not bound"):
+            controller.accept_supervisor_termination(tmp_path, {**termination, "native_restored_and_sealed": False})
+        supplement = controller.accept_supervisor_termination(tmp_path, termination)
+        assert supplement["unscoredTasks"] == ["first"]
+        assert supplement["windowStop"] == "harness_fault:owned_completion_unknown"
+        outcomes = controller.finalize(tmp_path)
+        assert outcomes == [{"task": "first", "status": "unscored", "reason": "harness_fault:owned_completion_unknown"}]
+        assert json.loads((tmp_path / "finalized.json").read_text())["windowStop"].startswith("harness_fault")
+
+
+def _controller(monkeypatch):
+    import importlib.util, sys
+    path = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py"
+    if not __import__("os").path.exists(path):
+        pytest.skip("executor controller not present in this checkout")
+    sys.path.insert(0, str(api.packages.ROOT))
+    spec = importlib.util.spec_from_file_location("executor_controller", path)
+    controller = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    monkeypatch.setattr(controller, "health", lambda c: {"ok": True, "activeRequests": 0})
+    monkeypatch.setattr(controller, "metadata", lambda: {})
+    monkeypatch.setattr(controller.native, "sources", lambda: {"native": "pinned"})
+    return controller
+
+
+def _window(root, controller, required=True):
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "serving.json").write_text('{"serving":1}')
+    (root / "lease.json").write_text('{"lease":1}')
+    (root / "condition.json").write_text(json.dumps({"model": "synthetic-only", "requestNamespace": "mbr3-synthetic-pc",
+        "owningSession": "synthetic", "postcommitRequired": required,
+        "servingReceiptSha256": controller.digest(root / "serving.json")}))
+    (root / "schedule.json").write_text(json.dumps([{"task": "first", "slot": "trials/first/repeat-1"},
+                                                    {"task": "second", "slot": "trials/second/repeat-1"}]))
+    (root / "controller.json").write_text(json.dumps({"sha256": controller.digest(controller.__file__),
+                                                      "source": {"native": "pinned"}}))
+    controller.bind_lease(root, root / "lease.json")
+
+
+def test_required_release_needs_positive_admission_closure_and_zero_admissions_is_proven(tmp_path, monkeypatch):
+    controller = _controller(monkeypatch)
+    # No execution-ended.json and no ledger: absence is not zero admissions.
+    open_root = tmp_path / "open"
+    _window(open_root, controller)
+    (open_root / "started.json").write_text("{}")
+    with pytest.raises(api.TrialError, match="unproven"):
+        controller.release(open_root)
+    assert json.loads((open_root / "release.json").read_text())["nativeRestoration"] == "blocked_unknown_owned_completion"
+    assert controller.supervisor_release(open_root)["complete_drain"] is False
+    packet = controller.completion_packet(open_root, open_root / "serving.json", open_root / "lease.json")
+    assert packet["completion"] == "unknown_admissions_open" and packet["ownedStarted"] is None
+    assert packet["zeroAdmissionsProven"] is False
+    # Positively closed with nothing executed and no ledger: proven zero admissions, drained.
+    zero = tmp_path / "zero"
+    _window(zero, controller)
+    (zero / "started.json").write_text("{}")
+    (zero / "execution-ended.json").write_text(json.dumps({"executed": []}))
+    packet = controller.completion_packet(zero, zero / "serving.json", zero / "lease.json")
+    assert packet["completion"] == "zero_admissions_proven" and packet["ownedStarted"] == 0
+    assert packet["bindingProblems"] == [] and packet["phase"] == "admissions_closed"
+    receipt = controller.release(zero)
+    assert receipt["released"] is True and receipt["ownedCompletion"]["admissionsClosed"] is True
+    assert controller.supervisor_release(zero)["complete_drain"] is True
+    # A ledger that execution-ended does not list breaks closure.
+    gap = tmp_path / "gap"
+    _window(gap, controller)
+    (gap / "started.json").write_text("{}")
+    (gap / "execution-ended.json").write_text(json.dumps({"executed": []}))
+    (gap / "trials/first/repeat-1").mkdir(parents=True)
+    (gap / "trials/first/repeat-1/ledger.jsonl").write_text("")
+    packet = controller.completion_packet(gap, gap / "serving.json", gap / "lease.json")
+    assert packet["completion"] == "blocked_binding_mismatch" and "executed_ledger_mismatch" in packet["bindingProblems"]
+
+
+def test_completion_packet_counts_and_binding_mismatches(tmp_path, monkeypatch):
+    controller = _controller(monkeypatch)
+    _window(tmp_path, controller)
+    (tmp_path / "started.json").write_text("{}")
+    (tmp_path / "execution-ended.json").write_text(json.dumps({"executed": ["first"]}))
+    run = tmp_path / "trials/first/repeat-1/synthetic-only"
+    (run / "receipt").mkdir(parents=True)
+    (tmp_path / "trials/first/repeat-1/ledger.jsonl").write_text("")
+    a, b = "chatcmpl-mbr3-synthetic-pc-a", "chatcmpl-mbr3-synthetic-pc-b"
+    events = [{"type": "local_request_started", "requestId": a},
+              {"type": "local_request_finished", "requestId": a, "httpStatus": 200,
+               "postcommitAcknowledgement": "awaited_completed_or_documented_skip"},
+              {"type": "local_request_started", "requestId": b},
+              {"type": "local_request_failed", "requestId": b, "httpStatus": 500}]
+    (run / "receipt/terminal.json").write_text(json.dumps({"localInference": {"events": events}}))
+    packet = controller.completion_packet(tmp_path, tmp_path / "serving.json", tmp_path / "lease.json")
+    assert (packet["ownedStarted"], packet["ownedAcknowledgedHttp200"], packet["ownedUnknown"],
+            packet["ownedFailedEvents"]) == (2, 1, 1, 1)
+    assert packet["unacknowledgedRequestIds"] == [b] and packet["completion"] == "unknown_owned_completion"
+    assert packet["bindings"]["postcommitRequired"] is True and packet["bindingProblems"] == []
+    (tmp_path / "other.json").write_text("{}")
+    stale = controller.completion_packet(tmp_path, tmp_path / "other.json", tmp_path / "other.json")
+    assert {"servingReceiptSha256_mismatch", "acceptedLeaseSha256_mismatch"} <= set(stale["bindingProblems"])
+    assert stale["completion"] == "blocked_binding_mismatch" and stale["ownedStarted"] is None
+    monkeypatch.setattr(controller.native, "sources", lambda: {"native": "changed"})
+    assert "native_source_epoch_mismatch" in controller.completion_packet(
+        tmp_path, tmp_path / "serving.json", tmp_path / "lease.json")["bindingProblems"]
+    monkeypatch.setattr(controller.native, "sources", lambda: {"native": "pinned"})
+    events[0]["requestId"] = "chatcmpl-foreign-a"
+    (run / "receipt/terminal.json").write_text(json.dumps({"localInference": {"events": events}}))
+    assert "request_namespace_or_identity_mismatch" in controller.completion_packet(
+        tmp_path, tmp_path / "serving.json", tmp_path / "lease.json")["bindingProblems"]
