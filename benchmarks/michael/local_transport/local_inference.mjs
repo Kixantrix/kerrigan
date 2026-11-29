@@ -119,10 +119,21 @@ function pcErrorPresent(mapping) {
 const PC_HARNESS_MODES = new Set(["async_error"]);
 const PC_HARNESS_REASONS = new Set(["async_postcommit_raised", "session_commit_error"]);
 const PC_UNRESOLVED_MODES = new Set(["async_pending", "aborted", "abandoned_stale", "abandoned_foreground_busy"]);
-const PC_KNOWN_SKIP_REASONS = new Set(["no_session_id", "empty_boundary_prefix", "estimated_oversized_snapshot",
-    "sessionbank_snapshot_skipped", "tool_rewrite_postcommit_disabled", "vision_session_cache_disabled",
-    "vision_session_frontier_skip", "gemma4_retokenized_postcommit_unsupported"]);
-export function postcommitFault(projection, required = false) {
+const PC_COMPLETED_MODES = new Set(["generation_prompt_boundary", "generation_final_exact", "generation_final_prefix",
+    "retokenized_history"]);
+// Literal top-level skip producers (pinned stock openai.py lines per prep): reason -> required raw mode
+// (ABSENT = the mode key is not present at all; error must then also be absent).
+const PC_SKIP_TABLE = new Map([["no_session_id", "ABSENT"], ["empty_boundary_prefix", "ABSENT"],
+    ["vision_keying_failed", "ABSENT"], ["vision_session_cache_disabled", "ABSENT"],
+    ["estimated_oversized_snapshot", "retokenized_history"], ["sessionbank_snapshot_skipped", "retokenized_history"],
+    ["tool_rewrite_postcommit_disabled", "disabled"], ["gemma4_retokenized_postcommit_unsupported", "skipped"]]);
+function pcDocumentedSkip(projection, raw) {
+    if (projection.stored !== false || !pcPlain(raw) || !PC_SKIP_TABLE.has(projection.reason)) return false;
+    const wanted = PC_SKIP_TABLE.get(projection.reason);
+    if (wanted === "ABSENT") return !Object.hasOwn(raw, "mode") && !Object.hasOwn(raw, "error");
+    return raw.mode === wanted;
+}
+export function postcommitFault(projection, required = false, raw = undefined) {
     const present = projection && projection.snapshot_state === "PRESENT";
     if (present) {
         if (projection.reason === "memory_pressure_critical") return "local_postcommit_memory_pressure_resource_fault";
@@ -133,11 +144,15 @@ export function postcommitFault(projection, required = false) {
     }
     if (!required) return null;
     if (!present) return "local_postcommit_unknown_completion_fault";
-    if (PC_UNRESOLVED_MODES.has(projection.mode) || projection.reason === "postcommit_abort_requested")
+    if (PC_UNRESOLVED_MODES.has(projection.mode) || projection.mode === "unsafe" ||
+        projection.reason === "postcommit_abort_requested")
         return "local_postcommit_unresolved_completion_fault";
-    if (projection.stored === false && PC_KNOWN_SKIP_REASONS.has(projection.reason)) return null;
-    if (projection.stored === true && projection.mode !== PC_UNKNOWN && projection.mode !== null) return null;
-    return "local_postcommit_unknown_completion_fault";
+    if (projection.stored === true)  // completed methods only; a skip reason alongside is contradictory
+        return PC_COMPLETED_MODES.has(projection.mode) && !PC_SKIP_TABLE.has(projection.reason)
+            ? null : "local_postcommit_unknown_completion_fault";
+    if (projection.stored === false)  // only an exact literal skip producer shape
+        return pcDocumentedSkip(projection, raw) ? null : "local_postcommit_unknown_completion_fault";
+    return "local_postcommit_unknown_completion_fault";  // stored null/UNKNOWN is not a completion
 }
 
 export function projectPostcommitSnapshot(raw, present = true) {
@@ -370,9 +385,10 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         await boundary({ expectedModel: condition.model, ownRequestId: null });
         calls++;
         if (!limitsVerified) throw new Error("local_ambiguous_native_fit");
-        const pcFault = postcommitFault(projectPostcommitSnapshot(response.mtplx_stats?.session_postcommit_snapshot,
+        const pcRaw = response.mtplx_stats?.session_postcommit_snapshot;
+        const pcFault = postcommitFault(projectPostcommitSnapshot(pcRaw,
             pcPlain(response.mtplx_stats) && Object.hasOwn(response.mtplx_stats, "session_postcommit_snapshot")),
-            condition.postcommitRequired === true);
+            condition.postcommitRequired === true, pcRaw);
         if (pcFault) throw new Error(pcFault);
         previous = { inputTokens: nativeUsage.inputTokens, inputBytes, messages: messages.length };
         const ratio = nativeUsage.inputTokens / inputBytes;

@@ -728,14 +728,14 @@ assert.equal((await runReq({stored:false,mode:'abandoned_foreground_busy',reason
 assert.equal((await runReq({mode:'skipped',reason:'no_session_id'})).result.error,'local_postcommit_unknown_completion_fault');
 // Positively documented skip with no mode at all continues.
 assert.equal((await runReq({stored:false,reason:'no_session_id'})).result.status,'completed');
-assert.equal((await runReq({stored:false,reason:'estimated_oversized_snapshot'})).result.status,'completed');
+assert.equal((await runReq({stored:false,mode:'retokenized_history',reason:'estimated_oversized_snapshot'})).result.status,'completed');
 // stored true with no mode, or nested cleanup error, are not successes.
 assert.equal((await runReq({stored:true})).result.error,'local_postcommit_unknown_completion_fault');
 assert.equal((await runReq({stored:true,mode:'generation_final_exact',mlx_cache_cleanup:{cleared:false,error:'x'}})).result.error,'local_postcommit_harness_fault');
 assert.equal((await runReq({stored:false,mode:'skipped',reason:'something_new'})).result.error,'local_postcommit_unknown_completion_fault');
 assert.equal((await runReq(undefined)).result.error,'local_postcommit_unknown_completion_fault');
 assert.equal((await runReq({stored:true,reason:'token_identical'})).result.error,'local_postcommit_unknown_completion_fault');
-assert.equal((await runReq({stored:false,mode:'skipped',reason:'no_session_id'})).result.status,'completed');
+assert.equal((await runReq({stored:false,mode:'skipped',reason:'no_session_id'})).result.error,'local_postcommit_unknown_completion_fault');
 assert.equal((await runReq({stored:true,mode:'generation_final_exact',reason:'token_identical'})).result.status,'completed');
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
@@ -755,3 +755,112 @@ def test_controller_treats_postcommit_faults_as_window_level_stops():
                    "unknown_completion_fault"):
         assert controller.window_stop(ok, {"stopReason": f"runtime:local_postcommit_{reason}"}, {"events": []}, {})
     assert not controller.window_stop(ok, {"stopReason": "session_idle"}, {"events": []}, {})
+
+POSTCOMMIT_TABLE = [
+    # (snapshot or None for absent, required, expected fault or None)
+    ({"reason": "memory_pressure_critical"}, True, "local_postcommit_memory_pressure_resource_fault"),
+    ({"reason": "memory_pressure_critical"}, False, "local_postcommit_memory_pressure_resource_fault"),
+    ({"mode": "async_error", "stored": False}, False, "local_postcommit_harness_fault"),
+    ({"reason": "session_commit_error:IOError", "stored": False}, True, "local_postcommit_harness_fault"),
+    ({"stored": True, "mode": "generation_final_exact", "error": "boom"}, True, "local_postcommit_harness_fault"),
+    ({"stored": True, "mode": "generation_final_exact", "mlx_cache_cleanup": {"error": "x"}}, True, "local_postcommit_harness_fault"),
+    ({"stored": False, "mode": "async_pending"}, False, None),
+    ({"stored": False, "mode": "async_pending"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "mode": "aborted"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "mode": "abandoned_stale"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "mode": "abandoned_foreground_busy"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "mode": "unsafe"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "reason": "no_session_id"}, True, None),
+    ({"stored": False, "reason": "empty_boundary_prefix"}, True, None),
+    ({"stored": False, "reason": "vision_keying_failed"}, True, None),
+    ({"stored": False, "reason": "vision_session_cache_disabled"}, True, None),
+    ({"stored": False, "reason": "no_session_id", "mode": "garbage"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "reason": "no_session_id", "mode": None}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "reason": "no_session_id", "mode": 0}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "reason": "no_session_id", "error": None}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "mode": "retokenized_history", "reason": "sessionbank_snapshot_skipped"}, True, None),
+    ({"stored": False, "mode": "retokenized_history", "reason": "estimated_oversized_snapshot"}, True, None),
+    ({"stored": False, "mode": "skipped", "reason": "sessionbank_snapshot_skipped"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "mode": "disabled", "reason": "tool_rewrite_postcommit_disabled"}, True, None),
+    ({"stored": False, "mode": "skipped", "reason": "gemma4_retokenized_postcommit_unsupported"}, True, None),
+    ({"stored": False, "reason": "vision_session_frontier_skip"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "reason": "something_undocumented"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "mode": "generation_final_exact", "reason": "no_session_id"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "mode": "generation_prompt_boundary"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": True, "mode": "skipped"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": True, "mode": "generation_final_exact", "reason": "no_session_id"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": True, "mode": "retokenized_history"}, True, None),
+    ({"stored": True, "mode": "generation_final_prefix", "reason": "generation_boundary_prefix_of_history"}, True, None),
+    ({"stored": True}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": None, "mode": "generation_final_exact"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"mode": "generation_final_exact"}, True, "local_postcommit_unknown_completion_fault"),
+    (None, True, "local_postcommit_unknown_completion_fault"),
+    (None, False, None),
+]
+
+
+def test_postcommit_required_completion_table():
+    script = f"""
+import assert from 'node:assert/strict';
+import {{projectPostcommitSnapshot,postcommitFault}} from './benchmarks/michael/local_transport/local_inference.mjs';
+for (const [raw, required, expected] of {json.dumps(POSTCOMMIT_TABLE)}) {{
+  const got = postcommitFault(raw === null ? projectPostcommitSnapshot(undefined, false) : projectPostcommitSnapshot(raw, true), required, raw === null ? undefined : raw);
+  assert.equal(got, expected, JSON.stringify([raw, required]));
+}}
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_controller_admission_loop_stops_all_tasks_on_http_200_postcommit_fault(tmp_path):
+    import importlib.util, sys
+    path = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py"
+    if not __import__("os").path.exists(path):
+        pytest.skip("executor controller not present in this checkout")
+    sys.path.insert(0, str(api.packages.ROOT))
+    spec = importlib.util.spec_from_file_location("executor_controller", path)
+    controller = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    model = "synthetic-only"
+    script = """
+import {createServer} from 'node:http';
+import {writeFileSync,mkdirSync} from 'node:fs';
+import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+const out=process.argv[1];let http=0;
+const server=createServer((req,res)=>{http++;let b='';req.on('data',c=>b+=c);req.on('end',()=>{
+ res.writeHead(200,{'content-type':'application/json'});
+ res.end(JSON.stringify({id:req.headers['x-mtplx-request-id'],model:'synthetic-only',
+  usage:{prompt_tokens:40842,completion_tokens:7,total_tokens:40849},
+  mtplx_stats:{session_postcommit_snapshot:{stored:false,mode:'aborted',reason:'memory_pressure_critical'}},
+  choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'c',type:'function',function:{name:'mb_action',arguments:'{}'}}]},finish_reason:'tool_calls'}]}));});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const condition={endpoint:`http://127.0.0.1:${server.address().port}/v1`,synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:5,windowStartMs:Date.now()-1000,windowEndMs:Date.now()+3600000,concurrency:1,grading:'after-window-release',postcommitRequired:true};
+mkdirSync(out+'/receipt',{recursive:true});const events=[];let n=0;
+const record=r=>{events.push(r);writeFileSync(`${out}/receipt/local-event-${++n}.json`,JSON.stringify(r));};
+let stop='session_idle';
+try{await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,boundary:async()=>{},record,execute:async()=>({})});}
+catch(e){stop='runtime:'+e.message;}
+server.close();
+writeFileSync(out+'/receipt/terminal.json',JSON.stringify({stopReason:stop,localInference:{events,httpRequests:http}}));
+"""
+    schedule = [{"task": "first", "slot": "trials/first/repeat-1"}, {"task": "second", "slot": "trials/second/repeat-1"}]
+    started = []
+
+    def execute(slot):
+        started.append(slot.parent.name)
+        run = slot / model
+        subprocess.run(["node", "--input-type=module", "-e", script, str(run)], cwd=api.packages.ROOT,
+                       check=True, timeout=20)
+        return {"quiescent": True, "backendDrained": True, "status": "awaiting-post-window-verification"}
+
+    condition = {"model": model, "windowEndMs": (__import__("time").time() + 3600) * 1000, "inputBound": "empirical-v15"}
+    executed = controller.admit_tasks(tmp_path, condition, schedule, [], lambda label: None, execute)
+    assert executed == ["first"] and started == ["first"]          # no next TASK admission
+    terminal = json.loads((tmp_path / "trials/first/repeat-1" / model / "receipt/terminal.json").read_text())
+    assert terminal["stopReason"] == "runtime:local_postcommit_memory_pressure_resource_fault"
+    assert terminal["localInference"]["httpRequests"] == 1         # no second HTTP request
+    finished = [e for e in terminal["localInference"]["events"] if e["type"] == "local_request_finished"]
+    assert finished[0]["usage"]["inputTokens"] == 40842 and finished[0]["usage"]["outputTokens"] == 7
+    durable = json.loads((tmp_path / "trials/first/repeat-1" / model / "receipt/local-event-2.json").read_text())
+    assert durable["type"] == "local_request_finished" and durable["usage"]["inputTokens"] == 40842
+    assert durable["postcommitSnapshot"]["reason"] == "memory_pressure_critical"
