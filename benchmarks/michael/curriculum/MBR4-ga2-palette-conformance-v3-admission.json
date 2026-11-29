@@ -1,0 +1,87 @@
+{
+  "audits": [
+    {
+      "admit": true,
+      "findings": []
+    },
+    {
+      "admit": false,
+      "findings": [
+        {
+          "citation": "`rgb_to_lab(r, g, b)`: converts an sRGB color (integer channels 0\u2013255) to CIELAB under the D65 white point, returning `(L, a, b)`: sRGB \u2192 linear RGB (IEC 61966-2-1) \u2192 XYZ (D65) \u2192 Lab (CIE 15). White is `(100, 0, 0)` and black is `(0, 0, 0)`.",
+          "description": "The Lab probes validate only component values; the harness iterates and converts any returned iterable to a list, so it does not verify that rgb_to_lab returns the required tuple rather than, for example, a list.",
+          "kind": "untested_requirement"
+        }
+      ]
+    }
+  ],
+  "blind": {
+    "passed": true
+  },
+  "blindOutcome": {
+    "activeSeconds": 116.39640575,
+    "cleanupSeconds": 0.27057829199999106,
+    "completionSeconds": 117.73843887500698,
+    "conditionSha256": "d498454228dfc119cdcf7f5db2ed2b02dfe92da435654a62a4d39af898172c70",
+    "counts": {
+      "color": {
+        "passed": 3,
+        "total": 3
+      },
+      "conformance": {
+        "passed": 9,
+        "total": 9
+      },
+      "contract": {
+        "passed": 6,
+        "total": 6
+      }
+    },
+    "elapsedSeconds": 117.73843887500698,
+    "model": "gemini-4-neon",
+    "nativePrompts": 1,
+    "nativeStarts": [
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 1664.6637919999998
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 7838.173375
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 14197.411625
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 19898.791209
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 102005.817917
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 106162.2275
+      }
+    ],
+    "nativeStop": "session_idle",
+    "quiescent": true,
+    "sourceSha256": "ea34c5102ea88bcf5a3dcc97ca0cb66996335d58f9421f72405ef4b4c0af1025",
+    "status": "pass"
+  },
+  "decision": {
+    "reasons": [
+      "untested_requirement"
+    ],
+    "state": "admitted_with_findings"
+  },
+  "evidence_root": "mbr4-round4c-v20",
+  "kind": "native-admission-projection",
+  "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+  "safetyReceiptSha256": "afcce60279386140fc4d3e255c65ffe933cd7764bfb8aa71adc5ab04da7df7eb",
+  "schema_version": 1,
+  "sourceReceiptSha256": "19967c5dff761bd1cfe837ec1cbad139cd68fc79584756c593d8493faadc8464",
+  "task": "ga2-palette-conformance-v3"
+}

@@ -1,0 +1,118 @@
+{
+  "audits": [
+    {
+      "admit": true,
+      "findings": []
+    },
+    {
+      "admit": false,
+      "findings": [
+        {
+          "citation": "Its position is the holder's ground position plus the holder's normalized `facing` times the carry offset, at a height equal to the carry height (ground `x` \u2192 world `x`, ground `y` \u2192 world `z`; no lead when `facing` has length \u2264 0.0001).",
+          "description": "The check `a holder with no facing carries the ball at their feet position` exercises only an exactly zero facing vector. No check covers a nonzero facing whose length is at or below 0.0001, so an implementation that suppresses lead only for exact zero can pass.",
+          "kind": "untested_requirement"
+        },
+        {
+          "citation": "- for `release` and `set_loose`, `team` becomes `byTeam` when it is `>= 0` and is otherwise kept;",
+          "description": "`possession object states and transitions` checks the default -1 and nonnegative teams, but never an explicit value below -1. An implementation that preserves the team only for exactly -1 would pass while violating the stated rule for every negative value.",
+          "kind": "untested_requirement"
+        },
+        {
+          "citation": "The carry offset and height come from a `carry` tuning section, keys `offset` (default `0.45`) and `height` (default `1.0`).",
+          "description": "The carry scenarios either overwrite a cloned tuning object's `carry` section or delete it to test defaults; no check verifies that the submitted `data/tuning.json` itself contains the required `carry.offset` and `carry.height` entries.",
+          "kind": "untested_requirement"
+        },
+        {
+          "citation": "The touch models (kick, first-touch reception, dribble) do not run on that tick.",
+          "description": "`the touch models leave a carried ball alone` checks emitted events and final ball/possession state only. It does not check seeded RNG state or player cooldowns after held ticks, so touch logic could execute and consume RNG or mutate touch state while its visible ball effects/events are discarded.",
+          "kind": "untested_requirement"
+        }
+      ]
+    }
+  ],
+  "blind": {
+    "passed": true
+  },
+  "blindOutcome": {
+    "activeSeconds": 257.926670125,
+    "cleanupSeconds": 0.8016107499999926,
+    "completionSeconds": 260.050851374981,
+    "conditionSha256": "12ae2094bd3736ee278747a6060aceeaf704e9e930ad4186fb06ed5982ef1426",
+    "counts": {
+      "carry": {
+        "passed": 6,
+        "total": 6
+      },
+      "possession": {
+        "passed": 2,
+        "total": 2
+      },
+      "preservation": {
+        "passed": 4,
+        "total": 4
+      },
+      "release": {
+        "passed": 5,
+        "total": 5
+      }
+    },
+    "elapsedSeconds": 260.050851374981,
+    "model": "gemini-4-neon",
+    "nativePrompts": 1,
+    "nativeStarts": [
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 1626.33925
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 9452.151375
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 17282.954458
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 24418.578375
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 31400.995291
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 38768.655083
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 46311.758375
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 198141.807291
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 248803.59262500002
+      }
+    ],
+    "nativeStop": "session_idle",
+    "quiescent": true,
+    "sourceSha256": "f2a85f847b9b12b403369ee4f2e11441911c5e45e0e648fdb4897d4e4158b32b",
+    "status": "pass"
+  },
+  "decision": {
+    "reasons": [
+      "untested_requirement"
+    ],
+    "state": "admitted_with_findings"
+  },
+  "evidence_root": "mbr4-round4c-v20",
+  "kind": "native-admission-projection",
+  "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+  "safetyReceiptSha256": "afcce60279386140fc4d3e255c65ffe933cd7764bfb8aa71adc5ab04da7df7eb",
+  "schema_version": 1,
+  "sourceReceiptSha256": "1c5256a57f8df7d9f66c82a31588b5aa7b9dd32b97f6f5d7bef8206a817e8d4a",
+  "task": "sl-possession-model-v3"
+}
