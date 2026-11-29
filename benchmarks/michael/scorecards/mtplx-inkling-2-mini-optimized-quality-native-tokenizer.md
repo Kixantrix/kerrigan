@@ -2,16 +2,16 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, review-conflict-predictor-v3, yv-relevance-instrument-v2.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality-native-tokenizer`
 - **Deployment:** local laptop
 - **Conditions/epochs:** MB-R3/local-laptop/v15
-- **Overall:** 10/21 (28%–68%) across 21 tasks; pass@1 48%
+- **Overall:** 8/18 (25%–66%) across 18 tasks; pass@1 44%
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 10/21 tasks
-- **Verified time:** median [IQR] 178s [112–290]
-- **Tokens per run (in / out):** 263,199 / 13,551
+- **Pass-any:** 8/18 tasks
+- **Verified time:** median [IQR] 203s [117–333]
+- **Tokens per run (in / out):** 292,525 / 14,690
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** no work type with ≥3 runs at ≥90% yet
@@ -23,7 +23,6 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 |---|---:|---|---:|---:|
 | Design × medium | 2 | 1/2 (9%–91%) | 136s | 84,750 / 13,752 |
 | Experiment × large | 1 | 0/1 (0%–79%) | — | 2,499 / 108 |
-| Experiment × medium | 1 | 1/1 (21%–100%) | 221s | 200,357 / 13,637 |
 | Experiment × small | 1 | 0/1 (0%–79%) | — | 2,039 / 108 |
 | Implement × medium | 3 | 2/3 (21%–94%) | 530s | 466,803 / 24,903 |
 | Implement × small | 3 | 2/3 (21%–94%) | 280s | 197,876 / 14,974 |
@@ -31,8 +30,8 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Orchestrate × large | 1 | 0/1 (0%–79%) | — | 2,343,564 / 43,530 |
 | Orchestrate × medium | 1 | 0/1 (0%–79%) | — | 168,591 / 14,639 |
 | Research × medium | 1 | 1/1 (21%–100%) | 79s | 77,785 / 4,892 |
-| Research × small | 2 | 2/2 (34%–100%) | 95s | 72,396 / 6,126 |
-| Review and repair × medium | 3 | 1/3 (6%–79%) | 270s | 117,387 / 12,243 |
+| Research × small | 1 | 1/1 (21%–100%) | 110s | 106,223 / 6,873 |
+| Review and repair × medium | 2 | 1/2 (9%–91%) | 270s | 164,672 / 17,798 |
 | Understand and plan × small | 1 | 0/1 (0%–79%) | — | 69,915 / 11,423 |
 
 ## Failure patterns
@@ -40,15 +39,15 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Pattern | Count | Example |
 |---|---:|---|
 | `model-failure-unclassified` | 3 | emv-thumbnails-gallery-v3 repeat 1 (MB-R3/local-laptop/v15) |
-| `premature-stop-without-edit` | 3 | foal-meadow-regression-review-v2 repeat 1 (MB-R3/local-laptop/v15) |
 | `budget-noncompletion` | 2 | design-alethiometer-gear-mesh repeat 1 (MB-R3/local-laptop/v15) |
+| `premature-stop-without-edit` | 2 | selfhost-redeploy-state repeat 1 (MB-R3/local-laptop/v15) |
 | `wrong-domain-rule` | 1 | orchestrate-sl-sim-phase-one repeat 1 (MB-R3/local-laptop/v15) |
 | `unsupported-defect-claim` | 1 | orchestrate-voice-integration-v5 repeat 1 (MB-R3/local-laptop/v15) |
 | `ignored-existing-state` | 1 | plan-dashboard-waves-v2 repeat 1 (MB-R3/local-laptop/v15) |
 
 ## Quality panel
 
-11 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
+10 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
 
 ## Routing picks
 

@@ -420,7 +420,7 @@ def epoch_records(plan_path):
     expected = set()
     for cohort in plan.get("cohortSchedules", []):
         alias = cohort["evidence_root"]
-        if not isinstance(alias, str) or not re.fullmatch(r"mbr3-[a-z0-9-]+", alias):
+        if not isinstance(alias, str) or not re.fullmatch(r"mbr[34]-[a-z0-9-]+", alias):
             raise ValueError("source epoch cohort alias denied")
         aliases.add(alias)
         raw = (parent / alias / "schedule.json").read_bytes()
@@ -429,7 +429,8 @@ def epoch_records(plan_path):
         cohort_keys = set()
         for item in json.loads(raw):
             for model in item["models"]:
-                key = item["task"], item["repeat"], model
+                # A tool-shape variant (split-v1) is a separate condition, never a duplicate of the stock slot.
+                key = item["task"], item["repeat"], model, item.get("toolShape")
                 if key in cohort_keys or (key in expected and not cohort.get("continues")):
                     raise ValueError("duplicate source epoch scheduled attempt")
                 cohort_keys.add(key)
@@ -440,14 +441,15 @@ def epoch_records(plan_path):
         alias = row["evidence_root"]
         if alias not in aliases:
             raise ValueError("source epoch evidence alias denied")
-        key = row["task"], row["repeat"], row["model"]
+        key = row["task"], row["repeat"], row["model"], row.get("toolShape")
         if key in labels:
             raise ValueError("duplicate source epoch attempt")
-        selections.setdefault(alias, set()).add(key)
+        selections.setdefault(alias, set()).add(key[:3])
         labels[key] = row["source_epoch"]
     priors = plan.get("excluded_priors", [plan["excluded_prior"]] if "excluded_prior" in plan else [])
     # A scheduled slot is complete when it is a primary attempt or a disclosed, attributed exclusion.
-    excluded_keys = {(p["task"], p["repeat"], p["model"]) for p in priors if p.get("closesScheduledSlot")}
+    excluded_keys = {(p["task"], p["repeat"], p["model"], p.get("toolShape")) for p in priors
+                     if p.get("closesScheduledSlot")}
     if "cohortSchedules" in plan and (set(labels) | excluded_keys != expected or set(labels) & excluded_keys):
         raise ValueError("incomplete source epoch cohort selection")
     safe_priors = []
@@ -468,6 +470,12 @@ def epoch_records(plan_path):
                 raise ValueError("source epoch task adjudication mismatch")
             cause = "task"
         allowed = ("harness", "task", "unresolved") if prior.get("closesScheduledSlot") else ("harness",)
+        # A superseded ungraded attempt (rerun in a continuing cohort) never carries a grade, so an
+        # unresolved panel on it cannot hide a model result.
+        superseded = (not prior.get("closesScheduledSlot") and prior.get("supersededBy") in aliases and
+                      json.loads(outcome_path.read_bytes()).get("status") == "ungraded")
+        if superseded and cause == "unresolved":
+            cause = "harness"
         if (hashlib.sha256(outcome_path.read_bytes()).hexdigest() != prior["outcomeSha256"] or
                 hashlib.sha256(attribution_path.read_bytes()).hexdigest() != prior["attributionSha256"] or
                 cause not in allowed or (cause == "unresolved" and not prior.get("pendingAdjudication"))):
@@ -488,7 +496,8 @@ def epoch_records(plan_path):
         safety_bytes = safety_path.read_bytes()
         safety = json.loads(safety_bytes)
         for row in ledger_records(parent / alias, selected=selected):
-            epoch = labels[row["task"], row["repeat"], row["model"]]
+            epoch = labels[row["task"], row["repeat"], row["model"],
+                           "split-v1" if row["condition"].endswith("/split-v1") else None]
             if row["transport_owner_sha256"] != plan["source_epochs"][epoch]["ownerSha256"]:
                 raise ValueError("source epoch native owner mismatch")
             if (hashlib.sha256(safety_bytes).hexdigest() != plan["source_epochs"][epoch]["safetySha256"] or

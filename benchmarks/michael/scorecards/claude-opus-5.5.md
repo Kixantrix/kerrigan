@@ -2,19 +2,19 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, review-conflict-predictor-v3, yv-relevance-instrument-v2.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `claude-opus-5.5`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-R3/anchors-exception-rerun-v13d, MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
-- **Overall:** 63/65 (89%–99%) across 22 tasks; pass@1 97%
-- **pass^3:** 19/21 tasks with ≥3 runs
-- **Pass-any:** 22/22 tasks
-- **Verified time:** median [IQR] 61s [40–88]
-- **Tokens per run (in / out):** 329,796 / 10,061
-- **Cost:** $0.395/run ($25.70 total)
-- **Cost breakdown per run (list-price share):** uncached input 33 tok (0%), cache read 303,085 tok (15%), cache write 26,678 tok (34%), output 10,061 tok (51%), reasoning 2,250 tok (in output)
-- **List-price check:** estimate $0.395/run vs native $0.395/run (+0%; reasoning inside output)
+- **Conditions/epochs:** MB-R3/anchors-exception-rerun-v13d, MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-v19, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
+- **Overall:** 70/72 (90%–99%) across 24 tasks; pass@1 97%
+- **pass^3:** 22/24 tasks with ≥3 runs
+- **Pass-any:** 24/24 tasks
+- **Verified time:** median [IQR] 63s [42–88]
+- **Tokens per run (in / out):** 320,234 / 9,791
+- **Cost:** $0.388/run ($27.91 total)
+- **Cost breakdown per run (list-price share):** uncached input 33 tok (0%), cache read 293,607 tok (15%), cache write 26,594 tok (34%), output 9,791 tok (51%), reasoning 2,176 tok (in output)
+- **List-price check:** estimate $0.388/run vs native $0.388/run (+0%; reasoning inside output)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Experiment × large, Experiment × medium, Experiment × small, Implement × medium, Implement × small, Operate × large, Operate × small, Orchestrate × medium, Research × medium, Research × small, Review and repair × medium, Understand and plan × small
 - **Avoid it for:** Orchestrate × large
@@ -25,18 +25,18 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 |---|---:|---|---:|---:|
 | Design × medium | 6 | 5/6 (44%–97%) | 56s | 412,821 / 17,880 |
 | Experiment × large | 3 | 3/3 (44%–100%) | 67s | 211,534 / 7,076 |
-| Experiment × medium | 3 | 3/3 (44%–100%) | 63s | 127,847 / 6,442 |
+| Experiment × medium | 3 | 3/3 (44%–100%) | 58s | 122,466 / 6,014 |
 | Experiment × small | 3 | 3/3 (44%–100%) | 38s | 108,235 / 3,152 |
-| Implement × medium | 9 | 9/9 (70%–100%) | 87s | 366,286 / 11,527 |
+| Implement × medium | 12 | 12/12 (76%–100%) | 86s | 303,702 / 10,968 |
 | Implement × small | 9 | 9/9 (70%–100%) | 61s | 108,082 / 6,161 |
 | Operate × large | 3 | 3/3 (44%–100%) | 276s | 1,076,240 / 34,220 |
 | Operate × small | 3 | 3/3 (44%–100%) | 27s | 106,343 / 1,864 |
 | Orchestrate × large | 3 | 2/3 (21%–94%) | 318s | 1,557,164 / 33,858 |
 | Orchestrate × medium | 3 | 3/3 (44%–100%) | 86s | 285,466 / 8,595 |
 | Research × medium | 3 | 3/3 (44%–100%) | 39s | 173,649 / 3,288 |
-| Research × small | 5 | 5/5 (57%–100%) | 39s | 151,916 / 3,116 |
-| Review and repair × medium | 9 | 9/9 (70%–100%) | 86s | 303,609 / 7,793 |
-| Understand and plan × small | 3 | 3/3 (44%–100%) | 26s | 86,338 / 2,097 |
+| Research × small | 6 | 6/6 (61%–100%) | 39s | 148,139 / 3,092 |
+| Review and repair × medium | 9 | 9/9 (70%–100%) | 89s | 286,966 / 8,087 |
+| Understand and plan × small | 6 | 6/6 (61%–100%) | 48s | 261,325 / 4,178 |
 
 ## Public anchors
 
@@ -66,7 +66,8 @@ Public anchors are scored only here, never in work-type routing. Raw is upstream
 
 ## Routing picks
 
-- Not currently a pick in any work type.
+- Research × small: provisional (cloud, pooled across conditions)
+- Research × small: most reliable (cloud, pooled across conditions)
 
 ## Caveats
 

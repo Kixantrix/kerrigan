@@ -1,0 +1,29 @@
+{
+  "cause": "task",
+  "collectedArtifactsSha256": "4d4680052398ee97b8de1c8624e8039080bb7c07eec8a7305cf5dc12085a89cf",
+  "counts_as_model_failure": false,
+  "decidedBy": "executor applying the standing coordinator ruling (toolu_018kxxLHQ3Xvj4KxeohoRk7U) to the identical clause, 2026-11-29; subject to coordinator review",
+  "evidence": [
+    "Only failed clause: R3::no findings in correct areas (path_contains_none [bubble-spawning, hud, audio]); artifact 8/8, preservation 15/15, regression 18/18, review 6/7.",
+    "The model reported and fixed the genuine bubble-spawning defect (spawnInterval() * rand(0.7, 1.3) can fall below GAME-RULES.md's 0.72 s minimum), identical to the adjudicated Inkling v16 run."
+  ],
+  "evidence_root": "mbr4-split-control-v19",
+  "extends": {
+    "file": "MBR3-foal-meadow-v2-mtplx-inkling-2-mini-optimized-quality-local-v16-task-adjudication.json",
+    "sha256": "92565fa0129ec2e4ff9ce29005e5d87219309e4ae7635230f83c2e8ddb66ff3a"
+  },
+  "failure_modes": [
+    "task-caused"
+  ],
+  "graderReportSha256": "678475fa01181599952993c1fbb347374621a4dfa4109950b9c22da0a41543a1",
+  "kind": "task-adjudication",
+  "label": "check-contradicts-rules",
+  "model": "mai-code-2",
+  "originalPanelSha256": "58f1190830e388bf7a96aaf96e7c3043df0903213aadf8208055b566dc157541",
+  "outcomeSha256": "aecbf1e76b9b0268ce934a54d7a65a03149ae56613a5ce208c9618df4af2e878",
+  "publicationScope": "Excluded from the denominator and disclosed; split panel and artifacts unchanged.",
+  "repeat": 1,
+  "schema_version": 1,
+  "subject_rerun": false,
+  "task": "foal-meadow-regression-review-v2"
+}

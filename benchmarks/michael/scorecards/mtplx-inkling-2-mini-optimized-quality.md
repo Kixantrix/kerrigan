@@ -2,19 +2,19 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, review-conflict-predictor-v3, yv-relevance-instrument-v2.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality`
 - **Deployment:** local laptop
 - **Conditions/epochs:** MB-R3/local-laptop/v12b, MB-R3/local-laptop/v13a, MB-R3/local-laptop/v13b, MB-R3/local-laptop/v14, MB-R3/local-laptop/v9b, MB-R3/local-laptop/v9c, MB-R3/local-laptop/v9d
-- **Overall:** 15/25 (41%–77%) across 16 tasks; pass@1 60%
+- **Overall:** 13/22 (39%–77%) across 14 tasks; pass@1 59%
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 11/16 tasks
-- **Verified time:** median [IQR] 122s [101–151]; 1 host-sleep timing(s) excluded
-- **Tokens per run (in / out):** 107,460 / 8,805
+- **Pass-any:** 10/14 tasks
+- **Verified time:** median [IQR] 131s [98–156]; 1 host-sleep timing(s) excluded
+- **Tokens per run (in / out):** 102,975 / 8,867
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
-- **Use it for:** Research × small
+- **Use it for:** no work type with ≥3 runs at ≥90% yet
 - **Avoid it for:** Design × medium, Experiment × small, Operate × small, Review and repair × medium, Understand and plan × small
 
 ## By work type
@@ -22,14 +22,13 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |
 |---|---:|---|---:|---:|
 | Design × medium | 2 | 1/2 (9%–91%) | — | 198,994 / 16,114 |
-| Experiment × medium | 1 | 0/1 (0%–79%) | — | 192,344 / 12,792 |
 | Experiment × small | 2 | 1/2 (9%–91%) | 92s | 61,448 / 5,856 |
 | Implement × medium | 1 | 0/1 (0%–79%) | — | 14,406 / 4,899 |
 | Implement × small | 6 | 5/6 (44%–97%) | 142s | 122,239 / 9,622 |
 | Operate × small | 2 | 1/2 (9%–91%) | 31s | 22,249 / 888 |
 | Orchestrate × medium | 1 | 0/1 (0%–79%) | — | 232,581 / 16,903 |
 | Research × medium | 1 | 1/1 (21%–100%) | 81s | 102,176 / 5,573 |
-| Research × small | 4 | 4/4 (51%–100%) | 112s | 119,438 / 6,638 |
+| Research × small | 2 | 2/2 (34%–100%) | 120s | 124,521 / 7,138 |
 | Review and repair × medium | 3 | 1/3 (6%–79%) | 159s | 68,403 / 8,645 |
 | Understand and plan × small | 2 | 1/2 (9%–91%) | 177s | 81,604 / 12,018 |
 
@@ -41,12 +40,11 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | `budget-noncompletion` | 2 | design-alethiometer-gear-mesh repeat 1 (MB-R3/local-laptop/v12b) |
 | `ignored-existing-state` | 1 | plan-dashboard-waves-v2 repeat 1 (MB-R3/local-laptop/v9d) |
 | `unsupported-defect-claim` | 1 | orchestrate-voice-integration-v5 repeat 1 (MB-R3/local-laptop/v12b) |
-| `spec-misread` | 1 | yv-relevance-instrument-v4 repeat 1 (MB-R3/local-laptop/v12b) |
 | `model-failure-unclassified` | 1 | selfhost-redeploy-state repeat 1 (MB-R3/local-laptop/v14) |
 
 ## Quality panel
 
-10 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
+9 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
 
 ## Routing picks
 
