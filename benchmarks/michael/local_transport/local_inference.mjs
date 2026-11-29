@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { request as httpRequest } from "node:http";
 import { performance } from "node:perf_hooks";
 
 export const LOCAL_LIMITS = Object.freeze({
@@ -32,6 +33,29 @@ export function validateLocalCondition(condition) {
             condition.setupAcknowledged !== true || typeof condition.owningSession !== "string" ||
             !/^[A-Za-z0-9_.:-]{1,40}$/.test(condition.requestNamespace || ""))))
         throw new Error("local_condition_denied");
+}
+
+// Loopback HTTP client for chat completions. Node's built-in fetch has a fixed 300 s headers timeout, which
+// cut off a non-streamed Qwen generation at 306.9 s although the frozen request deadline is 600 s.
+// node:http has no implicit client timeout; the caller's AbortSignal (the request deadline) governs.
+export function localFetch(url, { method = "GET", headers = {}, body, signal } = {}) {
+    return new Promise((resolve, reject) => {
+        const target = new URL(url);
+        if (target.protocol !== "http:" || target.hostname !== "127.0.0.1")
+            return reject(new Error("local_endpoint_denied"));
+        const req = httpRequest({ host: "127.0.0.1", port: target.port, path: target.pathname + target.search,
+            method, headers: { ...headers, ...(body === undefined ? {} : { "content-length": Buffer.byteLength(body) }) },
+            signal, agent: false }, res => resolve({
+                ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode,
+                body: { [Symbol.asyncIterator]: async function* () {
+                    try { for await (const part of res) yield part; }
+                    catch (error) { throw signal?.aborted ? signal.reason : error; }
+                }, cancel: async () => res.destroy() } }));
+        // Match fetch semantics: an aborted request rejects with the signal's reason (TimeoutError at the deadline).
+        req.on("error", error => reject(signal?.aborted ? signal.reason : error));
+        if (body !== undefined) req.write(body);
+        req.end();
+    });
 }
 
 async function boundedJson(response, signal) {
@@ -105,7 +129,7 @@ export function splitCallArgs(name, args) {
 }
 
 export async function localLoop({ condition, prompt, tools, execute, boundary, record, signal,
-    fetcher = fetch, clock = Date.now, monotonic = () => performance.now(), onStrictStop = null }) {
+    fetcher = localFetch, clock = Date.now, monotonic = () => performance.now(), onStrictStop = null }) {
     validateLocalCondition(condition);
     const split = condition.toolShape === "split-v1";
     if (split) tools = splitTools(tools);
@@ -235,7 +259,10 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 decodeTokensPerSecond: stats.decode_tok_s, energyJoules: null });
         } catch (error) {
             record({ type: "local_request_failed", requestId, wallMs: monotonic() - startedMonotonic,
-                reason: error.name === "TimeoutError" ? "deadline" : error.message });
+                reason: error.name === "TimeoutError" ? "deadline" : error.message,
+                errorName: error.name ?? null, causeCode: error.cause?.code ?? error.code ?? null,
+                causeMessage: typeof error.cause?.message === "string" ? error.cause.message.slice(0, 200) : null,
+                aborted: requestSignal.aborted, abortReason: requestSignal.aborted ? String(requestSignal.reason?.name ?? requestSignal.reason) : null });
             throw error;
         }
         await boundary({ expectedModel: condition.model, ownRequestId: null });

@@ -626,3 +626,27 @@ for (const bad of [['mb_action',{op:'read',path:'x'}],['read_file',{op:'write',p
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
                    check=True, timeout=10)
+
+
+def test_local_fetch_has_no_implicit_timeout_and_honours_the_deadline_signal():
+    script = """
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {localFetch} from './benchmarks/michael/local_transport/local_inference.mjs';
+const server=createServer((req,res)=>{let body='';req.on('data',c=>body+=c);req.on('end',()=>{
+ const delay=req.url==='/slow'?1500:0;setTimeout(()=>{res.writeHead(200,{'content-type':'application/json'});
+ res.end(JSON.stringify({echo:JSON.parse(body||'{}')}));},delay);});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const port=server.address().port;
+const read=async r=>{const parts=[];for await (const p of r.body) parts.push(p);return JSON.parse(Buffer.concat(parts).toString());};
+const ok=await localFetch(`http://127.0.0.1:${port}/v1/chat/completions`,{method:'POST',headers:{'content-type':'application/json'},
+ body:JSON.stringify({a:1}),signal:AbortSignal.timeout(5000)});
+assert.equal(ok.ok,true);assert.deepEqual((await read(ok)).echo,{a:1});
+const slow=await localFetch(`http://127.0.0.1:${port}/slow`,{method:'POST',body:'{}',signal:AbortSignal.timeout(5000)});
+assert.equal(slow.status,200);
+await assert.rejects(()=>localFetch(`http://127.0.0.1:${port}/slow`,{method:'POST',body:'{}',signal:AbortSignal.timeout(200)}),
+ e=>e.name==='TimeoutError');
+await assert.rejects(()=>localFetch('http://localhost:1/x',{}),/local_endpoint_denied/);
+server.close();
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=20)

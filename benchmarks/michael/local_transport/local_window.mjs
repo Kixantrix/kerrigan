@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { loadavg } from "node:os";
 import { basename } from "node:path";
-import { localLoop, validateLocalCondition, LOCAL_LIMITS } from "./local_inference.mjs";
+import { localLoop, validateLocalCondition, LOCAL_LIMITS, localFetch } from "./local_inference.mjs";
 
 // MTPLX /health carries growing diagnostic counters (~76 KB observed 2026-11-27); stay bounded.
 export const LOCAL_METADATA_BYTES = 1048576;
@@ -34,7 +34,7 @@ export function metadataSnapshot() {
         modelPeakMemoryBytes: null, energyJoules: null };
 }
 
-export function localWindow({ condition, record, fetcher = fetch, clock = Date.now,
+export function localWindow({ condition, record, fetcher = undefined, clock = Date.now,
     snapshot = metadataSnapshot }) {
     validateLocalCondition(condition);
     let running = false, released = false, failed = false;
@@ -46,7 +46,7 @@ export function localWindow({ condition, record, fetcher = fetch, clock = Date.n
         record(event);
     };
     async function metadata(route, timeoutMs = 2000) {
-        const response = await fetcher(condition.endpoint.replace(/\/v1$/, "") + route, {
+        const response = await (fetcher ?? fetch)(condition.endpoint.replace(/\/v1$/, "") + route, {
             method: "GET", signal: AbortSignal.timeout(timeoutMs), redirect: "error" });
         if (!response.ok) {
             await response.body?.cancel();
@@ -149,7 +149,8 @@ export function localWindow({ condition, record, fetcher = fetch, clock = Date.n
             if (running || released || failed) throw new Error("local_window_concurrency_denied");
             running = true;
             try {
-                const result = await localLoop({ ...options, condition, boundary, record: retain, fetcher, clock });
+                const result = await localLoop({ ...options, condition, boundary, record: retain,
+                    fetcher: fetcher ?? localFetch, clock });
                 if (result.status !== "completed") failed = true;
                 return result;
             } catch (error) {
