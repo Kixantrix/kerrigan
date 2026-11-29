@@ -726,6 +726,12 @@ assert.equal((await runReq({stored:false,mode:'aborted',reason:null})).result.er
 assert.equal((await runReq({stored:false,mode:'abandoned_stale',reason:'stale_session_revision'})).result.error,'local_postcommit_unresolved_completion_fault');
 assert.equal((await runReq({stored:false,mode:'abandoned_foreground_busy',reason:'foreground_preempted_postcommit'})).result.error,'local_postcommit_unresolved_completion_fault');
 assert.equal((await runReq({mode:'skipped',reason:'no_session_id'})).result.error,'local_postcommit_unknown_completion_fault');
+// Positively documented skip with no mode at all continues.
+assert.equal((await runReq({stored:false,reason:'no_session_id'})).result.status,'completed');
+assert.equal((await runReq({stored:false,reason:'estimated_oversized_snapshot'})).result.status,'completed');
+// stored true with no mode, or nested cleanup error, are not successes.
+assert.equal((await runReq({stored:true})).result.error,'local_postcommit_unknown_completion_fault');
+assert.equal((await runReq({stored:true,mode:'generation_final_exact',mlx_cache_cleanup:{cleared:false,error:'x'}})).result.error,'local_postcommit_harness_fault');
 assert.equal((await runReq({stored:false,mode:'skipped',reason:'something_new'})).result.error,'local_postcommit_unknown_completion_fault');
 assert.equal((await runReq(undefined)).result.error,'local_postcommit_unknown_completion_fault');
 assert.equal((await runReq({stored:true,reason:'token_identical'})).result.error,'local_postcommit_unknown_completion_fault');
@@ -736,11 +742,16 @@ assert.equal((await runReq({stored:true,mode:'generation_final_exact',reason:'to
 
 
 def test_controller_treats_postcommit_faults_as_window_level_stops():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(
-        "controller", "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py")
-    if spec is None:
-        pytest.skip("controller not present in this checkout")
-    words = ("postcommit", "resource")
-    for reason in ("runtime:local_postcommit_harness_fault", "runtime:local_postcommit_memory_pressure_resource_fault"):
-        assert any(word in reason for word in words)
+    import importlib.util, sys
+    path = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py"
+    if not __import__("os").path.exists(path):
+        pytest.skip("executor controller not present in this checkout")
+    sys.path.insert(0, str(api.packages.ROOT))
+    spec = importlib.util.spec_from_file_location("executor_controller", path)
+    controller = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    ok = {"quiescent": True, "backendDrained": True}
+    for reason in ("memory_pressure_resource_fault", "harness_fault", "unresolved_completion_fault",
+                   "unknown_completion_fault"):
+        assert controller.window_stop(ok, {"stopReason": f"runtime:local_postcommit_{reason}"}, {"events": []}, {})
+    assert not controller.window_stop(ok, {"stopReason": "session_idle"}, {"events": []}, {})

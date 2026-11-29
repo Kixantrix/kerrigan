@@ -109,26 +109,35 @@ function pcErrorPresent(mapping) {
 // post-commit resource fault or failure/unknown-completion stops ALL further admissions under the existing global
 // resource/harness fault policy, even after an HTTP 200 with native usage (which is retained). Documented
 // stored=false skips, 0 and false are not failures. Absent snapshot = UNKNOWN, not a fault.
-// Universal (any condition): source-defined post-commit resource fault or failure.
-const PC_UNIVERSAL_FAULT_MODES = new Set(["async_error"]);
-const PC_UNIVERSAL_FAULT_REASONS = new Set(["async_postcommit_raised", "session_commit_error"]);
-// Only under condition.postcommitRequired (serial own-await): unresolved or non-benign final outcomes.
-const PC_REQUIRED_FAULT_MODES = new Set(["async_pending", "aborted", "abandoned_stale", "abandoned_foreground_busy"]);
+// Gate order (Local AI evaluation prep source policy, 2026-11-29; provisional pending source review):
+// 1. any condition: critical pressure -> resource fault; async_error, exception reason families, or explicit
+//    error presence (including nested cleanup) -> harness fault;
+// 2. postcommitRequired only: terminal non-completion modes (pending/aborted/abandoned_*) -> unresolved fault;
+// 3. positively documented stored=false skips continue, even without a mode;
+// 4. postcommitRequired only: anything else not a positively identified completion -> unknown-completion fault.
+// Stock async (postcommitRequired false): async_pending, absent and unknown are ordinary, not faults.
+const PC_HARNESS_MODES = new Set(["async_error"]);
+const PC_HARNESS_REASONS = new Set(["async_postcommit_raised", "session_commit_error"]);
+const PC_UNRESOLVED_MODES = new Set(["async_pending", "aborted", "abandoned_stale", "abandoned_foreground_busy"]);
+const PC_KNOWN_SKIP_REASONS = new Set(["no_session_id", "empty_boundary_prefix", "estimated_oversized_snapshot",
+    "sessionbank_snapshot_skipped", "tool_rewrite_postcommit_disabled", "vision_session_cache_disabled",
+    "vision_session_frontier_skip", "gemma4_retokenized_postcommit_unsupported"]);
 export function postcommitFault(projection, required = false) {
     const present = projection && projection.snapshot_state === "PRESENT";
     if (present) {
         if (projection.reason === "memory_pressure_critical") return "local_postcommit_memory_pressure_resource_fault";
-        if (PC_UNIVERSAL_FAULT_MODES.has(projection.mode) || PC_UNIVERSAL_FAULT_REASONS.has(projection.reason) ||
-            projection.error_present === true) return "local_postcommit_harness_fault";
+        if (PC_HARNESS_MODES.has(projection.mode) || PC_HARNESS_REASONS.has(projection.reason) ||
+            projection.error_present === true ||
+            (pcPlain(projection.mlx_cache_cleanup) && projection.mlx_cache_cleanup.error_present === true))
+            return "local_postcommit_harness_fault";
     }
-    if (!required) return null;  // stock async: async_pending/absent/unknown are ordinary, not faults
+    if (!required) return null;
     if (!present) return "local_postcommit_unknown_completion_fault";
-    if (PC_REQUIRED_FAULT_MODES.has(projection.mode) || projection.reason === "postcommit_abort_requested")
+    if (PC_UNRESOLVED_MODES.has(projection.mode) || projection.reason === "postcommit_abort_requested")
         return "local_postcommit_unresolved_completion_fault";
-    // Malformed required outcome fields never become valid skips.
-    if (projection.mode === PC_UNKNOWN || projection.reason === PC_UNKNOWN || typeof projection.stored !== "boolean")
-        return "local_postcommit_unknown_completion_fault";
-    return null;
+    if (projection.stored === false && PC_KNOWN_SKIP_REASONS.has(projection.reason)) return null;
+    if (projection.stored === true && projection.mode !== PC_UNKNOWN && projection.mode !== null) return null;
+    return "local_postcommit_unknown_completion_fault";
 }
 
 export function projectPostcommitSnapshot(raw, present = true) {
