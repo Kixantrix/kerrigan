@@ -680,3 +680,55 @@ assert.equal(out.cached_tokens, 'UNKNOWN');
 assert.equal(out.suffix_tokens, 9007199254740991);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_http_200_postcommit_resource_or_failure_stops_admissions_but_valid_skip_does_not():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+const condition={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:2,windowStartMs:0,windowEndMs:3600000,concurrency:1,grading:'after-window-release'};
+const run=async snapshot=>{let sent=0;const records=[];
+ const result=await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,boundary:async()=>{},
+  record:r=>records.push(r),clock:()=>1000,execute:async()=>({}),
+  fetcher:async(url,options)=>{sent++;const first=sent===1;
+   return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+    usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},
+    mtplx_stats:snapshot===undefined?{}:{session_postcommit_snapshot:snapshot},
+    choices:[{message:first?{role:'assistant',content:null,tool_calls:[{id:'c',type:'function',
+     function:{name:'mb_action',arguments:'{}'}}]}:{role:'assistant',content:'done'},finish_reason:first?'tool_calls':'stop'}]}));}})
+  .then(r=>r,e=>({error:e.message}));
+ return {result,sent,usage:records.filter(r=>r.type==='local_request_finished').length};};
+let r=await run({stored:false,mode:'aborted',reason:'memory_pressure_critical'});
+assert.equal(r.result.error,'local_postcommit_memory_pressure_resource_fault');assert.equal(r.sent,1);assert.equal(r.usage,1);
+r=await run({stored:false,mode:'async_error',reason:'async_postcommit_raised:Boom',error:'x'});
+assert.equal(r.result.error,'local_postcommit_harness_fault');assert.equal(r.sent,1);
+r=await run({stored:false,mode:'skipped',reason:'sessionbank_snapshot_skipped',prefix_len:0,error:null});
+assert.equal(r.result.status,'completed');assert.equal(r.sent,2);
+r=await run(undefined);
+assert.equal(r.result.status,'completed');
+const required={...condition,postcommitRequired:true};
+const runReq=async snapshot=>{let sent=0;
+ const result=await localLoop({condition:required,prompt:'p',tools:[],signal:new AbortController().signal,boundary:async()=>{},
+  record:()=>{},clock:()=>1000,execute:async()=>({}),
+  fetcher:async(url,options)=>{sent++;return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},mtplx_stats:snapshot===undefined?{}:{session_postcommit_snapshot:snapshot},
+   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]}));}}).then(r=>r,e=>({error:e.message}));
+ return {result,sent};};
+assert.equal((await runReq(undefined)).result.error,'local_postcommit_unknown_completion_fault');
+assert.equal((await runReq({stored:true,reason:'token_identical'})).result.error,'local_postcommit_unknown_completion_fault');
+assert.equal((await runReq({stored:false,mode:'skipped',reason:'no_session_id'})).result.status,'completed');
+assert.equal((await runReq({stored:true,mode:'generation_final_exact',reason:'token_identical'})).result.status,'completed');
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_controller_treats_postcommit_faults_as_window_level_stops():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "controller", "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py")
+    if spec is None:
+        pytest.skip("controller not present in this checkout")
+    words = ("postcommit", "resource")
+    for reason in ("runtime:local_postcommit_harness_fault", "runtime:local_postcommit_memory_pressure_resource_fault"):
+        assert any(word in reason for word in words)

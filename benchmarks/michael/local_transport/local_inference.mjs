@@ -105,6 +105,24 @@ function pcErrorPresent(mapping) {
     if (typeof value === "string") return Boolean(value);
     return PC_UNKNOWN;
 }
+// Post-commit outcome policy (Local AI setup, 2026-11-29; categories pending prep confirmation): a source-defined
+// post-commit resource fault or failure/unknown-completion stops ALL further admissions under the existing global
+// resource/harness fault policy, even after an HTTP 200 with native usage (which is retained). Documented
+// stored=false skips, 0 and false are not failures. Absent snapshot = UNKNOWN, not a fault.
+const PC_FAULT_MODES = new Set(["async_error", "aborted", "async_pending"]);
+const PC_FAULT_REASONS = new Set(["async_postcommit_raised", "session_commit_error", "postcommit_abort_requested"]);
+export function postcommitFault(projection, required = false) {
+    // required (condition.postcommitRequired, set for a serving condition that must report post-commit completion):
+    // an absent/null/invalid snapshot or an UNKNOWN mode is an unknown required completion -> harness fault.
+    if (!projection || projection.snapshot_state !== "PRESENT")
+        return required ? "local_postcommit_unknown_completion_fault" : null;
+    if (required && projection.mode === PC_UNKNOWN) return "local_postcommit_unknown_completion_fault";
+    if (projection.reason === "memory_pressure_critical") return "local_postcommit_memory_pressure_resource_fault";
+    if (PC_FAULT_MODES.has(projection.mode) || PC_FAULT_REASONS.has(projection.reason) ||
+        projection.error_present === true) return "local_postcommit_harness_fault";
+    return null;
+}
+
 export function projectPostcommitSnapshot(raw, present = true) {
     const result = { snapshot_state: pcPlain(raw) ? "PRESENT" : !present ? "ABSENT" : raw === null ? "NULL" : "INVALID" };
     const values = pcPlain(raw) ? raw : {};
@@ -335,6 +353,10 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         await boundary({ expectedModel: condition.model, ownRequestId: null });
         calls++;
         if (!limitsVerified) throw new Error("local_ambiguous_native_fit");
+        const pcFault = postcommitFault(projectPostcommitSnapshot(response.mtplx_stats?.session_postcommit_snapshot,
+            pcPlain(response.mtplx_stats) && Object.hasOwn(response.mtplx_stats, "session_postcommit_snapshot")),
+            condition.postcommitRequired === true);
+        if (pcFault) throw new Error(pcFault);
         previous = { inputTokens: nativeUsage.inputTokens, inputBytes, messages: messages.length };
         const ratio = nativeUsage.inputTokens / inputBytes;
         if (empirical?.ratioAdvisory) {
