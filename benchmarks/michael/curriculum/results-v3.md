@@ -364,6 +364,36 @@ mean 13 successes:
   of returning that rejection. Both causes are preserved. The adapter fix
   needs a separately announced window for reruns.
 
+### Later windows (v13–v17b, 2026-11-28/29)
+
+Each window is a separate condition (`/v13a` … `/v17b`), was coordinated
+with Local AI setup under a supervisor-accepted, receipt-bound lease, and was
+graded in Docker only after release. One attempt per task. Unscored slots stay
+in the archive and are never pooled.
+
+| Window | Model, tool shape | Pass | Model fail | Unscored | Stop / note |
+|---|---|---|---|---|---|
+| v13a, v13b | Inkling-2-mini, single tool | 0 | 0 | 1 each | Restart attempts by Local AI setup; harness-unscored |
+| v14 | Inkling-2-mini, single tool | 7 | 2 | 2 | 11 of 22 ran. Stopped on an input-ratio breach (alethiometer). foal ran after the breach because of a controller gap, so it is a post-breach protocol deviation; the controller now stops the whole window |
+| v15 | Inkling-2-mini (native/tokenizer config), single tool | 10 | 9 | 3 | All 22 ran; the ratio check was advisory (Local AI setup) |
+| v16 | Inkling-2-mini, split tools (`split-v1`) | 14 | 3 | 4 | 70% matched; foal-v2 task-caused (check contradicts the rules) and excluded. Split-v1 became the primary local condition |
+| v16q | Qwen 3.8 27B, split | 1 | 0 | 1 | Node fetch's 300 s headers timeout cut off a request; fixed with a node:http client (v17) |
+| v17q | Qwen 3.8 27B, split | 7 | 0 | 3 | 10 ran; stopped on an unattributed active=1 after an output-capped request |
+| v17r | Qwen 3.8 27B, split | 0 | 0 | 1 | HTTP 507 (server memory-pressure refusal) on foal; unscored server fault, not sealed; 11 tasks unrun |
+| v17b | Bonsai 2 27B, split | 5 | 1 | 6 | 13 ran; status is a model failure; serverless-v2 task-caused (overspecified excess_cause citation) and excluded; six output/byte-capped slots unscored; stopped on the same unattributed active=1 |
+
+The recurring active=1 follows a length-capped final request. The server's
+asynchronous post-commit work counts as foreground activity after the HTTP
+response. The stop-on-unattributed rule was kept, and a drain-poll was
+declined. The next epoch (v18 condition, dev `2dc3429`, proof
+`mbr3-v18s-local-safety`) requires the post-commit outcome to be awaited.
+Owned completion is acknowledged only by a literal HTTP 200 with a classified
+outcome. Critical pressure and harness errors stop the whole window with usage
+retained. Unknown completion blocks release and grading
+(`RESTORATION_BLOCKED`). Nested `session_commit` outcomes are not visible
+through the public snapshot, and every v18 row discloses this. Queued under
+v18, pending release: Qwen 12, then the Bonsai 9 continuation, then flash.
+
 ## Local condition and reproducible evidence
 
 The local condition is
