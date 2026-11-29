@@ -976,21 +976,14 @@ writeFileSync(out+'/local-outcome.json',JSON.stringify({quiescent:true,backendDr
     stops = controller.window_stop(outcome, terminal, terminal["localInference"], {})
     assert stops is True                                            # every arm, incl. error200, is a global stop
     if not drained:
-        # Coordinator path: the supervisor terminates the candidate tree, restores and seals native, and the
-        # window becomes a harness-fault stop with the affected task unscored.
-        termination = {"kind": controller.TERMINATION_KIND, "candidate_process_tree_terminated": True,
-                       "native_restored_and_sealed": True, "terminated_at": "2026-11-30T00:00:00Z",
-                       "controller_release_sha256": controller.digest(tmp_path / "release.json")}
-        with pytest.raises(api.TrialError, match="not bound"):
-            controller.accept_supervisor_termination(tmp_path, {**termination, "controller_release_sha256": "0" * 64})
-        with pytest.raises(api.TrialError, match="not bound"):
-            controller.accept_supervisor_termination(tmp_path, {**termination, "native_restored_and_sealed": False})
-        supplement = controller.accept_supervisor_termination(tmp_path, termination)
-        assert supplement["unscoredTasks"] == ["first"]
-        assert supplement["windowStop"] == "harness_fault:owned_completion_unknown"
-        outcomes = controller.finalize(tmp_path)
-        assert outcomes == [{"task": "first", "status": "unscored", "reason": "harness_fault:owned_completion_unknown"}]
-        assert json.loads((tmp_path / "finalized.json").read_text())["windowStop"].startswith("harness_fault")
+        # Unknown owned completion: no termination path exists; restoration stays with Local AI setup/user.
+        assert not hasattr(controller, "accept_supervisor_termination")
+        assert supervisor["native_restoration"] == "RESTORATION_BLOCKED"
+        assert supervisor["termination_authorized"] is False
+        assert receipt["windowStop"] == "harness_fault:owned_completion_unknown"
+        assert not (tmp_path / "finalized.json").exists()
+    else:
+        assert receipt["windowStop"] is None and supervisor["termination_authorized"] is False
 
 
 def _controller(monkeypatch):
