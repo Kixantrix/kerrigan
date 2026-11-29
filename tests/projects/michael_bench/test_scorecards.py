@@ -94,6 +94,16 @@ def test_generation_needs_no_anchor_cache(tmp_path, monkeypatch):
     assert (scorecards.HERE / "overview.md").read_text() == table
 
 
+def test_local_strict_is_primary_and_recovered_is_shown_beside_it():
+    local = "mtplx-inkling-2-mini-optimized-quality"
+    records = [row(local, "fixture", 1, passed=False, deployment="local laptop", condition="L/v14",
+                   modes=["premature-stop-without-edit"], tool_call_recovered=True),
+               row(local, "fixture", 2, deployment="local laptop", condition="L/v14")]
+    cards, _ = render(records)
+    assert "**Overall:** 1/2" in cards[local]
+    assert "**Strict / with tool-call recovery:** 1/2 / 2/2" in cards[local]
+
+
 def test_matched_score_averages_per_task_over_repeats_and_flags_pending_reruns():
     records = [row("gpt-6.2-sol", "a", 1), row("gpt-6.2-sol", "b", 1, passed=False, modes=["spec-misread"]),
                row("claude-sonnet-5.5", "a", 1), row("claude-sonnet-5.5", "a", 2, passed=False, modes=["spec-misread"]),

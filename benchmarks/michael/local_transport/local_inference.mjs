@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { request as httpRequest } from "node:http";
 import { performance } from "node:perf_hooks";
 
 export const LOCAL_LIMITS = Object.freeze({
@@ -23,12 +24,38 @@ export function validateLocalCondition(condition) {
         condition.requestSeconds > 900 ||
         !Number.isFinite(condition.windowStartMs) || !Number.isFinite(condition.windowEndMs) ||
         condition.windowEndMs <= condition.windowStartMs ||
+        // Optional per-request admission cutoff: every admitted request keeps its full deadline plus cleanup.
+        (condition.admissionCutoffMs !== undefined && (!Number.isFinite(condition.admissionCutoffMs) ||
+            condition.admissionCutoffMs > condition.windowEndMs - (condition.requestSeconds + 15) * 1000)) ||
         condition.windowEndMs - condition.windowStartMs > 3 * 3600000 ||
         condition.concurrency !== 1 || condition.grading !== "after-window-release" ||
         (!condition.synthetic && (condition.windowApproved !== true ||
             condition.setupAcknowledged !== true || typeof condition.owningSession !== "string" ||
             !/^[A-Za-z0-9_.:-]{1,40}$/.test(condition.requestNamespace || ""))))
         throw new Error("local_condition_denied");
+}
+
+// Loopback HTTP client for chat completions. Node's built-in fetch has a fixed 300 s headers timeout, which
+// cut off a non-streamed Qwen generation at 306.9 s although the frozen request deadline is 600 s.
+// node:http has no implicit client timeout; the caller's AbortSignal (the request deadline) governs.
+export function localFetch(url, { method = "GET", headers = {}, body, signal } = {}) {
+    return new Promise((resolve, reject) => {
+        const target = new URL(url);
+        if (target.protocol !== "http:" || target.hostname !== "127.0.0.1")
+            return reject(new Error("local_endpoint_denied"));
+        const req = httpRequest({ host: "127.0.0.1", port: target.port, path: target.pathname + target.search,
+            method, headers: { ...headers, ...(body === undefined ? {} : { "content-length": Buffer.byteLength(body) }) },
+            signal, agent: false }, res => resolve({
+                ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode,
+                body: { [Symbol.asyncIterator]: async function* () {
+                    try { for await (const part of res) yield part; }
+                    catch (error) { throw signal?.aborted ? signal.reason : error; }
+                }, cancel: async () => res.destroy() } }));
+        // Match fetch semantics: an aborted request rejects with the signal's reason (TimeoutError at the deadline).
+        req.on("error", error => reject(signal?.aborted ? signal.reason : error));
+        if (body !== undefined) req.write(body);
+        req.end();
+    });
 }
 
 async function boundedJson(response, signal) {
@@ -52,17 +79,70 @@ async function boundedJson(response, signal) {
     }
 }
 
+const SAMPLING_KEYS = ["temperature", "top_p", "top_k", "min_p", "presence_penalty", "repetition_penalty"];
+
+/** Tool calls the server left in text, in the documented Hermes/Qwen `<tool_call>` or bare JSON form. */
+export function recoverToolCalls(content) {
+    if (typeof content !== "string" || !content.includes("mb_action")) return [];
+    const blocks = [...content.matchAll(/<tool_call>\s*([\s\S]*?)\s*<\/tool_call>/g)].map(m => m[1]);
+    if (!blocks.length) {
+        const trimmed = content.trim();
+        if (trimmed.startsWith("{") && trimmed.endsWith("}")) blocks.push(trimmed);
+    }
+    const calls = [];
+    for (const block of blocks) {
+        let value;
+        try { value = JSON.parse(block); } catch { return []; }
+        const args = typeof value?.arguments === "string" ? (() => { try { return JSON.parse(value.arguments); }
+            catch { return null; } })() : value?.arguments;
+        if (value?.name !== "mb_action" || !args || typeof args !== "object" || Array.isArray(args)) return [];
+        calls.push(args);
+    }
+    return calls.length <= LOCAL_LIMITS.toolCallsPerResponse ? calls : [];
+}
+
+// Optional split tool shape (condition.toolShape === "split-v1"): the same single mb_action broker,
+// exposed to the model as three single-purpose tools, closer to the stock CLI's view/edit/bash split.
+// Each call maps back to exactly one mb_action request; the broker's limits and validation are unchanged.
+const SPLIT_TOOLS = { read_file: "read", write_file: "write", run_file: "run" };
+
+export function splitTools(tools) {
+    const base = tools.find(tool => tool.function?.name === "mb_action");
+    if (tools.length !== 1 || !base) throw new Error("local_tool_shape_requires_single_mb_action");
+    const { op, data, offset, ...rest } = base.function.parameters.properties;
+    const shared = base.function.description;
+    const make = (name, purpose, properties, required) => ({ type: "function", function: { name,
+        description: `${purpose} ${shared}`, parameters: { type: "object", additionalProperties: false,
+            properties: { ...rest, ...properties }, required } } });
+    return [
+        make("read_file", "Read an allowed file (use offset to continue a long file).",
+            offset ? { offset } : {}, ["path"]),
+        make("write_file", "Write the full contents of an allowed file.", { data }, ["path", "data"]),
+        make("run_file", "Run an allowed script file and return its output.", {}, ["path"])];
+}
+
+export function splitCallArgs(name, args) {
+    const op = SPLIT_TOOLS[name];
+    if (!op || !args || typeof args !== "object" || Array.isArray(args) || "op" in args)
+        throw new Error("local_tool_contract_denied");
+    return { op, ...args };
+}
+
 export async function localLoop({ condition, prompt, tools, execute, boundary, record, signal,
-    fetcher = fetch, clock = Date.now, monotonic = () => performance.now() }) {
+    fetcher = localFetch, clock = Date.now, monotonic = () => performance.now(), onStrictStop = null }) {
     validateLocalCondition(condition);
+    const split = condition.toolShape === "split-v1";
+    if (split) tools = splitTools(tools);
     const messages = [{ role: "user", content: prompt }];
     const sessionId = `${condition.requestNamespace || "mbr3-synthetic"}-${randomUUID()}`;
-    let calls = 0, previous = null;
+    let calls = 0, previous = null, strictStopped = false;
     while (true) {
         if (calls >= LOCAL_LIMITS.requests) throw new Error("local_request_budget");
         const now = clock();
         if (now < condition.windowStartMs || now >= condition.windowEndMs - 15000 || signal.aborted)
             throw new Error("local_window_closed");
+        if (condition.admissionCutoffMs !== undefined && now >= condition.admissionCutoffMs)
+            throw new Error("local_admission_cutoff");
         // Admission keeps the agreed 64 KiB JSON cap. The token estimate below is an UNVERIFIED
         // heuristic (runtime re-rendering is not bounded by added text); it is recorded, never used
         // to admit larger inputs. Exceeding the cap is input-admission-unavailable, not a model budget.
@@ -72,7 +152,13 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             (messages.length - previous.messages) * LOCAL_LIMITS.templateTokensPerMessage;
         // v13 monitored empirical admission PILOT (Local AI setup): 96 KiB JSON with native-count stops.
         // Not exact-token preflight certification; missing native usage already ends admissions.
-        const empirical = condition.inputBound === "empirical-v13" ? LOCAL_LIMITS.empiricalInput : null;
+        // v13c (Local AI setup, kirkland only): the same native-count stops at a 128 KiB JSON ceiling.
+        const empirical = condition.inputBound === "empirical-v13" ? LOCAL_LIMITS.empiricalInput :
+            condition.inputBound === "empirical-v13c" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 131072 } :
+            // v14 monitored empirical admission (Local AI setup, all tasks): 192 KiB JSON, same native stops.
+            condition.inputBound === "empirical-v14" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608 } :
+            // v15 (Local AI setup, future windows): same cap and native stop; the byte ratio is ADVISORY (flagged only).
+            condition.inputBound === "empirical-v15" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608, ratioAdvisory: true } : null;
         if (inputBytes > (empirical ? empirical.bytes : LOCAL_LIMITS.inputBytes) ||
             (!empirical && inputTokenHeuristic > LOCAL_LIMITS.inputTokens))
             throw new Error("local_context_budget");
@@ -82,8 +168,15 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         const requestId = `chatcmpl-${condition.requestNamespace || "mbr3-synthetic"}-${randomUUID()}`;
         const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(
             Math.max(1, Math.floor(Math.min(condition.requestSeconds * 1000, remaining))))]);
+        const sampling = Object.fromEntries(Object.entries(condition.sampling || {})
+            .filter(([key, value]) => (SAMPLING_KEYS.includes(key) && Number.isFinite(value)) ||
+                (key === "reasoning_effort" && ["low", "medium", "high"].includes(value)) ||
+                (key === "enable_thinking" && typeof value === "boolean")));
+        // Per-request server policy hints (Local AI setup source finding: Qwen on MTPLX 2.12.3 honours
+        // metadata.tool_prompt_mode; native is required for a native-template benchmark). Allowlisted only.
+        const metadata = condition.requestMetadata?.tool_prompt_mode === "native" ? { tool_prompt_mode: "native" } : null;
         const body = { model: condition.model, messages, tools, stream: false,
-            max_tokens: LOCAL_LIMITS.outputTokens };
+            max_tokens: LOCAL_LIMITS.outputTokens, ...sampling, ...(metadata ? { metadata } : {}) };
         const started = clock();
         const startedMonotonic = monotonic();
         record({ type: "local_request_started", requestId, sessionId, startedMs: started,
@@ -122,6 +215,17 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                     nativeUsage.reasoningTokens > nativeUsage.outputTokens))
                 throw new Error("local_native_context_budget");
             const stats = {};
+            // The server's own tool-parse and request-policy evidence (Local AI setup), when present.
+            const parse = {};
+            for (const key of ["tool_parser_source", "tool_parse_status", "tool_calls_emitted", "tool_parse_success",
+                "tool_call_count", "tool_parse_fallback", "tool_parse_fallback_reason", "tool_parse_fallback_kind",
+                "raw_tool_markup_suppressed", "tool_calls_truncated_by_length", "request_reasoning_effort",
+                "request_enable_thinking", "tool_prompt_mode", "request_tool_prompt_mode", "tool_repair_applied",
+                "attempts"]) {
+                const value = response.mtplx_stats?.[key];
+                if (["string", "number", "boolean"].includes(typeof value))
+                    parse[key] = typeof value === "string" ? value.slice(0, 200) : value;
+            }
             if (response.mtplx_stats != null && (typeof response.mtplx_stats !== "object" ||
                 Array.isArray(response.mtplx_stats))) throw new Error("local_native_timing_shape");
             for (const key of ["prompt_eval_time_s", "new_prefill_tokens", "cached_tokens",
@@ -138,7 +242,14 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             finishReason = response.choices[0].finish_reason ?? null;
             record({ type: "local_request_finished", requestId, wallMs,
                 model: response.model, usage: usage ? nativeUsage : null, limitsVerified,
-                finishReason, nativeStats: stats,
+                finishReason, nativeStats: stats, nativeToolParse: parse,
+                // Reasoning channel shape (field, type, bytes) and the history policy applied to it; no content.
+                reasoningChannel: Object.fromEntries(["reasoning_content", "reasoning", "thinking"].map(key => {
+                    const value = response.choices[0].message?.[key];
+                    return [key, value === undefined ? null : { type: Array.isArray(value) ? "array" : typeof value,
+                        bytes: typeof value === "string" ? Buffer.byteLength(value) : null }];
+                })),
+                historyPolicy: "resend content, tool_calls and string reasoning_content verbatim",
                 exploratoryInput: nativeUsage.inputTokens === null ? null : nativeUsage.inputTokens > 131072,
                 tokensPerSecond: wallMs > 0 && nativeUsage.outputTokens !== null ?
                     nativeUsage.outputTokens * 1000 / wallMs : null,
@@ -148,15 +259,25 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 decodeTokensPerSecond: stats.decode_tok_s, energyJoules: null });
         } catch (error) {
             record({ type: "local_request_failed", requestId, wallMs: monotonic() - startedMonotonic,
-                reason: error.name === "TimeoutError" ? "deadline" : error.message });
+                reason: error.name === "TimeoutError" ? "deadline" : error.message,
+                errorName: error.name ?? null, causeCode: error.cause?.code ?? error.code ?? null,
+                causeMessage: typeof error.cause?.message === "string" ? error.cause.message.slice(0, 200) : null,
+                aborted: requestSignal.aborted, abortReason: requestSignal.aborted ? String(requestSignal.reason?.name ?? requestSignal.reason) : null });
             throw error;
         }
         await boundary({ expectedModel: condition.model, ownRequestId: null });
         calls++;
         if (!limitsVerified) throw new Error("local_ambiguous_native_fit");
         previous = { inputTokens: nativeUsage.inputTokens, inputBytes, messages: messages.length };
-        if (empirical && (nativeUsage.inputTokens > empirical.nativeTokens ||
-                          nativeUsage.inputTokens / inputBytes > empirical.maxTokensPerByte))
+        const ratio = nativeUsage.inputTokens / inputBytes;
+        if (empirical?.ratioAdvisory) {
+            if (ratio > empirical.maxTokensPerByte)
+                record({ type: "local_ratio_advisory_exceedance", requestId, inputBytes,
+                    inputTokens: nativeUsage.inputTokens, cachedTokens: nativeUsage.cachedTokens, ratio,
+                    limit: empirical.maxTokensPerByte, policy: "advisory (Local AI setup v15); not a stop" });
+            if (nativeUsage.inputTokens > empirical.nativeTokens) throw new Error("local_native_admission_stop");
+        } else if (empirical && (nativeUsage.inputTokens > empirical.nativeTokens ||
+                          ratio > empirical.maxTokensPerByte))
             throw new Error("local_context_budget");
         if (finishReason === "length") return { calls, status: "output-cap", limitsVerified };
         const message = response.choices[0].message;
@@ -166,12 +287,39 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         messages.push({ role: "assistant", content: message.content ?? null,
             ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
             ...(typeof message.reasoning_content === "string" ? { reasoning_content: message.reasoning_content } : {}) });
-        if (!toolCalls.length) return { calls, status: "completed", limitsVerified };
+        if (!toolCalls.length) {
+            const content = typeof message.content === "string" ? message.content : "";
+            const recovered = condition.toolCallRecovery === true ? recoverToolCalls(content) : [];
+            // Bounded task-content diagnostic only (model text about the task; no credentials).
+            record({ type: "local_final_reply", calls, finishReason, contentBytes: Buffer.byteLength(content),
+                content: content.slice(0, 4096), toolMarkup: /<tool_call>|"name"\s*:\s*"mb_action"/.test(content),
+                recoveredCalls: recovered.length });
+            if (!recovered.length) return { calls, status: "completed", limitsVerified, ...(strictStopped ? {
+                toolCallRecovered: true } : {}) };
+            if (!strictStopped) {
+                strictStopped = true;
+                record({ type: "local_strict_stop", calls, atMs: clock() });
+                if (onStrictStop) await onStrictStop();
+            }
+            messages[messages.length - 1] = { ...messages[messages.length - 1], content: null,
+                tool_calls: recovered.map((args, index) => ({ id: `recovered-${calls}-${index}`, type: "function",
+                    function: { name: "mb_action", arguments: JSON.stringify(args) } })) };
+            for (const [index, args] of recovered.entries()) {
+                const id = `recovered-${calls}-${index}`;
+                const result = await execute(id, args);
+                messages.push({ role: "tool", tool_call_id: id, content: toolText(result) });
+            }
+            continue;
+        }
         const parsed = toolCalls.map(call => {
-            if (call?.type !== "function" || call.function?.name !== "mb_action" ||
-                typeof call.id !== "string" || typeof call.function.arguments !== "string")
+            if (call?.type !== "function" || typeof call.id !== "string" ||
+                typeof call.function?.arguments !== "string" ||
+                (split ? !(call.function.name in SPLIT_TOOLS) : call.function.name !== "mb_action"))
                 throw new Error("local_tool_contract_denied");
-            try { return [call.id, JSON.parse(call.function.arguments)]; }
+            try {
+                const args = JSON.parse(call.function.arguments);
+                return [call.id, split ? splitCallArgs(call.function.name, args) : args];
+            }
             catch (error) {
                 if (error instanceof SyntaxError) throw new Error("local_tool_arguments_json_invalid");
                 throw error;
@@ -180,7 +328,12 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         // Stock-CLI parity: several calls in one response run one at a time, in order, each charged.
         for (const [id, args] of parsed) {
             const result = await execute(id, args);
-            messages.push({ role: "tool", tool_call_id: id, content: JSON.stringify(result) });
+            messages.push({ role: "tool", tool_call_id: id, content: toolText(result) });
         }
     }
+}
+
+/** Stock-CLI parity: the model sees the tool's text result, not the RPC envelope. */
+export function toolText(result) {
+    return typeof result?.textResultForLlm === "string" ? result.textResultForLlm : JSON.stringify(result);
 }

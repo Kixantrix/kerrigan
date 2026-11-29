@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, appendFileSync, openSync, fsyncSync, closeSync, lstatSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, openSync, fsyncSync, closeSync, lstatSync, realpathSync } from "node:fs";
+import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { performance } from "node:perf_hooks";
 import { createHash } from "node:crypto";
@@ -438,6 +439,26 @@ try {
         }
         if (config.transportProbe) stop("transport_probe_complete");
     }
+    function strictSnapshot() {
+        const policy = config.taskPolicy || {};
+        const paths = policy.finalState?.kind === "git-diff" ? [] : (policy.artifacts || [policy.source]);
+        const files = {};
+        for (const relative of paths) {
+            const target = `${config.task}/${relative}`;
+            let info;
+            try {
+                // Never follow candidate-controlled links: the parent must resolve inside the task root.
+                const parent = realpathSync(dirname(target)), root = realpathSync(config.task);
+                if (relative.includes("..") || (parent !== root && !parent.startsWith(root + "/"))) {
+                    files[relative] = "denied"; continue;
+                }
+                info = lstatSync(target);
+            } catch { files[relative] = null; continue; }
+            if (!info.isFile() || info.nlink !== 1 || info.size > (policy.bytes || 0)) { files[relative] = "denied"; continue; }
+            files[relative] = readFileSync(target).toString("base64");
+        }
+        return { atMs: performance.now() - began, paths, files };
+    }
     if (config.localInference && !stopping) {
         local = localWindow({ condition: config.localInference, record: event => {
             localEvents.push(event);
@@ -455,8 +476,11 @@ try {
                 // model, bounded; a broker cutoff has already set stopping and still ends the attempt.
                 if (stopping || result.resultType !== "failure" || typeof result.error !== "string")
                     throw new Error("local_native_tool_failed");
-                return { resultType: "failure", error: result.error.slice(0, 1024) };
-            }
+                return { resultType: "failure", error: result.error.slice(0, 1024),
+                    textResultForLlm: String(result.textResultForLlm ?? result.error).slice(0, 1024) };
+            },
+            // Dual reporting: snapshot the declared artifacts at the point a strict (stock) run would end.
+            onStrictStop: async () => persist("strict-snapshot", strictSnapshot())
         });
         localRelease = await local.release();
         if (!localRelease.ownedRequestsDrained) throw new Error("local_backend_drain_unproven");

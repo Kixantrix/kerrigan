@@ -213,6 +213,10 @@ def scorecard(card, value, blind):
              "- **pass^3:** " + (f"{p3[0]}/{p3[1]} tasks with ≥3 runs" if p3[1]
                                  else "not yet (fewer than 3 runs per task)"),
              f"- **Pass-any:** {card['pass_any'][0]}/{card['pass_any'][1]} tasks",
+             *([f"- **Strict / with tool-call recovery:** {card['successes']}/{card['n']} / "
+                f"{sum(r['resolved'] or r.get('tool_call_recovered') is True for r in card['rows'])}/{card['n']} "
+                "(recovery executes tool calls the server left in reply text; strict is primary)"]
+               if any("tool_call_recovered" in r for r in card["rows"]) else []),
              f"- **Verified time:** median [IQR] {seconds(card['times'])}"
              + (f"; {card['excluded_times']} host-sleep timing(s) excluded" if card["excluded_times"] else ""),
              f"- **Tokens per run (in / out):** {tokens(card['rows'])}",

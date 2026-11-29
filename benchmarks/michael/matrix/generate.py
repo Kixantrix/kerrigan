@@ -375,6 +375,8 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 "peak_memory_bytes": None, "energy_joules": None,
                 "failure_modes": failures,
                 **local_state,
+                **({"tool_call_recovered": outcome["strict"]["recovered"]["status"] == "pass"}
+                   if local and outcome.get("toolCallRecovered") else {}),
                 **({"timing_excluded": "host-sleep"} if local and passed and
                    (outcome.get("hostSleepSuspectedSeconds") or 0) > 1 else {}),
                 "ledger_source": str(Path(Path(root).name) / path.relative_to(root)),

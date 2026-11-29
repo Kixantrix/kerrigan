@@ -239,10 +239,10 @@ import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local
 const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',
  limits:LOCAL_LIMITS,requestSeconds:2,windowStartMs:0,windowEndMs:3600000,
  concurrency:1,grading:'after-window-release'};
-const run=async(condition,toolResultBytes,tokens)=>{
+const run=async(condition,toolResultBytes,tokens,records=[])=>{
  let turn=0;
  return localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
-  boundary:async()=>{},record:()=>{},clock:()=>1000,execute:async()=>({data:'x'.repeat(toolResultBytes)}),
+  boundary:async()=>{},record:r=>records.push(r),clock:()=>1000,execute:async()=>({data:'x'.repeat(toolResultBytes)}),
   fetcher:async(url,options)=>{turn++;const bytes=Buffer.byteLength(options.body);
    const message=turn===1?{role:'assistant',content:null,tool_calls:[{id:'c',type:'function',
      function:{name:'mb_action',arguments:'{}'}}]}:{role:'assistant',content:'done'};
@@ -256,6 +256,22 @@ await assert.rejects(()=>run(base,90000,b=>Math.floor(b*0.4)),/local_context_bud
 await assert.rejects(()=>run(v13,99000,b=>Math.floor(b*0.4)),/local_context_budget/);
 await assert.rejects(()=>run(v13,1000,b=>Math.floor(b*0.99)),/local_context_budget/);
 await assert.rejects(()=>run(v13,90000,()=>172033),/local_context_budget/);
+const v13c={...base,inputBound:'empirical-v13c'};
+assert.equal((await run(v13c,120000,b=>Math.floor(b*0.4))).status,'completed');
+await assert.rejects(()=>run(v13,120000,b=>Math.floor(b*0.4)),/local_context_budget/);
+await assert.rejects(()=>run(v13c,132000,b=>Math.floor(b*0.4)),/local_context_budget/);
+const v14={...base,inputBound:'empirical-v14'};
+assert.equal((await run(v14,190000,b=>Math.floor(b*0.4))).status,'completed');
+await assert.rejects(()=>run(v14,197000,b=>Math.floor(b*0.4)),/local_context_budget/);
+await assert.rejects(()=>run(v14,150000,()=>172033),/local_context_budget/);
+await assert.rejects(()=>run(v14,1000,b=>Math.floor(b*0.99)),/local_context_budget/);
+// v15: same byte cap and native stop; the ratio is advisory and flagged, never a stop.
+const v15={...base,inputBound:'empirical-v15'},flagged=[];
+assert.equal((await run(v15,1000,b=>Math.floor(b*0.99),flagged)).status,'completed');
+assert.ok(flagged.some(r=>r.type==='local_ratio_advisory_exceedance'&&r.ratio>r.limit));
+assert.ok(flagged.find(r=>r.type==='local_request_finished').reasoningChannel);
+await assert.rejects(()=>run(v15,150000,()=>172033),/local_native_admission_stop/);
+await assert.rejects(()=>run(v15,197000,b=>Math.floor(b*0.4)),/local_context_budget/);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
                    check=True, timeout=20)
@@ -486,3 +502,151 @@ import {{discardScratch}} from './benchmarks/michael/local_transport/scratch.mjs
 assert.deepEqual(discardScratch('{scratch}',[0,0]),{{discarded:true}});
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_v14_tool_text_parity_sampling_and_dual_reported_recovery():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS,recoverToolCalls,toolText} from './benchmarks/michael/local_transport/local_inference.mjs';
+assert.equal(toolText({resultType:'success',textResultForLlm:'{"stdoutText":"a\\\\nb"}',toolTelemetry:{x:1}}),'{"stdoutText":"a\\\\nb"}');
+assert.deepEqual(recoverToolCalls('<tool_call>{"name":"mb_action","arguments":{"op":"read","path":"TASK.md"}}</tool_call>'),[{op:'read',path:'TASK.md'}]);
+assert.deepEqual(recoverToolCalls('{"name":"mb_action","arguments":"{\\\\"op\\\\":\\\\"read\\\\",\\\\"path\\\\":\\\\"a\\\\"}"}'),[{op:'read',path:'a'}]);
+assert.deepEqual(recoverToolCalls('Done. I used mb_action earlier.'),[]);
+assert.deepEqual(recoverToolCalls('<tool_call>{"name":"other","arguments":{}}</tool_call>'),[]);
+const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:2,windowStartMs:0,windowEndMs:3600000,concurrency:1,grading:'after-window-release',
+ sampling:{temperature:0.6,top_p:0.95,seed:7,reasoning_effort:'medium',enable_thinking:true,bogus:'x'}};
+const run=async condition=>{
+ let turn=0;const bodies=[],events=[],executed=[];let strict=0;
+ const result=await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
+  boundary:async()=>{},record:e=>events.push(e),clock:()=>1000,onStrictStop:async()=>{strict++},
+  execute:async(id,args)=>{executed.push(args.path);return {resultType:'success',textResultForLlm:'TEXT-'+args.path,toolTelemetry:{}}},
+  fetcher:async(url,options)=>{turn++;const body=JSON.parse(options.body);bodies.push(body);
+   const message=turn===1?{role:'assistant',content:'<tool_call>{"name":"mb_action","arguments":{"op":"read","path":"A"}}</tool_call>'}:
+    {role:'assistant',content:'all done'};
+   return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+    usage:{prompt_tokens:10,completion_tokens:1,total_tokens:11},choices:[{message,finish_reason:'stop'}]}));}});
+ return {result,bodies,events,executed,strict};
+};
+const strict=await run(base);
+assert.equal(strict.result.status,'completed'); assert.equal(strict.bodies.length,1); assert.deepEqual(strict.executed,[]);
+assert.equal(strict.bodies[0].temperature,0.6); assert.equal(strict.bodies[0].top_p,0.95); assert(!('seed' in strict.bodies[0]) && !('bogus' in strict.bodies[0]));
+assert.equal(strict.bodies[0].reasoning_effort,'medium'); assert.equal(strict.bodies[0].enable_thinking,true);
+assert(strict.events.some(e=>e.type==='local_final_reply'&&e.toolMarkup&&e.recoveredCalls===0));
+const recovered=await run({...base,toolCallRecovery:true});
+assert.equal(recovered.strict,1); assert.deepEqual(recovered.executed,['A']);
+assert.equal(recovered.result.toolCallRecovered,true);
+assert.equal(recovered.bodies[1].messages.at(-1).content,'TEXT-A');
+assert(recovered.events.some(e=>e.type==='local_strict_stop'));
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=20)
+
+
+def test_request_metadata_is_allowlisted_to_native_tool_prompt_mode():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',
+ limits:LOCAL_LIMITS,requestSeconds:2,windowStartMs:0,windowEndMs:3600000,
+ concurrency:1,grading:'after-window-release'};
+const bodies=[];
+const run=condition=>localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
+ boundary:async()=>{},record:()=>{},clock:()=>1000,execute:async()=>({}),
+ fetcher:async(url,options)=>{bodies.push(JSON.parse(options.body));
+  return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},
+   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]}));}});
+await run({...base,requestMetadata:{tool_prompt_mode:'native'}});
+assert.deepEqual(bodies[0].metadata,{tool_prompt_mode:'native'});
+await run({...base,requestMetadata:{tool_prompt_mode:'hybrid',other:'x'}});
+assert.equal(bodies[1].metadata,undefined);
+await run(base);
+assert.equal(bodies[2].metadata,undefined);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=10)
+
+
+def test_admission_cutoff_refuses_every_later_request_including_followups():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS,validateLocalCondition} from './benchmarks/michael/local_transport/local_inference.mjs';
+const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:600,windowStartMs:0,windowEndMs:3600000,concurrency:1,grading:'after-window-release'};
+assert.throws(()=>validateLocalCondition({...base,admissionCutoffMs:3600000-614000}),/local_condition_denied/);
+validateLocalCondition({...base,admissionCutoffMs:3600000-615000});
+let now=1000;const sent=[];
+const condition={...base,admissionCutoffMs:5000};
+await assert.rejects(()=>localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
+ boundary:async()=>{},record:()=>{},clock:()=>now,execute:async()=>{now=6000;return {};},
+ fetcher:async(url,options)=>{sent.push(now);const deadlineOk=true;
+  return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},choices:[{message:{role:'assistant',content:null,
+   tool_calls:[{id:'c',type:'function',function:{name:'mb_action',arguments:'{}'}}]},finish_reason:'tool_calls'}]}));}}),
+ /local_admission_cutoff/);
+assert.deepEqual(sent,[1000]);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=10)
+
+
+def test_split_tool_shape_maps_three_tools_onto_the_same_broker_action():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS,splitTools} from './benchmarks/michael/local_transport/local_inference.mjs';
+const mb={type:'function',function:{name:'mb_action',description:'Confined action.',parameters:{type:'object',
+ additionalProperties:false,properties:{op:{enum:['read','write','run']},path:{type:'string'},data:{type:'string'},
+ offset:{type:'integer'}},required:['op','path']}}};
+const split=splitTools([mb]);
+assert.deepEqual(split.map(t=>t.function.name),['read_file','write_file','run_file']);
+assert.ok(split.every(t=>!('op' in t.function.parameters.properties)));
+assert.deepEqual(split[1].function.parameters.required,['path','data']);
+const condition={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:2,windowStartMs:0,windowEndMs:3600000,concurrency:1,grading:'after-window-release',toolShape:'split-v1'};
+const executed=[],bodies=[];let turn=0;
+const calls=[['read_file',{path:'TASK.md',offset:10}],['write_file',{path:'a.py',data:'x'}],['run_file',{path:'a.py'}]];
+const result=await localLoop({condition,prompt:'p',tools:[mb],signal:new AbortController().signal,boundary:async()=>{},
+ record:()=>{},clock:()=>1000,execute:async(id,args)=>{executed.push(args);return {ok:true};},
+ fetcher:async(url,options)=>{bodies.push(JSON.parse(options.body));const c=calls[turn++];
+  const message=c?{role:'assistant',content:null,tool_calls:[{id:'c'+turn,type:'function',
+   function:{name:c[0],arguments:JSON.stringify(c[1])}}]}:{role:'assistant',content:'done'};
+  return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},choices:[{message,finish_reason:c?'tool_calls':'stop'}]}));}});
+assert.equal(result.status,'completed');
+assert.deepEqual(executed,[{op:'read',path:'TASK.md',offset:10},{op:'write',path:'a.py',data:'x'},{op:'run',path:'a.py'}]);
+assert.deepEqual(bodies[0].tools.map(t=>t.function.name),['read_file','write_file','run_file']);
+for (const bad of [['mb_action',{op:'read',path:'x'}],['read_file',{op:'write',path:'x'}]]) {
+ await assert.rejects(()=>localLoop({condition,prompt:'p',tools:[mb],signal:new AbortController().signal,
+  boundary:async()=>{},record:()=>{},clock:()=>1000,execute:async()=>({}),
+  fetcher:async(url,options)=>new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},choices:[{message:{role:'assistant',content:null,
+   tool_calls:[{id:'b',type:'function',function:{name:bad[0],arguments:JSON.stringify(bad[1])}}]},finish_reason:'tool_calls'}]}))}),
+  /local_tool_contract_denied/);
+}
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=10)
+
+
+def test_local_fetch_has_no_implicit_timeout_and_honours_the_deadline_signal():
+    script = """
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {localFetch} from './benchmarks/michael/local_transport/local_inference.mjs';
+const server=createServer((req,res)=>{let body='';req.on('data',c=>body+=c);req.on('end',()=>{
+ const delay=req.url==='/slow'?1500:0;setTimeout(()=>{res.writeHead(200,{'content-type':'application/json'});
+ res.end(JSON.stringify({echo:JSON.parse(body||'{}')}));},delay);});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const port=server.address().port;
+const read=async r=>{const parts=[];for await (const p of r.body) parts.push(p);return JSON.parse(Buffer.concat(parts).toString());};
+const ok=await localFetch(`http://127.0.0.1:${port}/v1/chat/completions`,{method:'POST',headers:{'content-type':'application/json'},
+ body:JSON.stringify({a:1}),signal:AbortSignal.timeout(5000)});
+assert.equal(ok.ok,true);assert.deepEqual((await read(ok)).echo,{a:1});
+const slow=await localFetch(`http://127.0.0.1:${port}/slow`,{method:'POST',body:'{}',signal:AbortSignal.timeout(5000)});
+assert.equal(slow.status,200);
+await assert.rejects(()=>localFetch(`http://127.0.0.1:${port}/slow`,{method:'POST',body:'{}',signal:AbortSignal.timeout(200)}),
+ e=>e.name==='TimeoutError');
+await assert.rejects(()=>localFetch('http://localhost:1/x',{}),/local_endpoint_denied/);
+server.close();
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=20)
