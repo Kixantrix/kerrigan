@@ -242,7 +242,7 @@
   },
   "research-cs-speech-stack": {
    "by": "MBR3 coordinator task adjudication (overspecified-check)",
-   "superseded_by": "research-cs-speech-stack-v3",
+   "superseded_by": "research-cs-speech-stack-v4",
    "reason": "task-caused (overspecified_test): the transcription_location citation check required S1 and S3, although S1 rule 1 is also settled by S1 with the S4/S7 evidence that an on-device engine passes R3-R5 (GPT 5.6 Sol 19/20, all answers correct)",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR3-cs-speech-gpt56-task-adjudication.json",
@@ -296,7 +296,7 @@
   },
   "sl-possession-model": {
    "by": "MBR4 native admission (needs_fix)",
-   "superseded_by": "sl-possession-model-v2",
+   "superseded_by": "sl-possession-model-v3",
    "reason": "task-caused (round-4 native admission needs_fix): TASK.md said a held ball is not integrated while the oracle still runs the sport's bounds rules on it; reload_tuning, zero facing, release momentum, export surface and randomness were stated but unchecked",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-sl-possession-model-admission.json",
@@ -305,7 +305,7 @@
   },
   "ga2-palette-conformance": {
    "by": "MBR4 native admission (needs_fix)",
-   "superseded_by": "ga2-palette-conformance-v2",
+   "superseded_by": "ga2-palette-conformance-v3",
    "reason": "task-caused (round-4 native admission needs_fix): stated requirements were unchecked (result class, inclusive boundary, repeated offenders, stdlib-only) or untestable (docstring rationale), and the Python 3.12 statement conflicted with the native 3.9 tools",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-ga2-palette-conformance-admission.json",
@@ -314,11 +314,38 @@
   },
   "research-cs-speech-stack-v2": {
    "by": "MBR4 native admission (needs_fix)",
-   "superseded_by": "research-cs-speech-stack-v3",
+   "superseded_by": "research-cs-speech-stack-v4",
    "reason": "task-caused (round-4 native admission needs_fix): 'every source the answer depends on' contradicted the oracle's citations and was not enforced for eliminations and telehealth diarization",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-research-cs-speech-stack-v2-admission.json",
     "sha256": "fb9330753587ea63aeb60bdfc45cb9e65bde5dbc60c9ed0030e22daa3f54d9bb"
+   }
+  },
+  "sl-possession-model-v2": {
+   "by": "MBR4 native admission (needs_fix, round-4 retry)",
+   "superseded_by": "sl-possession-model-v3",
+   "reason": "task-caused (contradiction): TASK.md stated restart-clearing for MatchSim restarts generally, but the oracle clears possession only in SoccerRules.restart (MatchSim.kickoff delegates to the sport)",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR4-sl-possession-model-v2-admission.json",
+    "sha256": "2a9652441d281985fdf59234e4c3da99b53ace03431e2d2ec54d9eb69d92aafd"
+   }
+  },
+  "ga2-palette-conformance-v2": {
+   "by": "MBR4 native admission (needs_fix, round-4 retry)",
+   "superseded_by": "ga2-palette-conformance-v3",
+   "reason": "task-caused: the repeat-call rule conflicted with one-shot iterators, the stdlib-only rule conflicted with the oracle's lazy Pillow PNG helper and was checked only at import, and attribute types and Python 3.9 were unchecked",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR4-ga2-palette-conformance-v2-admission.json",
+    "sha256": "7e81735042656011b865677d0f1c92d059bcb699a86d16af3d4c54d6130291d3"
+   }
+  },
+  "research-cs-speech-stack-v3": {
+   "by": "MBR4 native admission (needs_fix, round-4 retry)",
+   "superseded_by": "research-cs-speech-stack-v4",
+   "reason": "task-caused: the title labelled the scribe on-device (leaking the graded transcription_location), the telehealth citation row required S5 although S1+S6 is sufficient, and citation lists were not checked to hold only S1-S7",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR4-research-cs-speech-stack-v3-admission.json",
+    "sha256": "f274a82d9ffd13e9a3899331a939bcd1e62f81ba58d828d118ce7e9f058aafbf"
    }
   }
  },
