@@ -1,0 +1,123 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": []
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "Restarts clear possession to neutral `LOOSE`, both an explicit `kickoff()` and the kickoff after a goal.",
+     "description": "The requirement is stated for MatchSim restarts generally, including the public `kickoff()` sport seam, but the oracle's `MatchSim.kickoff()` only delegates to `rules.restart()` and does not clear possession. Only `SoccerRules.restart()` clears it, so a valid non-soccer SportRules implementation can leave a HELD possession through an explicit kickoff. The checks `kickoffs and goal restarts clear possession` and `carrying the ball into the goal mouth scores and clears possession` exercise only the default SoccerRules and therefore do not expose the oracle's disagreement with the sport-agnostic requirement.",
+     "kind": "contradiction"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 256.662813292,
+  "cleanupSeconds": 0.7968777080000146,
+  "completionSeconds": 258.7890966659761,
+  "conditionSha256": "3e704a57bc6481bf948d33286fed77ae02b34285ce8cf7a18bf73b2ba8da5226",
+  "counts": {
+   "carry": {
+    "passed": 6,
+    "total": 6
+   },
+   "possession": {
+    "passed": 2,
+    "total": 2
+   },
+   "preservation": {
+    "passed": 4,
+    "total": 4
+   },
+   "release": {
+    "passed": 5,
+    "total": 5
+   }
+  },
+  "elapsedSeconds": 258.7890966659761,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1529.9642920000001
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 4987.95075
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 8596.738292
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 13850.799042
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 18677.133208
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 23892.309417
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 28299.401333
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 33137.608208
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 72656.01633299999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 78617.92895799999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 80729.90204199999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 188280.360542
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 241059.28812500002
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 243870.314917
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "b19a03069db7e2e3af907abcf8b91427097ba3e5fa2f9c1777ec3aa1a8cced00",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "contradiction"
+  ],
+  "state": "needs_fix"
+ },
+ "evidence_root": "mbr4-round4b-v19",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8393a78a3319b017703091f277e0ab7fffc7fb9a263015bfbb3f1f405247af24",
+ "schema_version": 1,
+ "sourceReceiptSha256": "c3f2f17671237043948514d7cea5aa17ad0ecece3b1e058e1c48c404608540c8",
+ "task": "sl-possession-model-v2"
+}

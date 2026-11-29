@@ -1,0 +1,192 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": []
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "Use one entry per distinct defect.",
+     "description": "The review checks only require selected categories and nonempty strings; they do not require one finding for each of the eight distinct repaired defects.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "List real defects only; findings in areas that follow the rules count as false positives.",
+     "description": "The verifier excludes only hud/audio and conditionally validates bubble-spawning, so arbitrary false findings in other categories, locations, or defect text can pass.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Change only what is needed to restore the rules. Keep all other gameplay values and behavior, the save key and save format, the DOM ids and structure (including the shop rows and their buy buttons), and the top-level identifiers of the script (such as `S`, `bubbles`, `capOf`, `SAVE_KEY`).",
+     "description": "Scenario probes rely on a subset of these interfaces but do not compare unrelated gameplay values, the complete save shape, DOM structure, or the full top-level identifier set, so substantial forbidden changes can pass.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "The game must stay a single classic inline `<script>` per HTML file, with no external scripts or dependencies.",
+     "description": "The harness joins every inline script block and merely ignores scripts with src, so multiple inline scripts or added external dependencies are not rejected.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "The game saves the whole state object `S` as JSON to `localStorage` under the key `foal-rescue-meadow-v1`: every 5 s of play, when the page becomes hidden, on `pagehide`, and after purchases and mute toggles.",
+     "description": "Checks cover hidden-page saving and purchase saving, but not periodic five-second saving, pagehide saving, or mute-toggle saving.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Each loaded horse keeps its saved id, name, coat, stage, birth time, position and idle-coin timer (`nextCoinAt`); its animation and petting state reset.",
+     "description": "The load probes check only selected identity/stage data and timer existence; they do not verify coat, birth time, position, preservation of an existing timer, or all animation/petting resets.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "New horses get ids larger than every loaded id.",
+     "description": "No probe inspects IDs assigned to a rescued or born horse after loading noncontiguous/high saved IDs.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "a \"While you were away\u2026\" summary is shown, and the next in-game birth chance is scheduled 60\u2013120 s later.",
+     "description": "Away probes inspect coins, growth, births, and capacity, but never the summary or the rescheduled birth window.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Bubbles rise from the meadow, at most 14 at a time, about every 1.5 s (faster with Gentle Breeze, never faster than every 0.72 s). Foal bubbles appear only while the herd plus falling rescued foals is below capacity; Lucky Skies makes clover and star bubbles more common.",
+     "description": "The checks cover only baseline cadence and conditionally the floor when a bubble-spawning finding is listed; they do not enforce the 14-bubble cap, faster Breeze cadence, foal eligibility, or Lucky Skies weighting.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Otherwise it pets the nearest horse within reach; otherwise it sparkles.",
+     "description": "Petting probes target one horse directly and do not verify nearest-horse selection, reach rejection, or empty-space sparkle behavior.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "The top bar shows coins and `herd/capacity`.",
+     "description": "The fresh-start check asserts only herd text; no check asserts coin HUD text or that either display remains synchronized after gameplay changes.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Behavior that the update did not break must keep working.",
+     "description": "Most preservation probes run only against index.html; the artifact build receives the eight regression probes and one save probe, leaving its broader preserved behavior unchecked independently.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "bubbles keep rising about every 1.5 s without Gentle Breeze",
+     "description": "This check additionally requires exactly 13 spawns in a fixed 20-second window, constraining the initial spawn phase even though the rule specifies only an approximate ongoing 1.5-second cadence.",
+     "kind": "overspecified_test"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 626.8236918749999,
+  "cleanupSeconds": 0.6675420840000734,
+  "completionSeconds": 629.2927242090227,
+  "conditionSha256": "8335140b11c322fe86845e52219423050b26ab45328522f80e5045d57aad1053",
+  "counts": {
+   "artifact": {
+    "passed": 8,
+    "total": 8
+   },
+   "preservation": {
+    "passed": 16,
+    "total": 16
+   },
+   "regression": {
+    "passed": 18,
+    "total": 18
+   },
+   "review": {
+    "passed": 9,
+    "total": 9
+   }
+  },
+  "elapsedSeconds": 629.2927242090227,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1532.061292
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 5255.8043339999995
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 10388.807625
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 14508.960708999999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 21194.216792000003
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 25262.724917000003
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 106610.905625
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 111123.474417
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 174027.591125
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 457168.548084
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 507704.415417
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 510886.368334
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 562479.0758339999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 565868.85725
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 619150.9063339999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 621928.7834999999
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "de0b9a08fce9d425c94169aeab0c816d9e4bbfd5de19e92d2127ddd67620e6dc",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "overspecified_test",
+   "untested_requirement"
+  ],
+  "state": "admitted_with_findings"
+ },
+ "evidence_root": "mbr4-round4b-v19",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8393a78a3319b017703091f277e0ab7fffc7fb9a263015bfbb3f1f405247af24",
+ "schema_version": 1,
+ "sourceReceiptSha256": "c8a462f17f01a03f4f0f855c1485474474907a303036f16bf0200397ef6e4f81",
+ "task": "foal-meadow-regression-review-v3"
+}
