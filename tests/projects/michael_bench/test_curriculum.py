@@ -519,7 +519,8 @@ CURRENT = {"sl-possession-model": "sl-possession-model-v3",
            "sl-possession-model-v2": "sl-possession-model-v3",
            "ga2-palette-conformance-v2": "ga2-palette-conformance-v3",
            "foal-meadow-regression-review-v2": "foal-meadow-regression-review-v3",
-           "research-serverless-cost-v2": "research-serverless-cost-v3",
+           "research-serverless-cost-v2": "research-serverless-cost-v4",
+           "research-serverless-cost-v3": "research-serverless-cost-v4",
            "yv-relevance-instrument-v4": "yv-relevance-instrument-v5",
            "plan-dashboard-decomposition": "plan-dashboard-decomposition-v2",
            "research-cs-speech-stack": "research-cs-speech-stack-v4",
@@ -547,7 +548,7 @@ CURRENT = {"sl-possession-model": "sl-possession-model-v3",
            "emv-thumbnails-gallery": "emv-thumbnails-gallery-v3",
            "orchestrate-voice-integration": "orchestrate-voice-integration-v5",
            "orchestrate-voice-integration-v2": "orchestrate-voice-integration-v5",
-           "research-serverless-cost": "research-serverless-cost-v3"}
+           "research-serverless-cost": "research-serverless-cost-v4"}
 NON_PYTHON = {"typescript", "javascript"}
 APP_OR_GAME_REPOS = {"Kixantrix/your-voice", "Kixantrix/event-media-vault", "Kixantrix/clinical-scribe",
                      "Kixantrix/sunday-league", "Kixantrix/foal-rescue-meadow", "Kixantrix/voxel-solar-wallpaper"}
@@ -1720,3 +1721,38 @@ def test_sl_v3_scopes_restart_clearing_to_soccer_as_the_oracle_does():
     assert "Soccer never changes possession" not in text
     restart = specs.unbundle(SL3, specs.reference(SL3))[SL_RULES].decode()
     assert "possession.clear()" in restart.split("override restart(")[1].split("\n  }")[0]
+
+
+# --- Round 5: serverless v4 (coordinator ruling on the S4-and-S5 cause citation) -------------
+
+COST_V4 = "research-serverless-cost-v4"
+CAUSE_ROW = "cause cites the code and transaction breakdown"
+
+
+def _cause(citation):
+    return _json_reference(COST_V4, "FINDINGS.json", lambda f: f["citations"].__setitem__("excess_cause", citation))
+
+
+def test_cost_v4_keeps_answers_and_states_the_citation_rule():
+    assert curriculum.verifier_files(COST_V4)["reference"] == curriculum.verifier_files(COST_V3)["reference"]
+    info = curriculum.meta(COST_V4)
+    assert info["round"] == 5 and info["supersedes"] == COST_V3
+    evidence = info["admission_evidence"]
+    assert evidence["path"] == f"benchmarks/michael/curriculum/MBR4-{COST_V3}-admission.json"
+    assert curriculum.retired()[COST_V3]["evidence"] == evidence
+    assert "every source that supplies data" in curriculum.agent_files(COST_V4)["TASK.md"].decode()
+
+
+@pytest.mark.parametrize("citation", [["S4"], ["S5"], ["S4", "S5"], ["S5", "S6"]])
+def test_cost_v4_accepts_either_sufficient_cause_source(citation, tmp_path):
+    assert _failed(_cause(citation), COST_V4, tmp_path) == []
+
+
+@pytest.mark.parametrize("citation", [[], ["S2", "S6"], ["S5", "S7"], "S4"])
+def test_cost_v4_rejects_insufficient_or_non_source_cause_citations(citation, tmp_path):
+    assert _failed(_cause(citation), COST_V4, tmp_path) == [CAUSE_ROW]
+
+
+def test_cost_v4_keeps_pairs_both_needed_for_the_answer(tmp_path):
+    drop = _json_reference(COST_V4, "FINDINGS.json", lambda f: f["citations"].__setitem__("recommendation", ["S6"]))
+    assert _failed(drop, COST_V4, tmp_path) == ["recommendation cites the requirements and options"]
