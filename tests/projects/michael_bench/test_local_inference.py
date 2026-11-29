@@ -811,7 +811,15 @@ for (const [raw, required, expected] of {json.dumps(POSTCOMMIT_TABLE)}) {{
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
 
 
-def test_controller_admission_loop_stops_all_tasks_on_http_200_postcommit_fault(tmp_path):
+@pytest.mark.parametrize("snapshot,stop,tasks,http", [
+    ({"stored": False, "mode": "aborted", "reason": "memory_pressure_critical"},
+     "runtime:local_postcommit_memory_pressure_resource_fault", ["first"], 1),
+    # private V2 surfaces a nested session_commit exception only as public error:true
+    ({"stored": True, "mode": "retokenized_history", "error": True},
+     "runtime:local_postcommit_harness_fault", ["first"], 1),
+    ({"stored": True, "mode": "retokenized_history"}, "session_idle", ["first", "second"], 2),
+])
+def test_controller_admission_loop_stops_all_tasks_on_http_200_postcommit_fault(tmp_path, snapshot, stop, tasks, http):
     import importlib.util, sys
     path = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py"
     if not __import__("os").path.exists(path):
@@ -825,13 +833,14 @@ def test_controller_admission_loop_stops_all_tasks_on_http_200_postcommit_fault(
 import {createServer} from 'node:http';
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
-const out=process.argv[1];let http=0;
+const out=process.argv[1];const snapshot=JSON.parse(process.argv[2]);let http=0;
 const server=createServer((req,res)=>{http++;let b='';req.on('data',c=>b+=c);req.on('end',()=>{
  res.writeHead(200,{'content-type':'application/json'});
  res.end(JSON.stringify({id:req.headers['x-mtplx-request-id'],model:'synthetic-only',
   usage:{prompt_tokens:40842,completion_tokens:7,total_tokens:40849},
-  mtplx_stats:{session_postcommit_snapshot:{stored:false,mode:'aborted',reason:'memory_pressure_critical'}},
-  choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'c',type:'function',function:{name:'mb_action',arguments:'{}'}}]},finish_reason:'tool_calls'}]}));});});
+  mtplx_stats:{session_postcommit_snapshot:snapshot},
+  choices:[http===1?{message:{role:'assistant',content:null,tool_calls:[{id:'c',type:'function',function:{name:'mb_action',arguments:'{}'}}]},finish_reason:'tool_calls'}
+   :{message:{role:'assistant',content:'done'},finish_reason:'stop'}]}));});});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const condition={endpoint:`http://127.0.0.1:${server.address().port}/v1`,synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
  requestSeconds:5,windowStartMs:Date.now()-1000,windowEndMs:Date.now()+3600000,concurrency:1,grading:'after-window-release',postcommitRequired:true};
@@ -849,18 +858,21 @@ writeFileSync(out+'/receipt/terminal.json',JSON.stringify({stopReason:stop,local
     def execute(slot):
         started.append(slot.parent.name)
         run = slot / model
-        subprocess.run(["node", "--input-type=module", "-e", script, str(run)], cwd=api.packages.ROOT,
+        subprocess.run(["node", "--input-type=module", "-e", script, str(run), json.dumps(snapshot)], cwd=api.packages.ROOT,
                        check=True, timeout=20)
         return {"quiescent": True, "backendDrained": True, "status": "awaiting-post-window-verification"}
 
     condition = {"model": model, "windowEndMs": (__import__("time").time() + 3600) * 1000, "inputBound": "empirical-v15"}
     executed = controller.admit_tasks(tmp_path, condition, schedule, [], lambda label: None, execute)
-    assert executed == ["first"] and started == ["first"]          # no next TASK admission
+    assert executed == tasks and started == tasks                  # fault: no next TASK admission
     terminal = json.loads((tmp_path / "trials/first/repeat-1" / model / "receipt/terminal.json").read_text())
-    assert terminal["stopReason"] == "runtime:local_postcommit_memory_pressure_resource_fault"
-    assert terminal["localInference"]["httpRequests"] == 1         # no second HTTP request
+    assert terminal["stopReason"] == stop
+    assert terminal["localInference"]["httpRequests"] == http      # fault: no second HTTP request
     finished = [e for e in terminal["localInference"]["events"] if e["type"] == "local_request_finished"]
     assert finished[0]["usage"]["inputTokens"] == 40842 and finished[0]["usage"]["outputTokens"] == 7
     durable = json.loads((tmp_path / "trials/first/repeat-1" / model / "receipt/local-event-2.json").read_text())
     assert durable["type"] == "local_request_finished" and durable["usage"]["inputTokens"] == 40842
-    assert durable["postcommitSnapshot"]["reason"] == "memory_pressure_critical"
+    assert durable["postcommitSnapshot"]["reason"] == snapshot.get("reason", "UNKNOWN")  # absent is UNKNOWN
+    assert durable["postcommitSnapshot"]["stored"] is snapshot["stored"]
+    assert durable["postcommitSnapshot"]["error_present"] == (True if snapshot.get("error") else "UNKNOWN")
+    assert durable["postcommitSnapshot"].get("mode") == snapshot["mode"]
