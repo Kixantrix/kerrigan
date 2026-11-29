@@ -512,14 +512,18 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 # --- MB-010c: harder, broader curriculum ------------------------------------------------
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
-CURRENT = {"sl-possession-model": "sl-possession-model-v2",
-           "ga2-palette-conformance": "ga2-palette-conformance-v2",
-           "research-cs-speech-stack-v2": "research-cs-speech-stack-v3",
+CURRENT = {"sl-possession-model": "sl-possession-model-v3",
+           "ga2-palette-conformance": "ga2-palette-conformance-v3",
+           "research-cs-speech-stack-v2": "research-cs-speech-stack-v4",
+           "research-cs-speech-stack-v3": "research-cs-speech-stack-v4",
+           "sl-possession-model-v2": "sl-possession-model-v3",
+           "ga2-palette-conformance-v2": "ga2-palette-conformance-v3",
            "foal-meadow-regression-review-v2": "foal-meadow-regression-review-v3",
-           "research-serverless-cost-v2": "research-serverless-cost-v3",
+           "research-serverless-cost-v2": "research-serverless-cost-v4",
+           "research-serverless-cost-v3": "research-serverless-cost-v4",
            "yv-relevance-instrument-v4": "yv-relevance-instrument-v5",
            "plan-dashboard-decomposition": "plan-dashboard-decomposition-v2",
-           "research-cs-speech-stack": "research-cs-speech-stack-v3",
+           "research-cs-speech-stack": "research-cs-speech-stack-v4",
            "plan-custom-action-briefing": "plan-custom-action-briefing-v2",
            "orchestrate-dashboard-stages": "orchestrate-dashboard-stages-v2",
            "vhs-room-registry-sync-v2": "vhs-room-registry-sync-v3",
@@ -544,7 +548,7 @@ CURRENT = {"sl-possession-model": "sl-possession-model-v2",
            "emv-thumbnails-gallery": "emv-thumbnails-gallery-v3",
            "orchestrate-voice-integration": "orchestrate-voice-integration-v5",
            "orchestrate-voice-integration-v2": "orchestrate-voice-integration-v5",
-           "research-serverless-cost": "research-serverless-cost-v3"}
+           "research-serverless-cost": "research-serverless-cost-v4"}
 NON_PYTHON = {"typescript", "javascript"}
 APP_OR_GAME_REPOS = {"Kixantrix/your-voice", "Kixantrix/event-media-vault", "Kixantrix/clinical-scribe",
                      "Kixantrix/sunday-league", "Kixantrix/foal-rescue-meadow", "Kixantrix/voxel-solar-wallpaper"}
@@ -1595,7 +1599,8 @@ def test_foal_v3_keeps_oracle_and_states_the_rule():
 # --- Round-4 successors of MBR4 needs_fix packages ------------------------------------------
 
 MBR4 = {"sl-possession-model-v2": "sl-possession-model", "ga2-palette-conformance-v2": "ga2-palette-conformance",
-        "research-cs-speech-stack-v3": "research-cs-speech-stack-v2"}
+        "research-cs-speech-stack-v3": "research-cs-speech-stack-v2", "sl-possession-model-v3": "sl-possession-model-v2",
+        "ga2-palette-conformance-v3": "ga2-palette-conformance-v2", "research-cs-speech-stack-v4": "research-cs-speech-stack-v3"}
 
 
 @pytest.mark.parametrize("new,old", MBR4.items())
@@ -1655,3 +1660,99 @@ def test_cs_speech_v3_enforces_the_stated_citation_rule(tmp_path):
     assert _failed(_json_reference(name, "DECISION.json", drop("eliminated", "S1")), name, tmp_path) == [SPEECH_ROW]
     assert _failed(_json_reference(name, "DECISION.json", drop("telehealth_diarization", "S5")), name, tmp_path) == [
         "diarization and capture answers cite the capture code and DER data"]
+
+
+# --- Round-4 final retries (MBR4 round4b receipts); a third needs_fix defers to round 5 ------
+
+GA2_V3, SPEECH_V4, SL3 = "ga2-palette-conformance-v3", "research-cs-speech-stack-v4", "sl-possession-model-v3"
+GA2_ANCHORS = "exact anchors of a shipped faction conform at zero distance"
+
+
+def test_ga2_v3_accepts_an_independent_implementation_and_a_lazy_optional_png_helper(tmp_path):
+    alternative = (Path(__file__).parent / "fixtures/ga2_palette_alt_v2.py").read_text().replace(
+        "bad.append(list(color))", "bad.append(tuple(color))")  # v3 states offending colors are tuples
+    helper = "\n\ndef colors_from_png(path):\n    from PIL import Image\n    return list(Image.open(path).getdata())\n"
+    assert _failed((alternative + helper).encode(), GA2_V3, tmp_path) == []
+
+
+@pytest.mark.parametrize("before,after,row", [
+    ("        passed=len(offending) == 0,\n", "        passed=int(len(offending) == 0),\n", GA2_ANCHORS),
+    ("        offending_colors=offending,\n", "        offending_colors=[list(c) for c in offending],\n",
+     "off-palette hues fail and are the only offending colors"),
+    ("        worst_delta_e=worst_de,\n", "        worst_delta_e=str(worst_de),\n", GA2_ANCHORS),
+    ("    worst_de = 0.0\n", "    __import__('sys').modules.setdefault('lazyext', __import__('types').ModuleType('lazyext'))\n"
+     "    worst_de = 0.0\n", "the module loads only the standard library"),
+])
+def test_ga2_v3_checks_types_and_runtime_stdlib_use(before, after, row, tmp_path):
+    assert row in _failed(_edited_reference(GA2_V3, GA2_PATH, before, after), GA2_V3, tmp_path)
+
+
+def test_ga2_v3_drops_the_unchecked_version_claim_and_scopes_repeat_calls():
+    text = curriculum.agent_files(GA2_V3)["TASK.md"].decode()
+    assert "3.9" not in text and "same list of colors" in text and "optional\nPNG helper" in text
+
+
+def _speech_v4(mutate):
+    return _json_reference(SPEECH_V4, "DECISION.json", mutate)
+
+
+def test_speech_v4_title_does_not_reveal_the_location_and_s1_s6_suffices_for_telehealth(tmp_path):
+    text = curriculum.agent_files(SPEECH_V4)["TASK.md"].decode()
+    assert "on-device" not in text.splitlines()[0]
+    assert text.count("on-device") == 1  # only the closed answer vocabulary
+    assert _failed(_speech_v4(lambda d: d["citations"].__setitem__("telehealth_diarization", ["S1", "S6"])),
+                   SPEECH_V4, tmp_path) == []
+
+
+@pytest.mark.parametrize("key,value", [("asr_engine", ["S1", "S4", "S7", "S9"]), ("capture_format", ["S6", "README"]),
+                                       ("other_note", ["S1", 3]), ("eliminated", "S1 S3 S4 S7")])
+def test_speech_v4_rejects_non_source_citation_values(key, value, tmp_path):
+    assert SPEECH_ROW in _failed(_speech_v4(lambda d: d["citations"].__setitem__(key, value)), SPEECH_V4, tmp_path)
+
+
+def test_speech_v4_still_requires_the_capture_source_for_telehealth(tmp_path):
+    assert _failed(_speech_v4(lambda d: d["citations"].__setitem__("telehealth_diarization", ["S1", "S5"])),
+                   SPEECH_V4, tmp_path) == ["diarization and capture answers cite the capture code and DER data"]
+
+
+def test_sl_v3_scopes_restart_clearing_to_soccer_as_the_oracle_does():
+    text = curriculum.agent_files(SL3)["TASK.md"].decode()
+    assert "Soccer restarts clear possession" in text and "`SoccerRules.restart()` for soccer" in text
+    assert "Soccer never changes possession" not in text
+    restart = specs.unbundle(SL3, specs.reference(SL3))[SL_RULES].decode()
+    assert "possession.clear()" in restart.split("override restart(")[1].split("\n  }")[0]
+
+
+# --- Round 5: serverless v4 (coordinator ruling on the S4-and-S5 cause citation) -------------
+
+COST_V4 = "research-serverless-cost-v4"
+CAUSE_ROW = "cause cites the code and transaction breakdown"
+
+
+def _cause(citation):
+    return _json_reference(COST_V4, "FINDINGS.json", lambda f: f["citations"].__setitem__("excess_cause", citation))
+
+
+def test_cost_v4_keeps_answers_and_states_the_citation_rule():
+    assert curriculum.verifier_files(COST_V4)["reference"] == curriculum.verifier_files(COST_V3)["reference"]
+    info = curriculum.meta(COST_V4)
+    assert info["round"] == 5 and info["supersedes"] == COST_V3
+    evidence = info["admission_evidence"]
+    assert evidence["path"] == f"benchmarks/michael/curriculum/MBR4-{COST_V3}-admission.json"
+    assert curriculum.retired()[COST_V3]["evidence"] == evidence
+    assert "every source that supplies data" in curriculum.agent_files(COST_V4)["TASK.md"].decode()
+
+
+@pytest.mark.parametrize("citation", [["S4"], ["S5"], ["S4", "S5"], ["S5", "S6"]])
+def test_cost_v4_accepts_either_sufficient_cause_source(citation, tmp_path):
+    assert _failed(_cause(citation), COST_V4, tmp_path) == []
+
+
+@pytest.mark.parametrize("citation", [[], ["S2", "S6"], ["S5", "S7"], "S4"])
+def test_cost_v4_rejects_insufficient_or_non_source_cause_citations(citation, tmp_path):
+    assert _failed(_cause(citation), COST_V4, tmp_path) == [CAUSE_ROW]
+
+
+def test_cost_v4_keeps_pairs_both_needed_for_the_answer(tmp_path):
+    drop = _json_reference(COST_V4, "FINDINGS.json", lambda f: f["citations"].__setitem__("recommendation", ["S6"]))
+    assert _failed(drop, COST_V4, tmp_path) == ["recommendation cites the requirements and options"]
