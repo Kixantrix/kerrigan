@@ -1,0 +1,125 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": []
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "- `id`, a non-empty `label`, `group`, `min`, `max`, `default` and `hint`;",
+     "description": "The registry scenario never reads `hint`, so implementations may omit it and still pass.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "- `asPercent` (boolean, default false) and `suffix` (string, default `\"\"`);",
+     "description": "The registry scenario normalizes these with `Boolean(...)` and `?? \"\"`, so it does not verify that the properties are present with the required runtime types.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "- `Tuning.isDefault(id)` is true when the value is within `1e-9` of the default, and also for an unknown id.",
+     "description": "Checks cover exact defaults, clearly non-default values, and unknown ids, but no value within or at the specified tolerance.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "  - does nothing when the clamped value differs from the current one by less than `1e-12`;",
+     "description": "The revision checks use exact repeated or identically clamped values and never exercise a nonzero difference below `1e-12`.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "- A `replaceAll` (or `resetAll`) increases it by exactly 1 if it changed at least one `rebuilds` parameter by `1e-12` or more, and otherwise leaves it alone.",
+     "description": "No check exercises a rebuild parameter change near the `1e-12` boundary.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "**Revision.** `Tuning.revision` is an integer the wallpaper compares to decide whether to rebuild the scene.",
+     "description": "The revisions scenario observes only deltas from the starting value, so a non-integer initial revision can pass.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Export `Swipe` with `FLICK_MS = 250`, `FLICK_DP = 24`, and:",
+     "description": "Flick behavior is checked, but no scenario reads the two required exported properties; an implementation can hard-code the thresholds and omit them.",
+     "kind": "untested_requirement"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 142.23932633400003,
+  "cleanupSeconds": 0.5037317500000063,
+  "completionSeconds": 143.8940267500002,
+  "conditionSha256": "cadef4600c66313f9a21d27cf6591ce12193e6fff14037cbaea01ebd495aef5d",
+  "counts": {
+   "counts": {
+    "passed": 2,
+    "total": 2
+   },
+   "registry": {
+    "passed": 2,
+    "total": 2
+   },
+   "swipe": {
+    "passed": 4,
+    "total": 4
+   },
+   "values": {
+    "passed": 5,
+    "total": 5
+   }
+  },
+  "elapsedSeconds": 143.8940267500002,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1481.553042
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 6196.907167
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 10550.193959
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 15326.074584
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 96130.438792
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 128222.92533400001
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 131255.933584
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "cf1d3e7134ecd27bcffb7f433360f2f271f3ac5a56734ac1bd5213e87c6cb984",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "untested_requirement"
+  ],
+  "state": "admitted_with_findings"
+ },
+ "evidence_root": "mbr4-round4-v18",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8a21a0e65cba4b8af58b2ef4c29a247ac785240601190cb31ce304b282656434",
+ "schema_version": 1,
+ "sourceReceiptSha256": "809ebebfd30ab036914fbbd413a11b8cdc70d4c1b89b7b050ab6c21f42e3bbae",
+ "task": "voxel-tuning-swipe"
+}

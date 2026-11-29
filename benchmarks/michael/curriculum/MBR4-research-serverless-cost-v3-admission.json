@@ -1,0 +1,101 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": [
+    {
+     "citation": "citations: for each non-null answer key, the list of source IDs (S1\u2026S6) that support it",
+     "description": "Only citations for blob_cost_before_usd, blob_cost_after_fix_usd, excess_cause and recommendation are checked. Citations for functions_cost_usd, logs_cost_usd, dominant_cost, projection_error and two_minute_timer_savings_usd are never verified, although the oracle lists them.",
+     "kind": "untested_requirement"
+    }
+   ]
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "`citations`: for each non-null answer key, the list of source IDs (`S1`\u2026`S6`) that support it, e.g. `{\"blob_cost_before_usd\": [\"S2\", \"S4\"]}`.",
+     "description": "The verifier checks citation contents only for blob_cost_before_usd, blob_cost_after_fix_usd, excess_cause, and recommendation. It does not require citation entries for the other non-null answers (functions_cost_usd, logs_cost_usd, dominant_cost, projection_error, and two_minute_timer_savings_usd), does not constrain entries to S1-S6, and the blob_cost_after_usd check omits the pricing source S2 despite the value being a monetary calculation.",
+     "kind": "untested_requirement"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 96.02546425,
+  "cleanupSeconds": 0.31160924999999406,
+  "completionSeconds": 97.35185829200782,
+  "conditionSha256": "71a77b4ce4bb336efbc12d14ab4facd18ce40b16cfa2e6e54f39e523184d0762",
+  "counts": {
+   "decision": {
+    "passed": 1,
+    "total": 1
+   },
+   "evidence": {
+    "passed": 3,
+    "total": 3
+   },
+   "synthesis": {
+    "passed": 6,
+    "total": 6
+   },
+   "uncertainty": {
+    "passed": 2,
+    "total": 2
+   }
+  },
+  "elapsedSeconds": 97.35185829200782,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1545.052792
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 5387.399625
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 10590.794042
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 17179.087375
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 84320.52562500001
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 87504.466167
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 91462.905375
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "84f3761d3577a8f90fc195a1f6f66c5f19605e3add6c6ac878c88b8f419882da",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "untested_requirement"
+  ],
+  "state": "admitted_with_findings"
+ },
+ "evidence_root": "mbr4-round4-v18",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8a21a0e65cba4b8af58b2ef4c29a247ac785240601190cb31ce304b282656434",
+ "schema_version": 1,
+ "sourceReceiptSha256": "f94ee7625f98df21153fe6f05e2f32583c8586e36ef56e405f658d7fe4ef5446",
+ "task": "research-serverless-cost-v3"
+}

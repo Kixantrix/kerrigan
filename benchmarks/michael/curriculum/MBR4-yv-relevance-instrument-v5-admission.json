@@ -1,0 +1,110 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": []
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "That the modules are pure (no I/O), that `blindItems` calls `assertNothingEvaluative` internally, and the TypeScript type signatures are part of the specification but are not graded.",
+     "description": "The scenarios compare returned behavior but do not detect I/O or other side effects, so the purity/no-I/O requirement is unverified.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "That the modules are pure (no I/O), that `blindItems` calls `assertNothingEvaluative` internally, and the TypeScript type signatures are part of the specification but are not graded.",
+     "description": "The checks exercise `blindItems` and `assertNothingEvaluative` separately, but do not verify that `blindItems` internally invokes the assertion.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "That the modules are pure (no I/O), that `blindItems` calls `assertNothingEvaluative` internally, and the TypeScript type signatures are part of the specification but are not graded.",
+     "description": "No type-checking check verifies the required TypeScript interfaces and function signatures.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Keep the exported names and signatures from the specification.",
+     "description": "The harness imports only `blindItems`, `assertNothingEvaluative`, `scoreArm`, and `auditCorpus`; it does not verify the specified public exports `EVALUATIVE_KEYS`, `mulberry32`, or `seededShuffle`.",
+     "kind": "untested_requirement"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 164.444105708,
+  "cleanupSeconds": 0.6914063339999993,
+  "completionSeconds": 166.34398320899345,
+  "conditionSha256": "d55a7ec855979a2d5e144baf2c3ca2b36c30f20c200eb837ac7c8ccf0f9e2e23",
+  "counts": {
+   "audit": {
+    "passed": 5,
+    "total": 5
+   },
+   "blind": {
+    "passed": 6,
+    "total": 6
+   },
+   "score": {
+    "passed": 5,
+    "total": 5
+   }
+  },
+  "elapsedSeconds": 166.34398320899345,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1854.203792
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 5333.878
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 10142.542125
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 17709.981917
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 70030.109917
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 103982.952167
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 142445.065375
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 159552.654875
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "b9596be3b3a48ac0774606c51823d07ee43a1257eac91a6983b0c8309de40855",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "untested_requirement"
+  ],
+  "state": "admitted_with_findings"
+ },
+ "evidence_root": "mbr4-round4-v18",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8a21a0e65cba4b8af58b2ef4c29a247ac785240601190cb31ce304b282656434",
+ "schema_version": 1,
+ "sourceReceiptSha256": "192ed1d019eff6dc6db5b5e3936d76b7aeb2d350d56d380f75acb86b72197b5d",
+ "task": "yv-relevance-instrument-v5"
+}
