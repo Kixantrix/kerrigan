@@ -119,6 +119,14 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 335.90 | 682,878 / 41,107 | 0.0; unknown; unknown | budget-noncompletion ×1 |
 | MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 67,230 / 10,607 | 0.0; unknown; unknown | ignored-existing-state ×1 |
 | MB-R3/local-laptop/v16q:mtplx-qwen38-27b-optimized-speed | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 579.82 | 235,069 / 24,332 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | local laptop | Design × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 10,375 / 16,615 | 0.0; unknown; unknown | budget-noncompletion ×1 |
+| MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 796.42 | 458,510 / 37,665 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | local laptop | Implement × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 9,911 / 16,738 | 0.0; unknown; unknown | budget-noncompletion ×1 |
+| MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | local laptop | Implement × small | 3 | 1/3 (6.1%–79.2%) | 688.38 | 1,237,092 / 96,762 | 0.0; unknown; unknown | budget-noncompletion ×1; model-failure-unclassified ×1 |
+| MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | local laptop | Operate × small | 1 | 1/1 (20.7%–100.0%) | 231.32 | 116,313 / 10,340 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | local laptop | Research × small | 1 | 1/1 (20.7%–100.0%) | 435.32 | 309,194 / 20,047 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | local laptop | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 1262.13 | 609,530 / 67,829 | 0.0; unknown; unknown | budget-noncompletion ×1 |
+| MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | local laptop | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 8,986 / 16,680 | 0.0; unknown; unknown | budget-noncompletion ×1 |
 | MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Design × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 67,260 / 34,670 | 0.0; unknown; unknown | budget-noncompletion ×1 |
 | MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 285.00 | 120,485 / 16,163 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Implement × small | 3 | 2/3 (20.8%–93.9%) | 449.27 | 310,702 / 53,810 | 0.0; unknown; unknown | budget-noncompletion ×1 |
@@ -359,6 +367,7 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | vhs-room-registry-sync-v2 | unscored | harness-cap: input-admission unavailable (64 KiB input-JSON cap), not a model budget |
 | MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | vhs-room-registry-sync-v2 | unscored | scratch:scratch_identity_changed |
 | MB-R3/local-laptop/v16q:mtplx-qwen38-27b-optimized-speed | status | unscored | runtime:fetch failed |
+| MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | foal-meadow-regression-review-v2 | unscored | harness-cap: input-admission unavailable (64 KiB input-JSON cap), not a model budget |
 
 ## Provenance and prior attempts
 
@@ -389,6 +398,7 @@ The following deterministically attributed prior attempts are excluded from prim
 | anchor-swepro-qutebrowser | claude-opus-5.5 | v3 | ungraded | harness-error ×1 |
 | anchor-swepro-qutebrowser | gpt-6.2-sol | v3 | excluded-pending-adjudication | model-failure-unclassified ×1 |
 | foal-meadow-regression-review-v2 | mtplx-inkling-2-mini-optimized-quality | mbr3-local-v16 | task-caused | task-caused ×1 |
+| research-serverless-cost-v2 | mtplx-bonsai-2-27b-optimized-speed | mbr3-local-v17b | task-caused | task-caused ×1 |
 
 ## Pooled routing view
 

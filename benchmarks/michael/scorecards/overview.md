@@ -45,6 +45,7 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | [Inkling-2-mini (local, native/tokenizer config)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer.md) | local laptop | 48% | tasks fitted: 21/22, repeats: 1 | 1 pending rerun | 178s | 263,199 / 13,551 (21/22 tasks) | $0.000 (21/22 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 10/21 (28%–68%) | $0.000/run | `model-failure-unclassified` ×3 | — |
 | [Inkling-2-mini (local, earlier hybrid config)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 53% | tasks fitted: 16/22, repeats: 1–2 | 6 pending rerun | 121s | 114,055 / 9,668 (16/22 tasks) | $0.000 (16/22 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 15/25 (41%–77%) | $0.000/run | `premature-stop-without-edit` ×4 | — |
 | [Qwen 3.8 27B (local, native config, split tools)](mtplx-qwen38-27b-optimized-speed-split.md) | local laptop | 70% | tasks fitted: 10/22, repeats: 1–2 | — | 261s | 98,276 / 16,062 (10/22 tasks) | $0.000 (10/22 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 8/11 (43%–90%) | $0.000/run | `budget-noncompletion` ×3 | — |
+| [Bonsai 2 27B (local, native config, split tools)](mtplx-bonsai-2-27b-optimized-speed-split.md) | local laptop | 45% | tasks fitted: 11/22, repeats: 1 | 1 pending rerun, 1 excluded: task fault | 688s | 250,901 / 25,698 (11/22 tasks) | $0.000 (11/22 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 5/11 (21%–72%) | $0.000/run | `budget-noncompletion` ×5 | — |
 
 ## Cost reconciliation
 
@@ -64,22 +65,22 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 ## Pass rate by work type
 
-| Work type | Claude Sonnet 5.5 | MAI Code 2 | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Qwen 3.8 27B (local, native config, split tools) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Design × medium | 4/6 | 3/6 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 1/2 | 1/2 | 0/1 |
-| Experiment × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | — |
-| Experiment × medium | 3/3 | 1/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 1/1 | 0/1 | — |
-| Experiment × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 2/2 |
-| Implement × medium | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 0/1 | — |
-| Implement × small | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 2/3 |
-| Operate × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — |
-| Operate × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 |
-| Orchestrate × large | 1/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | — |
-| Orchestrate × medium | 3/3 | 2/3 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 0/1 | 0/1 | 0/1 | — |
-| Research × medium | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | — |
-| Research × small | 5/6 | 6/6 | 5/5 | 4/4 | 6/6 | 4/4 | 4/4 | 2/2 | 2/2 | 4/4 | 2/2 |
-| Review and repair × medium | 9/9 | 7/9 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 1/2 | 1/3 | 1/3 | 0/1 |
-| Understand and plan × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | 1/2 | 1/1 |
+| Work type | Claude Sonnet 5.5 | MAI Code 2 | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Design × medium | 4/6 | 3/6 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 1/2 | 1/2 | 0/1 | 0/1 |
+| Experiment × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | — | — |
+| Experiment × medium | 3/3 | 1/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 1/1 | 0/1 | — | — |
+| Experiment × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 2/2 | 1/1 |
+| Implement × medium | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 0/1 | — | 0/1 |
+| Implement × small | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 2/3 | 1/3 |
+| Operate × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — |
+| Operate × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 |
+| Orchestrate × large | 1/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | — | — |
+| Orchestrate × medium | 3/3 | 2/3 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 0/1 | 0/1 | 0/1 | — | — |
+| Research × medium | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | — | — |
+| Research × small | 5/6 | 6/6 | 5/5 | 4/4 | 6/6 | 4/4 | 4/4 | 2/2 | 2/2 | 4/4 | 2/2 | 1/1 |
+| Review and repair × medium | 9/9 | 7/9 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 1/2 | 1/3 | 1/3 | 0/1 | 1/2 |
+| Understand and plan × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | 1/2 | 1/1 | 0/1 |
 
 ## Routing picks (cloud, pooled across conditions)
 
