@@ -286,10 +286,13 @@
    ]
   },
   "foal-meadow-regression-review-v2": {
-   "by": "MBR3 round-4 known issue (coordinator)",
+   "by": "MBR3 executor task adjudication (coordinator-decided known issue)",
    "superseded_by": "foal-meadow-regression-review-v3",
    "reason": "task-caused (false-positive check on a genuine defect): base and oracle jitter bubble spawns below the 0.72 s floor GAME-RULES.md sets, but the review check listed bubble-spawning as a correct area and penalized finding it",
-   "evidence_pending": "executor adjudication for foal-meadow-regression-review-v2 (bubble-spawning jitter); cite once pushed"
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR3-foal-meadow-v2-mtplx-inkling-2-mini-optimized-quality-local-v16-task-adjudication.json",
+    "sha256": "92565fa0129ec2e4ff9ce29005e5d87219309e4ae7635230f83c2e8ddb66ff3a"
+   }
   }
  },
  "note": "Retired v1 packages are preserved byte-for-byte for provenance and are never re-admitted or scored.",

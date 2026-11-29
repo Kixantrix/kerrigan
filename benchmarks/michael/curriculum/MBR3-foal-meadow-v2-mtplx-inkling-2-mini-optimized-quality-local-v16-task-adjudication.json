@@ -1,0 +1,32 @@
+{
+ "cause": "task",
+ "collectedArtifactsSha256": "72fbaedb8765623df815dabdf01efda031335e9219f1d051edf7d538909623c1",
+ "counts_as_model_failure": false,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-11-29",
+ "decisionSource": {
+  "messageToolCallId": "toolu_018kxxLHQ3Xvj4KxeohoRk7U",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Landed code (foal-rescue-meadow.html:283/450, index.html:298/465) sets spawnT = spawnInterval() * rand(0.7, 1.3) with spawnInterval() clamped at 0.72, so intervals down to 0.504 s occur.",
+  "GAME-RULES.md:52-53: 'never faster than every 0.72 s'. The model's bubble-spawning finding is a genuine defect.",
+  "The only failed clause, R3::no findings in correct areas (path_contains_none [bubble-spawning, hud, audio]), wrongly lists bubble-spawning as correct; artifact 8/8, preservation 15/15, regression 18/18."
+ ],
+ "evidence_root": "mbr3-local-v16",
+ "failure_modes": [
+  "task-caused"
+ ],
+ "graderReportSha256": "800e31104cfdd26ef6543f5b113889afc00420239460ba5aeb217bdf43fb2c56",
+ "kind": "task-adjudication",
+ "label": "check-contradicts-rules",
+ "model": "mtplx-inkling-2-mini-optimized-quality",
+ "originalPanelSha256": "0d871b347a7b5e02d2e4f04bfb4bce7547ccda3af65b9f05518ebf053312fbe7",
+ "outcomeSha256": "8e05d59a5ba047a7bc9e4a3b577f9e7579e95f438fd89f30f2add9c910c302de",
+ "publicationScope": "Excluded from the denominator and disclosed; split panel and artifacts unchanged.",
+ "repeat": 1,
+ "roundFourKnownIssue": "foal-v3: add bubble-spawning jitter to the audited genuine defects with a behavioral fix check.",
+ "schema_version": 1,
+ "scopeCheck": "All earlier foal-v2 runs (cloud and local) re-checked: no other failure matches this clause-only bubble-spawning pattern (v15 local failed on artifact/regression, no edits).",
+ "subject_rerun": false,
+ "task": "foal-meadow-regression-review-v2"
+}
