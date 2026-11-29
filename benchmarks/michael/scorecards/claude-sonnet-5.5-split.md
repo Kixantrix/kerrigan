@@ -1,4 +1,4 @@
-# Claude Sonnet 5.5 (split tools control) scorecard
+# Claude Sonnet 5.5 (split tools control, single repeat, not pooled) scorecard
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
