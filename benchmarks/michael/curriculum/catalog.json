@@ -770,7 +770,7 @@
    "long_horizon": false,
    "summary": "Agent reviews a single-script canvas idle game against its gameplay rules after a polish update, repairs every regression in both HTML builds without regressing gameplay, and records findings.",
    "history_status": "merged",
-   "package": "foal-meadow-regression-review-v2",
+   "package": "foal-meadow-regression-review-v3",
    "provenance_kind": "seeded-defects",
    "grader_image": "michael-replay-grader-node:mb008",
    "round": 4,
@@ -780,13 +780,14 @@
     "oracle_lines_removed": 19,
     "writable_files": 3,
     "files_to_read": 7,
-    "lines_to_read": 2118,
-    "hidden_checks": 48,
-    "hidden_clauses": 106
+    "lines_to_read": 2119,
+    "hidden_checks": 51,
+    "hidden_clauses": 110
    },
    "replaces_candidate": "foal-meadow-seeded-defects",
    "retired_packages": [
-    "foal-meadow-regression-review"
+    "foal-meadow-regression-review",
+    "foal-meadow-regression-review-v2"
    ]
   },
   {

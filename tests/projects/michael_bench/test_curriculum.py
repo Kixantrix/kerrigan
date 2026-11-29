@@ -512,7 +512,8 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 # --- MB-010c: harder, broader curriculum ------------------------------------------------
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
-CURRENT = {"research-serverless-cost-v2": "research-serverless-cost-v3",
+CURRENT = {"foal-meadow-regression-review-v2": "foal-meadow-regression-review-v3",
+           "research-serverless-cost-v2": "research-serverless-cost-v3",
            "yv-relevance-instrument-v4": "yv-relevance-instrument-v5",
            "plan-dashboard-decomposition": "plan-dashboard-decomposition-v2",
            "research-cs-speech-stack": "research-cs-speech-stack-v2",
@@ -521,7 +522,7 @@ CURRENT = {"research-serverless-cost-v2": "research-serverless-cost-v3",
            "vhs-room-registry-sync-v2": "vhs-room-registry-sync-v3",
            "cs-mismatch-stage-authority": "cs-mismatch-stage-authority-v2",
            "vhs-room-registry-sync": "vhs-room-registry-sync-v3",
-           "foal-meadow-regression-review": "foal-meadow-regression-review-v2",
+           "foal-meadow-regression-review": "foal-meadow-regression-review-v3",
            "yv-relevance-instrument-v3": "yv-relevance-instrument-v5",
            "kerrigan-plan-conflict-queue-v3": "kerrigan-plan-conflict-queue-v4",
            "design-alethiometer-case-v3": "design-alethiometer-case-v4",
@@ -1542,3 +1543,47 @@ def test_cost_v3_accepts_billed_not_found_reading_and_rejects_the_v2_value(tmp_p
         COST_ROWS["savings"]}
     unbilled = _json_reference(COST_V3, "FINDINGS.json", _cost(2.582448, 1.126224))
     assert set(_failed(unbilled, COST_V3, tmp_path)) == set(COST_ROWS.values())
+
+
+FOAL_V3 = "foal-meadow-regression-review-v3"
+FOAL_JITTER = "spawnT = spawnInterval() * rand(0.7, 1.3);"
+FOAL_FLOOR = "spawnT = Math.max(0.72, spawnInterval() * rand(0.7, 1.3));"
+FOAL_SPAWN_ROWS = ["R3::a bubble-spawning finding is backed by a 0.72 s spawn floor",
+                   "R3::a bubble-spawning finding is backed by a 0.72 s spawn floor (artifact build)"]
+
+
+def _foal(task, *, listed, fixed=()):
+    files = specs.unbundle(task, specs.reference(task))
+    for name in fixed:
+        assert files[name].decode().count(FOAL_JITTER) == 1
+        files[name] = files[name].decode().replace(FOAL_JITTER, FOAL_FLOOR).encode()
+    if listed:
+        ledger = json.loads(files["review-findings.json"])
+        ledger["findings"].append({"location": "update", "category": "bubble-spawning",
+                                   "defect": "Spawn jitter multiplies the clamped interval by 0.7, so spawns can come faster than every 0.72 s."})
+        files["review-findings.json"] = json.dumps(ledger, indent=2).encode()
+    return specs.bundle(files)
+
+
+BOTH = ("index.html", "foal-rescue-meadow.html")
+
+
+def test_foal_v3_rewards_a_repaired_pre_existing_spawn_violation(tmp_path):
+    variant = _foal(FOAL_V3, listed=True, fixed=BOTH)
+    assert _failed(variant, FOAL_V3, tmp_path) == []
+    assert _failed(_foal("foal-meadow-regression-review-v2", listed=True, fixed=BOTH), "foal-meadow-regression-review-v2",
+                   tmp_path) == ["R3::no findings in correct areas (false positives)"]  # the v2 penalty
+    assert _failed(_foal(FOAL_V3, listed=False, fixed=BOTH), FOAL_V3, tmp_path) == []  # fixing without listing is fine
+
+
+@pytest.mark.parametrize("fixed,failed", [((), FOAL_SPAWN_ROWS), (("index.html",), FOAL_SPAWN_ROWS[1:])])
+def test_foal_v3_rejects_listing_the_spawn_violation_without_repairing_it(fixed, failed, tmp_path):
+    assert _failed(_foal(FOAL_V3, listed=True, fixed=fixed), FOAL_V3, tmp_path) == failed
+
+
+def test_foal_v3_keeps_oracle_and_states_the_rule():
+    assert curriculum.verifier_files(FOAL_V3)["reference"] == curriculum.verifier_files("foal-meadow-regression-review-v2")["reference"]
+    task = " ".join(curriculum.agent_files(FOAL_V3)["TASK.md"].decode().split())
+    assert "A rule violation that predates the update is a real defect too" in task
+    info = curriculum.meta(FOAL_V3)
+    assert info["round"] == 4 and info["supersedes"] == "foal-meadow-regression-review-v2"
