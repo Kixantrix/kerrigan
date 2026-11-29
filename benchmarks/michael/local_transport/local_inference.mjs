@@ -58,6 +58,69 @@ export function localFetch(url, { method = "GET", headers = {}, body, signal } =
     });
 }
 
+// Diagnostic-only projection of mtplx_stats.session_postcommit_snapshot, ported verbatim from Local AI evaluation
+// prep's reviewed diagnostic_projection.py (sha256 a74fe0e4...2da84; schema 8f9dfd58...84e3bf). Typed values only:
+// 0/false/null preserved; missing/invalid -> "UNKNOWN"; categories copied only when documented; error is
+// presence-only. No exception text, session IDs, hashes, prefixes or cache strings are retained.
+const PC_UNKNOWN = "UNKNOWN";
+const PC_BOOLEANS = ["stored", "cache_hit", "ssd_cache_hit"];
+const PC_COUNTS = ["prefix_len", "nbytes", "history_suffix_tokens", "cached_tokens", "suffix_tokens",
+    "ssd_cached_tokens", "ssd_suffix_tokens"];
+const PC_SECONDS = ["elapsed_s", "ssd_restore_s"];
+const PC_MODES = new Set(["abandoned_foreground_busy", "abandoned_stale", "aborted", "async_error", "async_pending",
+    "async_skipped", "disabled", "generation_final_exact", "generation_final_prefix", "generation_prompt_boundary",
+    "retokenized_history", "skipped", "unsafe"]);
+const PC_REASONS = new Set(["empty_boundary_prefix", "empty_generation_boundary", "estimated_oversized_snapshot",
+    "gemma4_retokenized_postcommit_unsupported", "generated_token_mismatch", "generation_boundary_prefix_of_history",
+    "generation_boundary_prefix_of_history_after_splice", "generation_final_state_unsafe",
+    "missing_generation_final_state", "model_lock_busy_before_retokenized_commit", "model_lock_busy_past_deadline",
+    "no_session_id", "prompt_boundary_before_unsafe_history", "prompt_boundary_retained",
+    "sessionbank_snapshot_skipped", "stale_session_revision", "stats_footer_in_assistant_history", "token_identical",
+    "token_identical_after_splice", "tool_rewrite_postcommit_disabled", "vision_keying_failed",
+    "vision_session_cache_disabled", "vision_session_frontier_skip", "memory_pressure_critical",
+    "foreground_preempted_postcommit", "postcommit_abort_requested", "stop_token_boundary_mismatch"]);
+const PC_REASON_FAMILIES = ["async_postcommit_raised", "session_commit_error"];
+const PC_CLEANUP_REASONS = new Set(["disabled", "model_lock_busy", "mlx_unavailable", "clear_cache_unavailable",
+    "clear_cache_error", "stop_token_boundary_mismatch_postcommit_skipped"]);
+const pcPlain = value => value !== null && typeof value === "object" && !Array.isArray(value);
+function pcTyped(value, kind) {
+    if (value === null) return null;
+    if (kind === "bool") return typeof value === "boolean" ? value : PC_UNKNOWN;
+    if (kind === "count") return Number.isSafeInteger(value) && value >= 0 ? value : PC_UNKNOWN;
+    return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : PC_UNKNOWN;
+}
+function pcCategory(value, allowed, families = []) {
+    if (value === null) return null;
+    if (typeof value !== "string") return PC_UNKNOWN;
+    if (allowed.has(value)) return value;
+    for (const family of families) if (value.startsWith(family + ":")) return family;
+    return PC_UNKNOWN;
+}
+function pcErrorPresent(mapping) {
+    if (!Object.hasOwn(mapping, "error")) return PC_UNKNOWN;
+    const value = mapping.error;
+    if (value === null || typeof value === "boolean") return value;
+    if (typeof value === "string") return Boolean(value);
+    return PC_UNKNOWN;
+}
+export function projectPostcommitSnapshot(raw, present = true) {
+    const result = { snapshot_state: pcPlain(raw) ? "PRESENT" : !present ? "ABSENT" : raw === null ? "NULL" : "INVALID" };
+    const values = pcPlain(raw) ? raw : {};
+    for (const [keys, kind] of [[PC_BOOLEANS, "bool"], [PC_COUNTS, "count"], [PC_SECONDS, "seconds"]])
+        for (const key of keys) result[key] = Object.hasOwn(values, key) ? pcTyped(values[key], kind) : PC_UNKNOWN;
+    result.mode = Object.hasOwn(values, "mode") ? pcCategory(values.mode, PC_MODES) : PC_UNKNOWN;
+    result.reason = Object.hasOwn(values, "reason") ? pcCategory(values.reason, PC_REASONS, PC_REASON_FAMILIES) : PC_UNKNOWN;
+    result.error_present = pcErrorPresent(values);
+    const cleanup = values.mlx_cache_cleanup;
+    result.mlx_cache_cleanup = pcPlain(cleanup) ? {
+        cleared: Object.hasOwn(cleanup, "cleared") ? pcTyped(cleanup.cleared, "bool") : PC_UNKNOWN,
+        elapsed_s: Object.hasOwn(cleanup, "elapsed_s") ? pcTyped(cleanup.elapsed_s, "seconds") : PC_UNKNOWN,
+        reason: Object.hasOwn(cleanup, "reason") ? pcCategory(cleanup.reason, PC_CLEANUP_REASONS) : PC_UNKNOWN,
+        error_present: pcErrorPresent(cleanup),
+    } : Object.hasOwn(values, "mlx_cache_cleanup") && cleanup === null ? null : PC_UNKNOWN;
+    return result;
+}
+
 async function boundedJson(response, signal) {
     if (!response.ok) {
         await response.body?.cancel();
@@ -243,6 +306,8 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             record({ type: "local_request_finished", requestId, wallMs,
                 model: response.model, usage: usage ? nativeUsage : null, limitsVerified,
                 finishReason, nativeStats: stats, nativeToolParse: parse,
+                postcommitSnapshot: projectPostcommitSnapshot(response.mtplx_stats?.session_postcommit_snapshot,
+                    pcPlain(response.mtplx_stats) && Object.hasOwn(response.mtplx_stats, "session_postcommit_snapshot")),
                 // Reasoning channel shape (field, type, bytes) and the history policy applied to it; no content.
                 reasoningChannel: Object.fromEntries(["reasoning_content", "reasoning", "thinking"].map(key => {
                     const value = response.choices[0].message?.[key];
