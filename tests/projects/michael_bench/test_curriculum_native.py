@@ -131,8 +131,10 @@ def test_scratch_metadata_scan_rejects_aliases_and_entry_overflow(tmp_path):
     (root / "hardlink").unlink()
     with pytest.raises(ValueError, match="entry_budget"):
         scan(root, identity, 1048576, 1)
+    # Same device, new inode: a task-recreated scratch is a fresh bounded scratch (round-4 epoch).
+    assert scan(root, [identity[0], identity[1] + 1], 1048576, 128) == {"bytes": 4, "entries": 2, "recreated": True}
     with pytest.raises(ValueError, match="identity"):
-        scan(root, [identity[0], identity[1] + 1], 1048576, 128)
+        scan(root, [identity[0] + 1, identity[1]], 1048576, 128)
 
 
 @pytest.mark.parametrize("name", ["validator", "grouping"])
