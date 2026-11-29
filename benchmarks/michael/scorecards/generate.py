@@ -18,10 +18,13 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "mtplx-inkling-2-mini-optimized-quality": "Inkling-2-mini (local, earlier hybrid config)",
          "mtplx-qwen38-27b-optimized-speed-split": "Qwen 3.8 27B (local, native config, split tools)",
          "mtplx-qwen38-27b-optimized-speed": "Qwen 3.8 27B (local, native config)",
+         "mtplx-bonsai-2-27b-optimized-speed-split": "Bonsai 2 27B (local, native config, split tools)",
          "claude-sonnet-5.5-split": "Claude Sonnet 5.5 (split tools control)", "mai-code-2-split": "MAI Code 2 (split tools control)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
 LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
-                       "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split", "MB-R3/local-laptop/v17q": "-split"}
+                       "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split", "MB-R3/local-laptop/v17q": "-split",
+                       "MB-R3/local-laptop/v17r": "-split", "MB-R3/local-laptop/v18q": "-split",
+                       "MB-R3/local-laptop/v17b": "-split", "MB-R3/local-laptop/v18b": "-split"}
 
 
 def config_row(record):
