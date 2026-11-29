@@ -88,6 +88,20 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Research × small | 2 | 2/2 (34.2%–100.0%) | 95.39 | 144,792 / 12,252 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Review and repair × medium | 3 | 1/3 (6.1%–79.2%) | 269.75 | 352,162 / 36,730 | 0.0; unknown; unknown | budget-noncompletion ×1; premature-stop-without-edit ×1 |
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 69,915 / 11,423 | 0.0; unknown; unknown | ignored-existing-state ×1 |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Design × medium | 2 | 1/2 (9.5%–90.5%) | 248.68 | 412,336 / 33,656 | 0.0; unknown; unknown | budget-noncompletion ×1 |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 248.46 | 271,806 / 16,432 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 249,425 / 14,702 | 0.0; unknown; unknown | spec-misread ×1 |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 79.78 | 115,214 / 6,779 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × medium | 3 | 3/3 (43.9%–100.0%) | 264.80 | 1,560,226 / 74,095 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × small | 3 | 3/3 (43.9%–100.0%) | 221.37 | 625,776 / 52,995 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Operate × small | 1 | 1/1 (20.7%–100.0%) | 60.90 | 80,323 / 3,318 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Orchestrate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 1,429,344 / 43,047 | 0.0; unknown; unknown | wrong-domain-rule ×1 |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 123,171 / 17,337 | 0.0; unknown; unknown | budget-noncompletion ×1 |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Research × medium | 1 | 1/1 (20.7%–100.0%) | 115.68 | 100,787 / 7,635 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Research × small | 2 | 2/2 (34.2%–100.0%) | 111.13 | 324,416 / 13,802 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 335.90 | 682,878 / 41,107 | 0.0; unknown; unknown | budget-noncompletion ×1 |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 67,230 / 10,607 | 0.0; unknown; unknown | ignored-existing-state ×1 |
+| MB-R3/local-laptop/v16q:mtplx-qwen38-27b-optimized-speed | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 579.82 | 235,069 / 24,332 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v9b:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 91.59 | 104,895 / 7,370 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v9d:mtplx-inkling-2-mini-optimized-quality | local laptop | Design × medium | 1 | 1/1 (20.7%–100.0%) | unknown (1 host-sleep timing excluded) | 348,494 / 15,256 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v9d:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × small | 2 | 1/2 (9.5%–90.5%) | 154.44 | 140,221 / 11,574 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
@@ -318,6 +332,8 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/local-laptop/v14:mtplx-inkling-2-mini-optimized-quality | design-alethiometer-case-v4 | unscored | harness-cap: input-admission unavailable (64 KiB input-JSON cap), not a model budget |
 | MB-R3/local-laptop/v14:mtplx-inkling-2-mini-optimized-quality | foal-meadow-regression-review-v2 | environment-abort | external-stop-file |
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | vhs-room-registry-sync-v2 | unscored | harness-cap: input-admission unavailable (64 KiB input-JSON cap), not a model budget |
+| MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | vhs-room-registry-sync-v2 | unscored | scratch:scratch_identity_changed |
+| MB-R3/local-laptop/v16q:mtplx-qwen38-27b-optimized-speed | status | unscored | runtime:fetch failed |
 
 ## Provenance and prior attempts
 
@@ -344,6 +360,7 @@ The following deterministically attributed prior attempts are excluded from prim
 | research-serverless-cost-v2 | claude-opus-5.5 | v3 | task-caused | task-caused ×1 |
 | research-serverless-cost-v2 | gemini-4-neon | v3 | task-caused | task-caused ×1 |
 | research-serverless-cost-v2 | gpt-6.2-sol | v3 | task-caused | task-caused ×1 |
+| foal-meadow-regression-review-v2 | mtplx-inkling-2-mini-optimized-quality | mbr3-local-v16 | task-caused | task-caused ×1 |
 
 ## Pooled routing view
 

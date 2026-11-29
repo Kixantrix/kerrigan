@@ -273,7 +273,7 @@ def resolved_attribution(root, task, repeat, model, run):
     return resolved, hashlib.sha256(candidate.read_bytes()).hexdigest()
 
 
-def ledger_records(root, *, selected=None):
+def ledger_records(root, *, selected=None, exclude=frozenset()):
     """Read completed round-three slots directly; never accept hand-authored outcome rows."""
     records = []
     observed = set()
@@ -285,7 +285,7 @@ def ledger_records(root, *, selected=None):
             frozen = trial["bundle"]["agent"]["configuration"]["value"]
             name = frozen["package"]
             attempt_key = name, repeat, model
-            if selected is not None and attempt_key not in selected:
+            if (selected is not None and attempt_key not in selected) or attempt_key in exclude:
                 continue
             if len(trial["starts"]) != 1 or len(trial["attempts"]) != 1 or trial["origin"] != "new_trial":
                 raise ValueError("incomplete or retried matrix ledger slot")
@@ -575,15 +575,36 @@ def sealed_local_records(path):
                 found.add(member.name)
         if found != set(data["members"]):
             raise ValueError("matrix local archive incomplete")
+        excluded = []
         for alias in data["localRunRoots"]:
             if Path(alias).name != alias or not alias.startswith("mbr3-local-"):
                 raise ValueError("matrix local archive alias denied")
-            local = ledger_records(root / alias)
+            exclude = set()
+            for candidate in sorted((ROOT / "benchmarks/michael/curriculum").glob("MBR3-*-task-adjudication.json")):
+                receipt = json.loads(candidate.read_bytes())
+                if receipt.get("evidence_root") != alias:
+                    continue
+                run = root / alias / "trials" / receipt["task"] / f"repeat-{receipt['repeat']}" / receipt["model"]
+                if (receipt.get("cause") != "task" or receipt.get("counts_as_model_failure") is not False or
+                        receipt.get("outcomeSha256") != hashlib.sha256((run / "outcome.json").read_bytes()).hexdigest() or
+                        receipt.get("graderReportSha256") != hashlib.sha256(
+                            (run / "independent-grader/report.json").read_bytes()).hexdigest()):
+                    raise ValueError("local task adjudication mismatch")
+                exclude.add((receipt["task"], receipt["repeat"], receipt["model"]))
+                states = Ledger(run.parent / "ledger.jsonl")._read(io.BytesIO((run.parent / "ledger.jsonl").read_bytes()))[0]
+                frozen = states[receipt["model"]]["bundle"]["agent"]["configuration"]["value"]["condition"]
+                excluded.append({"task": receipt["task"], "model": receipt["model"], "round": alias,
+                                 "condition": frozen + "/" + alias.removeprefix("mbr3-local-"),
+                                 "status": "task-caused", "closes_scheduled_slot": True, "failure_modes": ["task-caused"],
+                                 "label": receipt.get("label"), "adjudication": candidate.name,
+                                 "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest()})
+            local = ledger_records(root / alias, exclude=exclude)
             if any(row["deployment_class"] != "local laptop" for row in local):
                 raise ValueError("matrix local archive condition mismatch")
             records.extend(local)
     return records, [{"path": str(path.relative_to(ROOT)), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                      "role": "Sealed local-laptop windows (metadata-only terminal projection)"},
+                      "role": "Sealed local-laptop windows (metadata-only terminal projection)",
+                      **({"prior_attempts": excluded} if excluded else {})},
                      {"path": str(archive_path.relative_to(ROOT)), "sha256": data["archiveSha256"],
                       "role": "Local ledgers, artifacts, post-release reports and attributions"}]
 
