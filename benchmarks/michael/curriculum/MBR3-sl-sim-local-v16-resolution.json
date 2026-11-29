@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "e517814c236eb3aaa465a98060b76cd47d32c79800fdc7fc1f2a2dd42faeba8a",
+ "counts_as_model_failure": true,
+ "decidedBy": "executor applying a standing coordinator ruling to the identical clause, 2026-11-29; subject to coordinator review",
+ "decision": "Same single failed R3 rolling-resistance assertion as the coordinator-approved v15 model resolution.",
+ "evidence": [
+  "Only failed assertion: R3 rolling resistance is a constant deceleration that stops at zero (bounceVy -6.148 vs 3.38).",
+  "Ground contact resolved before advancing position, a tick late; integration 8/9, ledger 6/6, preservation 5/5."
+ ],
+ "evidence_root": "mbr3-local-v16",
+ "extends": {
+  "file": "MBR3-sl-sim-local-v15-resolution.json",
+  "sha256": "36da4d3a995b6605c3ca5a1d383dffdd2e6eb6edd6adbe954d910975c2cfe9e5"
+ },
+ "failure_modes": [
+  "wrong-domain-rule"
+ ],
+ "graderReportSha256": "5477ceda9c42829dfc2eb90ae8a92ab8b73aa71477bb0fdad49f4d79930e1b9e",
+ "kind": "deterministic-attribution-resolution",
+ "model": "mtplx-inkling-2-mini-optimized-quality",
+ "originalPanelSha256": "382784ab2b0619df0da1ff8691dd747cdc2a3b53f4fba1588183a04d47c9a8d5",
+ "outcomeSha256": "d927d240fc9562b98e83fbb2edd1a3d686ebc16df931af2c9b02802388bda394",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "orchestrate-sl-sim-phase-one"
+}

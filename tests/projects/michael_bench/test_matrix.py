@@ -499,3 +499,13 @@ def test_routing_tiers_established_needs_sixteen_clean_successes_provisional_is_
     matrix["sources"] = []
     generate.validate(matrix)
     assert "Provisional tier (weaker, not established)" in generate.markdown(matrix)
+
+
+def test_committed_local_task_adjudication_excludes_and_discloses_the_run():
+    records, sources = generate.default_records()
+    local = next(s for s in sources if s.get("role", "").startswith("Sealed local-laptop"))
+    priors = local.get("prior_attempts", [])
+    assert any(p["task"] == "foal-meadow-regression-review-v2" and p["round"] == "mbr3-local-v16" and
+               p["status"] == "task-caused" and p["condition"] == "MB-R3/local-laptop/v16" for p in priors)
+    assert not any(r["task"] == "foal-meadow-regression-review-v2" and r["condition"] == "MB-R3/local-laptop/v16"
+                   for r in records)

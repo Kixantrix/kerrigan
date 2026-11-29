@@ -13,10 +13,14 @@ HERE = Path(__file__).resolve().parent
 NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "claude-opus-5.5": "Claude Opus 5.5",
          "gpt-6.2-sol": "GPT 6.2 Sol", "gpt-6.2-astra": "GPT 6.2 Astra", "gemini-4-neon": "Gemini 4 Neon",
          "gpt-5.6-sol": "GPT 5.6 Sol",
+         "mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split": "Inkling-2-mini (local, native config, split tools)",
          "mtplx-inkling-2-mini-optimized-quality-native-tokenizer": "Inkling-2-mini (local, native/tokenizer config)",
-         "mtplx-inkling-2-mini-optimized-quality": "Inkling-2-mini (local, earlier hybrid config)"}
+         "mtplx-inkling-2-mini-optimized-quality": "Inkling-2-mini (local, earlier hybrid config)",
+         "mtplx-qwen38-27b-optimized-speed-split": "Qwen 3.8 27B (local, native config, split tools)",
+         "mtplx-qwen38-27b-optimized-speed": "Qwen 3.8 27B (local, native config)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
-LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer"}
+LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
+                       "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split"}
 
 
 def config_row(record):
@@ -461,6 +465,8 @@ def build(records, value, blind=(0, 0)):
     for source in value.get("sources", []):
         for prior in source.get("prior_attempts", []):
             if prior.get("closes_scheduled_slot"):
+                prior = config_row({**prior, "deployment_class": "local" if prior.get("condition", "").startswith(
+                    "MB-R3/local-laptop") else "cloud"})
                 excluded[prior["model"]].append((prior["task"], prior["status"]))
     records, superseded = latest_only([config_row(r) for r in records])
     by_model = defaultdict(list)
