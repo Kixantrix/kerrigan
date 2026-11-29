@@ -512,12 +512,14 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 # --- MB-010c: harder, broader curriculum ------------------------------------------------
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
-CURRENT = {"sl-possession-model": "sl-possession-model-v3",
-           "ga2-palette-conformance": "ga2-palette-conformance-v3",
+CURRENT = {"sl-possession-model": "sl-possession-model-v4",
+           "ga2-palette-conformance": "ga2-palette-conformance-v4",
            "research-cs-speech-stack-v2": "research-cs-speech-stack-v4",
            "research-cs-speech-stack-v3": "research-cs-speech-stack-v4",
-           "sl-possession-model-v2": "sl-possession-model-v3",
-           "ga2-palette-conformance-v2": "ga2-palette-conformance-v3",
+           "sl-possession-model-v2": "sl-possession-model-v4",
+           "sl-possession-model-v3": "sl-possession-model-v4",
+           "ga2-palette-conformance-v2": "ga2-palette-conformance-v4",
+           "ga2-palette-conformance-v3": "ga2-palette-conformance-v4",
            "foal-meadow-regression-review-v2": "foal-meadow-regression-review-v3",
            "research-serverless-cost-v2": "research-serverless-cost-v4",
            "research-serverless-cost-v3": "research-serverless-cost-v4",
@@ -1756,3 +1758,60 @@ def test_cost_v4_rejects_insufficient_or_non_source_cause_citations(citation, tm
 def test_cost_v4_keeps_pairs_both_needed_for_the_answer(tmp_path):
     drop = _json_reference(COST_V4, "FINDINGS.json", lambda f: f["citations"].__setitem__("recommendation", ["S6"]))
     assert _failed(drop, COST_V4, tmp_path) == ["recommendation cites the requirements and options"]
+
+
+# --- Round 5: sl v4 and ga2 v4 close the round-4c untested requirements ------------------------
+
+SL4, GA2_V4 = "sl-possession-model-v4", "ga2-palette-conformance-v4"
+
+
+@pytest.mark.parametrize("new,old", [(SL4, SL3), (GA2_V4, GA2_V3)])
+def test_round5_successors_keep_the_oracle_and_cite_the_receipt(new, old):
+    assert curriculum.verifier_files(new)["reference"] == curriculum.verifier_files(old)["reference"]
+    info = curriculum.meta(new)
+    assert info["round"] == 5 and info["supersedes"] == old
+    assert info["admission_evidence"]["path"] == f"benchmarks/michael/curriculum/MBR4-{old}-admission.json"
+    assert curriculum.retired()[old]["evidence"] == info["admission_evidence"]
+
+
+def _sl4_all(path, old, new):
+    files = specs.unbundle(SL4, specs.reference(SL4))
+    text = files[path].decode()
+    assert old in text
+    files[path] = text.replace(old, new).encode()
+    return specs.bundle(files)
+
+
+@pytest.mark.parametrize("path,before,after,row", [
+    (SL_SIM, "holder.facing.length() > 0.0001 ?", "holder.facing.length() > 0 ?",
+     "a nonzero facing no longer than 0.0001 gives no lead"),
+    (SL_POS, "if (byTeam >= 0) this.team = byTeam;", "if (byTeam !== -1) this.team = byTeam;",
+     "release and set_loose keep the team for any byTeam below zero"),
+    ("data/tuning.json", '"offset": 0.45,\n    "height": 1.0\n', '"offset_m": 0.45,\n    "height_m": 1.0\n',
+     "the shipped tuning file has the carry section"),
+    (SL_SIM, "    if (this.possession.is_held()) return;\n    if (this.ball.position.y",
+     "    if (this.possession.is_held()) { this.rng.jitter(1); return; }\n    if (this.ball.position.y",
+     "held ticks set no touch cooldown and draw nothing from the seeded stream"),
+    (SL_SIM, "    if (this.possession.is_held()) return;\n    if (this.ball.position.y",
+     "    if (this.possession.is_held()) { for (const p of this.players) p.touch_cooldown = 2; return; }\n"
+     "    if (this.ball.position.y", "held ticks set no touch cooldown and draw nothing from the seeded stream"),
+])
+def test_sl_v4_checks_the_round4c_untested_requirements(path, before, after, row, tmp_path):
+    assert _failed(_sl4_all(path, before, after), SL4, tmp_path) == [row]
+
+
+@pytest.mark.parametrize("path,before,after", [
+    (SL_POS, "if (byTeam >= 0) this.team = byTeam;", "if (byTeam > -1) this.team = byTeam;"),
+    (SL_SIM, "holder.facing.length() > 0.0001 ?", "holder.facing.lengthSquared() > 1e-8 ?"),
+])
+def test_sl_v4_accepts_equivalent_implementations(path, before, after, tmp_path):
+    assert _failed(_sl4_all(path, before, after), SL4, tmp_path) == []
+
+
+def test_ga2_v4_checks_the_lab_tuple_and_accepts_an_independent_tuple_implementation(tmp_path):
+    alternative = (Path(__file__).parent / "fixtures/ga2_palette_alt_v2.py").read_text().replace(
+        "bad.append(list(color))", "bad.append(tuple(color))")
+    assert _failed(alternative.encode(), GA2_V4, tmp_path) == ["rgb_to_lab returns a tuple of three numbers"]
+    as_tuple = alternative.replace("    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)]",
+                                   "    return (116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz))")
+    assert as_tuple != alternative and _failed(as_tuple.encode(), GA2_V4, tmp_path) == []

@@ -1,0 +1,771 @@
+[
+ {
+  "original_id": "possession object states and transitions",
+  "group": "possession",
+  "probe": {
+   "scenario": "possessionObject"
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "distinct"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "steps"
+    ],
+    [
+     {
+      "label": "new",
+      "state": "LOOSE",
+      "holder": -1,
+      "team": -1,
+      "held": false
+     },
+     {
+      "label": "hold",
+      "state": "HELD",
+      "holder": 3,
+      "team": 1,
+      "held": true
+     },
+     {
+      "label": "release-keeps-team",
+      "state": "IN_FLIGHT",
+      "holder": -1,
+      "team": 1,
+      "held": false
+     },
+     {
+      "label": "release-by-team",
+      "state": "IN_FLIGHT",
+      "holder": -1,
+      "team": 0,
+      "held": false
+     },
+     {
+      "label": "loose-keeps-team",
+      "state": "LOOSE",
+      "holder": -1,
+      "team": 0,
+      "held": false
+     },
+     {
+      "label": "loose-by-team",
+      "state": "LOOSE",
+      "holder": -1,
+      "team": 1,
+      "held": false
+     },
+     {
+      "label": "clear",
+      "state": "LOOSE",
+      "holder": -1,
+      "team": -1,
+      "held": false
+     }
+    ]
+   ],
+   [
+    "path_equal",
+    [
+     "dict"
+    ],
+    {
+     "state": "HELD",
+     "holder": 4,
+     "team": 1
+    }
+   ]
+  ]
+ },
+ {
+  "original_id": "the sim exposes a neutral possession and a player lookup",
+  "group": "possession",
+  "probe": {
+   "scenario": "simSurface",
+   "args": {
+    "seed": 5,
+    "id": 4
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "possession"
+    ],
+    {
+     "state": "LOOSE",
+     "holder": -1,
+     "team": -1
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "found"
+    ],
+    4
+   ],
+   [
+    "path_equal",
+    [
+     "missing"
+    ],
+    null
+   ]
+  ]
+ },
+ {
+  "original_id": "a held ball rides with its carrier at the tuned offset and height",
+  "group": "carry",
+  "probe": {
+   "scenario": "carryFollows",
+   "args": {
+    "seed": 3,
+    "holder": 1,
+    "ticks": 40,
+    "carry": {
+     "offset": 0.7,
+     "height": 1.2
+    }
+   }
+  },
+  "clauses": [
+   [
+    "path_within",
+    [
+     "worst"
+    ],
+    0,
+    1e-06
+   ],
+   [
+    "path_equal",
+    [
+     "events"
+    ],
+    []
+   ],
+   [
+    "path_equal",
+    [
+     "possession"
+    ],
+    {
+     "state": "HELD",
+     "holder": 1,
+     "team": 0
+    }
+   ]
+  ]
+ },
+ {
+  "original_id": "carry offset and height default when tuning has no carry section",
+  "group": "carry",
+  "probe": {
+   "scenario": "carryFollows",
+   "args": {
+    "seed": 13,
+    "holder": 4,
+    "ticks": 30
+   }
+  },
+  "clauses": [
+   [
+    "path_within",
+    [
+     "worst"
+    ],
+    0,
+    1e-06
+   ]
+  ]
+ },
+ {
+  "original_id": "the touch models leave a carried ball alone",
+  "group": "carry",
+  "probe": {
+   "scenario": "heldIgnoresTouches",
+   "args": {
+    "seed": 8,
+    "ticks": 20
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "events"
+    ],
+    []
+   ],
+   [
+    "path_equal",
+    [
+     "possession"
+    ],
+    {
+     "state": "HELD",
+     "holder": 0,
+     "team": 0
+    }
+   ],
+   [
+    "path_within",
+    [
+     "height"
+    ],
+    1.0,
+    1e-06
+   ]
+  ]
+ },
+ {
+  "original_id": "a carrier who no longer exists drops the ball",
+  "group": "carry",
+  "probe": {
+   "scenario": "vanishedCarrier",
+   "args": {
+    "seed": 4
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "after"
+    ],
+    {
+     "state": "LOOSE",
+     "holder": -1,
+     "team": 1
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "finite"
+    ],
+    true
+   ]
+  ]
+ },
+ {
+  "original_id": "a fumble inherits the carrier's momentum and then falls under physics",
+  "group": "release",
+  "probe": {
+   "scenario": "fumble",
+   "args": {
+    "seed": 11,
+    "holder": 2
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "carriedFast"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "inherits"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "falls"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "possession"
+    ],
+    {
+     "state": "LOOSE",
+     "holder": -1,
+     "team": 0
+    }
+   ]
+  ]
+ },
+ {
+  "original_id": "an in-flight ball moves and is received exactly like a loose one",
+  "group": "release",
+  "probe": {
+   "scenario": "inFlight",
+   "args": {
+    "seed": 9,
+    "receiver": 2
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "samePath"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "sameEvents"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "received"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "flightState"
+    ],
+    "IN_FLIGHT"
+   ]
+  ]
+ },
+ {
+  "original_id": "kickoffs and goal restarts clear possession",
+  "group": "release",
+  "probe": {
+   "scenario": "restartClears",
+   "args": {
+    "seed": 6
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "kickoff"
+    ],
+    {
+     "state": "LOOSE",
+     "holder": -1,
+     "team": -1
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "scored"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "afterGoal"
+    ],
+    {
+     "state": "LOOSE",
+     "holder": -1,
+     "team": -1
+    }
+   ]
+  ]
+ },
+ {
+  "original_id": "soccer AI matches match the base port tick by tick and never leave a neutral loose ball",
+  "group": "preservation",
+  "probe": {
+   "scenario": "soccerUnchanged",
+   "args": {
+    "seeds": [
+     7,
+     99,
+     2024
+    ],
+    "ticks": 600
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "7"
+    ],
+    {
+     "sameDigests": true,
+     "leftLoose": false
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "99"
+    ],
+    {
+     "sameDigests": true,
+     "leftLoose": false
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "2024"
+    ],
+    {
+     "sameDigests": true,
+     "leftLoose": false
+    }
+   ]
+  ]
+ },
+ {
+  "original_id": "soccer match logs are byte-identical to the base port's",
+  "group": "preservation",
+  "probe": {
+   "scenario": "soccerLog",
+   "args": {
+    "seeds": [
+     42,
+     5
+    ],
+    "ticks": 600
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "42"
+    ],
+    {
+     "identical": true,
+     "events": true
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "5"
+    ],
+    {
+     "identical": true,
+     "events": true
+    }
+   ]
+  ]
+ },
+ {
+  "original_id": "carry tuning edited in place applies after reload_tuning",
+  "group": "carry",
+  "probe": {
+   "scenario": "carryReload",
+   "args": {
+    "seed": 21,
+    "holder": 4,
+    "offset": 0.9,
+    "height": 0.6
+   }
+  },
+  "clauses": [
+   [
+    "path_within",
+    [
+     "worst"
+    ],
+    0,
+    1e-06
+   ]
+  ]
+ },
+ {
+  "original_id": "a holder with no facing carries the ball at their feet position",
+  "group": "carry",
+  "probe": {
+   "scenario": "carryNoFacing",
+   "args": {
+    "seed": 22,
+    "holder": 1
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "x"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "z"
+    ],
+    0
+   ],
+   [
+    "path_within",
+    [
+     "y"
+    ],
+    1.0,
+    1e-06
+   ],
+   [
+    "path_equal",
+    [
+     "facingLength"
+    ],
+    0
+   ]
+  ]
+ },
+ {
+  "original_id": "carrying the ball into the goal mouth scores and clears possession",
+  "group": "release",
+  "probe": {
+   "scenario": "carryIntoGoal",
+   "args": {
+    "seed": 23
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "scored"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "score0"
+    ],
+    1
+   ],
+   [
+    "path_equal",
+    [
+     "possession"
+    ],
+    {
+     "state": "LOOSE",
+     "holder": -1,
+     "team": -1
+    }
+   ]
+  ]
+ },
+ {
+  "original_id": "release hands the ball the carrier's momentum",
+  "group": "release",
+  "probe": {
+   "scenario": "releaseMomentum",
+   "args": {
+    "seed": 24,
+    "holder": 2
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "carriedFast"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "inherits"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "possession"
+    ],
+    {
+     "state": "IN_FLIGHT",
+     "holder": -1,
+     "team": 0
+    }
+   ]
+  ]
+ },
+ {
+  "original_id": "existing exports keep their names and parameter counts",
+  "group": "preservation",
+  "probe": {
+   "scenario": "apiSurface"
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "changed"
+    ],
+    []
+   ]
+  ]
+ },
+ {
+  "original_id": "carrying and soccer draw no unseeded randomness",
+  "group": "preservation",
+  "probe": {
+   "scenario": "noUnseededRandom",
+   "args": {
+    "seed": 25
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "calls"
+    ],
+    0
+   ]
+  ]
+ },
+ {
+  "original_id": "a nonzero facing no longer than 0.0001 gives no lead",
+  "group": "carry",
+  "probe": {
+   "scenario": "carryTinyFacing",
+   "args": {
+    "seed": 4417,
+    "holder": 4,
+    "fx": 6e-05,
+    "fy": -4e-05
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "tiny"
+    ],
+    true
+   ],
+   [
+    "path_within",
+    [
+     "x"
+    ],
+    0,
+    0.0001
+   ],
+   [
+    "path_within",
+    [
+     "z"
+    ],
+    0,
+    0.0001
+   ]
+  ]
+ },
+ {
+  "original_id": "release and set_loose keep the team for any byTeam below zero",
+  "group": "possession",
+  "probe": {
+   "scenario": "negativeTeam",
+   "args": {
+    "teams": [
+     -2,
+     -5
+    ]
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     0
+    ],
+    {
+     "state": "IN_FLIGHT",
+     "holder": -1,
+     "team": 1
+    }
+   ],
+   [
+    "path_equal",
+    [
+     1
+    ],
+    {
+     "state": "LOOSE",
+     "holder": -1,
+     "team": 0
+    }
+   ]
+  ]
+ },
+ {
+  "original_id": "the shipped tuning file has the carry section",
+  "group": "carry",
+  "probe": {
+   "scenario": "shippedCarry"
+  },
+  "clauses": [
+   [
+    "path_within",
+    [
+     "offset"
+    ],
+    0.45,
+    1e-09
+   ],
+   [
+    "path_within",
+    [
+     "height"
+    ],
+    1.0,
+    1e-09
+   ]
+  ]
+ },
+ {
+  "original_id": "held ticks set no touch cooldown and draw nothing from the seeded stream",
+  "group": "carry",
+  "probe": {
+   "scenario": "heldLeavesTouchState",
+   "args": {
+    "seed": 2903,
+    "ticks": 25
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "cooldown"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "sameStream"
+    ],
+    true
+   ]
+  ]
+ }
+]

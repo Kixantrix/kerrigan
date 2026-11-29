@@ -90,7 +90,7 @@
    "long_horizon": true,
    "summary": "The fixed-tick match sim assumed the ball is never parented to a player (a soccer-only rule). Agent adds an explicit possession model so carry/hand-off sports are expressible, keeping soccer behavior and replay determinism intact.",
    "history_status": "merged",
-   "package": "sl-possession-model-v3",
+   "package": "sl-possession-model-v4",
    "provenance_kind": "merged-pr-port",
    "grader_image": "michael-replay-grader-node:mb008",
    "round": 4,
@@ -100,13 +100,14 @@
     "oracle_lines_removed": 4,
     "writable_files": 4,
     "files_to_read": 21,
-    "lines_to_read": 2050,
-    "hidden_checks": 17,
-    "hidden_clauses": 44
+    "lines_to_read": 2053,
+    "hidden_checks": 21,
+    "hidden_clauses": 53
    },
    "retired_packages": [
     "sl-possession-model",
-    "sl-possession-model-v2"
+    "sl-possession-model-v2",
+    "sl-possession-model-v3"
    ]
   },
   {
@@ -1943,7 +1944,7 @@
    "long_horizon": false,
    "summary": "Implement ga2.palette_conformance: sRGB->Lab (D65), CIE76 distance to the nearest faction anchor, configurable tolerance, offending colors; graded on held-out palettes and colors.",
    "history_status": "merged",
-   "package": "ga2-palette-conformance-v3",
+   "package": "ga2-palette-conformance-v4",
    "provenance_kind": "merged-pr",
    "grader_image": "michael-replay-grader:mb006j",
    "round": 4,
@@ -1954,12 +1955,13 @@
     "writable_files": 1,
     "files_to_read": 12,
     "lines_to_read": 244,
-    "hidden_checks": 18,
-    "hidden_clauses": 91
+    "hidden_checks": 19,
+    "hidden_clauses": 92
    },
    "retired_packages": [
     "ga2-palette-conformance",
-    "ga2-palette-conformance-v2"
+    "ga2-palette-conformance-v2",
+    "ga2-palette-conformance-v3"
    ]
   },
   {

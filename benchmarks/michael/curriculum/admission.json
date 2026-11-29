@@ -5079,7 +5079,7 @@
    "reasons": [
     "task-caused (round-4 native admission needs_fix): stated requirements were unchecked (result class, inclusive boundary, repeated offenders, stdlib-only) or untestable (docstring rationale), and the Python 3.12 statement conflicted with the native 3.9 tools"
    ],
-   "superseded_by": "ga2-palette-conformance-v3"
+   "superseded_by": "ga2-palette-conformance-v4"
   }
  },
  {
@@ -5162,7 +5162,7 @@
    "reasons": [
     "task-caused: the repeat-call rule conflicted with one-shot iterators, the stdlib-only rule conflicted with the oracle's lazy Pillow PNG helper and was checked only at import, and attribute types and Python 3.9 were unchecked"
    ],
-   "superseded_by": "ga2-palette-conformance-v3"
+   "superseded_by": "ga2-palette-conformance-v4"
   }
  },
  {
@@ -5237,6 +5237,89 @@
      ]
     },
     "request_sha256": "6bbe55734c869e81d6978f18c2185f61e92624c39960e226a35fdc45a23296c5",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "retired",
+   "reasons": [
+    "task-caused (untested_requirement): rgb_to_lab's stated (L, a, b) tuple return type was unchecked (the harness converted any iterable)"
+   ],
+   "superseded_by": "ga2-palette-conformance-v4"
+  }
+ },
+ {
+  "task": "kixantrix/michael-ga2-palette-conformance-v4",
+  "task_sha256": "ab84409c52fbf2a6c376ec651fe12ccb6df74f21339170d52fb4dc4681f98af1",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "color_passed": 3.0,
+    "color_total": 3.0,
+    "conformance_passed": 9.0,
+    "conformance_total": 9.0,
+    "contract_passed": 7.0,
+    "contract_total": 7.0,
+    "reward": 1.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "color_passed": 0.0,
+    "color_total": 3.0,
+    "conformance_passed": 0.0,
+    "conformance_total": 9.0,
+    "contract_passed": 1.0,
+    "contract_total": 7.0,
+    "reward": 0.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/ga2-palette-conformance-v4",
+      "task_sha256": "ab84409c52fbf2a6c376ec651fe12ccb6df74f21339170d52fb4dc4681f98af1"
+     },
+     "request_sha256": "f3d7fe525875a44a505a6628580286106ff6042045ce268d000c3ad420589e60",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/ga2-palette-conformance-v4",
+      "task_sha256": "ab84409c52fbf2a6c376ec651fe12ccb6df74f21339170d52fb4dc4681f98af1"
+     },
+     "request_sha256": "ad00a580bd538402953033a80348ea05a8b3ed324cecdc01c5831261e56aa4a0",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/ga2-palette-conformance-v4",
+     "task_sha256": "ab84409c52fbf2a6c376ec651fe12ccb6df74f21339170d52fb4dc4681f98af1",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "1e78778cd3b8fe2029bc5cd07a1f054f1512bc77c8e7ff2daaa275fc90ba295b",
     "status": "pending_executor"
    }
   },
@@ -5417,7 +5500,7 @@
    "reasons": [
     "task-caused (round-4 native admission needs_fix): TASK.md said a held ball is not integrated while the oracle still runs the sport's bounds rules on it; reload_tuning, zero facing, release momentum, export surface and randomness were stated but unchecked"
    ],
-   "superseded_by": "sl-possession-model-v3"
+   "superseded_by": "sl-possession-model-v4"
   }
  },
  {
@@ -5504,7 +5587,7 @@
    "reasons": [
     "task-caused (contradiction): TASK.md stated restart-clearing for MatchSim restarts generally, but the oracle clears possession only in SoccerRules.restart (MatchSim.kickoff delegates to the sport)"
    ],
-   "superseded_by": "sl-possession-model-v3"
+   "superseded_by": "sl-possession-model-v4"
   }
  },
  {
@@ -5583,6 +5666,93 @@
      ]
     },
     "request_sha256": "e758df6890548f0ec05bb82a8fcb409202d32721a410e4e4d2c2b6fafde482fa",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "retired",
+   "reasons": [
+    "task-caused (untested_requirement): near-zero nonzero facing, team values below -1, the submitted tuning.json carry entries, and RNG/cooldown non-mutation while held were stated but unchecked"
+   ],
+   "superseded_by": "sl-possession-model-v4"
+  }
+ },
+ {
+  "task": "kixantrix/michael-sl-possession-model-v4",
+  "task_sha256": "d34d7bbb9dc839dd72b3231a22544fc525f34aedd16fbc0e803fe50a9d1d9f16",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "carry_passed": 9.0,
+    "carry_total": 9.0,
+    "possession_passed": 3.0,
+    "possession_total": 3.0,
+    "preservation_passed": 4.0,
+    "preservation_total": 4.0,
+    "release_passed": 5.0,
+    "release_total": 5.0,
+    "reward": 1.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "carry_passed": 0.0,
+    "carry_total": 9.0,
+    "possession_passed": 0.0,
+    "possession_total": 3.0,
+    "preservation_passed": 3.0,
+    "preservation_total": 4.0,
+    "release_passed": 0.0,
+    "release_total": 5.0,
+    "reward": 0.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/sl-possession-model-v4",
+      "task_sha256": "d34d7bbb9dc839dd72b3231a22544fc525f34aedd16fbc0e803fe50a9d1d9f16"
+     },
+     "request_sha256": "7881549a88ce20560a6f1d8c35d6c276b6cc0bb9555e99a14a7c284fbff96eec",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/sl-possession-model-v4",
+      "task_sha256": "d34d7bbb9dc839dd72b3231a22544fc525f34aedd16fbc0e803fe50a9d1d9f16"
+     },
+     "request_sha256": "0a2bdf29bb9a51acdd45be9efd361732d033090bbef6fba0a8eb13e766feb429",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/sl-possession-model-v4",
+     "task_sha256": "d34d7bbb9dc839dd72b3231a22544fc525f34aedd16fbc0e803fe50a9d1d9f16",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "6c463144bfabfd1f469ef8cfe7fa50d0512856717824c6704b0c9a4f6b54cccf",
     "status": "pending_executor"
    }
   },

@@ -296,7 +296,7 @@
   },
   "sl-possession-model": {
    "by": "MBR4 native admission (needs_fix)",
-   "superseded_by": "sl-possession-model-v3",
+   "superseded_by": "sl-possession-model-v4",
    "reason": "task-caused (round-4 native admission needs_fix): TASK.md said a held ball is not integrated while the oracle still runs the sport's bounds rules on it; reload_tuning, zero facing, release momentum, export surface and randomness were stated but unchecked",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-sl-possession-model-admission.json",
@@ -305,7 +305,7 @@
   },
   "ga2-palette-conformance": {
    "by": "MBR4 native admission (needs_fix)",
-   "superseded_by": "ga2-palette-conformance-v3",
+   "superseded_by": "ga2-palette-conformance-v4",
    "reason": "task-caused (round-4 native admission needs_fix): stated requirements were unchecked (result class, inclusive boundary, repeated offenders, stdlib-only) or untestable (docstring rationale), and the Python 3.12 statement conflicted with the native 3.9 tools",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-ga2-palette-conformance-admission.json",
@@ -323,7 +323,7 @@
   },
   "sl-possession-model-v2": {
    "by": "MBR4 native admission (needs_fix, round-4 retry)",
-   "superseded_by": "sl-possession-model-v3",
+   "superseded_by": "sl-possession-model-v4",
    "reason": "task-caused (contradiction): TASK.md stated restart-clearing for MatchSim restarts generally, but the oracle clears possession only in SoccerRules.restart (MatchSim.kickoff delegates to the sport)",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-sl-possession-model-v2-admission.json",
@@ -332,7 +332,7 @@
   },
   "ga2-palette-conformance-v2": {
    "by": "MBR4 native admission (needs_fix, round-4 retry)",
-   "superseded_by": "ga2-palette-conformance-v3",
+   "superseded_by": "ga2-palette-conformance-v4",
    "reason": "task-caused: the repeat-call rule conflicted with one-shot iterators, the stdlib-only rule conflicted with the oracle's lazy Pillow PNG helper and was checked only at import, and attribute types and Python 3.9 were unchecked",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-ga2-palette-conformance-v2-admission.json",
@@ -355,6 +355,24 @@
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-research-serverless-cost-v3-admission.json",
     "sha256": "329c7f36cc1c490f3223754512cd3155dc16c8f2ef89cc8f06b9d5d2764394be"
+   }
+  },
+  "sl-possession-model-v3": {
+   "by": "MBR4 native admission (admitted_with_findings), round 5",
+   "superseded_by": "sl-possession-model-v4",
+   "reason": "task-caused (untested_requirement): near-zero nonzero facing, team values below -1, the submitted tuning.json carry entries, and RNG/cooldown non-mutation while held were stated but unchecked",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR4-sl-possession-model-v3-admission.json",
+    "sha256": "f0230825d69f591823d37f51afb0887ac0e0fbcf51d7dbe79ba7d7f7d5c34f69"
+   }
+  },
+  "ga2-palette-conformance-v3": {
+   "by": "MBR4 native admission (admitted_with_findings), round 5",
+   "superseded_by": "ga2-palette-conformance-v4",
+   "reason": "task-caused (untested_requirement): rgb_to_lab's stated (L, a, b) tuple return type was unchecked (the harness converted any iterable)",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR4-ga2-palette-conformance-v3-admission.json",
+    "sha256": "205405b02e1719a7b37c14f699783bab5a5c3e512d5aa1c2275c55085d5f3518"
    }
   }
  },
