@@ -368,7 +368,8 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 "deployment_class": "local laptop" if local else "cloud",
                 **({"token_breakdown": breakdown} if breakdown else {}),
                 "condition": frozen["condition"] + ("/" + Path(root).name.removeprefix("mbr3-local-")
-                    if local else ""), "tool_host": "local macOS MXC", "round": "v3",
+                    if local else "") + ("/split-v1" if not local and trial["bundle"]["agent"]["configuration"][
+                    "value"].get("toolShape") == "split-v1" else ""), "tool_host": "local macOS MXC", "round": "v3",
                 "family": family(name),
                 "size": size(name), "resolved": passed,
                 "completion_seconds": seconds, "tokens": tokens, "cost": 0.0 if local else cost,

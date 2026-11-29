@@ -17,14 +17,18 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "mtplx-inkling-2-mini-optimized-quality-native-tokenizer": "Inkling-2-mini (local, native/tokenizer config)",
          "mtplx-inkling-2-mini-optimized-quality": "Inkling-2-mini (local, earlier hybrid config)",
          "mtplx-qwen38-27b-optimized-speed-split": "Qwen 3.8 27B (local, native config, split tools)",
-         "mtplx-qwen38-27b-optimized-speed": "Qwen 3.8 27B (local, native config)"}
+         "mtplx-qwen38-27b-optimized-speed": "Qwen 3.8 27B (local, native config)",
+         "claude-sonnet-5.5-split": "Claude Sonnet 5.5 (split tools control)", "mai-code-2-split": "MAI Code 2 (split tools control)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
 LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
                        "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split", "MB-R3/local-laptop/v17q": "-split"}
 
 
 def config_row(record):
-    suffix = LOCAL_CONFIG_SUFFIX.get(record.get("condition"), "") if record.get("deployment_class") != "cloud" else ""
+    if record.get("deployment_class") == "cloud":
+        suffix = "-split" if str(record.get("condition", "")).endswith("/split-v1") else ""
+    else:
+        suffix = LOCAL_CONFIG_SUFFIX.get(record.get("condition"), "")
     return {**record, "model": record["model"] + suffix} if suffix else record
 SELECTION = {
     "gemini-4-neon": "Selection role in admission: every admitted round-3 task required a passing Gemini 4 Neon "

@@ -28,8 +28,8 @@ export function discardScratch(root, identity) {
         try { lstatSync(root); } catch (error) { if (error.code === "ENOENT") return { discarded: true }; throw error; }
     }
     const info = lstatSync(root);
-    if (!info.isDirectory() || info.isSymbolicLink() ||
-        info.dev !== identity[0] || info.ino !== identity[1])
+    // A recreated scratch (same path, real directory, same device, new inode) is discarded like the original.
+    if (!info.isDirectory() || info.isSymbolicLink() || info.dev !== identity[0])
         throw new Error("scratch_identity_changed");
     // Called only after every native handle is reaped; rm does not follow symlinks.
     rmSync(root, { recursive: true });
