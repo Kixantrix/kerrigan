@@ -876,3 +876,88 @@ writeFileSync(out+'/receipt/terminal.json',JSON.stringify({stopReason:stop,local
     assert durable["postcommitSnapshot"]["stored"] is snapshot["stored"]
     assert durable["postcommitSnapshot"]["error_present"] == (True if snapshot.get("error") else "UNKNOWN")
     assert durable["postcommitSnapshot"].get("mode") == snapshot["mode"]
+
+
+@pytest.mark.parametrize("mode,required,drained", [
+    ("http500", True, False), ("timeout", True, False), ("invalid", True, False),
+    ("forged", True, False),           # adapter receipt claims drained; durable events lack the HTTP 200
+    ("error200", True, True),          # validated HTTP 200 acknowledges completion despite the PC fault
+    ("http500", False, True),          # stock comparator: health idle remains the drain basis
+])
+def test_required_owned_completion_is_not_drained_by_health_idle_alone(tmp_path, monkeypatch, mode, required, drained):
+    import importlib.util, sys
+    path = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py"
+    if not __import__("os").path.exists(path):
+        pytest.skip("executor controller not present in this checkout")
+    sys.path.insert(0, str(api.packages.ROOT))
+    spec = importlib.util.spec_from_file_location("executor_controller", path)
+    controller = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    model, ns = "synthetic-only", "mbr3-synthetic-pc"
+    # The stub's health always reports active 0, standing in for queued idle post-commit work it does not count.
+    script = """
+import {createServer} from 'node:http';
+import {writeFileSync,mkdirSync} from 'node:fs';
+import {localWindow} from './benchmarks/michael/local_transport/local_window.mjs';
+import {LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+const [out,mode,required]=[process.argv[1],process.argv[2],process.argv[3]==='true'];let http=0;
+const server=createServer((req,res)=>{const reply=(v,s=200)=>{res.writeHead(s,{'content-type':'application/json'});res.end(JSON.stringify(v))};
+ if(req.url==='/health')return reply({ok:true,active_requests:0});
+ if(req.url==='/v1/models')return reply({data:[{id:'synthetic-only'}]});
+ http++;req.resume();req.on('end',()=>{
+  if(mode==='http500'||mode==='forged')return reply({error:'x'},500);
+  if(mode==='timeout')return;
+  if(mode==='invalid')return res.end('not json');
+  reply({id:req.headers['x-mtplx-request-id'],model:'synthetic-only',usage:{prompt_tokens:9,completion_tokens:2,total_tokens:11},
+   mtplx_stats:{session_postcommit_snapshot:{stored:true,mode:'retokenized_history',error:true}},
+   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]});});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const now=Date.now();
+const condition={endpoint:`http://127.0.0.1:${server.address().port}/v1`,synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:mode==='timeout'?0.2:5,windowStartMs:now-1000,windowEndMs:now+60000,concurrency:1,grading:'after-window-release',
+ requestNamespace:'mbr3-synthetic-pc',postcommitRequired:required};
+const events=[];const window=localWindow({condition,record:r=>events.push(r),
+ snapshot:()=>({memoryPressureFreePercent:45,memoryPressureState:'normal',loadAverage:[1,1,1],heavyProcesses:[]})});
+let stop='session_idle';
+try{await window.run({prompt:'p',tools:[],signal:new AbortController().signal,execute:async()=>({})});}catch(e){stop='runtime:'+e.message;}
+const release=await window.release();
+if(mode==='forged')release.ownedRequestsDrained=true;
+server.closeAllConnections();server.close();
+mkdirSync(out+'/receipt',{recursive:true});
+writeFileSync(out+'/receipt/terminal.json',JSON.stringify({stopReason:stop,localInference:{events,release,httpRequests:http}}));
+writeFileSync(out+'/local-outcome.json',JSON.stringify({quiescent:true,backendDrained:release.ownedRequestsDrained}));
+"""
+    slot = tmp_path / "trials/first/repeat-1"
+    (slot / model).mkdir(parents=True)
+    (slot / "ledger.jsonl").write_text("")
+    subprocess.run(["node", "--input-type=module", "-e", script, str(slot / model), mode, str(required).lower()],
+                   cwd=api.packages.ROOT, check=True, timeout=20)
+    (tmp_path / "condition.json").write_text(json.dumps({"model": model, "requestNamespace": ns,
+        "owningSession": "synthetic", "postcommitRequired": required}))
+    (tmp_path / "schedule.json").write_text(json.dumps([{"task": "first", "slot": "trials/first/repeat-1"}]))
+    health_calls = []
+    monkeypatch.setattr(controller, "health", lambda c: health_calls.append(1) or {"ok": True, "activeRequests": 0})
+    monkeypatch.setattr(controller, "metadata", lambda: {})
+    terminal = json.loads((slot / model / "receipt/terminal.json").read_text())
+    assert terminal["localInference"]["httpRequests"] == 1         # no retry
+    adapter = terminal["localInference"]["release"]
+    assert adapter["endpointIdle"] is True
+    if mode != "forged":
+        assert adapter["ownedRequestsDrained"] is drained
+    if drained:
+        receipt = controller.release(tmp_path)
+    else:
+        with pytest.raises(api.TrialError, match="unproven"):
+            controller.release(tmp_path)
+        receipt = json.loads((tmp_path / "release.json").read_text())
+        with pytest.raises(api.TrialError, match="complete global release"):
+            controller.finalize(tmp_path)                           # no deferred grading
+    assert health_calls == [1] and receipt["endpointIdle"] is True
+    assert receipt["released"] is drained and receipt["ownedRequestsDrained"] is drained
+    assert receipt["nativeRestoration"] == ("observed_idle" if drained else "blocked_unknown_owned_completion")
+    supervisor = controller.supervisor_release(tmp_path)
+    assert supervisor["complete_drain"] is drained
+    assert (supervisor["owned_completion_unacknowledged"] == []) is drained
+    outcome = json.loads((slot / model / "local-outcome.json").read_text())
+    stops = controller.window_stop(outcome, terminal, terminal["localInference"], {})
+    assert stops is True                                            # every arm, incl. error200, is a global stop

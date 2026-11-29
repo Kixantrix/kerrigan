@@ -134,10 +134,24 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             await new Promise(resolve => setTimeout(resolve, 200));
         }
         released = true;
+        const endpointIdle = state?.activeRequests === 0;
+        // Required OWN-await post-commit: health idle does not inventory queued idle work or the
+        // disconnect-monitor ACK, so only a validated HTTP 200 response acknowledges an owned request's
+        // completion (even with a post-commit fault). HTTP error/timeout/invalid leaves completion UNKNOWN.
+        const required = condition.postcommitRequired === true;
+        const acknowledged = new Set(events.filter(event => event.type === "local_request_finished")
+            .map(event => event.requestId));
+        const unacknowledged = [...ownIds].filter(id => !acknowledged.has(id));
+        const completionKnown = !required || unacknowledged.length === 0;
         const receipt = { type: "local_window_released", atMs: clock(),
             owningSession: condition.owningSession ?? "synthetic",
-            ownRequestIds: [...ownIds], endpointIdle: state?.activeRequests === 0,
-            ownedRequestsDrained: state?.activeRequests === 0, error,
+            ownRequestIds: [...ownIds], endpointIdle,
+            ownedRequestsDrained: endpointIdle && completionKnown, error,
+            ownedCompletion: { required, acknowledged: [...ownIds].filter(id => acknowledged.has(id)),
+                unacknowledged, basis: required ? "validated HTTP 200 per owned request" :
+                    "stock comparator: health idle" },
+            nativeRestoration: !completionKnown ? "blocked_unknown_owned_completion" :
+                endpointIdle ? "observed_idle" : "unknown",
             ownershipLimit: "Health idle and exact response-id correlation are not authenticated exclusivity.",
             attempts: events.filter(event => event.type.startsWith("local_request_")) };
         retain(receipt);
