@@ -6,30 +6,38 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `mtplx-qwen38-27b-optimized-speed-split`
 - **Deployment:** local laptop
-- **Conditions/epochs:** MB-R3/local-laptop/v16q
-- **Overall:** 1/1 (21%–100%) across 1 tasks; pass@1 100%
+- **Conditions/epochs:** MB-R3/local-laptop/v16q, MB-R3/local-laptop/v17q
+- **Overall:** 8/11 (43%–90%) across 10 tasks; pass@1 73%
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 1/1 tasks
-- **Verified time:** median [IQR] 580s
-- **Tokens per run (in / out):** 235,069 / 24,332
+- **Pass-any:** 7/10 tasks
+- **Verified time:** median [IQR] 273s [218–420]
+- **Tokens per run (in / out):** 105,503 / 16,443
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** no work type with ≥3 runs at ≥90% yet
-- **Avoid it for:** no work type with ≥2 runs below 67%
+- **Avoid it for:** Implement × small
 
 ## By work type
 
 | Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |
 |---|---:|---|---:|---:|
-| Experiment × small | 1 | 1/1 (21%–100%) | 580s | 235,069 / 24,332 |
+| Design × medium | 1 | 0/1 (0%–79%) | — | 67,260 / 34,670 |
+| Experiment × small | 2 | 2/2 (34%–100%) | 432s | 177,777 / 20,248 |
+| Implement × small | 3 | 2/3 (21%–94%) | 449s | 103,567 / 17,937 |
+| Operate × small | 1 | 1/1 (21%–100%) | 134s | 103,743 / 5,826 |
+| Research × small | 2 | 2/2 (34%–100%) | 199s | 99,552 / 7,495 |
+| Review and repair × medium | 1 | 0/1 (0%–79%) | — | 44,001 / 17,908 |
+| Understand and plan × small | 1 | 1/1 (21%–100%) | 367s | 80,168 / 13,170 |
 
 ## Failure patterns
 
-None observed in scored runs.
+| Pattern | Count | Example |
+|---|---:|---|
+| `budget-noncompletion` | 3 | cs-mismatch-stage-authority-v2 repeat 1 (MB-R3/local-laptop/v17q) |
 
 ## Quality panel
 
-0 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
+3 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
 
 ## Routing picks
 

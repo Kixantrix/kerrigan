@@ -6,7 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `gemini-4-neon`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
+- **Conditions/epochs:** MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
 - **Overall:** 64/64 (94%–100%) across 22 tasks; pass@1 100%
 - **pass^3:** 21/21 tasks with ≥3 runs
 - **Pass-any:** 22/22 tasks
@@ -40,12 +40,14 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 ## Public anchors
 
-- **Raw (upstream-comparable):** 9/9 (70%–100%)
-- **Adjusted:** 9/9 (70%–100%)
+- **Raw (upstream-comparable):** 15/15 (80%–100%)
+- **Adjusted:** 15/15 (80%–100%)
 
 | Anchor | Runs | Raw pass |
 |---|---:|---:|
+| anchor-swepro-ansible | 3 | 3/3 |
 | anchor-swepro-openlibrary | 3 | 3/3 |
+| anchor-swepro-qutebrowser | 3 | 3/3 |
 | anchor-tb-fix-git | 3 | 3/3 |
 | anchor-tb-nginx-request-logging | 3 | 3/3 |
 

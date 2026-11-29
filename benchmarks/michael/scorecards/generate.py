@@ -20,7 +20,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "mtplx-qwen38-27b-optimized-speed": "Qwen 3.8 27B (local, native config)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
 LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
-                       "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split"}
+                       "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split", "MB-R3/local-laptop/v17q": "-split"}
 
 
 def config_row(record):
@@ -403,10 +403,12 @@ def overview(cards, value):
         label = "tasks fitted" if c["deployment"] != "cloud" else "tasks"
         full = max((len(v) for v in per_task.values()), default=0)
         # Pending: an excluded harness slot not yet made up by a disclosed rerun on that task.
+        # Anchors have their own column; their excluded slots are reported there, not here.
         pending = sum(1 for task, status in c.get("excluded", []) if status != "task-caused" and
-                      len(per_task.get(task, [])) < max(full, 1))
+                      not task.startswith("anchor-") and len(per_task.get(task, [])) < max(full, 1))
         pending += len({u["task"] for u in c["unscored"] if u["task"] in task_list and u["task"] not in per_task})
-        task_faults = sum(1 for _, status in c.get("excluded", []) if status == "task-caused")
+        task_faults = sum(1 for task, status in c.get("excluded", []) if status == "task-caused" and
+                          not task.startswith("anchor-"))
         not_scored = ", ".join(part for part in (f"{pending} pending rerun" if pending else "",
             f"{task_faults} excluded: task fault" if task_faults else "") if part) or "—"
         m = matched_metrics(c["rows"], task_list)

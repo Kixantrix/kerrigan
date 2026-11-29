@@ -26,6 +26,23 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-010r:mai-code-2 | cloud | Research × small | 1 | 1/1 (20.7%–100.0%) | 60.09 | 114,985 / 1,881 | unknown; unknown; unknown | none observed |
 | MB-010r:mai-code-2 | cloud | Review and repair × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 89,359 / 9,103 | unknown; unknown; unknown | unsupported-defect-claim ×1 |
 | MB-010r:mai-code-2 | cloud | Understand and plan × small | 1 | 1/1 (20.7%–100.0%) | 49.66 | 86,926 / 1,641 | unknown; unknown; unknown | none observed |
+| MB-R3/anchors-exception-rerun-v13c:mai-code-2 | cloud | Public anchor × small | 1 | 1/1 (20.7%–100.0%) | 156.37 | 303,135 / 6,651 | 0.041852600000000004; unknown; unknown | none observed |
+| MB-R3/anchors-exception-rerun-v13d:claude-opus-5.5 | cloud | Public anchor × medium | 1 | 1/1 (20.7%–100.0%) | 93.16 | 469,950 / 7,181 | 0.4090124; unknown; unknown | none observed |
+| MB-R3/anchors-exception-rerun-v13d:gpt-6.2-sol | cloud | Public anchor × medium | 1 | 1/1 (20.7%–100.0%) | 375.29 | 1,401,680 / 26,821 | 0.5579394000000001; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:claude-opus-5.5 | cloud | Public anchor × medium | 2 | 2/2 (34.2%–100.0%) | 103.14 | 1,068,391 / 16,135 | 0.9083178000000001; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:claude-opus-5.5 | cloud | Public anchor × small | 3 | 3/3 (43.9%–100.0%) | 51.23 | 390,661 / 8,300 | 0.49852860000000004; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:claude-sonnet-5.5 | cloud | Public anchor × medium | 3 | 0/3 (0.0%–56.1%) | unknown | 993,022 / 10,215 | 0.3957366; unknown; unknown | model-failure-unclassified ×3 |
+| MB-R3/anchors-exception-v13:claude-sonnet-5.5 | cloud | Public anchor × small | 3 | 3/3 (43.9%–100.0%) | 116.91 | 940,692 / 33,975 | 0.6900852000000001; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:gemini-4-neon | cloud | Public anchor × medium | 3 | 3/3 (43.9%–100.0%) | 446.16 | 2,954,528 / 128,525 | 3.27113265; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:gemini-4-neon | cloud | Public anchor × small | 3 | 3/3 (43.9%–100.0%) | 360.45 | 1,713,264 / 103,386 | 2.4421411500000003; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:gpt-5.6-sol | cloud | Public anchor × medium | 3 | 1/3 (6.1%–79.2%) | 165.83 | 2,443,556 / 23,015 | 1.9760664000000001; unknown; unknown | ignored-existing-state ×1; model-failure-unclassified ×1 |
+| MB-R3/anchors-exception-v13:gpt-5.6-sol | cloud | Public anchor × small | 3 | 3/3 (43.9%–100.0%) | 98.85 | 976,128 / 15,724 | 1.0781792000000001; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:gpt-6.2-astra | cloud | Public anchor × medium | 3 | 3/3 (43.9%–100.0%) | 340.59 | 2,747,511 / 61,993 | 5.091686800000001; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:gpt-6.2-astra | cloud | Public anchor × small | 3 | 3/3 (43.9%–100.0%) | 322.90 | 3,116,504 / 65,646 | 5.162187200000001; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:gpt-6.2-sol | cloud | Public anchor × medium | 2 | 2/2 (34.2%–100.0%) | 335.86 | 4,392,121 / 37,605 | 1.103002; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:gpt-6.2-sol | cloud | Public anchor × small | 3 | 3/3 (43.9%–100.0%) | 95.74 | 1,689,569 / 25,626 | 0.6401846; unknown; unknown | none observed |
+| MB-R3/anchors-exception-v13:mai-code-2 | cloud | Public anchor × medium | 3 | 0/3 (0.0%–56.1%) | unknown | 4,738,170 / 41,689 | 0.36962750000000005; unknown; unknown | model-failure-unclassified ×3 |
+| MB-R3/anchors-exception-v13:mai-code-2 | cloud | Public anchor × small | 2 | 2/2 (34.2%–100.0%) | 197.61 | 974,633 / 16,781 | 0.114613; unknown; unknown | none observed |
 | MB-R3/anchors-v13:claude-opus-5.5 | cloud | Public anchor × large | 3 | 3/3 (43.9%–100.0%) | 56.50 | 374,423 / 9,512 | 0.44704540000000004; unknown; unknown | none observed |
 | MB-R3/anchors-v13:claude-opus-5.5 | cloud | Public anchor × medium | 6 | 6/6 (61.0%–100.0%) | 51.14 | 847,069 / 21,088 | 1.0940666000000001; unknown; unknown | none observed |
 | MB-R3/anchors-v13:claude-sonnet-5.5 | cloud | Public anchor × large | 3 | 3/3 (43.9%–100.0%) | 35.67 | 238,984 / 4,842 | 0.1526578; unknown; unknown | none observed |
@@ -102,6 +119,13 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 335.90 | 682,878 / 41,107 | 0.0; unknown; unknown | budget-noncompletion ×1 |
 | MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | local laptop | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 67,230 / 10,607 | 0.0; unknown; unknown | ignored-existing-state ×1 |
 | MB-R3/local-laptop/v16q:mtplx-qwen38-27b-optimized-speed | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 579.82 | 235,069 / 24,332 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Design × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 67,260 / 34,670 | 0.0; unknown; unknown | budget-noncompletion ×1 |
+| MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 285.00 | 120,485 / 16,163 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Implement × small | 3 | 2/3 (20.8%–93.9%) | 449.27 | 310,702 / 53,810 | 0.0; unknown; unknown | budget-noncompletion ×1 |
+| MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Operate × small | 1 | 1/1 (20.7%–100.0%) | 133.52 | 103,743 / 5,826 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Research × small | 2 | 2/2 (34.2%–100.0%) | 198.73 | 199,104 / 14,990 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Review and repair × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 44,001 / 17,908 | 0.0; unknown; unknown | budget-noncompletion ×1 |
+| MB-R3/local-laptop/v17q:mtplx-qwen38-27b-optimized-speed | local laptop | Understand and plan × small | 1 | 1/1 (20.7%–100.0%) | 367.25 | 80,168 / 13,170 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v9b:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 91.59 | 104,895 / 7,370 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v9d:mtplx-inkling-2-mini-optimized-quality | local laptop | Design × medium | 1 | 1/1 (20.7%–100.0%) | unknown (1 host-sleep timing excluded) | 348,494 / 15,256 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v9d:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × small | 2 | 1/2 (9.5%–90.5%) | 154.44 | 140,221 / 11,574 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
@@ -304,6 +328,7 @@ Provisional tier (weaker, not established): n≥6 across ≥2 tasks, point succe
 | Orchestrate × medium | insufficient evidence | insufficient evidence |
 | Public anchor × large | not routed (public anchor) | not routed (public anchor) |
 | Public anchor × medium | not routed (public anchor) | not routed (public anchor) |
+| Public anchor × small | not routed (public anchor) | not routed (public anchor) |
 | Research × medium | insufficient evidence | insufficient evidence |
 | Research × small | insufficient evidence | insufficient evidence |
 | Review and repair × medium | insufficient evidence | MB-R3/models-fill-v13:gpt-6.2-astra |
@@ -360,6 +385,9 @@ The following deterministically attributed prior attempts are excluded from prim
 | research-serverless-cost-v2 | claude-opus-5.5 | v3 | task-caused | task-caused ×1 |
 | research-serverless-cost-v2 | gemini-4-neon | v3 | task-caused | task-caused ×1 |
 | research-serverless-cost-v2 | gpt-6.2-sol | v3 | task-caused | task-caused ×1 |
+| anchor-swepro-ansible | mai-code-2 | v3 | ungraded | harness-error ×1 |
+| anchor-swepro-qutebrowser | claude-opus-5.5 | v3 | ungraded | harness-error ×1 |
+| anchor-swepro-qutebrowser | gpt-6.2-sol | v3 | excluded-pending-adjudication | model-failure-unclassified ×1 |
 | foal-meadow-regression-review-v2 | mtplx-inkling-2-mini-optimized-quality | mbr3-local-v16 | task-caused | task-caused ×1 |
 
 ## Pooled routing view

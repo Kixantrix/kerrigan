@@ -6,7 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `claude-sonnet-5.5`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-009r, MB-010r, MB-R3/anchors-v13, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/foal-v6, MB-R3/gapfill-v8, MB-R3/models-fill-earlier-v13b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/successors-v7c
+- **Conditions/epochs:** MB-009r, MB-010r, MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/foal-v6, MB-R3/gapfill-v8, MB-R3/models-fill-earlier-v13b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/successors-v7c
 - **Overall:** 61/66 (83%–97%) across 22 tasks; pass@1 92%
 - **pass^3:** 19/22 tasks with ≥3 runs
 - **Pass-any:** 22/22 tasks
@@ -40,12 +40,14 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 ## Public anchors
 
-- **Raw (upstream-comparable):** 9/9 (70%–100%)
-- **Adjusted:** 9/9 (70%–100%)
+- **Raw (upstream-comparable):** 12/15 (55%–93%)
+- **Adjusted:** 12/15 (55%–93%)
 
 | Anchor | Runs | Raw pass |
 |---|---:|---:|
+| anchor-swepro-ansible | 3 | 3/3 |
 | anchor-swepro-openlibrary | 3 | 3/3 |
+| anchor-swepro-qutebrowser | 3 | 0/3 |
 | anchor-tb-fix-git | 3 | 3/3 |
 | anchor-tb-nginx-request-logging | 3 | 3/3 |
 

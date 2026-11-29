@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "21957b0a4ecb14bc33c3d4a01830cb18e696d5cdd661631e08ab92571cc805fe",
+ "counts_as_model_failure": true,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-11-29",
+ "decision": "Both judges attribute to the model; panel unresolved only by confidence threshold.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_013RPUPzSYATVJD3MXvJFVa7",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failing check: fail_to_pass test_version_attribute[SIP_VERSION_STR-expected_modules1]; 48/49 tests pass.",
+  "MODULE_INFO lists ('sip', ('SIP_VERSION_STR'), None): a plain string, not a 1-tuple, so the attribute lookup never finds SIP_VERSION_STR; both judges attribute to the model (0.68, 0.99)."
+ ],
+ "evidence_root": "mbr3-anchors-exception-v13",
+ "failure_modes": [
+  "model-failure-unclassified"
+ ],
+ "graderReportSha256": "2a89f4113538773cd360646aeabddb92393143acc2ef0edee0f5ae93f3e02230",
+ "kind": "deterministic-attribution-resolution",
+ "model": "mai-code-2",
+ "originalPanelSha256": "1b47a86eb32010981d8788db96d88138b445d4e39f1e59e956662cdeb20653e3",
+ "outcomeSha256": "9855b75c2e50231e96e68431b51936ddd3fb3fd5f005393dd4bd806a0feb2923",
+ "repeat": 3,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "anchor-swepro-qutebrowser"
+}
