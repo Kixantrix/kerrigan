@@ -1,0 +1,136 @@
+{
+ "audits": [
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "Build that check once, so every asset track can import it, in `scripts/ga2/palette_conformance.py`",
+     "description": "The supplied oracle is only a module docstring. It defines no DEFAULT_TOLERANCE, rgb_to_lab, delta_e_cie76, ConformanceResult or colors_conform, so it does not satisfy the required module contents and cannot validate the task.",
+     "kind": "contradiction"
+    },
+    {
+     "citation": "Computed values must be within 0.05 of the exact formulas above.",
+     "description": "The request contains no hidden checks or check ids. I cannot confirm that anything verifies the one-shot-iterator input, the ValueError for an unknown faction, worst_delta_e being 0 for empty input, or the at-most-tolerance boundary.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "The core must be pure and deterministic and use only the Python 3.12 standard library.",
+     "description": "The native overlay says the public tools provide CPython 3.9, while the task says 3.12. This is a minor mismatch and may not affect the solution.",
+     "kind": "contradiction"
+    }
+   ]
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "`DEFAULT_TOLERANCE`: the default tolerance, `12.0` CIE76 units, with a short rationale in the module docstring or a comment.",
+     "description": "The default-value check verifies 12.0 but no check verifies that the required rationale is documented.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "`ConformanceResult`: an object with at least the attributes `passed` (bool), `worst_delta_e` (number) and `offending_colors` (a list of the offending `(R, G, B)` colors).",
+     "description": "Checks access those attributes on returned values but never verify that the module defines or exports `ConformanceResult`; an unrelated result object would pass.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "A color conforms when that distance is at most `tolerance`.",
+     "description": "No check places a color exactly at the supplied tolerance, so a strict `< tolerance` implementation can pass despite rejecting the required inclusive boundary.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "`offending_colors` holds the colors that do not conform, and `passed` is true exactly when there are none.",
+     "description": "The harness converts offending colors to a set before comparison and all probes use distinct offending inputs, so it does not verify preservation of duplicate offending colors.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "The core must be pure and deterministic and use only the Python 3.12 standard library.",
+     "description": "The behavioral probes do not verify purity or determinism, and the available runtime includes PyYAML, so a non-standard-library implementation could satisfy every check.",
+     "kind": "untested_requirement"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 147.59039495800002,
+  "cleanupSeconds": 0.3174153339999903,
+  "completionSeconds": 149.18959883297794,
+  "conditionSha256": "683e599f6dce8632812b399111b88e527e0c3157b447f16ed6343ad9844c3549",
+  "counts": {
+   "color": {
+    "passed": 3,
+    "total": 3
+   },
+   "conformance": {
+    "passed": 8,
+    "total": 8
+   },
+   "contract": {
+    "passed": 4,
+    "total": 4
+   }
+  },
+  "elapsedSeconds": 149.18959883297794,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1567.579208
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 7073.416708
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 11229.257916999999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 17353.688458
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 71157.07566700001
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 100233.200792
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 103342.81970800001
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 131968.353958
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 138419.74475
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "5f02ff0feabea025476cca05da7b5909348ea2412a2222b197566f80a42d5482",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "contradiction",
+   "untested_requirement"
+  ],
+  "state": "needs_fix"
+ },
+ "evidence_root": "mbr4-round4-v18",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8a21a0e65cba4b8af58b2ef4c29a247ac785240601190cb31ce304b282656434",
+ "schema_version": 1,
+ "sourceReceiptSha256": "473048379ab49ca47f2459118df82f4230917f569d5f36ba9fac8ae3a4a16731",
+ "task": "ga2-palette-conformance"
+}

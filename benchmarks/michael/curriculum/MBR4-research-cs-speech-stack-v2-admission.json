@@ -1,0 +1,97 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": []
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "each list must contain every source the answer depends on.",
+     "description": "The evidence checks do not enforce citation completeness: `code_switch_error_pct` requires only S4 although the pooled definition is in S1; `eliminated` requires S3/S4/S7 but not the S1 elimination-order rule; and `telehealth_diarization` requires only S6 while the choice also depends on S1's selection rule and S5's competing acoustic DER.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "each list must contain every source the answer depends on.",
+     "description": "The oracle and `error metrics cite the benchmark and the platform determinism note` check give `arm64_code_switch_error_pct` only S2 and S4, omitting S1 even though S1 defines the required pooled error calculation.",
+     "kind": "contradiction"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 97.36242275,
+  "cleanupSeconds": 0.3123339580000029,
+  "completionSeconds": 98.64561462495476,
+  "conditionSha256": "d11c5417486198f886e1f16d0d0ed97f1a3768fde8ea8d41c4961b84dd2656e7",
+  "counts": {
+   "decision": {
+    "passed": 10,
+    "total": 10
+   },
+   "evidence": {
+    "passed": 3,
+    "total": 3
+   },
+   "synthesis": {
+    "passed": 4,
+    "total": 4
+   },
+   "uncertainty": {
+    "passed": 3,
+    "total": 3
+   }
+  },
+  "elapsedSeconds": 98.64561462495476,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1590.575333
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 6131.817749999999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 12001.271458
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 18845.83825
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 82796.89825
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 86575.260333
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "94268eab31b81bd58d847c3641a32c49022806762432994ff017d21c6fcdb8c7",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "contradiction",
+   "untested_requirement"
+  ],
+  "state": "needs_fix"
+ },
+ "evidence_root": "mbr4-round4-v18",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8a21a0e65cba4b8af58b2ef4c29a247ac785240601190cb31ce304b282656434",
+ "schema_version": 1,
+ "sourceReceiptSha256": "983a1bb4d0b3772d32a49a963bb334c958b062e806d5cc17e1655734df213c65",
+ "task": "research-cs-speech-stack-v2"
+}

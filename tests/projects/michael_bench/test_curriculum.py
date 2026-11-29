@@ -512,11 +512,14 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 # --- MB-010c: harder, broader curriculum ------------------------------------------------
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
-CURRENT = {"foal-meadow-regression-review-v2": "foal-meadow-regression-review-v3",
+CURRENT = {"sl-possession-model": "sl-possession-model-v2",
+           "ga2-palette-conformance": "ga2-palette-conformance-v2",
+           "research-cs-speech-stack-v2": "research-cs-speech-stack-v3",
+           "foal-meadow-regression-review-v2": "foal-meadow-regression-review-v3",
            "research-serverless-cost-v2": "research-serverless-cost-v3",
            "yv-relevance-instrument-v4": "yv-relevance-instrument-v5",
            "plan-dashboard-decomposition": "plan-dashboard-decomposition-v2",
-           "research-cs-speech-stack": "research-cs-speech-stack-v2",
+           "research-cs-speech-stack": "research-cs-speech-stack-v3",
            "plan-custom-action-briefing": "plan-custom-action-briefing-v2",
            "orchestrate-dashboard-stages": "orchestrate-dashboard-stages-v2",
            "vhs-room-registry-sync-v2": "vhs-room-registry-sync-v3",
@@ -1587,3 +1590,68 @@ def test_foal_v3_keeps_oracle_and_states_the_rule():
     assert "A rule violation that predates the update is a real defect too" in task
     info = curriculum.meta(FOAL_V3)
     assert info["round"] == 4 and info["supersedes"] == "foal-meadow-regression-review-v2"
+
+
+# --- Round-4 successors of MBR4 needs_fix packages ------------------------------------------
+
+MBR4 = {"sl-possession-model-v2": "sl-possession-model", "ga2-palette-conformance-v2": "ga2-palette-conformance",
+        "research-cs-speech-stack-v3": "research-cs-speech-stack-v2"}
+
+
+@pytest.mark.parametrize("new,old", MBR4.items())
+def test_mbr4_successors_keep_the_oracle_and_cite_the_receipt(new, old):
+    assert curriculum.verifier_files(new)["reference"] == curriculum.verifier_files(old)["reference"]
+    info = curriculum.meta(new)
+    assert info["round"] == 4 and info["supersedes"] == old
+    evidence = info["admission_evidence"]
+    assert evidence["path"] == f"benchmarks/michael/curriculum/MBR4-{old}-admission.json"
+    assert hashlib.sha256((ROOT / evidence["path"]).read_bytes()).hexdigest() == evidence["sha256"]
+    assert curriculum.retired()[old]["evidence"] == evidence
+
+
+GA2_V2 = "ga2-palette-conformance-v2"
+
+
+def test_ga2_v2_accepts_a_spec_conforming_independent_implementation(tmp_path):
+    alternative = (Path(__file__).parent / "fixtures/ga2_palette_alt_v2.py").read_bytes()
+    assert _failed(alternative, GA2_V2, tmp_path) == []
+
+
+@pytest.mark.parametrize("before,after,row", [
+    ("        if min_de > tolerance:\n", "        if min_de >= tolerance:\n", "zero tolerance still admits an identical color"),
+    ("            offending.append(color)\n", "            if color not in offending:\n                offending.append(color)\n",
+     "repeated offending colors are listed once per occurrence, in input order"),
+    ("import math\n", "import math\nimport yaml  # noqa: F401\n", "the module loads only the standard library"),
+    ("    return ConformanceResult(\n", "    return dict(\n", "exact anchors of a shipped faction conform at zero distance"),
+])
+def test_ga2_v2_rejects_implementations_breaking_the_stated_contract(before, after, row, tmp_path):
+    assert row in _failed(_edited_reference(GA2_V2, GA2_PATH, before, after), GA2_V2, tmp_path)
+
+
+SL2 = "sl-possession-model-v2"
+
+
+@pytest.mark.parametrize("path,before,after,row", [
+    (SL_SIM, '    this._carry_offset = c.get_float("carry", "offset", 0.45);\n', '    this._carry_offset ??= c.get_float("carry", "offset", 0.45);\n',
+     "carry tuning edited in place applies after reload_tuning"),
+    (SL_SIM, "    const lead = holder.facing.length() > 0.0001 ? holder.facing.normalized() : Vector2.ZERO;\n",
+     "    const lead = holder.facing.length() > 0.0001 ? holder.facing.normalized() : Vector2.RIGHT;\n",
+     "a holder with no facing carries the ball at their feet position"),
+    (SL_SIM, "  reload_tuning(): void {", "  reloadTuning(): void {",
+     "existing exports keep their names and parameter counts"),
+    (SL_SIM, "    this.ball.angular_velocity = Vector3.ZERO;\n  }\n\n  player_by_id",
+     "    this.ball.angular_velocity = Vector3.ZERO;\n    Math.random();\n  }\n\n  player_by_id", "carrying and soccer draw no unseeded randomness"),
+])
+def test_sl_v2_checks_every_stated_requirement(path, before, after, row, tmp_path):
+    assert row in _failed(_edited_reference(SL2, path, before, after), SL2, tmp_path)
+
+
+def test_cs_speech_v3_enforces_the_stated_citation_rule(tmp_path):
+    name = "research-cs-speech-stack-v3"
+    def drop(key, source):
+        def mutate(decision):
+            decision["citations"][key].remove(source)
+        return mutate
+    assert _failed(_json_reference(name, "DECISION.json", drop("eliminated", "S1")), name, tmp_path) == [SPEECH_ROW]
+    assert _failed(_json_reference(name, "DECISION.json", drop("telehealth_diarization", "S5")), name, tmp_path) == [
+        "diarization and capture answers cite the capture code and DER data"]
