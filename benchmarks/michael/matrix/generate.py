@@ -249,6 +249,42 @@ def home_energy(native):
     return round(sum(w * e["wallMs"] / 1000 for w, e in zip(watts, rows)), 3)
 
 
+def request_metrics(native, local):
+    """Per-request throughput/cache evidence. Values a runtime does not report are omitted (n/a), never zero."""
+    if local:
+        rows = [e for e in native.get("localInference", {}).get("events", []) if e["type"] == "local_request_finished"]
+    else:
+        rows = native.get("usage") if isinstance(native.get("usage"), list) else []
+    pos = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+    inp, out, ttft, prompt, cached = [], [], [], 0, 0
+    cache_known = bool(rows)
+    for e in rows:
+        if local:
+            u = e.get("usage") or {}
+            ns, rt, tt = e.get("nativeStats") or {}, e.get("runtimeTimings") or {}, e.get("responseTimings") or {}
+            pre_tps = (ns.get("prefill_compute_tok_s") or ns.get("prefill_tok_s") or
+                       (rt["prefilled_tokens"] / rt["prefill_ms"] * 1000 if pos(rt.get("prefilled_tokens")) and pos(rt.get("prefill_ms")) else None) or
+                       tt.get("prompt_per_second"))
+            dec_tps = ns.get("decode_tok_s") or rt.get("decode_tokens_per_sec") or tt.get("predicted_per_second")
+            if pos(ns.get("ttft_s")):
+                ttft.append(round(ns["ttft_s"], 3))
+            prompt_tokens, cached_tokens = u.get("inputTokens"), u.get("cachedTokens")
+        else:
+            pre_tps = dec_tps = None
+            prompt_tokens, cached_tokens = e.get("inputTokens"), e.get("cacheReadTokens")
+        if pos(pre_tps):
+            inp.append(round(pre_tps, 1))
+        if pos(dec_tps):
+            out.append(round(dec_tps, 1))
+        if type(prompt_tokens) is int and type(cached_tokens) is int:
+            prompt += prompt_tokens
+            cached += cached_tokens
+        else:
+            cache_known = False
+    return {"requests": len(rows), "input_tps": inp, "output_tps": out, "ttft_s": ttft,
+            "prompt_tokens": prompt if cache_known else None, "cached_tokens": cached if cache_known else None}
+
+
 def resolved_attribution(root, task, repeat, model, run):
     """Keep split panels immutable; accept only published, artifact-bound adjudication."""
     path = Path(root) / "attribution" / task / f"repeat-{repeat}" / model / "attribution.json"
@@ -403,6 +439,7 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 "size": size(name), "resolved": passed,
                 "completion_seconds": seconds, "tokens": tokens, "cost": 0.0 if local else cost,
                 "peak_memory_bytes": None, "energy_joules": home_energy(native) if home else None,
+                "request_metrics": request_metrics(native, local),
                 "failure_modes": failures,
                 **local_state,
                 **({"tool_call_recovered": outcome["strict"]["recovered"]["status"] == "pass"}

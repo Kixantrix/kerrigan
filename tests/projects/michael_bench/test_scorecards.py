@@ -32,10 +32,10 @@ def test_scorecards_compare_latest_versions_and_disclose_selection_and_unknowns(
     assert "**Cost:** unknown" in gemini and "**Peak memory / energy:** unknown / unknown" in gemini
     sonnet = cards["claude-sonnet-5.5"]
     assert "`spec-misread` | 1 | fixture-v2 repeat 2 (R3)" in sonnet
-    gemini_row = next(l for l in table.splitlines() if l.startswith("| [Gemini 4 Neon]"))
+    gemini_row = next(l.replace("| ★ [", "| [", 1) for l in table.splitlines() if l.replace("| ★ [", "| [", 1).startswith("| [Gemini 4 Neon]"))
     assert gemini_row.startswith("| [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 1/1, repeats: 3 | — |")
     assert "| 3/3" in gemini_row
-    listing = table[table.index("## All models"):]
+    listing = table[table.index("## All runs"):]
     assert listing.index("Claude Sonnet 5.5") < listing.index("Gemini 4 Neon")
 
 
@@ -48,7 +48,7 @@ def test_local_scorecard_is_separate_and_excludes_sleep_timing():
     cards, table = render(records)
     assert "local laptop" in cards[local] and "never pooled with cloud" in cards[local]
     assert "median [IQR] 40s; 1 host-sleep timing(s) excluded" in cards[local]
-    assert "| [Inkling-2-mini (local, earlier hybrid config)](" + local + ".md) | local laptop | 100% | tasks fitted: 1/1, repeats: 2 |" in table
+    assert "| [Inkling-2-mini (local, earlier hybrid config)](" + local + ".md) | local laptop | 100% | tasks fitted: 1/1, repeats: 2 |" in table.replace("| ★ [", "| [")
 
 
 def test_committed_scorecards_match_generation():
@@ -115,10 +115,10 @@ def test_matched_score_averages_per_task_over_repeats_and_flags_pending_reruns()
         {"task": "b", "model": "claude-sonnet-5.5", "status": "task-caused", "closes_scheduled_slot": True}]}]
     _, table = scorecards.build(records, value)
     # Sonnet: task a = 2/3, task b = 1/1 -> (0.667 + 1) / 2 = 83%; raw attempts 3/4.
-    sonnet_row = next(l for l in table.splitlines() if l.startswith("| [Claude Sonnet 5.5]"))
+    sonnet_row = next(l.replace("| ★ [", "| [", 1) for l in table.splitlines() if l.replace("| ★ [", "| [", 1).startswith("| [Claude Sonnet 5.5]"))
     assert sonnet_row.startswith("| [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 83% | tasks: 2/2, repeats: 1–3 | 1 excluded: task fault |")
     assert "| 3/4" in sonnet_row
-    sol_row = next(l for l in table.splitlines() if l.startswith("| [GPT 6.2 Sol]"))
+    sol_row = next(l.replace("| ★ [", "| [", 1) for l in table.splitlines() if l.replace("| ★ [", "| [", 1).startswith("| [GPT 6.2 Sol]"))
     assert sol_row.startswith("| [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 50% | tasks: 2/2, repeats: 1 | 1 pending rerun |")
     assert "| 1/2" in sol_row
     assert "Raw attempt counts differ because" in table
