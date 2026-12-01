@@ -49,7 +49,8 @@ export function validateLocalCondition(condition) {
         // Optional per-request admission cutoff: every admitted request keeps its full deadline plus cleanup.
         (condition.admissionCutoffMs !== undefined && (!Number.isFinite(condition.admissionCutoffMs) ||
             condition.admissionCutoffMs > condition.windowEndMs - (condition.requestSeconds + 15) * 1000)) ||
-        condition.windowEndMs - condition.windowStartMs > 3 * 3600000 ||
+        // The 3 h cap is the Mac guardrail; a dedicated home-lab box may run the full task set in one window.
+        condition.windowEndMs - condition.windowStartMs > (isRemote(condition) ? 12 : 3) * 3600000 ||
         condition.concurrency !== 1 || condition.grading !== "after-window-release" ||
         (!condition.synthetic && (condition.windowApproved !== true ||
             condition.setupAcknowledged !== true || typeof condition.owningSession !== "string" ||

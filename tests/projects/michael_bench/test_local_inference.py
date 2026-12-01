@@ -1094,6 +1094,10 @@ const base={deployment:'home-strix',endpoint:'http://ai-01:8080/v1',remoteHost:'
 validateLocalCondition(base);
 validateLocalCondition({...base,endpoint:'http://ai-02.tail1234.ts.net:8000/v1',remoteHost:'ai-02'});
 validateLocalCondition({...base,endpoint:'http://100.101.2.3:8080/v1',remoteHost:'100.101.2.3',quiescenceProbe:'none'});
+validateLocalCondition({...base,windowEndMs:12*3600000});
+assert.throws(()=>validateLocalCondition({...base,windowEndMs:12*3600000+1}),/local_condition_denied/);
+const {deployment,remoteHost,quiescenceProbe,...mac}=base;
+assert.throws(()=>validateLocalCondition({...mac,endpoint:'http://127.0.0.1:8000/v1',windowEndMs:3*3600000+1}),/local_condition_denied/);
 for (const bad of [{endpoint:'http://example.com:8080/v1'},{endpoint:'http://10.0.0.5:8080/v1',remoteHost:'10.0.0.5'},
   {endpoint:'https://ai-01:8080/v1'},{endpoint:'http://100.200.1.1:80/v1',remoteHost:'100.200.1.1'}])
  assert.throws(()=>validateLocalCondition({...base,...bad}),/local_endpoint_denied/);
