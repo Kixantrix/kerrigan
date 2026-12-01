@@ -1137,6 +1137,8 @@ assert.throws(()=>sshIdentity({sshIdentity:'/etc/passwd'}),/remote_ssh_identity_
 validateLocalCondition({...base,deployment:'home-strix-fullctx',inputBound:'native-token-v19'});
 assert.throws(()=>validateLocalCondition({...base,deployment:'home-strix-fullctx'}),/local_condition_denied/);
 assert.throws(()=>validateLocalCondition({...base,inputBound:'native-token-v19'}),/local_condition_denied/);
+const {deployment:_d,remoteHost:_r,quiescenceProbe:_q,...macBase}=base;
+validateLocalCondition({...macBase,endpoint:'http://127.0.0.1:8000/v1',inputBound:'native-token-v19'});   // Mac native row v21
 validateLocalCondition({...base,inputBound:'server-context-v20',serverContextTokens:65536,requestSeconds:2400});
 for (const bad of [{inputBound:'server-context-v20'},{inputBound:'server-context-v20',serverContextTokens:16384},
   {serverContextTokens:65536},{inputBound:'server-context-v20',serverContextTokens:65536,deployment:'home-strix-fullctx'},

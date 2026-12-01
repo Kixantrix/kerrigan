@@ -65,7 +65,9 @@ export function validateLocalCondition(condition) {
             (condition.synthetic ? endpoint.port === "8000" : endpoint.port !== "8000")))
         throw new Error("local_endpoint_denied");
     // Remote servers are not MTPLX: no post-commit protocol; quiescence probe and ssh metadata host are frozen.
-    if ((condition.deployment === "home-strix-fullctx") !== (condition.inputBound === NATIVE_TOKEN_BOUND))
+    // native-token-v19 (no byte cap, native 229,376-token guardrail): home-strix-fullctx, or the Mac native row (v21).
+    if ((condition.deployment === "home-strix-fullctx" && condition.inputBound !== NATIVE_TOKEN_BOUND) ||
+        (condition.inputBound === NATIVE_TOKEN_BOUND && ![undefined, "home-strix-fullctx"].includes(condition.deployment)))
         throw new Error("local_condition_denied");
     if (condition.inputBound === SERVER_CONTEXT_BOUND ? (condition.deployment !== "home-strix" ||
             !Number.isSafeInteger(condition.serverContextTokens) || condition.serverContextTokens < 16384 + 4096 ||
