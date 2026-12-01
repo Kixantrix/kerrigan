@@ -87,6 +87,7 @@ No automatic upload of private repositories, transcripts, gold solutions, creden
 | AC-MB-016 | A candidate harness adapter can consume the same task/condition contract and emit equivalent tool, usage, cancellation, interruption, and verification events; unavailable GHCP controls or telemetry stay explicit and mismatched comparisons are practical-system rather than causal harness claims. | integration | cloud-linux |
 | AC-MB-017 | Every request records input (prefill) tok/s, output (decode) tok/s, time to first token where observable, and cached prompt %; every scorecard row reports their median and p10/p90, with unobservable values shown as n/a, never zero. | integration | cloud-linux |
 | AC-MB-018 | Every row in the current task set reports per-task coverage; any task without a scored outcome names a real model or hardware outcome (fit failure, budget noncompletion, model failure) or a scheduled rerun, never a bench policy artifact left unresolved. | integration | cloud-linux |
+| AC-MB-019 | For any multi-slot runtime, a separate concurrency-sweep condition runs a frozen task subset as N parallel sessions (N = 1, 2, 4, 8 up to server slots) and reports aggregate and per-stream tok/s, TTFT, cached %, task time, pass rate, and energy per pass per N, never pooled with concurrency-1 rows. | integration | cloud-linux |
 
 Every criterion maps to a planned test in [acceptance-tests.md](acceptance-tests.md). These are implementation requirements, not completed checks.
 
