@@ -31,6 +31,9 @@ condition["thinkingTransport"] = os.environ.get("MB_THINKING_TRANSPORT", "top-le
 condition["thinkingHonored"] = {"true": True, "false": False}.get(os.environ.get("MB_THINKING_HONORED", "unverified"), "unverified")
 if os.environ.get("MB_THINKING_DISCLOSURE"):
     condition["thinkingDisclosure"] = os.environ["MB_THINKING_DISCLOSURE"]
+if os.environ.get("MB_FULLCTX") == "1":
+    # Disclosed separate condition: input-JSON byte cap removed; native 229,376-token guardrail governs.
+    condition.update(deployment="home-strix-fullctx", inputBound="native-token-v19")
 if len(sys.argv) > 11:
     condition["responseModel"] = sys.argv[11]
 open(out, "w").write(json.dumps(condition, indent=2) + "\n")

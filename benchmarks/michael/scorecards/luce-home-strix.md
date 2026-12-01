@@ -8,6 +8,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Deployment:** self-hosted infrastructure
 - **Conditions/epochs:** MB-R3/home-strix/ai01-v1
 - **Overall:** 11/13 (58%–96%) across 13 tasks; pass@1 85%
+- **Outcomes:** 11 pass, 2 model fail, 0 budget noncompletion, 6 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
 - **Pass-any:** 11/13 tasks
 - **Verified time:** median [IQR] 447s [265–491]

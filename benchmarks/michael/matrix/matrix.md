@@ -79,6 +79,16 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/gapfill-v8:mai-code-2 | cloud | Orchestrate × large | 3 | 3/3 (43.9%–100.0%) | 257.71 | 3,899,142 / 34,710 | 0.3555908; unknown; unknown | none observed |
 | MB-R3/gapfill-v8:mai-code-2 | cloud | Research × medium | 3 | 3/3 (43.9%–100.0%) | 62.04 | 456,448 / 7,681 | 0.08460410000000002; unknown; unknown | none observed |
 | MB-R3/gapfill-v8:mai-code-2 | cloud | Research × small | 3 | 3/3 (43.9%–100.0%) | 68.09 | 454,538 / 6,337 | 0.0704395; unknown; unknown | none observed |
+| MB-R3/home-strix-fullctx/ai01-fullctx-v1:luce | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 1254.09 | 1,891,854 / 38,956 | 0.0; unknown; 111902.613 | none observed |
+| MB-R3/home-strix-fullctx/ai01-fullctx-v1b:luce | self-hosted infrastructure | Design × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 3,490,668 / 118,177 | 0.0; unknown; 335424.016 | budget-noncompletion ×1 |
+| MB-R3/home-strix-fullctx/ai01-fullctx-v1c:luce | self-hosted infrastructure | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 1311.64 | 1,588,674 / 51,463 | 0.0; unknown; 119594.108 | none observed |
+| MB-R3/home-strix-fullctx/ai01-fullctx-v1d:luce | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 2387.94 | 3,380,672 / 76,848 | 0.0; unknown; 222247.849 | none observed |
+| MB-R3/home-strix-fullctx/ai01-fullctx-v1e:luce | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 2795.44 | 4,358,468 / 94,134 | 0.0; unknown; 262720.278 | none observed |
+| MB-R3/home-strix-fullctx/ai02-fullctx-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Design × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 2,844,038 / 80,809 | 0.0; unknown; 337879.956 | budget-noncompletion ×1 |
+| MB-R3/home-strix-fullctx/ai02-fullctx-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 1376.89 | 1,660,628 / 34,774 | 0.0; unknown; 124839.437 | none observed |
+| MB-R3/home-strix-fullctx/ai02-fullctx-v1b:inkling-2-mini-sq-20 | self-hosted infrastructure | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 1529.36 | 1,383,412 / 44,174 | 0.0; unknown; 143015.469 | none observed |
+| MB-R3/home-strix-fullctx/ai02-fullctx-v1c:inkling-2-mini-sq-20 | self-hosted infrastructure | Orchestrate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 2,308,990 / 56,666 | 0.0; unknown; 202729.045 | unsupported-defect-claim ×1; wrong-domain-rule ×1 |
+| MB-R3/home-strix-fullctx/ai02-fullctx-v1d:inkling-2-mini-sq-20 | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 2703.99 | 2,455,169 / 67,889 | 0.0; unknown; 258062.624 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 519.42 | 395,330 / 20,645 | 0.0; unknown; 43716.291 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 462.53 | 370,521 / 18,546 | 0.0; unknown; 39155.158 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 1,164,461 / 36,939 | 0.0; unknown; 94415.643 | spec-misread ×1 |
@@ -516,6 +526,7 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | kirkland-compose-adoption | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | orchestrate-sl-sim-phase-one | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | vhs-room-registry-sync-v2 | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
+| MB-R3/home-strix-fullctx/ai01-fullctx-v1:luce | review-conflict-predictor-v4 | unscored | runtime:The operation was aborted due to timeout |
 
 ## Provenance and prior attempts
 

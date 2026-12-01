@@ -417,6 +417,24 @@ about 38–39 kJ per scored run; the client Mac is excluded. Two smokes passed v
 made no requests: the owner could not find the ssh key, a harness fault fixed in dev bb2d427. All attempts are
 preserved.
 
+#### Full-context supplement (home-strix-fullctx, 2026-12-01)
+
+This separate disclosed condition reran only the capped tasks with the 192 KiB byte cap removed. Admission used
+the native 229,376-token guardrail, estimated from the previous native count plus a 10% margin. Everything else
+stayed frozen, and these rows are never merged into the capped rows.
+
+| Box | Pass | Model fail | Budget noncompletion | Unscored |
+|---|---|---|---|---|
+| ai-01 Lucebox | foal-v2, kirkland, sl-sim, vhs-v2 | none | gear-mesh (1 h task budget; 137K max input, exploratory) | review-v4 (600 s request deadline) |
+| ai-02 Strata | foal-v2, kirkland, vhs-v2 | sl-sim (R3 rolling resistance, standing model ruling) | gear-mesh (1 h task budget) | none |
+
+foal-v2 is superseded by foal-v3 in the scorecards, though it stays in the matrix. Each first window stopped
+conservatively after a request deadline or task-budget abort. Lucebox kept generating the aborted request for about
+a minute; the ai-01 box has no quiescence probe, and this was observed through GPU power. The remaining tasks then
+ran one root per task, each behind a read-only idle gate (GPU busy 0 and under 15 W, plus Strata `/slots`). For the
+Strata sl-sim run, the GPT 5.6 Sol judge exhausted its action budget twice; both attempts are preserved, and a third
+attempt with Sonnet and Gemini judges agreed it was a model failure.
+
 ## Local condition and reproducible evidence
 
 The local condition is

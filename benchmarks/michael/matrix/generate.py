@@ -346,7 +346,12 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 stop = str(native.get("stopReason"))
                 slept = (outcome.get("hostSleepSuspectedSeconds") or 0) > 1
                 reason = outcome.get("externalStopReason") or stop
-                if stop == "runtime:local_context_budget" and local.get("inputBound") == TOKEN_INPUT_BOUND:
+                if local.get("inputBound") == "native-token-v19" and stop in (
+                        "runtime:local_context_budget_token_guardrail", "runtime:local_native_context_budget"):
+                    # home-strix-fullctx: no byte cap; the agreed native 229,376-token guardrail is a real budget.
+                    budget, reason = True, "local input-token guardrail reached (229,376 native tokens; full-context condition)"
+                    failures = ["budget-noncompletion"]
+                elif stop == "runtime:local_context_budget" and local.get("inputBound") == TOKEN_INPUT_BOUND:
                     # The agreed 229,376-token input guardrail itself: a real budget noncompletion.
                     budget, reason = True, "local input-token guardrail reached (229,376 tokens)"
                     failures = ["budget-noncompletion"]

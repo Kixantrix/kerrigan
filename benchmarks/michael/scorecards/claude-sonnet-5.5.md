@@ -8,6 +8,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Deployment:** cloud
 - **Conditions/epochs:** MB-009r, MB-010r, MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/gapfill-v8, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-v19, MB-R3/mbr4-round4c-cont-v21, MB-R3/mbr4-round4c-v20, MB-R3/models-fill-earlier-v13b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/successors-v7c
 - **Overall:** 71/78 (83%–96%) across 26 tasks; pass@1 91%
+- **Outcomes:** 71 pass, 7 model fail, 0 budget noncompletion, 0 unscored
 - **pass^3:** 23/26 tasks with ≥3 runs
 - **Pass-any:** 25/26 tasks
 - **Verified time:** median [IQR] 30s [23–48]

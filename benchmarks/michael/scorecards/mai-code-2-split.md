@@ -8,6 +8,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Deployment:** cloud
 - **Conditions/epochs:** MB-R3/split-v1/mbr4-split-control-v19
 - **Overall:** 14/18 (55%–91%) across 18 tasks; pass@1 78%
+- **Outcomes:** 14 pass, 4 model fail, 0 budget noncompletion, 0 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
 - **Pass-any:** 14/18 tasks
 - **Verified time:** median [IQR] 119s [75–159]
