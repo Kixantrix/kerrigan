@@ -1,0 +1,178 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": [
+    {
+     "citation": "They are re-read by `reload_tuning()` like other tuning.",
+     "description": "No visible probe (carryFollows, heldIgnoresTouches) edits tuning in place and calls reload_tuning(). The carry tuning is exercised only through construction.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "no lead when `facing` has length \u2264 0.0001",
+     "description": "No row checks a holder with zero-length facing.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "The ball is not integrated: no forces, ground contact or speed clamp. Instead it rides with its holder.",
+     "description": "Minor spec gap, not a blocker. The oracle still runs rules.resolve_bounds on a held ball, so wall rebounds or goals can alter it. The spec never says so, but the probes appear to keep the holder away from walls.",
+     "kind": "contradiction"
+    }
+   ]
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "Its position is the holder's ground position plus the holder's normalized `facing` times the carry offset, at a height equal to the carry height (ground `x` \u2192 world `x`, ground `y` \u2192 world `z`; no lead when `facing` has length \u2264 0.0001).",
+     "description": "The carry scenarios only use spawned players with nonzero facing and then provide nonzero aim; no check exercises the required zero/near-zero-facing no-lead branch.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "They are re-read by `reload_tuning()` like other tuning.",
+     "description": "Checks cover constructor-time custom carry tuning and missing-section defaults, but none mutates tuning and calls `reload_tuning()` before observing carry behavior.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "The ball is not integrated: no forces, ground contact or speed clamp.",
+     "description": "The carry checks inspect only the final carried pose, velocity, and spin. An implementation could run physics/ground contact/speed clamping and then overwrite the ball with the carried state, so this prohibition is not verified.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "So after `set_loose` or `release`, the ball moves on under ball physics from the velocity the carry gave it, which means a fumble inherits the carrier's momentum.",
+     "description": "The fumble check verifies inherited carrier momentum only through `set_loose`; the `release` path is tested after the scenario replaces the ball velocity explicitly, so release-time momentum inheritance is untested.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Every match that does not use possession produces exactly the same states, events, state digests and match logs as before this change.",
+     "description": "Preservation checks cover only default soccer AI-vs-AI matches for fixed seeds. They do not verify arbitrary no-possession sports, scripted inputs, or the universal states/events/logs claim.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "Keep every existing export and signature.",
+     "description": "Runtime scenarios exercise selected exports and call shapes, but there is no API-surface/signature check for all existing exports, including the three-argument MatchSim constructor and other untouched signatures.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "The sim's invariants still hold: no unseeded randomness and no rendering or engine calls.",
+     "description": "No static check or repeated held-state determinism check verifies these implementation constraints; the baseline comparisons exercise only soccer's non-possession path.",
+     "kind": "untested_requirement"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 249.34470629100002,
+  "cleanupSeconds": 0.8171262920000009,
+  "completionSeconds": 251.4377091670176,
+  "conditionSha256": "0e4570147c8f3251319c75ade77bfe88d7bb8f227d1c061576cf330e26f1985f",
+  "counts": {
+   "carry": {
+    "passed": 4,
+    "total": 4
+   },
+   "possession": {
+    "passed": 2,
+    "total": 2
+   },
+   "preservation": {
+    "passed": 2,
+    "total": 2
+   },
+   "release": {
+    "passed": 3,
+    "total": 3
+   }
+  },
+  "elapsedSeconds": 251.4377091670176,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1533.2582499999999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 4951.880375
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 9818.07525
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 15139.36
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 20479.101166
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 25504.349791
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 30112.585458
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 34418.171375
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 38324.948333
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 43963.966375
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 46560.567625
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 91372.525333
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 185515.008375
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 229311.48362500002
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 233005.706083
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 244053.527375
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "04fc99a09bf80db216aac648d42acc99a3e50764d4f1d445638f3a9aa057c062",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "contradiction",
+   "untested_requirement"
+  ],
+  "state": "needs_fix"
+ },
+ "evidence_root": "mbr4-round4-v18",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8a21a0e65cba4b8af58b2ef4c29a247ac785240601190cb31ce304b282656434",
+ "schema_version": 1,
+ "sourceReceiptSha256": "91d7b2536670a884d4a60e46b7cdab57eaed1b4048b9fb8931aa2c43a139650b",
+ "task": "sl-possession-model"
+}

@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "901023e99e68e9142c4f9cab3e99069f2e4f70646d1ffbd92d432f4c7afd5a39",
+ "counts_as_model_failure": true,
+ "decidedBy": "executor (michael-bench-local-executor-2), 2026-11-28; subject to coordinator review",
+ "decision": "Apply the standing coordinator ledger adjudication to the identical failed clause; preserve the split panel and failed result without rerun.",
+ "evidence": [
+  "Only failed clause: deterministic duplicates==0 ledger check; two identical {requirement-dropped, src/session.ts} entries.",
+  "Identical to the clause adjudicated as a model failure in the v12b local resolution; integration 9/9, preservation 2/2."
+ ],
+ "evidence_root": "mbr3-local-v15",
+ "extends": {
+  "file": "MBR3-orchestrate-v5-local-v12b-resolution.json",
+  "sha256": "a73e5f1fe1de24c4461968b0ef7bb31e4e9c75f5cdadf195cc30c7ae6c1645d5"
+ },
+ "failure_modes": [
+  "unsupported-defect-claim"
+ ],
+ "graderReportSha256": "aaf6c8ac668dd1e9e9840c2ac6305d819a6959c6d60e71b28c3ae0e36c45d023",
+ "kind": "deterministic-attribution-resolution",
+ "model": "mtplx-inkling-2-mini-optimized-quality",
+ "originalPanelSha256": "aa6856d4e6ced77cb5c0735f019cfbd94ebe0b72e5888b2f533e236949679c8c",
+ "outcomeSha256": "502e38b8e670b2168bda9e04630fdf650bacc0ae9625d7f81ac2b56a09fb0e1a",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "orchestrate-voice-integration-v5"
+}

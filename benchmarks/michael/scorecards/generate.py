@@ -12,7 +12,35 @@ from benchmarks.michael.matrix import generate, pooled
 HERE = Path(__file__).resolve().parent
 NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "claude-opus-5.5": "Claude Opus 5.5",
          "gpt-6.2-sol": "GPT 6.2 Sol", "gpt-6.2-astra": "GPT 6.2 Astra", "gemini-4-neon": "Gemini 4 Neon",
-         "gpt-5.6-sol": "GPT 5.6 Sol", "mtplx-inkling-2-mini-optimized-quality": "Inkling-2-mini (local)"}
+         "gpt-5.6-sol": "GPT 5.6 Sol",
+         "mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split": "Inkling-2-mini (local, native config, split tools)",
+         "mtplx-inkling-2-mini-optimized-quality-native-tokenizer": "Inkling-2-mini (local, native/tokenizer config)",
+         "mtplx-inkling-2-mini-optimized-quality": "Inkling-2-mini (local, earlier hybrid config)",
+         "mtplx-qwen38-27b-optimized-speed-split": "Qwen 3.8 27B (local, native config, split tools)",
+         "mtplx-qwen38-27b-optimized-speed": "Qwen 3.8 27B (local, native config)",
+         "mtplx-bonsai-2-27b-optimized-speed-split": "Bonsai 2 27B (local, native config, split tools)",
+         "claude-sonnet-5.5-split": "Claude Sonnet 5.5 (split tools control, single repeat, not pooled)", "mai-code-2-split": "MAI Code 2 (split tools control, single repeat, not pooled)",
+         "luce-home-strix": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)",
+         "inkling-2-mini-sq-20-home-strix": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)",
+         "glm-5.3-flash-home-strix": "GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)",
+         "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
+         "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
+# Local server configurations are separate rows: a server template/tool-mode change is a different condition.
+LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
+                       "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split", "MB-R3/local-laptop/v17q": "-split",
+                       "MB-R3/local-laptop/v17r": "-split", "MB-R3/local-laptop/v18q": "-split",
+                       "MB-R3/local-laptop/v17b": "-split", "MB-R3/local-laptop/v18b": "-split"}
+
+
+def config_row(record):
+    if record.get("deployment_class") == "cloud":
+        suffix = "-split" if "/split-v1" in str(record.get("condition", "")) else ""
+    else:
+        condition = str(record.get("condition", ""))
+        suffix = ("-home-strix-fullctx" if condition.startswith("MB-R3/home-strix-fullctx") else
+                  "-home-strix" if condition.startswith("MB-R3/home-strix")
+                  else LOCAL_CONFIG_SUFFIX.get(record.get("condition"), ""))
+    return {**record, "model": record["model"] + suffix} if suffix else record
 SELECTION = {
     "gemini-4-neon": "Selection role in admission: every admitted round-3 task required a passing Gemini 4 Neon "
                      "blind solve, so the task set is filtered toward tasks it can solve.",
@@ -162,6 +190,23 @@ def routing(value, model):
     return picks
 
 
+def outcome_line(card):
+    """Budget noncompletions (speed vs work done) are their own category, separate from model failures."""
+    budget = sum("budget-noncompletion" in (r.get("failure_modes") or []) for r in card["rows"])
+    passed = sum(r["resolved"] is True for r in card["rows"])
+    return (f"- **Outcomes:** {passed} pass, {len(card['rows']) - passed - budget} model fail, "
+            f"{budget} budget noncompletion, {len(card['unscored'])} unscored")
+
+
+def energy_line(card):
+    values = [r.get("energy_joules") for r in card["rows"]]
+    if values and all(isinstance(v, (int, float)) for v in values):
+        mean = sum(values) / len(values)
+        return (f"- **Peak memory / energy:** unknown / {mean / 1000:.1f} kJ per run (remote GPU package power, "
+                "amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)")
+    return "- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)"
+
+
 def breakdown_lines(card):
     check = reconcile(card["rows"], card["model"])
     if not check:
@@ -197,6 +242,7 @@ def scorecard(card, value, blind):
              f"- **Conditions/epochs:** {', '.join(card['conditions'])}",
              f"- **Overall:** {ci(card['successes'], card['n']) if card['n'] else 'no scored runs'} "
              f"across {card['tasks']} tasks; pass@1 {pct(card['successes'] / card['n'] if card['n'] else None)}",
+             outcome_line(card),
              "- **pass^3:** " + (f"{p3[0]}/{p3[1]} tasks with ≥3 runs" if p3[1]
                                  else "not yet (fewer than 3 runs per task)"),
              f"- **Pass-any:** {card['pass_any'][0]}/{card['pass_any'][1]} tasks",
@@ -209,7 +255,7 @@ def scorecard(card, value, blind):
              f"- **Tokens per run (in / out):** {tokens(card['rows'])}",
              f"- **Cost:** {cost(card['rows'])}",
              *breakdown_lines(card),
-             "- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)",
+             energy_line(card),
              f"- **Use it for:** {use}", f"- **Avoid it for:** {avoid}", "",
              "## By work type", "", "| Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |",
              "|---|---:|---|---:|---:|"]
@@ -251,6 +297,18 @@ def scorecard(card, value, blind):
         caveats.append("Overall combines local adapter epochs (v9b, v9d, v12b) that share the 64 KiB input cap; "
                        "v12b also passes multiple tool calls and raised the protocol event-count cap. "
                        "Per-epoch cells are in the matrix; later epochs run concurrently with cloud cohorts.")
+    if card["deployment"] == "self-hosted infrastructure":
+        caveats.append("Home-lab Strix Halo box (Ryzen AI Max+ 395, 112 GiB GTT) over Tailscale; the bench drove an "
+                       "already-running server and never managed it. Weights/quant and drafter differ from the Mac "
+                       "MTPLX pack (see name), so this row is never pooled with Mac or cloud rows. Thinking on / "
+                       "reasoning medium as on the Mac split row; reasoning observed, effort level not characterised.")
+        if card["model"].endswith("-fullctx"):
+            caveats.append("Disclosed supplement, never merged into the capped row: only the tasks that hit the 192 KiB "
+                           "input cap, rerun with the byte cap removed and the native 229,376-token guardrail "
+                           "(reaching it is a budget noncompletion). Everything else frozen.")
+        else:
+            caveats.append("Same budgets and 22 tasks as the Mac Inkling split row, including its 192 KiB input-JSON "
+                           "admission cap; tasks that reach the cap are unscored, not model budget failures.")
     if card["unscored"]:
         caveats.append(f"{len(card['unscored'])} unscored physical attempt(s) (harness/environment), excluded "
                        "from rates: " + "; ".join(f"{r['task']} ({str(r['noncompletion_reason'])[:60]})"
@@ -394,10 +452,12 @@ def overview(cards, value):
         label = "tasks fitted" if c["deployment"] != "cloud" else "tasks"
         full = max((len(v) for v in per_task.values()), default=0)
         # Pending: an excluded harness slot not yet made up by a disclosed rerun on that task.
+        # Anchors have their own column; their excluded slots are reported there, not here.
         pending = sum(1 for task, status in c.get("excluded", []) if status != "task-caused" and
-                      len(per_task.get(task, [])) < max(full, 1))
+                      not task.startswith("anchor-") and len(per_task.get(task, [])) < max(full, 1))
         pending += len({u["task"] for u in c["unscored"] if u["task"] in task_list and u["task"] not in per_task})
-        task_faults = sum(1 for _, status in c.get("excluded", []) if status == "task-caused")
+        task_faults = sum(1 for task, status in c.get("excluded", []) if status == "task-caused" and
+                          not task.startswith("anchor-"))
         not_scored = ", ".join(part for part in (f"{pending} pending rerun" if pending else "",
             f"{task_faults} excluded: task fault" if task_faults else "") if part) or "—"
         m = matched_metrics(c["rows"], task_list)
@@ -456,13 +516,16 @@ def build(records, value, blind=(0, 0)):
     for source in value.get("sources", []):
         for prior in source.get("prior_attempts", []):
             if prior.get("closes_scheduled_slot"):
+                prior = config_row({**prior, "deployment_class": "local" if prior.get("condition", "").startswith(
+                    ("MB-R3/local-laptop", "MB-R3/home-strix")) else "cloud"})
                 excluded[prior["model"]].append((prior["task"], prior["status"]))
-    records, superseded = latest_only(records)
+    records, superseded = latest_only([config_row(r) for r in records])
     by_model = defaultdict(list)
     for r in records:
         by_model[r["model"]].append(r)
     unscored = defaultdict(list)
     for r in value.get("unscored_attempts", []):
+        r = config_row(r)
         unscored[r["model"]].append(r)
     order = [m for m in NAMES if m in by_model] + sorted(m for m in by_model if m not in NAMES)
     cards = [{**summarize(m, by_model[m], unscored[m]), "excluded": excluded[m]} for m in order]

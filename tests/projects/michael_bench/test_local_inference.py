@@ -504,6 +504,30 @@ assert.deepEqual(discardScratch('{scratch}',[0,0]),{{discarded:true}});
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
 
 
+def test_scratch_recreated_by_task_is_a_fresh_bounded_scratch_and_discarded(tmp_path):
+    from benchmarks.michael.local_transport.scratch_scan import scan
+    scratch = tmp_path / ".scratch"
+    scratch.mkdir()
+    identity = [scratch.stat().st_dev, scratch.stat().st_ino]
+    scratch.rmdir()
+    (tmp_path / "placeholder").mkdir()  # keep the old inode from being reused immediately
+    scratch.mkdir()
+    (scratch / "a.txt").write_bytes(b"xyz")
+    assert scan(str(scratch), identity, 10, 10) == {"bytes": 3, "entries": 1, "recreated": True}
+    (scratch / "b.txt").write_bytes(b"x" * 20)
+    with pytest.raises(ValueError, match="scratch_byte_budget"):
+        scan(str(scratch), identity, 10, 10)
+    with pytest.raises(ValueError, match="scratch_identity_changed"):
+        scan(str(scratch), [identity[0] + 1, identity[1]], 100, 10)
+    script = f"""
+import assert from 'node:assert/strict';
+import {{discardScratch}} from './benchmarks/michael/local_transport/scratch.mjs';
+assert.deepEqual(discardScratch('{scratch}',{json.dumps(identity)}),{{discarded:true}});
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+    assert not scratch.exists()
+
+
 def test_v14_tool_text_parity_sampling_and_dual_reported_recovery():
     script = """
 import assert from 'node:assert/strict';

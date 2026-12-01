@@ -1,0 +1,91 @@
+{
+  "audits": [
+    {
+      "admit": true,
+      "findings": []
+    },
+    {
+      "admit": true,
+      "findings": []
+    }
+  ],
+  "blind": {
+    "passed": true
+  },
+  "blindOutcome": {
+    "activeSeconds": 117.542882792,
+    "cleanupSeconds": 0.32030962499999444,
+    "completionSeconds": 118.8698543329956,
+    "conditionSha256": "15d4a7ed5a325150de14eb312463d755300d5d9a5f24fa306d092c8bcda405d8",
+    "counts": {
+      "decision": {
+        "passed": 10,
+        "total": 10
+      },
+      "evidence": {
+        "passed": 3,
+        "total": 3
+      },
+      "synthesis": {
+        "passed": 4,
+        "total": 4
+      },
+      "uncertainty": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    "elapsedSeconds": 118.8698543329956,
+    "model": "gemini-4-neon",
+    "nativePrompts": 1,
+    "nativeStarts": [
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 1499.9451669999999
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 5606.364541999999
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 12391.829334
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 19593.787542
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 67974.510917
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 71769.667917
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 108103.994334
+      },
+      {
+        "model": "gemini-4-neon",
+        "receivedMs": 112151.67433400001
+      }
+    ],
+    "nativeStop": "session_idle",
+    "quiescent": true,
+    "sourceSha256": "58f73e2dbb0b7c52faa3ec650e4105c8c017cddc10b1e4a7ba27c9e6c193cb9d",
+    "status": "pass"
+  },
+  "decision": {
+    "reasons": [],
+    "state": "admitted"
+  },
+  "evidence_root": "mbr4-round4c-v20",
+  "kind": "native-admission-projection",
+  "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+  "safetyReceiptSha256": "afcce60279386140fc4d3e255c65ffe933cd7764bfb8aa71adc5ab04da7df7eb",
+  "schema_version": 1,
+  "sourceReceiptSha256": "09d7e1f2180d7807402154df9db4d0639873d73bf6af67c030b988c9fc17fe8d",
+  "task": "research-cs-speech-stack-v4"
+}

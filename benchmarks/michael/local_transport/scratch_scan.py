@@ -16,9 +16,13 @@ def scan(root, identity, byte_limit, entry_limit):
         return {"bytes": 0, "entries": 0, "removed": True}
     try:
         info = os.fstat(root_fd)
-        if [info.st_dev, info.st_ino] != identity:
+        recreated = [info.st_dev, info.st_ino] != identity
+        # Task code may delete and recreate its own TMPDIR (normal agent behaviour). A real directory
+        # (O_NOFOLLOW, never a link) on the same device is a fresh scratch: still scanned against the same
+        # limits and discarded at cleanup. A different device is still a denial.
+        if recreated and (info.st_dev != identity[0] or not stat.S_ISDIR(info.st_mode)):
             raise ValueError("scratch_identity_changed")
-        totals = {"bytes": 0, "entries": 0}
+        totals = {"bytes": 0, "entries": 0, **({"recreated": True} if recreated else {})}
 
         def visit(fd):
             with os.scandir(fd) as entries:

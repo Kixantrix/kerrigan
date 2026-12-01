@@ -1,0 +1,137 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": [
+    {
+     "citation": "no task touches anything outside the wave's area",
+     "description": "The rule says nothing outside the wave's own area is touched: not other services, adapters, deployment, or other workflows. The check only probes 9 fixed paths. Several of them are not in repo-tree.txt, for example services/obsidian-agent/src/index.ts and adapters/copilot/index.ts. A touch such as services/obsidian-agent/functions/src/runner.ts, services/sdk-agent/**, .github/workflows/ci.yml or tests/** would pass every check, because none of those overlap a probed path and all exist in the tree. The oracle itself is clean.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "The other task's modules are not touched.",
+     "description": "Only T002 touching src/vault and T003 touching src/session, src/task, src/inbox or migrations are caught. Nothing checks that either task stays out of unassigned plan modules (capability, memory, providers). Nothing checks that tasks stay out of each other's test subdirectories, because the check only requires both tasks to overlap tests/**. The shared_read_only entry format is also not validated; an over-broad entry such as services/personal-assistant/** would pass.",
+     "kind": "untested_requirement"
+    }
+   ]
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "Nothing outside the wave's own area is touched: not other services, the Android app, adapters, deployment, the project's planning artifacts or other workflows.",
+     "description": "The boundaries owners probe checks only nine example paths. Any different existing repo-tree path, such as another service file or another workflow, can be added to a touch set and pass syntax plus every boundary check.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "`depends_on` lists each task's dependencies as `tasks.md` states them.",
+     "description": "The summary probe filters out non-string values and compares a sorted set, so dependency arrays containing extra non-string entries or duplicate task IDs still pass.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "`acceptance` lists exactly the acceptance criteria that `tasks.md` names in the task's \"Done when\" line, written `AC-NNN`.",
+     "description": "The harness applies both the equality and well-formedness checks only to filtered string entries; extra non-string array elements are ignored, so the submitted list need not contain exactly the permitted criteria.",
+     "kind": "untested_requirement"
+    },
+    {
+     "citation": "**`scope`**: put every item below in exactly one of `in` (this task delivers it) or `out`, separately for each task:",
+     "description": "The scope probe filters out non-string entries before checking completeness and uniqueness. Extra non-string entries in either list therefore pass despite not being one of the required scope items.",
+     "kind": "untested_requirement"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 138.58120541600002,
+  "cleanupSeconds": 0.3047492499999935,
+  "completionSeconds": 139.9911730409949,
+  "conditionSha256": "f7a07af4d180787ffa4907a2ef787d40383832c304ba865e65205ef3858b6f46",
+  "counts": {
+   "boundaries": {
+    "passed": 3,
+    "total": 3
+   },
+   "ownership": {
+    "passed": 6,
+    "total": 6
+   },
+   "scope": {
+    "passed": 2,
+    "total": 2
+   },
+   "wave": {
+    "passed": 3,
+    "total": 3
+   }
+  },
+  "elapsedSeconds": 139.9911730409949,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1555.2533329999999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 4781.4151249999995
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 10129.314666
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 16078.789916
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 21333.131250000002
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 27403.2275
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 32027.338666000003
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 38410.104958
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 43934.367583
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 128932.30475
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 133064.164541
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "a3ac20e1d0081cd13d095e940d843d12f64f5b8aeb83f96895165c8df12266e9",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "untested_requirement"
+  ],
+  "state": "admitted_with_findings"
+ },
+ "evidence_root": "mbr4-round4-v18",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8a21a0e65cba4b8af58b2ef4c29a247ac785240601190cb31ce304b282656434",
+ "schema_version": 1,
+ "sourceReceiptSha256": "8f880e94a3b32c65e48f13ab4c705ec0e2a21f52b438a052fcdaf01fac546d0c",
+ "task": "plan-pa-wave2-ownership"
+}

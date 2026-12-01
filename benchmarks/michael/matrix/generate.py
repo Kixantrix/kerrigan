@@ -240,6 +240,15 @@ def seed():
     return records, sources
 
 
+def home_energy(native):
+    """Remote GPU energy: mean sampled watts x request wall time, only when every request was metered."""
+    rows = [e for e in native.get("localInference", {}).get("events", []) if e["type"] == "local_request_finished"]
+    watts = [(e.get("power") or {}).get("meanWatts") for e in rows]
+    if not rows or not all(isinstance(w, (int, float)) and w >= 0 for w in watts):
+        return None
+    return round(sum(w * e["wallMs"] / 1000 for w, e in zip(watts, rows)), 3)
+
+
 def resolved_attribution(root, task, repeat, model, run):
     """Keep split panels immutable; accept only published, artifact-bound adjudication."""
     path = Path(root) / "attribution" / task / f"repeat-{repeat}" / model / "attribution.json"
@@ -273,7 +282,7 @@ def resolved_attribution(root, task, repeat, model, run):
     return resolved, hashlib.sha256(candidate.read_bytes()).hexdigest()
 
 
-def ledger_records(root, *, selected=None):
+def ledger_records(root, *, selected=None, exclude=frozenset()):
     """Read completed round-three slots directly; never accept hand-authored outcome rows."""
     records = []
     observed = set()
@@ -285,12 +294,14 @@ def ledger_records(root, *, selected=None):
             frozen = trial["bundle"]["agent"]["configuration"]["value"]
             name = frozen["package"]
             attempt_key = name, repeat, model
-            if selected is not None and attempt_key not in selected:
+            if (selected is not None and attempt_key not in selected) or attempt_key in exclude:
                 continue
             if len(trial["starts"]) != 1 or len(trial["attempts"]) != 1 or trial["origin"] != "new_trial":
                 raise ValueError("incomplete or retried matrix ledger slot")
             attempt = trial["attempts"][0]
             local = frozen.get("localInference")
+            # Home-lab boxes (dedicated remote servers) are self-hosted infrastructure, never the laptop.
+            home = bool(local) and str(frozen.get("condition", "")).startswith("MB-R3/home-strix")
             ungraded = attempt["verdict"] == "ungraded"
             if attempt["verdict"] not in ("passed", "failed") and not (local and ungraded):
                 raise ValueError("ungraded matrix attempt; attribution required")
@@ -300,9 +311,13 @@ def ledger_records(root, *, selected=None):
             artifact = run / "collected-source.bin"
             source_sha = (hashlib.sha256(artifact.read_bytes()).hexdigest()
                           if artifact.exists() else None)
+            # Disclosed: home-strix ai-01 v1 (probe "none") polled the whole 15 s release reserve before dev 2bf8925;
+            # an UNGRADED, quiescent home slot may exceed 15 s by that poll (<= 16 s). Graded slots never may.
+            release_poll = (home and ungraded and local.get("quiescenceProbe") == "none" and
+                            native["cleanupSeconds"] <= 16)
             if (outcome["conditionSha256"] != condition_digest(frozen) or
                     outcome["sourceSha256"] != source_sha or native["wholeProcessQuiescent"] is not True or
-                    native["cleanupSeconds"] > 15 or (not ungraded and source_sha is None)):
+                    (native["cleanupSeconds"] > 15 and not release_poll) or (not ungraded and source_sha is None)):
                 raise ValueError("matrix native condition/artifact/cleanup mismatch")
             passed = attempt["verdict"] == "passed"
             timing = attempt["time_to_verified_completion"]
@@ -331,10 +346,24 @@ def ledger_records(root, *, selected=None):
                 stop = str(native.get("stopReason"))
                 slept = (outcome.get("hostSleepSuspectedSeconds") or 0) > 1
                 reason = outcome.get("externalStopReason") or stop
-                if stop == "runtime:local_context_budget" and local.get("inputBound") == TOKEN_INPUT_BOUND:
+                if local.get("inputBound") == "server-context-v20" and stop in (
+                        "runtime:local_context_budget_token_guardrail", "runtime:local_native_context_budget"):
+                    # Coordinator: a guardrail hit means the task does not fit; unscored (budget is the 1 h task budget).
+                    budget, reason = False, (f"does not fit: served-context input guardrail reached "
+                                             f"({local['serverContextTokens']} context - 16,384 output tokens)")
+                elif local.get("inputBound") == "native-token-v19" and stop in (
+                        "runtime:local_context_budget_token_guardrail", "runtime:local_native_context_budget"):
+                    # home-strix-fullctx: no byte cap; the agreed native 229,376-token guardrail is a real budget.
+                    budget, reason = False, "does not fit: native input-token guardrail reached (229,376; full-context condition)"
+                elif stop == "runtime:local_context_budget" and local.get("inputBound") == TOKEN_INPUT_BOUND:
                     # The agreed 229,376-token input guardrail itself: a real budget noncompletion.
                     budget, reason = True, "local input-token guardrail reached (229,376 tokens)"
                     failures = ["budget-noncompletion"]
+                elif stop == "runtime:local_context_budget" and home:
+                    budget, reason = False, ("harness-cap: input-admission unavailable (192 KiB input-JSON cap "
+                                             "frozen from the Mac split row), not a model budget")
+                    if native["cleanupSeconds"] > 15:
+                        reason += "; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925)"
                 elif stop == "runtime:local_context_budget":
                     # Harness limit (64 KiB JSON heuristic), far below the agreed token guardrail.
                     budget, reason = False, ("harness-cap: input-admission unavailable "
@@ -365,14 +394,15 @@ def ledger_records(root, *, selected=None):
                                  "cache_read": total("cacheReadTokens"), "cache_write": total("cacheWriteTokens"),
                                  "output": total("outputTokens"), "reasoning": total("reasoningTokens")}
             records.append({"task": name, "repeat": repeat, "model": model,
-                "deployment_class": "local laptop" if local else "cloud",
+                "deployment_class": "self-hosted infrastructure" if home else "local laptop" if local else "cloud",
                 **({"token_breakdown": breakdown} if breakdown else {}),
-                "condition": frozen["condition"] + ("/" + Path(root).name.removeprefix("mbr3-local-")
-                    if local else ""), "tool_host": "local macOS MXC", "round": "v3",
+                "condition": frozen["condition"] + ("/" + Path(root).name.removeprefix("mbr3-local-").removeprefix("mbr3-home-")
+                    if local else "") + ("/split-v1" if not local and trial["bundle"]["agent"]["configuration"][
+                    "value"].get("toolShape") == "split-v1" else ""), "tool_host": "local macOS MXC", "round": "v3",
                 "family": family(name),
                 "size": size(name), "resolved": passed,
                 "completion_seconds": seconds, "tokens": tokens, "cost": 0.0 if local else cost,
-                "peak_memory_bytes": None, "energy_joules": None,
+                "peak_memory_bytes": None, "energy_joules": home_energy(native) if home else None,
                 "failure_modes": failures,
                 **local_state,
                 **({"tool_call_recovered": outcome["strict"]["recovered"]["status"] == "pass"}
@@ -419,7 +449,7 @@ def epoch_records(plan_path):
     expected = set()
     for cohort in plan.get("cohortSchedules", []):
         alias = cohort["evidence_root"]
-        if not isinstance(alias, str) or not re.fullmatch(r"mbr3-[a-z0-9-]+", alias):
+        if not isinstance(alias, str) or not re.fullmatch(r"mbr[34]-[a-z0-9-]+", alias):
             raise ValueError("source epoch cohort alias denied")
         aliases.add(alias)
         raw = (parent / alias / "schedule.json").read_bytes()
@@ -428,7 +458,8 @@ def epoch_records(plan_path):
         cohort_keys = set()
         for item in json.loads(raw):
             for model in item["models"]:
-                key = item["task"], item["repeat"], model
+                # A tool-shape variant (split-v1) is a separate condition, never a duplicate of the stock slot.
+                key = item["task"], item["repeat"], model, item.get("toolShape")
                 if key in cohort_keys or (key in expected and not cohort.get("continues")):
                     raise ValueError("duplicate source epoch scheduled attempt")
                 cohort_keys.add(key)
@@ -439,14 +470,15 @@ def epoch_records(plan_path):
         alias = row["evidence_root"]
         if alias not in aliases:
             raise ValueError("source epoch evidence alias denied")
-        key = row["task"], row["repeat"], row["model"]
+        key = row["task"], row["repeat"], row["model"], row.get("toolShape")
         if key in labels:
             raise ValueError("duplicate source epoch attempt")
-        selections.setdefault(alias, set()).add(key)
+        selections.setdefault(alias, set()).add(key[:3])
         labels[key] = row["source_epoch"]
     priors = plan.get("excluded_priors", [plan["excluded_prior"]] if "excluded_prior" in plan else [])
     # A scheduled slot is complete when it is a primary attempt or a disclosed, attributed exclusion.
-    excluded_keys = {(p["task"], p["repeat"], p["model"]) for p in priors if p.get("closesScheduledSlot")}
+    excluded_keys = {(p["task"], p["repeat"], p["model"], p.get("toolShape")) for p in priors
+                     if p.get("closesScheduledSlot")}
     if "cohortSchedules" in plan and (set(labels) | excluded_keys != expected or set(labels) & excluded_keys):
         raise ValueError("incomplete source epoch cohort selection")
     safe_priors = []
@@ -467,6 +499,12 @@ def epoch_records(plan_path):
                 raise ValueError("source epoch task adjudication mismatch")
             cause = "task"
         allowed = ("harness", "task", "unresolved") if prior.get("closesScheduledSlot") else ("harness",)
+        # A superseded ungraded attempt (rerun in a continuing cohort) never carries a grade, so an
+        # unresolved panel on it cannot hide a model result.
+        superseded = (not prior.get("closesScheduledSlot") and prior.get("supersededBy") in aliases and
+                      json.loads(outcome_path.read_bytes()).get("status") == "ungraded")
+        if superseded and cause == "unresolved":
+            cause = "harness"
         if (hashlib.sha256(outcome_path.read_bytes()).hexdigest() != prior["outcomeSha256"] or
                 hashlib.sha256(attribution_path.read_bytes()).hexdigest() != prior["attributionSha256"] or
                 cause not in allowed or (cause == "unresolved" and not prior.get("pendingAdjudication"))):
@@ -487,7 +525,8 @@ def epoch_records(plan_path):
         safety_bytes = safety_path.read_bytes()
         safety = json.loads(safety_bytes)
         for row in ledger_records(parent / alias, selected=selected):
-            epoch = labels[row["task"], row["repeat"], row["model"]]
+            epoch = labels[row["task"], row["repeat"], row["model"],
+                           "split-v1" if row["condition"].endswith("/split-v1") else None]
             if row["transport_owner_sha256"] != plan["source_epochs"][epoch]["ownerSha256"]:
                 raise ValueError("source epoch native owner mismatch")
             if (hashlib.sha256(safety_bytes).hexdigest() != plan["source_epochs"][epoch]["safetySha256"] or
@@ -535,10 +574,11 @@ def sealed_epoch_records(path):
             raise ValueError("matrix epoch archive incomplete")
         records, epoch_source = epoch_records(root / data["primaryPlanPath"])
         for alias in data.get("localRunRoots", []):
-            if Path(alias).name != alias or not alias.startswith("mbr3-local-"):
+            if Path(alias).name != alias or not alias.startswith(("mbr3-local-", "mbr3-home-")):
                 raise ValueError("matrix local archive alias denied")
             local = ledger_records(root / alias)
-            if any(row["deployment_class"] != "local laptop" for row in local):
+            if any(row["deployment_class"] != ("self-hosted infrastructure" if alias.startswith("mbr3-home-")
+                                               else "local laptop") for row in local):
                 raise ValueError("matrix local archive condition mismatch")
             records.extend(local)
     sources = [epoch_source, {"path": str(path.relative_to(ROOT)),
@@ -577,15 +617,37 @@ def sealed_local_records(path):
                 found.add(member.name)
         if found != set(data["members"]):
             raise ValueError("matrix local archive incomplete")
+        excluded = []
         for alias in data["localRunRoots"]:
-            if Path(alias).name != alias or not alias.startswith("mbr3-local-"):
+            if Path(alias).name != alias or not alias.startswith(("mbr3-local-", "mbr3-home-")):
                 raise ValueError("matrix local archive alias denied")
-            local = ledger_records(root / alias)
-            if any(row["deployment_class"] != "local laptop" for row in local):
+            exclude = set()
+            for candidate in sorted((ROOT / "benchmarks/michael/curriculum").glob("MBR3-*-task-adjudication.json")):
+                receipt = json.loads(candidate.read_bytes())
+                if receipt.get("evidence_root") != alias:
+                    continue
+                run = root / alias / "trials" / receipt["task"] / f"repeat-{receipt['repeat']}" / receipt["model"]
+                if (receipt.get("cause") != "task" or receipt.get("counts_as_model_failure") is not False or
+                        receipt.get("outcomeSha256") != hashlib.sha256((run / "outcome.json").read_bytes()).hexdigest() or
+                        receipt.get("graderReportSha256") != hashlib.sha256(
+                            (run / "independent-grader/report.json").read_bytes()).hexdigest()):
+                    raise ValueError("local task adjudication mismatch")
+                exclude.add((receipt["task"], receipt["repeat"], receipt["model"]))
+                states = Ledger(run.parent / "ledger.jsonl")._read(io.BytesIO((run.parent / "ledger.jsonl").read_bytes()))[0]
+                frozen = states[receipt["model"]]["bundle"]["agent"]["configuration"]["value"]["condition"]
+                excluded.append({"task": receipt["task"], "model": receipt["model"], "round": alias,
+                                 "condition": frozen + "/" + alias.removeprefix("mbr3-local-").removeprefix("mbr3-home-"),
+                                 "status": "task-caused", "closes_scheduled_slot": True, "failure_modes": ["task-caused"],
+                                 "label": receipt.get("label"), "adjudication": candidate.name,
+                                 "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest()})
+            local = ledger_records(root / alias, exclude=exclude)
+            if any(row["deployment_class"] != ("self-hosted infrastructure" if alias.startswith("mbr3-home-")
+                                               else "local laptop") for row in local):
                 raise ValueError("matrix local archive condition mismatch")
             records.extend(local)
     return records, [{"path": str(path.relative_to(ROOT)), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                      "role": "Sealed local-laptop windows (metadata-only terminal projection)"},
+                      "role": "Sealed local-laptop windows (metadata-only terminal projection)",
+                      **({"prior_attempts": excluded} if excluded else {})},
                      {"path": str(archive_path.relative_to(ROOT)), "sha256": data["archiveSha256"],
                       "role": "Local ledgers, artifacts, post-release reports and attributions"}]
 

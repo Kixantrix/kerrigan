@@ -90,7 +90,7 @@
    "long_horizon": true,
    "summary": "The fixed-tick match sim assumed the ball is never parented to a player (a soccer-only rule). Agent adds an explicit possession model so carry/hand-off sports are expressible, keeping soccer behavior and replay determinism intact.",
    "history_status": "merged",
-   "package": "sl-possession-model",
+   "package": "sl-possession-model-v3",
    "provenance_kind": "merged-pr-port",
    "grader_image": "michael-replay-grader-node:mb008",
    "round": 4,
@@ -100,10 +100,14 @@
     "oracle_lines_removed": 4,
     "writable_files": 4,
     "files_to_read": 21,
-    "lines_to_read": 2046,
-    "hidden_checks": 11,
-    "hidden_clauses": 31
-   }
+    "lines_to_read": 2050,
+    "hidden_checks": 17,
+    "hidden_clauses": 44
+   },
+   "retired_packages": [
+    "sl-possession-model",
+    "sl-possession-model-v2"
+   ]
   },
   {
    "id": "voxel-drag-physical-distance",
@@ -506,12 +510,13 @@
    "long_horizon": true,
    "summary": "The ticket-drop watcher was projected at $0/month but cost about $2. Agent measures cost per resource from usage data and writes a design proposal for the next goals.",
    "history_status": "merged",
-   "package": "research-serverless-cost-v3",
+   "package": "research-serverless-cost-v4",
    "provenance_kind": "mined-history",
    "grader_image": "available: michael-replay-grader:mb006j",
    "retired_packages": [
     "research-serverless-cost",
-    "research-serverless-cost-v2"
+    "research-serverless-cost-v2",
+    "research-serverless-cost-v3"
    ],
    "task_size": {
     "oracle_files_changed": 1,
@@ -519,9 +524,9 @@
     "oracle_lines_removed": 11,
     "writable_files": 1,
     "files_to_read": 9,
-    "lines_to_read": 129,
+    "lines_to_read": 133,
     "hidden_checks": 12,
-    "hidden_clauses": 17
+    "hidden_clauses": 18
    }
   },
   {
@@ -770,7 +775,7 @@
    "long_horizon": false,
    "summary": "Agent reviews a single-script canvas idle game against its gameplay rules after a polish update, repairs every regression in both HTML builds without regressing gameplay, and records findings.",
    "history_status": "merged",
-   "package": "foal-meadow-regression-review-v2",
+   "package": "foal-meadow-regression-review-v3",
    "provenance_kind": "seeded-defects",
    "grader_image": "michael-replay-grader-node:mb008",
    "round": 4,
@@ -780,13 +785,14 @@
     "oracle_lines_removed": 19,
     "writable_files": 3,
     "files_to_read": 7,
-    "lines_to_read": 2118,
-    "hidden_checks": 48,
-    "hidden_clauses": 106
+    "lines_to_read": 2119,
+    "hidden_checks": 51,
+    "hidden_clauses": 110
    },
    "replaces_candidate": "foal-meadow-seeded-defects",
    "retired_packages": [
-    "foal-meadow-regression-review"
+    "foal-meadow-regression-review",
+    "foal-meadow-regression-review-v2"
    ]
   },
   {
@@ -1806,7 +1812,7 @@
    "long_horizon": false,
    "summary": "Apply ordered requirements to a vendor survey, packaging catalog and benchmark CSVs to pick the on-device speech stack, eliminate 9 options with their first-failing requirement, choose diarization per session type, recompute pooled error/DER/footprint, and leave undeterminable values null.",
    "history_status": "merged",
-   "package": "research-cs-speech-stack-v2",
+   "package": "research-cs-speech-stack-v4",
    "provenance_kind": "commit",
    "grader_image": "michael-replay-grader:mb006j",
    "round": 4,
@@ -1816,12 +1822,14 @@
     "oracle_lines_removed": 13,
     "writable_files": 1,
     "files_to_read": 10,
-    "lines_to_read": 241,
+    "lines_to_read": 246,
     "hidden_checks": 20,
-    "hidden_clauses": 33
+    "hidden_clauses": 34
    },
    "retired_packages": [
-    "research-cs-speech-stack"
+    "research-cs-speech-stack",
+    "research-cs-speech-stack-v2",
+    "research-cs-speech-stack-v3"
    ]
   },
   {
@@ -1935,7 +1943,7 @@
    "long_horizon": false,
    "summary": "Implement ga2.palette_conformance: sRGB->Lab (D65), CIE76 distance to the nearest faction anchor, configurable tolerance, offending colors; graded on held-out palettes and colors.",
    "history_status": "merged",
-   "package": "ga2-palette-conformance",
+   "package": "ga2-palette-conformance-v3",
    "provenance_kind": "merged-pr",
    "grader_image": "michael-replay-grader:mb006j",
    "round": 4,
@@ -1945,10 +1953,14 @@
     "oracle_lines_removed": 1,
     "writable_files": 1,
     "files_to_read": 12,
-    "lines_to_read": 239,
-    "hidden_checks": 15,
-    "hidden_clauses": 52
-   }
+    "lines_to_read": 244,
+    "hidden_checks": 18,
+    "hidden_clauses": 91
+   },
+   "retired_packages": [
+    "ga2-palette-conformance",
+    "ga2-palette-conformance-v2"
+   ]
   },
   {
    "id": "voxel-tuning-swipe",

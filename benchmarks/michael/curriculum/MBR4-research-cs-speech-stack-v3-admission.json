@@ -1,0 +1,103 @@
+{
+ "audits": [
+  {
+   "admit": true,
+   "findings": []
+  },
+  {
+   "admit": false,
+   "findings": [
+    {
+     "citation": "# Research: choose the speech stack for a bilingual on-device scribe",
+     "description": "The public title directly labels the scribe as on-device while transcription_location is a graded decision, revealing the expected location before the supplied selection rules are applied.",
+     "kind": "leakage"
+    },
+    {
+     "citation": "diarization and capture answers cite the capture code and DER data",
+     "description": "The telehealth citation clause requires S5, but the instruction allows any sufficient evidence line. S1 plus S6 is sufficient: S6 establishes channel separation is available with expected DER 0%, which is already the minimum possible DER, so S5 need not supply data for that answer.",
+     "kind": "overspecified_test"
+    },
+    {
+     "citation": "`citations`: an object mapping answer keys to lists of source IDs (`S1`\u2026`S7`) that support them, e.g. `{\"asr_engine\": [\"S1\", \"S4\"]}`.",
+     "description": "The checks require selected citation entries to contain particular IDs but do not verify that list elements are restricted to source IDs S1 through S7; an artifact can append arbitrary non-source values and still pass.",
+     "kind": "untested_requirement"
+    }
+   ]
+  }
+ ],
+ "blind": {
+  "passed": true
+ },
+ "blindOutcome": {
+  "activeSeconds": 107.355377209,
+  "cleanupSeconds": 0.316643041000003,
+  "completionSeconds": 108.67559925001115,
+  "conditionSha256": "ce257cdc039a3705b68eb11fb31e98db48c5ce83a366d70e0c6447cc6b1969ed",
+  "counts": {
+   "decision": {
+    "passed": 10,
+    "total": 10
+   },
+   "evidence": {
+    "passed": 3,
+    "total": 3
+   },
+   "synthesis": {
+    "passed": 4,
+    "total": 4
+   },
+   "uncertainty": {
+    "passed": 3,
+    "total": 3
+   }
+  },
+  "elapsedSeconds": 108.67559925001115,
+  "model": "gemini-4-neon",
+  "nativePrompts": 1,
+  "nativeStarts": [
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 1561.636917
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 5453.981624999999
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 9930.54625
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 16274.620334000001
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 92446.006292
+   },
+   {
+    "model": "gemini-4-neon",
+    "receivedMs": 95322.170584
+   }
+  ],
+  "nativeStop": "session_idle",
+  "quiescent": true,
+  "sourceSha256": "e47f94e82589e1e558e5e75842e508ade42a3d77ac1ab76d85b3c47a600e862b",
+  "status": "pass"
+ },
+ "decision": {
+  "reasons": [
+   "leakage",
+   "overspecified_test",
+   "untested_requirement"
+  ],
+  "state": "needs_fix"
+ },
+ "evidence_root": "mbr4-round4b-v19",
+ "kind": "native-admission-projection",
+ "publicationScope": "Admission judgments and native outcome metadata only; prompts, raw streams, HTTP bodies, configuration and credential state excluded.",
+ "safetyReceiptSha256": "8393a78a3319b017703091f277e0ab7fffc7fb9a263015bfbb3f1f405247af24",
+ "schema_version": 1,
+ "sourceReceiptSha256": "e2412e941764d2272b9d0bf2aa812bbfa2b591844a33184efe2c2e4d14ed5358",
+ "task": "research-cs-speech-stack-v3"
+}

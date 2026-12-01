@@ -364,6 +364,77 @@ mean 13 successes:
   of returning that rejection. Both causes are preserved. The adapter fix
   needs a separately announced window for reruns.
 
+### Later windows (v13–v17b, 2026-11-28/29)
+
+Each window is a separate condition (`/v13a` … `/v17b`), was coordinated
+with Local AI setup under a supervisor-accepted, receipt-bound lease, and was
+graded in Docker only after release. One attempt per task. Unscored slots stay
+in the archive and are never pooled.
+
+| Window | Model, tool shape | Pass | Model fail | Unscored | Stop / note |
+|---|---|---|---|---|---|
+| v13a, v13b | Inkling-2-mini, single tool | 0 | 0 | 1 each | Restart attempts by Local AI setup; harness-unscored |
+| v14 | Inkling-2-mini, single tool | 7 | 2 | 2 | 11 of 22 ran. Stopped on an input-ratio breach (alethiometer). foal ran after the breach because of a controller gap, so it is a post-breach protocol deviation; the controller now stops the whole window |
+| v15 | Inkling-2-mini (native/tokenizer config), single tool | 10 | 9 | 3 | All 22 ran; the ratio check was advisory (Local AI setup) |
+| v16 | Inkling-2-mini, split tools (`split-v1`) | 14 | 3 | 4 | 70% matched; foal-v2 task-caused (check contradicts the rules) and excluded. Split-v1 became the primary local condition |
+| v16q | Qwen 3.8 27B, split | 1 | 0 | 1 | Node fetch's 300 s headers timeout cut off a request; fixed with a node:http client (v17) |
+| v17q | Qwen 3.8 27B, split | 7 | 0 | 3 | 10 ran; stopped on an unattributed active=1 after an output-capped request |
+| v17r | Qwen 3.8 27B, split | 0 | 0 | 1 | HTTP 507 (server memory-pressure refusal) on foal; unscored server fault, not sealed; 11 tasks unrun |
+| v17b | Bonsai 2 27B, split | 5 | 1 | 6 | 13 ran; status is a model failure; serverless-v2 task-caused (overspecified excess_cause citation) and excluded; six output/byte-capped slots unscored; stopped on the same unattributed active=1 |
+
+The recurring active=1 follows a length-capped final request. The server's
+asynchronous post-commit work counts as foreground activity after the HTTP
+response. The stop-on-unattributed rule was kept, and a drain-poll was
+declined. The next epoch (v18 condition, dev `2dc3429`, proof
+`mbr3-v18s-local-safety`) requires the post-commit outcome to be awaited.
+Owned completion is acknowledged only by a literal HTTP 200 with a classified
+outcome. Critical pressure and harness errors stop the whole window with usage
+retained. Unknown completion blocks release and grading
+(`RESTORATION_BLOCKED`). Nested `session_commit` outcomes are not visible
+through the public snapshot, and every v18 row discloses this. Queued under
+v18, pending release: Qwen 12, then the Bonsai 9 continuation, then flash.
+
+### Home-lab Strix Halo boxes (home-strix, 2026-12-01)
+
+Two dedicated AMD Ryzen AI Max+ 395 boxes (112 GiB GTT, Ubuntu, over Tailscale) served Inkling 2 Mini. The bench
+drove each already-running server and never managed it. The two boxes ran concurrently, one runtime each, with
+Docker grading on the Mac after release. Budgets, thinking settings (on, reasoning medium) and the 22 tasks match
+the Mac Inkling split row. These rows are labelled **self-hosted infrastructure** and are never pooled with Mac or
+cloud rows; the weights and drafters differ from the Mac MTPLX pack.
+
+| Box / runtime | Pass | Model fail | Unscored | Median decode | Median GPU power |
+|---|---|---|---|---|---|
+| ai-01 Lucebox, stock IQ4_NL GGUF + DSpark drafter | 13 | 3 (plan-dashboard-v2, voice-v5, yv-v4) | 6 | 64.8 tok/s | 75.8 W |
+| ai-02 Strata 0.2.23, SQv2-20 pack + DFlash2 drafter | 14 | 3 (plan-dashboard-v2, review-v4, yv-v4) | 5 | 41.8 tok/s | 77.1 W |
+
+Every unscored slot reached the frozen 192 KiB input-JSON admission cap (about 52–70K native tokens): foal-v2,
+gear-mesh, kirkland, sl-sim, vhs-v2, plus review-v4 on ai-01. These are harness caps, not model budgets. ai-01 ran
+with no quiescence probe (Lucebox has no active-request endpoint), so server idle is unobservable and drain rests
+on client-concluded requests. On those six cap slots the release polled the full 15 s reserve (cleanup 15.2 s); this
+is fixed in dev 2bf8925 and disclosed. yv-v4 (ai-01) and plan-dashboard-v2 (ai-02) carry deterministic model
+resolutions under existing rulings. Energy is remote GPU package power (amdgpu hwmon, 1 Hz) × request wall time,
+about 38–39 kJ per scored run; the client Mac is excluded. Two smokes passed validator first. An earlier ai-01 smoke
+made no requests: the owner could not find the ssh key, a harness fault fixed in dev bb2d427. All attempts are
+preserved.
+
+#### Full-context supplement (home-strix-fullctx, 2026-12-01)
+
+This separate disclosed condition reran only the capped tasks with the 192 KiB byte cap removed. Admission used
+the native 229,376-token guardrail, estimated from the previous native count plus a 10% margin. Everything else
+stayed frozen, and these rows are never merged into the capped rows.
+
+| Box | Pass | Model fail | Budget noncompletion | Unscored |
+|---|---|---|---|---|
+| ai-01 Lucebox | foal-v2, kirkland, sl-sim, vhs-v2 | none | gear-mesh (1 h task budget; 137K max input, exploratory) | review-v4 (600 s request deadline) |
+| ai-02 Strata | foal-v2, kirkland, vhs-v2 | sl-sim (R3 rolling resistance, standing model ruling) | gear-mesh (1 h task budget) | none |
+
+foal-v2 is superseded by foal-v3 in the scorecards, though it stays in the matrix. Each first window stopped
+conservatively after a request deadline or task-budget abort. Lucebox kept generating the aborted request for about
+a minute; the ai-01 box has no quiescence probe, and this was observed through GPU power. The remaining tasks then
+ran one root per task, each behind a read-only idle gate (GPU busy 0 and under 15 W, plus Strata `/slots`). For the
+Strata sl-sim run, the GPT 5.6 Sol judge exhausted its action budget twice; both attempts are preserved, and a third
+attempt with Sonnet and Gemini judges agreed it was a model failure.
+
 ## Local condition and reproducible evidence
 
 The local condition is

@@ -2,19 +2,20 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, review-conflict-predictor-v3, yv-relevance-instrument-v2.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `gpt-6.2-sol`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-R3/anchors-v13, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
-- **Overall:** 61/64 (87%–98%) across 22 tasks; pass@1 95%
-- **pass^3:** 20/21 tasks with ≥3 runs
-- **Pass-any:** 21/22 tasks
-- **Verified time:** median [IQR] 96s [60–126]
-- **Tokens per run (in / out):** 555,725 / 7,019
-- **Cost:** $0.188/run ($12.01 total)
-- **Cost breakdown per run (list-price share):** uncached input 95 tok (0%), cache read 529,895 tok (28%), cache write 25,735 tok (34%), output 7,019 tok (37%), reasoning 956 tok (in output)
-- **List-price check:** estimate $0.188/run vs native $0.188/run (+0%; reasoning inside output)
+- **Conditions/epochs:** MB-R3/anchors-exception-rerun-v13d, MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-v19, MB-R3/mbr4-round4c-cont-v21, MB-R3/mbr4-round4c-v20, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
+- **Overall:** 75/78 (89%–99%) across 26 tasks; pass@1 96%
+- **Outcomes:** 75 pass, 3 model fail, 0 budget noncompletion, 0 unscored
+- **pass^3:** 25/26 tasks with ≥3 runs
+- **Pass-any:** 25/26 tasks
+- **Verified time:** median [IQR] 87s [63–140]
+- **Tokens per run (in / out):** 654,516 / 7,024
+- **Cost:** $0.199/run ($15.54 total)
+- **Cost breakdown per run (list-price share):** uncached input 102 tok (0%), cache read 627,998 tok (32%), cache write 26,416 tok (33%), output 7,024 tok (35%), reasoning 916 tok (in output)
+- **List-price check:** estimate $0.199/run vs native $0.199/run (+0%; reasoning inside output)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Design × medium, Experiment × large, Experiment × medium, Experiment × small, Implement × medium, Implement × small, Operate × large, Operate × small, Orchestrate × large, Research × medium, Research × small, Review and repair × medium, Understand and plan × small
 - **Avoid it for:** Orchestrate × medium
@@ -25,27 +26,29 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 |---|---:|---|---:|---:|
 | Design × medium | 6 | 6/6 (61%–100%) | 101s | 260,432 / 7,215 |
 | Experiment × large | 3 | 3/3 (44%–100%) | 138s | 1,349,264 / 8,321 |
-| Experiment × medium | 3 | 3/3 (44%–100%) | 98s | 387,694 / 6,251 |
+| Experiment × medium | 3 | 3/3 (44%–100%) | 82s | 328,946 / 5,099 |
 | Experiment × small | 3 | 3/3 (44%–100%) | 57s | 173,342 / 3,234 |
-| Implement × medium | 9 | 9/9 (70%–100%) | 113s | 673,763 / 8,380 |
+| Implement × medium | 18 | 18/18 (82%–100%) | 99s | 717,762 / 8,061 |
 | Implement × small | 9 | 9/9 (70%–100%) | 96s | 543,937 / 5,057 |
 | Operate × large | 3 | 3/3 (44%–100%) | 288s | 871,011 / 23,122 |
 | Operate × small | 3 | 3/3 (44%–100%) | 35s | 138,942 / 1,223 |
 | Orchestrate × large | 3 | 3/3 (44%–100%) | 288s | 1,807,651 / 18,784 |
 | Orchestrate × medium | 3 | 0/3 (0%–56%) | — | 609,477 / 9,571 |
 | Research × medium | 3 | 3/3 (44%–100%) | 56s | 249,309 / 2,279 |
-| Research × small | 4 | 4/4 (51%–100%) | 56s | 263,935 / 3,178 |
-| Review and repair × medium | 9 | 9/9 (70%–100%) | 99s | 531,970 / 5,498 |
-| Understand and plan × small | 3 | 3/3 (44%–100%) | 38s | 146,989 / 1,484 |
+| Research × small | 6 | 6/6 (61%–100%) | 58s | 229,718 / 2,723 |
+| Review and repair × medium | 9 | 9/9 (70%–100%) | 103s | 659,211 / 7,145 |
+| Understand and plan × small | 6 | 6/6 (61%–100%) | 85s | 1,296,579 / 3,077 |
 
 ## Public anchors
 
-- **Raw (upstream-comparable):** 9/9 (70%–100%)
-- **Adjusted:** 9/9 (70%–100%)
+- **Raw (upstream-comparable):** 15/15 (80%–100%)
+- **Adjusted:** 15/15 (80%–100%)
 
 | Anchor | Runs | Raw pass |
 |---|---:|---:|
+| anchor-swepro-ansible | 3 | 3/3 |
 | anchor-swepro-openlibrary | 3 | 3/3 |
+| anchor-swepro-qutebrowser | 3 | 3/3 |
 | anchor-tb-fix-git | 3 | 3/3 |
 | anchor-tb-nginx-request-logging | 3 | 3/3 |
 

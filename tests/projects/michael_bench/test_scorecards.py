@@ -48,7 +48,7 @@ def test_local_scorecard_is_separate_and_excludes_sleep_timing():
     cards, table = render(records)
     assert "local laptop" in cards[local] and "never pooled with cloud" in cards[local]
     assert "median [IQR] 40s; 1 host-sleep timing(s) excluded" in cards[local]
-    assert "| [Inkling-2-mini (local)](" + local + ".md) | local laptop | 100% | tasks fitted: 1/1, repeats: 2 |" in table
+    assert "| [Inkling-2-mini (local, earlier hybrid config)](" + local + ".md) | local laptop | 100% | tasks fitted: 1/1, repeats: 2 |" in table
 
 
 def test_committed_scorecards_match_generation():
@@ -190,3 +190,13 @@ def test_how_to_choose_ties_on_correctness_marks_frontier_and_flags_weak_work_ty
     assert not table["dominated"].endswith("★ |")
     assert "weak" not in table and "Not tied (clearly lower correctness): weak" in text
     assert "Cost per verified pass" in text and "failed attempts included" in text
+
+
+def test_local_server_configurations_are_separate_rows():
+    local = "mtplx-inkling-2-mini-optimized-quality"
+    records = [row(local, "fixture", 1, deployment="local laptop", condition="MB-R3/local-laptop/v14"),
+               row(local, "fixture", 1, passed=False, deployment="local laptop", condition="MB-R3/local-laptop/v15")]
+    cards, table = render(records)
+    assert set(cards) == {local, local + "-native-tokenizer"}
+    assert "Inkling-2-mini (local, native/tokenizer config)" in table
+    assert "Inkling-2-mini (local, earlier hybrid config)" in table

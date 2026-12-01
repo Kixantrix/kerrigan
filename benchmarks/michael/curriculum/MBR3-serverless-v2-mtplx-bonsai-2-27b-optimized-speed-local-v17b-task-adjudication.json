@@ -1,0 +1,36 @@
+{
+  "cause": "task",
+  "collectedArtifactsSha256": "b903497581de56a9beaafd69b0d232ae0c0250fe80a9a266d410ba78c8daf691",
+  "counts_as_model_failure": false,
+  "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-11-29",
+  "decisionSource": {
+    "extendedBy": "toolu_01AMsYAuUoeriEstr3AaujCq",
+    "messageToolCallId": "toolu_015QcQBHJp9Kjg7tyL4s7kPf",
+    "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+  },
+  "evidence": [
+    "TASK.md asks for `citations`: for each non-null answer key, the list of source IDs (S1..S6) that support it; it does not require the full supporting set.",
+    "The only failed clause, 'cause cites the code and transaction breakdown', requires both S4 and S5 for excess_cause; the run cited [S5], which shows createIfNotExists() per race per tick and supports container-created-per-tick.",
+    "All synthesis values correct (before 4.38, after-fix 2.58, two-minute savings 1.13, functions/logs 0, recommendation A); group results synthesis 6/6, decision 1/1, uncertainty 2/2, evidence 2/3.",
+    "Consistent with the cs-speech sufficient-set precedent (MBR3-cs-speech-gpt56-r3-task-adjudication.json).",
+    "excess_cause cited [S5]; S5 alone is sufficient under the rule."
+  ],
+  "evidence_root": "mbr3-local-v17b",
+  "failure_modes": [
+    "task-caused"
+  ],
+  "graderReportSha256": "1a6a9c2251cc7d50822a777e1cc7348b8c0416f3c0df59982955c795632f1f80",
+  "kind": "task-adjudication",
+  "label": "overspecified-citation-check",
+  "model": "mtplx-bonsai-2-27b-optimized-speed",
+  "originalPanelSha256": "744a7f701964915769abfd92192d3aff443ef8e960670fe77642de754c907254",
+  "outcomeSha256": "725926c88253a8e8887ede3f0a0b8bd3cda5d0729e347387d51cb1628a645b3c",
+  "publicationScope": "Excluded from the denominator and disclosed as '1 excluded: task fault'; split panel and artifacts unchanged.",
+  "repeat": 1,
+  "roundFourKnownIssue": "serverless: accept any non-empty supporting subset for excess_cause (S4 or S5), or state the required citation set in TASK.md.",
+  "schema_version": 1,
+  "scope": "Coordinator rule (toolu_01AMsYAuUoeriEstr3AaujCq): serverless v2 or v3 runs whose only failing clause is the excess_cause citation check and which cited S4 or S5 (each sufficient alone). Omitting one source of a both-required pair (blob_cost_before S2+S4, blob_cost_after S4+S5, recommendation S1+S6) remains a model failure.",
+  "scopeCheck": "All serverless-v2 grader reports audited (25 owned roots incl. cloud fill/fill-earlier and local windows; sealed MB-010r, MBR3-cloud-v2, MBR3-local archives): this is the only run whose sole failing clause is the S4+S5 evidence check; the cloud failures all fail value clauses (post-fix cost / savings / measured cost).",
+  "subject_rerun": false,
+  "task": "research-serverless-cost-v2"
+}

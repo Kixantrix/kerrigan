@@ -11,6 +11,20 @@ import { taskPathState } from "./path_probe.mjs";
 import { localWindow } from "./local_window.mjs";
 
 const config = JSON.parse(readFileSync(process.argv[2], "utf8"));
+// Optional split tool shape for cloud trials (same broker; see local_transport/README.md).
+const SPLIT = config.taskPolicy?.toolShape === "split-v1";
+const SPLIT_OPS = { read_file: "read", write_file: "write", run_file: "run" };
+const TOOL_NAMES = SPLIT ? Object.keys(SPLIT_OPS) : ["mb_action"];
+function toolDefinitions(base) {
+    if (!SPLIT) return [base];
+    const { op, data, offset, ...rest } = base.parameters.properties;
+    const make = (name, purpose, properties, required) => ({ name, hasHandler: true,
+        description: `${purpose} ${base.description}`, parameters: { type: "object", additionalProperties: false,
+            properties: { ...rest, ...properties }, required } });
+    return [make("read_file", "Read an allowed file (use offset to continue a long file).", offset ? { offset } : {}, ["path"]),
+            make("write_file", "Write the full contents of an allowed file.", { data }, ["path", "data"]),
+            make("run_file", "Run an allowed script file and return its output.", {}, ["path"])];
+}
 admission(config);
 const TASK_VALIDATOR = config.curriculumTask ? config.taskPolicy : LEGACY_TASK_POLICY;
 // Diff-contract tasks have no final artifact reads: the trusted collector computes the patch.
@@ -206,7 +220,11 @@ const protocol = new Protocol(message => {
                 if (event.type === "external_tool.requested") {
                     toolQueue = toolQueue.then(async () => {
                         const data = event.data;
-                        if (!gate || data.toolName !== "mb_action") throw new Error("tool_denied");
+                        if (!gate || !TOOL_NAMES.includes(data.toolName)) throw new Error("tool_denied");
+                        // Split tool shape (taskPolicy.toolShape "split-v1"): each tool maps to exactly one broker op.
+                        if (SPLIT && (!data.arguments || typeof data.arguments !== "object" || "op" in data.arguments))
+                            throw new Error("tool_denied");
+                        data.arguments = SPLIT ? { op: SPLIT_OPS[data.toolName], ...data.arguments } : data.arguments;
                         const result = await action(data.toolCallId, data.arguments);
                         const delivered = config.curriculumTask ? {
                             exitCode: result.exitCode, timedOut: result.timedOut, feedback: result.feedback,
@@ -224,7 +242,7 @@ const protocol = new Protocol(message => {
                     }).catch(error => stop(`broker:${error.message}`));
                 } else if (event.type === "permission.requested") {
                     const data = event.data, request = data.permissionRequest;
-                    if (!gate || request?.kind !== "custom-tool" || request?.toolName !== "mb_action") {
+                    if (!gate || request?.kind !== "custom-tool" || !TOOL_NAMES.includes(request?.toolName)) {
                         stop("native_permission_denied");
                     } else rpc("session.permissions.handlePendingPermissionRequest", {
                         sessionId: config.sessionId, requestId: data.requestId,
@@ -353,7 +371,7 @@ try {
         policy: config.model ? { allowedModels: [config.model] } : undefined,
         workspace: { workingDirectory: config.task }, workingDirectory: config.task,
         permissions: { sandbox: config.sandbox, request: true },
-        tools: { availableTools: ["mb_action"], definitions: [{
+        tools: { availableTools: TOOL_NAMES, definitions: toolDefinitions({
             name: "mb_action", description: config.validatorTask ?
                 `Closed validator read/write/run; write your own self-tests at ${TASK_VALIDATOR.scratch}; ` +
                 `maximum ${TASK_VALIDATOR.actions} actions. Runnable artifact paths: ` +
@@ -368,7 +386,7 @@ try {
                     data: { type: "string", maxLength: config.validatorTask ? TASK_VALIDATOR.bytes :
                         config.validatorReplay ? VALIDATOR.bytes : 7000 },
                     ...(config.curriculumTask ? {offset: {type: "integer", minimum: 0, maximum: 4194304}} : {}) },
-                    required: ["op", "path"] } }] },
+                    required: ["op", "path"] } }) },
         extensions: { enabled: false }, mcp: { servers: {} },
         hooks: { hasHandlers: false, enableRepositoryHooks: false },
         skills: { enabled: false }, git: { enableHostGitOperations: false },
@@ -384,7 +402,7 @@ try {
         arguments: { path: config.task + "/candidate.py" } });
     persist("inventory", { created, metadata, sandbox, enforcement, removed });
     const state = sandbox.config;
-    if (JSON.stringify(metadata.tools.map(tool => tool.name)) !== '["mb_action"]' ||
+    if (JSON.stringify(metadata.tools.map(tool => tool.name)) !== JSON.stringify(TOOL_NAMES) ||
         state.enabled !== true || state.allowBypass !== false ||
         state.auth?.git !== false || state.auth?.gh !== false ||
         state.userPolicy?.network?.allowOutbound !== false ||

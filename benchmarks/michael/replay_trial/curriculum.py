@@ -348,7 +348,9 @@ def freeze(owned, name, files, policy, models, instruction):
         "image": image, "imageId": subprocess.check_output(
             ["docker", "image", "inspect", "--format", "{{.Id}}", image], text=True, timeout=10).strip(),
         "stockResponse": True, "activeSeconds": policy["activeSeconds"],
-        "protocol": api.runner.environment(Path(owned) / "access-only")}
+        "protocol": api.runner.environment(Path(owned) / "access-only"),
+        # Present only for an opted-in split tool shape, so existing frozen conditions are unchanged.
+        **({"toolShape": policy["toolShape"]} if policy.get("toolShape") else {})}
 
 
 def execute(owned, root, name, model, models, safety, *, files=None, policy=None, instruction=None, grade=True,
