@@ -1192,8 +1192,10 @@ assert.equal(events.filter(e=>e.type==='local_request_failed').length,1);
 // Probe 'none': server idle unobservable; drain basis is client conclusion, disclosed.
 mode='ok';({events,w}=make({...condition,quiescenceProbe:'none'}));
 assert.equal((await w.run(opts)).status,'completed');rel=await w.release();
-assert.equal(rel.endpointIdle,null);assert.equal(rel.ownedRequestsDrained,true);
+const t0=Date.now();assert.equal(rel.endpointIdle,null);assert.equal(rel.ownedRequestsDrained,true);
 assert.match(rel.drainBasis,/unobservable/);
+({events,w}=make({...condition,quiescenceProbe:'none'}));const r0=Date.now();await w.release();
+assert(Date.now()-r0<2000,'probe none must not poll the cleanup reserve');
 // Remote metadata failure is a stop.
 ({events,w}=make());w=localWindow({condition,record:()=>{},meter,remoteMetadata:()=>{throw new Error('ssh')},snapshot:()=>({})});
 await assert.rejects(()=>w.run(opts),/remote_metadata_unavailable/);

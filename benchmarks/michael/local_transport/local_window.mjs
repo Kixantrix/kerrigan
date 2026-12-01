@@ -241,7 +241,7 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
         while (clock() < until) {
             try {
                 state = await health(Math.max(1, Math.min(2000, Math.floor(until - clock()))));
-                if (state.activeRequests === 0) break;
+                if (state.activeRequests === 0 || (remote && condition.quiescenceProbe === "none")) break;
             } catch (failure) {
                 error = failure.message;
                 break;
