@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { homedir } from "node:os";
+import { performance } from "node:perf_hooks";
 import { loadavg } from "node:os";
 import { basename } from "node:path";
 import { localLoop, validateLocalCondition, LOCAL_LIMITS, localFetch, PC_ACKNOWLEDGED, isRemote,
@@ -93,6 +94,70 @@ export function integrateEnergy(samples, startNs, endNs) {
     return { energyJoules: joules, samples: inside.length, coverage: span / Number(endNs - startNs),
         meanWatts: joules / (span / 1e9) };
 }
+// Persistent background sampler (one ssh stream per task owner, 1 Hz): power, busy, memory, swap. Boundaries read
+// the latest sample and per-request energy integrates the stream on the CLIENT monotonic clock, so no ssh work
+// sits on the request critical path. Unavailable power is UNKNOWN, never zero.
+const SAMPLER_LOOP = String.raw`D=; for d in /sys/class/drm/card*/device; do [ -r "$d/vendor" ] && [ "$(cat "$d/vendor")" = 0x1002 ] && D=$d && break; done; P=; for h in "$D"/hwmon/hwmon*; do for f in power1_average power1_input; do [ -r "$h/$f" ] && P="$h/$f" && break 2; done; done; echo "SOURCE $(basename "$P" 2>/dev/null)"; while :; do m=$(awk '/^(MemTotal|MemAvailable|SwapTotal|SwapFree):/{printf "%s ",$2}' /proc/meminfo); echo "S $( [ -n "$P" ] && cat "$P" || echo -) $(cat "$D/gpu_busy_percent" 2>/dev/null || echo -) $m$(cat "$D"/hwmon/hwmon*/temp1_input 2>/dev/null | head -1 || echo -) $(cat "$D/mem_info_gtt_used" 2>/dev/null || echo -)"; sleep 1; done`;
+export function parseSamplerLine(line, atMs) {
+    const p = line.trim().split(/\s+/);
+    if (p[0] !== "S" || p.length < 9) return null;
+    const num = v => /^\d+$/.test(v) ? Number(v) : null;
+    const [power, busy, memTotal, memAvail, swapTotal, swapFree, temp, gtt] = p.slice(1).map(num);
+    if (!memTotal || memAvail === null || swapTotal === null || swapFree === null) return null;
+    return { atMs, powerWatts: power === null ? null : power / 1e6, gpuBusyPercent: busy,
+        memAvailablePercent: memAvail * 100 / memTotal, memTotalBytes: memTotal * 1024, memAvailableBytes: memAvail * 1024,
+        swapUsedBytes: (swapTotal - swapFree) * 1024, gpuTempC: temp === null ? null : temp / 1000, gttUsedBytes: gtt };
+}
+// Energy over [t0, t1] (client ms): trapezoid over samples inside the interval, edges held at the nearest sample
+// within 2 s. Coverage and sample count are disclosed.
+export function streamEnergy(samples, t0, t1) {
+    const powered = samples.filter(s => s.powerWatts !== null);
+    const near = powered.filter(s => s.atMs >= t0 - 2000 && s.atMs <= t1 + 2000);
+    if (!near.length || t1 <= t0) return { energyJoules: null, samples: 0, reason: "no-power-samples" };
+    const inside = near.filter(s => s.atMs >= t0 && s.atMs <= t1);
+    const at = t => {  // linear interpolation between neighbouring samples, clamped at the ends
+        const after = near.find(s => s.atMs >= t), before = [...near].reverse().find(s => s.atMs <= t);
+        if (!after || !before || after === before) return (after ?? before).powerWatts;
+        return before.powerWatts + (after.powerWatts - before.powerWatts) * (t - before.atMs) / (after.atMs - before.atMs);
+    };
+    const points = [{ atMs: t0, w: at(t0) }, ...inside.map(s => ({ atMs: s.atMs, w: s.powerWatts })), { atMs: t1, w: at(t1) }];
+    let joules = 0;
+    for (let i = 1; i < points.length; i++) joules += (points[i].w + points[i - 1].w) / 2 * (points[i].atMs - points[i - 1].atMs) / 1000;
+    return { energyJoules: joules, meanWatts: joules / ((t1 - t0) / 1000), samples: inside.length,
+        coverage: Math.min(1, inside.length / Math.max(1, (t1 - t0) / 1000)) };
+}
+export function remoteSampler(host, identity, { spawnImpl = spawn, now = () => performance.now() } = {}) {
+    const samples = [];
+    let source = null, failed = null, buffer = "";
+    const child = spawnImpl("/usr/bin/ssh", sshArgs(host, SAMPLER_LOOP, identity), { stdio: ["ignore", "pipe", "ignore"] });
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", chunk => {
+        buffer += chunk;
+        const lines = buffer.split("\n");
+        buffer = lines.pop();
+        for (const line of lines) {
+            if (line.startsWith("SOURCE")) { source = line.slice(7).trim() || null; continue; }
+            const sample = parseSamplerLine(line, now());
+            if (sample) { samples.push(sample); if (samples.length > 21600) samples.shift(); }
+        }
+    });
+    child.on("exit", code => { failed = failed ?? `sampler_exit:${code}`; });
+    const stopAll = () => { try { child.kill("SIGTERM"); } catch {} };
+    process.once("exit", stopAll);
+    return {
+        latest(maxAgeMs = 5000) {
+            const last = samples.at(-1);
+            return last && now() - last.atMs <= maxAgeMs ? last : null;
+        },
+        meter: {
+            start: () => ({ t0: now() }),
+            async stop(state) {
+                return { ...streamEnergy(samples, state.t0, now()), source: source ? "amdgpu hwmon " + source : null,
+                    scope: "GPU package power, 1 Hz persistent stream, client clock, request span (off the critical path)" };
+            } },
+        stop: stopAll, failure: () => failed, samples };
+}
+
 // Per-request GPU power meter (1 Hz, remote clock). Unavailable power is UNKNOWN, never zero.
 export function remoteMeter(host, identity = sshIdentity()) {
     return {
@@ -124,8 +189,16 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
     const remote = isRemote(condition);
     const remoteHost = remote ? (condition.remoteHost ?? new URL(condition.endpoint).hostname) : null;
     const identity = remote && !condition.synthetic ? sshIdentity(condition) : null;
-    remoteMetadata = remoteMetadata ?? (identity ? () => remoteSnapshot(remoteHost, identity) : null);
-    meter = meter ?? (identity ? remoteMeter(remoteHost, identity) : null);
+    // Persistent sampler unless a test injects metadata/meter; a stale stream falls back to one synchronous probe.
+    const sampler = identity && !remoteMetadata && !meter ? remoteSampler(remoteHost, identity) : null;
+    let fallbacks = 0;
+    remoteMetadata = remoteMetadata ?? (sampler ? () => {
+        const sample = sampler.latest();
+        if (sample) return { ...sample, metadataSource: "persistent-sampler" };
+        fallbacks++;
+        return { ...remoteSnapshot(remoteHost, identity), metadataSource: "synchronous-fallback" };
+    } : identity ? () => remoteSnapshot(remoteHost, identity) : null);
+    meter = meter ?? (sampler ? sampler.meter : identity ? remoteMeter(remoteHost, identity) : null);
     let running = false, released = false, failed = false;
     const events = [], ownIds = new Set();
     let previousSwap = null, growingSwap = 0, baseline = false;
@@ -249,6 +322,7 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             await new Promise(resolve => setTimeout(resolve, 200));
         }
         released = true;
+        if (sampler) sampler.stop();
         // Remote with no quiescence probe: idle is unobservable; drain rests on every owned request having
         // concluded client-side (response read or connection closed by the client deadline), disclosed.
         const unobservable = remote && condition.quiescenceProbe === "none" && state?.ok === true;
@@ -266,6 +340,7 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             owningSession: condition.owningSession ?? "synthetic",
             ownRequestIds: [...ownIds], endpointIdle,
             ownedRequestsDrained: (unobservable ? !running : endpointIdle) && completionKnown, error,
+            ...(sampler ? { samplerFallbacks: fallbacks, samplerFailure: sampler.failure() } : {}),
             ...(remote ? { drainBasis: unobservable ? "client-concluded owned requests; server quiescence unobservable" :
                 `observed idle via ${condition.quiescenceProbe}`, serverRestoration: "not applicable (bench never manages the remote server)" } : {}),
             ownedCompletion: { required, acknowledged: [...ownIds].filter(id => acknowledged.has(id)),

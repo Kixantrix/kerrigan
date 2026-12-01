@@ -1245,3 +1245,32 @@ assert(events.filter(e=>e.type==='local_request_started').every(e=>Number.isInte
 server.close();
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=20)
+
+
+def test_persistent_sampler_parses_stream_and_meters_off_the_critical_path():
+    script = r"""
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {PassThrough} from 'node:stream';
+import {parseSamplerLine,streamEnergy,remoteSampler} from './benchmarks/michael/local_transport/local_window.mjs';
+const s=parseSamplerLine('S 80000000 99 131072000 65536000 8388608 8388608 61000 6000',1000);
+assert.equal(s.powerWatts,80);assert.equal(s.memAvailablePercent,50);assert.equal(s.swapUsedBytes,0);assert.equal(s.gpuTempC,61);
+assert.equal(parseSamplerLine('S - - 100 50 0 0 - -',0).powerWatts,null);          // unknown power, not zero
+assert.equal(parseSamplerLine('garbage',0),null);
+const samples=[0,1000,2000,3000].map((t,i)=>({atMs:t,powerWatts:[100,100,200,200][i]}));
+assert.equal(streamEnergy(samples,0,3000).energyJoules,450);
+const short=streamEnergy(samples,1200,1700);                                         // sub-second request
+assert.equal(short.energyJoules,72.5);assert.equal(short.samples,0);  // interpolated 120 W -> 170 W
+assert.equal(streamEnergy([],0,1000).energyJoules,null);
+// Fake ssh child: lines stream in; latest() and meter need no ssh call and no wait.
+let t=0;const child=new EventEmitter();child.stdout=new PassThrough();child.kill=()=>{};
+const sampler=remoteSampler('ai-01','/Users/x/.ssh/homelab_ed25519',{spawnImpl:()=>child,now:()=>t});
+child.stdout.write('SOURCE power1_average\nS 50000000 10 100 50 0 0 40000 1\n');
+await new Promise(r=>setImmediate(r));
+assert.equal(sampler.latest().powerWatts,50);
+const m=sampler.meter.start();t=1000;child.stdout.write('S 70000000 90 100 50 0 0 40000 1\n');await new Promise(r=>setImmediate(r));
+t=2000;const began=Date.now();const e=await sampler.meter.stop(m);assert(Date.now()-began<50);
+assert.equal(e.source,'amdgpu hwmon power1_average');assert.equal(e.energyJoules,130);
+t=9000;assert.equal(sampler.latest(),null);                                          // stale stream -> fallback
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
