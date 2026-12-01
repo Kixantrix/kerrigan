@@ -1,7 +1,9 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { homedir } from "node:os";
 import { loadavg } from "node:os";
 import { basename } from "node:path";
-import { localLoop, validateLocalCondition, LOCAL_LIMITS, localFetch, PC_ACKNOWLEDGED } from "./local_inference.mjs";
+import { localLoop, validateLocalCondition, LOCAL_LIMITS, localFetch, PC_ACKNOWLEDGED, isRemote,
+    remoteHostAllowed } from "./local_inference.mjs";
 
 // MTPLX /health carries growing diagnostic counters (~76 KB observed 2026-11-27); stay bounded.
 export const LOCAL_METADATA_BYTES = 1048576;
@@ -34,9 +36,86 @@ export function metadataSnapshot() {
         modelPeakMemoryBytes: null, energyJoules: null };
 }
 
+// Remote home-lab metadata: read-only sysfs/procfs over ssh (key-based, BatchMode; the key file is never read
+// by the bench). The amdgpu device is the first DRM card with PCI vendor 0x1002.
+const REMOTE_PROBE = String.raw`grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo; echo "loadavg $(cut -d' ' -f1-3 /proc/loadavg)"; for d in /sys/class/drm/card*/device; do [ -r "$d/vendor" ] && [ "$(cat "$d/vendor")" = 0x1002 ] || continue; for h in "$d"/hwmon/hwmon*; do for f in power1_average power1_input temp1_input; do [ -r "$h/$f" ] && echo "$f $(cat "$h/$f")"; done; done; for f in mem_info_gtt_used mem_info_gtt_total mem_info_vram_used mem_info_vram_total gpu_busy_percent; do [ -r "$d/$f" ] && echo "$f $(cat "$d/$f")"; done; break; done`;
+const POWER_LOOP = String.raw`P=; for d in /sys/class/drm/card*/device; do [ -r "$d/vendor" ] && [ "$(cat "$d/vendor")" = 0x1002 ] || continue; for h in "$d"/hwmon/hwmon*; do for f in power1_average power1_input; do [ -r "$h/$f" ] && P="$h/$f" && break 3; done; done; done; [ -n "$P" ] || { echo NOPOWER; exit 0; }; echo "SOURCE $(basename "$P")"; while :; do echo "$(date +%s%N) $(cat "$P")"; sleep 1; done`;
+function sshArgs(host, command) {
+    if (!remoteHostAllowed(host)) throw new Error("remote_host_denied");
+    return ["-i", `${homedir()}/.ssh/homelab_ed25519`, "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+        "-o", "StrictHostKeyChecking=accept-new", "-o", "IdentitiesOnly=yes", `ops@${host}`, command];
+}
+export function parseRemoteProbe(text) {
+    const value = {};
+    for (const line of text.split("\n")) {
+        const kv = /^(\w+):?\s+(.+?)(?:\s+kB)?$/.exec(line.trim());
+        if (!kv) continue;
+        value[kv[1]] = kv[1] === "loadavg" ? kv[2].split(" ").map(Number) : Number(kv[2]);
+    }
+    const kib = key => Number.isFinite(value[key]) ? value[key] * 1024 : null;
+    const total = kib("MemTotal"), available = kib("MemAvailable");
+    if (!total || available === null || kib("SwapTotal") === null || kib("SwapFree") === null)
+        throw new Error("remote_metadata_unavailable");
+    return { host: "remote", memTotalBytes: total, memAvailableBytes: available,
+        memAvailablePercent: available * 100 / total, swapUsedBytes: kib("SwapTotal") - kib("SwapFree"),
+        loadAverage: value.loadavg ?? null,
+        gpuPowerWatts: Number.isFinite(value.power1_average ?? value.power1_input) ?
+            (value.power1_average ?? value.power1_input) / 1e6 : null,
+        gpuPowerSource: Number.isFinite(value.power1_average) ? "amdgpu hwmon power1_average" :
+            Number.isFinite(value.power1_input) ? "amdgpu hwmon power1_input" : null,
+        gpuTempC: Number.isFinite(value.temp1_input) ? value.temp1_input / 1000 : null,
+        gttUsedBytes: value.mem_info_gtt_used ?? null, gttTotalBytes: value.mem_info_gtt_total ?? null,
+        gpuBusyPercent: value.gpu_busy_percent ?? null };
+}
+export function remoteSnapshot(host) {
+    const result = spawnSync("/usr/bin/ssh", sshArgs(host, REMOTE_PROBE), { encoding: "utf8", timeout: 10000,
+        maxBuffer: 65536 });
+    if (result.status !== 0) throw new Error("remote_metadata_unavailable");
+    return parseRemoteProbe(result.stdout);
+}
+// Trapezoidal energy over [startNs, endNs] from (ns, microwatt) samples; coverage is disclosed, never padded.
+export function integrateEnergy(samples, startNs, endNs) {
+    const inside = samples.filter(([t]) => t >= startNs && t <= endNs);
+    if (inside.length < 2) return { energyJoules: null, samples: inside.length, coverage: 0 };
+    let joules = 0;
+    for (let i = 1; i < inside.length; i++)
+        joules += (inside[i][1] + inside[i - 1][1]) / 2 / 1e6 * Number(inside[i][0] - inside[i - 1][0]) / 1e9;
+    const span = Number(inside.at(-1)[0] - inside[0][0]);
+    return { energyJoules: joules, samples: inside.length, coverage: span / Number(endNs - startNs),
+        meanWatts: joules / (span / 1e9) };
+}
+// Per-request GPU power meter (1 Hz, remote clock). Unavailable power is UNKNOWN, never zero.
+export function remoteMeter(host) {
+    return {
+        start() {
+            const child = spawn("/usr/bin/ssh", sshArgs(host, POWER_LOOP), { stdio: ["ignore", "pipe", "ignore"] });
+            const state = { child, text: "", first: null };
+            child.stdout.setEncoding("utf8");
+            child.stdout.on("data", chunk => { if (state.text.length < 1048576) state.text += chunk; });
+            return state;
+        },
+        async stop(state) {
+            await new Promise(resolve => setTimeout(resolve, 1100));  // one trailing sample
+            state.child.kill("SIGTERM");
+            const lines = state.text.split("\n").filter(Boolean);
+            if (lines[0] === "NOPOWER" || !lines.length)
+                return { energyJoules: null, source: null, reason: lines.length ? "power-unavailable" : "no-samples" };
+            const source = lines[0].startsWith("SOURCE ") ? "amdgpu hwmon " + lines.shift().slice(7) : null;
+            const samples = lines.map(line => line.split(" ")).filter(p => p.length === 2 && /^\d+$/.test(p[0]) &&
+                /^\d+$/.test(p[1])).map(([t, w]) => [BigInt(t), Number(w)]);
+            if (samples.length < 2) return { energyJoules: null, source, reason: "too-few-samples" };
+            const result = integrateEnergy(samples, samples[0][0], samples.at(-1)[0]);
+            return { ...result, source, scope: "GPU/APU package power on the remote box, 1 Hz, request span on the remote clock (start includes ssh setup lag)" };
+        } };
+}
+
 export function localWindow({ condition, record, fetcher = undefined, clock = Date.now,
-    snapshot = metadataSnapshot }) {
+    snapshot = metadataSnapshot, remoteMetadata = undefined, meter = undefined }) {
     validateLocalCondition(condition);
+    const remote = isRemote(condition);
+    const remoteHost = remote ? (condition.remoteHost ?? new URL(condition.endpoint).hostname) : null;
+    remoteMetadata = remoteMetadata ?? (remote && !condition.synthetic ? () => remoteSnapshot(remoteHost) : null);
+    meter = meter ?? (remote && !condition.synthetic ? remoteMeter(remoteHost) : null);
     let running = false, released = false, failed = false;
     const events = [], ownIds = new Set();
     let previousSwap = null, growingSwap = 0, baseline = false;
@@ -74,6 +153,15 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
         }
     }
     async function health(timeoutMs = 2000) {
+        if (remote && condition.quiescenceProbe === "none")
+            return { ok: true, activeRequests: null, quiescence: "unobservable (no probe on this runtime; dedicated box)" };
+        if (remote && condition.quiescenceProbe === "slots") {
+            // llama.cpp-style /slots: an array of slots, each with a boolean is_processing.
+            const value = await metadata("/slots", timeoutMs);
+            if (!Array.isArray(value) || !value.length || value.some(slot => typeof slot?.is_processing !== "boolean"))
+                throw new Error("local_health_identity_ambiguous");
+            return { ok: true, activeRequests: value.filter(slot => slot.is_processing).length, quiescence: "slots" };
+        }
         const value = await metadata("/health", timeoutMs);
         if (value.ok !== true || !Number.isSafeInteger(value.active_requests) || value.active_requests < 0)
             throw new Error("local_health_identity_ambiguous");
@@ -84,10 +172,27 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             clock() >= condition.windowEndMs - LOCAL_LIMITS.cleanupSeconds * 1000)
             throw new Error("local_window_closed");
         const models = await metadata("/v1/models");
-        if (!Array.isArray(models.data) || models.data.length !== 1 ||
-            models.data[0].id !== condition.model)
+        if (!Array.isArray(models.data) || (remote ? !models.data.some(entry => entry?.id === condition.model) :
+            models.data.length !== 1 || models.data[0].id !== condition.model))
             throw new Error("local_model_identity_ambiguous");
         const state = await health();
+        if (remote) {
+            // The client Mac is recorded only; gating uses the remote box (memory, swap growth).
+            const client = (() => { try { return snapshot(); } catch (error) { return { error: error.message }; } })();
+            let server;
+            try { server = remoteMetadata ? remoteMetadata() : { synthetic: true, swapUsedBytes: 0, memAvailablePercent: 50 }; }
+            catch (error) { throw new Error("remote_metadata_unavailable"); }
+            server.swapUsedChangeBytes = previousSwap === null ? null : server.swapUsedBytes - previousSwap;
+            growingSwap = server.swapUsedChangeBytes > 0 ? growingSwap + 1 : 0;
+            previousSwap = server.swapUsedBytes;
+            const resources = { condition: `${condition.deployment}: dedicated remote box over Tailscale`,
+                server, client, energyJoules: null };
+            retain({ type: "local_boundary", atMs: clock(), model: condition.model, ...state, resources });
+            if (state.activeRequests !== null && state.activeRequests !== 0) throw new Error("local_endpoint_contention");
+            if (!Number.isFinite(server.memAvailablePercent) || server.memAvailablePercent <= 5 || growingSwap >= 2)
+                throw new Error("local_resource_pressure");
+            return;
+        }
         const resources = snapshot();
         resources.residentInfrastructure = structuredClone(condition.residentInfrastructure || []);
         if (resources.memoryPressureState === "warning") resources.condition = "contended/non-isolated";
@@ -134,7 +239,10 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             await new Promise(resolve => setTimeout(resolve, 200));
         }
         released = true;
-        const endpointIdle = state?.activeRequests === 0;
+        // Remote with no quiescence probe: idle is unobservable; drain rests on every owned request having
+        // concluded client-side (response read or connection closed by the client deadline), disclosed.
+        const unobservable = remote && condition.quiescenceProbe === "none" && state?.ok === true;
+        const endpointIdle = unobservable ? null : state?.activeRequests === 0;
         // Required OWN-await post-commit: health idle does not inventory queued idle work or the
         // disconnect-monitor ACK, so only a validated HTTP 200 response acknowledges an owned request's
         // completion (even with a post-commit fault). HTTP error/timeout/invalid leaves completion UNKNOWN.
@@ -147,11 +255,13 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
         const receipt = { type: "local_window_released", atMs: clock(),
             owningSession: condition.owningSession ?? "synthetic",
             ownRequestIds: [...ownIds], endpointIdle,
-            ownedRequestsDrained: endpointIdle && completionKnown, error,
+            ownedRequestsDrained: (unobservable ? !running : endpointIdle) && completionKnown, error,
+            ...(remote ? { drainBasis: unobservable ? "client-concluded owned requests; server quiescence unobservable" :
+                `observed idle via ${condition.quiescenceProbe}`, serverRestoration: "not applicable (bench never manages the remote server)" } : {}),
             ownedCompletion: { required, acknowledged: [...ownIds].filter(id => acknowledged.has(id)),
                 unacknowledged, basis: required ? "literal HTTP 200 with awaited post-commit outcome per owned request" :
                     "stock comparator: health idle" },
-            nativeRestoration: !completionKnown ? "blocked_unknown_owned_completion" :
+            nativeRestoration: remote ? "not-applicable" : !completionKnown ? "blocked_unknown_owned_completion" :
                 endpointIdle ? "observed_idle" : "unknown",
             ownershipLimit: "Health idle and exact response-id correlation are not authenticated exclusivity.",
             attempts: events.filter(event => event.type.startsWith("local_request_")) };
@@ -165,7 +275,7 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             running = true;
             try {
                 const result = await localLoop({ ...options, condition, boundary, record: retain,
-                    fetcher: fetcher ?? localFetch, clock });
+                    fetcher: fetcher ?? localFetch, clock, meter });
                 if (result.status !== "completed") failed = true;
                 return result;
             } catch (error) {

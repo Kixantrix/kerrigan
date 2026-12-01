@@ -1082,3 +1082,99 @@ def test_completion_packet_counts_and_binding_mismatches(tmp_path, monkeypatch):
     (run / "receipt/terminal.json").write_text(json.dumps({"localInference": {"events": events}}))
     assert "request_namespace_or_identity_mismatch" in controller.completion_packet(
         tmp_path, tmp_path / "serving.json", tmp_path / "lease.json")["bindingProblems"]
+
+
+def test_remote_home_strix_condition_validation():
+    script = """
+import assert from 'node:assert/strict';
+import {validateLocalCondition,LOCAL_LIMITS,localFetch} from './benchmarks/michael/local_transport/local_inference.mjs';
+const base={deployment:'home-strix',endpoint:'http://ai-01:8080/v1',remoteHost:'ai-01',quiescenceProbe:'slots',
+ model:'inkling-2-mini',limits:LOCAL_LIMITS,requestSeconds:600,windowStartMs:0,windowEndMs:3600000,concurrency:1,
+ grading:'after-window-release',windowApproved:true,setupAcknowledged:true,owningSession:'s',requestNamespace:'mbr3-home-x'};
+validateLocalCondition(base);
+validateLocalCondition({...base,endpoint:'http://ai-02.tail1234.ts.net:8000/v1',remoteHost:'ai-02'});
+validateLocalCondition({...base,endpoint:'http://100.101.2.3:8080/v1',remoteHost:'100.101.2.3',quiescenceProbe:'none'});
+for (const bad of [{endpoint:'http://example.com:8080/v1'},{endpoint:'http://10.0.0.5:8080/v1',remoteHost:'10.0.0.5'},
+  {endpoint:'https://ai-01:8080/v1'},{endpoint:'http://100.200.1.1:80/v1',remoteHost:'100.200.1.1'}])
+ assert.throws(()=>validateLocalCondition({...base,...bad}),/local_endpoint_denied/);
+for (const bad of [{remoteHost:'ai-02'},{postcommitRequired:true},{quiescenceProbe:'metrics'},{deployment:'home-other'},
+  {responseModel:''}])
+ assert.throws(()=>validateLocalCondition({...base,...bad}),/local_condition_denied|local_endpoint_denied/);
+// Without the exact validated host the loopback client refuses a remote URL.
+await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models'),/local_endpoint_denied/);
+await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models',{allowHost:'ai-02'}),/local_endpoint_denied/);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_remote_parser_and_energy_integration_disclose_unknowns():
+    script = r"""
+import assert from 'node:assert/strict';
+import {parseRemoteProbe,integrateEnergy} from './benchmarks/michael/local_transport/local_window.mjs';
+const full=parseRemoteProbe('MemTotal:  131072000 kB\nMemAvailable: 65536000 kB\nSwapTotal: 8388608 kB\nSwapFree: 8388608 kB\nloadavg 0.5 0.4 0.3\npower1_average 85000000\ntemp1_input 61000\nmem_info_gtt_used 60000000000\nmem_info_gtt_total 120259084288\n');
+assert.equal(full.memAvailablePercent,50);assert.equal(full.swapUsedBytes,0);assert.equal(full.gpuPowerWatts,85);
+assert.equal(full.gpuPowerSource,'amdgpu hwmon power1_average');assert.equal(full.gpuTempC,61);
+const nopower=parseRemoteProbe('MemTotal: 100 kB\nMemAvailable: 50 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB\n');
+assert.equal(nopower.gpuPowerWatts,null);assert.equal(nopower.gpuPowerSource,null);   // unknown, not zero
+assert.throws(()=>parseRemoteProbe('garbage'),/remote_metadata_unavailable/);
+const s=[[0n,100e6],[1000000000n,100e6],[2000000000n,200e6]];
+const e=integrateEnergy(s,0n,2000000000n);
+assert.equal(e.energyJoules,250);assert.equal(e.samples,3);assert.equal(e.coverage,1);
+assert.equal(integrateEnergy([[0n,1]],0n,1n).energyJoules,null);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_remote_real_http_stub_slots_probe_identity_meter_and_stop_on_ambiguous():
+    script = """
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {localWindow} from './benchmarks/michael/local_transport/local_window.mjs';
+import {LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+let mode='ok',http=0,busy=false,slots='ok';
+const server=createServer((req,res)=>{const reply=(v,s=200)=>{res.writeHead(s,{'content-type':'application/json'});res.end(JSON.stringify(v))};
+ if(req.url==='/v1/models')return reply({data:[{id:'other'},{id:'inkling-2-mini'}]});
+ if(req.url==='/slots')return slots==='bad'?reply({nope:1}):reply([{id:0,is_processing:busy}]);
+ http++;req.resume();req.on('end',()=>{
+  if(mode==='500')return reply({error:'x'},500);
+  reply({id:'chatcmpl-serverchosen',model:'inkling-2-mini-iq4nl',usage:{prompt_tokens:30,completion_tokens:3,total_tokens:33},
+   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]});});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const now=Date.now();
+const condition={deployment:'home-strix',synthetic:true,endpoint:`http://127.0.0.1:${server.address().port}/v1`,quiescenceProbe:'slots',
+ model:'inkling-2-mini',responseModel:'inkling-2-mini-iq4nl',limits:LOCAL_LIMITS,requestSeconds:5,windowStartMs:now-1000,
+ windowEndMs:now+60000,concurrency:1,grading:'after-window-release',requestNamespace:'mbr3-home-test'};
+const meter={start:()=>({t:1}),stop:async()=>({energyJoules:12.5,samples:4,coverage:0.9,source:'amdgpu hwmon power1_average'})};
+const opts={prompt:'p',tools:[],signal:new AbortController().signal,execute:async()=>({})};
+const make=(c=condition)=>{const events=[];return {events,w:localWindow({condition:c,record:e=>events.push(e),meter,
+ remoteMetadata:()=>({memAvailablePercent:60,swapUsedBytes:0,gpuPowerWatts:40}),snapshot:()=>({})})};};
+let {events,w}=make();
+assert.equal((await w.run(opts)).status,'completed');
+const fin=events.find(e=>e.type==='local_request_finished');
+assert.equal(fin.requestIdEchoed,false);assert.equal(fin.serverResponseId,'chatcmpl-serverchosen');
+assert.equal(fin.energyJoules,12.5);assert.equal(fin.power.source,'amdgpu hwmon power1_average');
+assert.equal(events.find(e=>e.type==='local_boundary').resources.server.gpuPowerWatts,40);
+let rel=await w.release();assert.equal(rel.ownedRequestsDrained,true);assert.equal(rel.drainBasis,'observed idle via slots');
+// Busy slot at a boundary: contention stop before any request.
+busy=true;http=0;({events,w}=make());
+await assert.rejects(()=>w.run(opts),/local_endpoint_contention/);assert.equal(http,0);busy=false;
+// Malformed /slots is ambiguous: stop.
+slots='bad';({events,w}=make());await assert.rejects(()=>w.run(opts),/local_health_identity_ambiguous/);slots='ok';
+// Wrong served model name: identity stop after one request, no retry.
+({events,w}=make({...condition,responseModel:'something-else'}));http=0;
+await assert.rejects(()=>w.run(opts),/local_response_identity_or_shape/);assert.equal(http,1);
+// HTTP 500: request failed, one HTTP, no retry; meter still stopped.
+mode='500';http=0;({events,w}=make());
+await assert.rejects(()=>w.run(opts),/local_http_status:500/);assert.equal(http,1);
+assert.equal(events.filter(e=>e.type==='local_request_failed').length,1);
+// Probe 'none': server idle unobservable; drain basis is client conclusion, disclosed.
+mode='ok';({events,w}=make({...condition,quiescenceProbe:'none'}));
+assert.equal((await w.run(opts)).status,'completed');rel=await w.release();
+assert.equal(rel.endpointIdle,null);assert.equal(rel.ownedRequestsDrained,true);
+assert.match(rel.drainBasis,/unobservable/);
+// Remote metadata failure is a stop.
+({events,w}=make());w=localWindow({condition,record:()=>{},meter,remoteMetadata:()=>{throw new Error('ssh')},snapshot:()=>({})});
+await assert.rejects(()=>w.run(opts),/remote_metadata_unavailable/);
+server.closeAllConnections();server.close();
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=30)

@@ -9,13 +9,35 @@ export const LOCAL_LIMITS = Object.freeze({
     toolCallsPerResponse: 8
 });
 
+// Home-lab remote deployment (coordinator, 2026-11-30): an already-running OpenAI-compatible server on a
+// dedicated Strix Halo box over Tailscale. The bench never starts, stops or reconfigures it.
+// Hosts: MagicDNS short names ai-01..ai-09, their *.ts.net names, or Tailscale CGNAT IPv4 (100.64.0.0/10).
+export const REMOTE_DEPLOYMENTS = Object.freeze(["home-strix"]);
+export const REMOTE_QUIESCENCE = Object.freeze(["slots", "health-active", "none"]);
+export function remoteHostAllowed(host) {
+    if (/^ai-0[1-9](\.[a-z0-9-]+\.ts\.net)?$/.test(host)) return true;
+    const quad = /^100\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+    return !!quad && Number(quad[1]) >= 64 && Number(quad[1]) <= 127 && quad.slice(2).every(x => Number(x) <= 255);
+}
+export function isRemote(condition) { return REMOTE_DEPLOYMENTS.includes(condition?.deployment); }
+
 export function validateLocalCondition(condition) {
     const endpoint = new URL(condition.endpoint);
-    if (endpoint.protocol !== "http:" || endpoint.hostname !== "127.0.0.1" ||
-        endpoint.username || endpoint.password || endpoint.pathname !== "/v1" ||
+    const remote = isRemote(condition);
+    if (condition.deployment !== undefined && !remote) throw new Error("local_condition_denied");
+    if (endpoint.protocol !== "http:" || endpoint.username || endpoint.password || endpoint.pathname !== "/v1" ||
         endpoint.search || endpoint.hash ||
-        (condition.synthetic ? endpoint.port === "8000" : endpoint.port !== "8000"))
+        (remote ? !(condition.synthetic ? endpoint.hostname === "127.0.0.1" && endpoint.port !== "8000" :
+            remoteHostAllowed(endpoint.hostname)) :
+            endpoint.hostname !== "127.0.0.1" ||
+            (condition.synthetic ? endpoint.port === "8000" : endpoint.port !== "8000")))
         throw new Error("local_endpoint_denied");
+    // Remote servers are not MTPLX: no post-commit protocol; quiescence probe and ssh metadata host are frozen.
+    if (remote && (condition.postcommitRequired === true || !REMOTE_QUIESCENCE.includes(condition.quiescenceProbe) ||
+        (!condition.synthetic && (typeof condition.remoteHost !== "string" || !remoteHostAllowed(condition.remoteHost) ||
+            condition.remoteHost !== endpoint.hostname.split(".")[0] && condition.remoteHost !== endpoint.hostname)) ||
+        (condition.responseModel !== undefined && (typeof condition.responseModel !== "string" || !condition.responseModel))))
+        throw new Error("local_condition_denied");
     if (condition.limits?.inputTokens !== LOCAL_LIMITS.inputTokens ||
         condition.limits?.contextTokens !== LOCAL_LIMITS.contextTokens ||
         condition.limits?.outputTokens !== LOCAL_LIMITS.outputTokens ||
@@ -38,12 +60,15 @@ export function validateLocalCondition(condition) {
 // Loopback HTTP client for chat completions. Node's built-in fetch has a fixed 300 s headers timeout, which
 // cut off a non-streamed Qwen generation at 306.9 s although the frozen request deadline is 600 s.
 // node:http has no implicit client timeout; the caller's AbortSignal (the request deadline) governs.
-export function localFetch(url, { method = "GET", headers = {}, body, signal } = {}) {
+// A remote home-lab host is admitted only when the caller passes the exact validated condition host.
+export function localFetch(url, { method = "GET", headers = {}, body, signal, allowHost = null } = {}) {
     return new Promise((resolve, reject) => {
         const target = new URL(url);
-        if (target.protocol !== "http:" || target.hostname !== "127.0.0.1")
+        const host = target.hostname === "127.0.0.1" ? "127.0.0.1" :
+            allowHost && target.hostname === allowHost && remoteHostAllowed(allowHost) ? allowHost : null;
+        if (target.protocol !== "http:" || host === null)
             return reject(new Error("local_endpoint_denied"));
-        const req = httpRequest({ host: "127.0.0.1", port: target.port, path: target.pathname + target.search,
+        const req = httpRequest({ host, port: target.port || 80, path: target.pathname + target.search,
             method, headers: { ...headers, ...(body === undefined ? {} : { "content-length": Buffer.byteLength(body) }) },
             signal, agent: false }, res => resolve({
                 ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode,
@@ -257,8 +282,10 @@ export function splitCallArgs(name, args) {
 }
 
 export async function localLoop({ condition, prompt, tools, execute, boundary, record, signal,
-    fetcher = localFetch, clock = Date.now, monotonic = () => performance.now(), onStrictStop = null }) {
+    fetcher = localFetch, clock = Date.now, monotonic = () => performance.now(), onStrictStop = null, meter = null }) {
     validateLocalCondition(condition);
+    const remote = isRemote(condition);
+    const remoteHost = remote ? new URL(condition.endpoint).hostname : null;
     const split = condition.toolShape === "split-v1";
     if (split) tools = splitTools(tools);
     const messages = [{ role: "user", content: prompt }];
@@ -310,12 +337,14 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         record({ type: "local_request_started", requestId, sessionId, startedMs: started,
             inputBytes, inputTokenHeuristic,
             inputEstimate: "unverified heuristic (previous native input + added bytes + template margin); admission uses the 64 KiB cap" });
-        let response, nativeUsage, limitsVerified, finishReason, httpStatus = null;
+        let response, nativeUsage, limitsVerified, finishReason, httpStatus = null, energy = null;
+        const metering = meter ? meter.start() : null;
         try {
             const httpResponse = await fetcher(condition.endpoint + "/chat/completions", {
                 method: "POST", headers: { "content-type": "application/json", "x-mtplx-request-id": requestId,
                     "x-mtplx-session-id": sessionId },
-                body: JSON.stringify(body), signal: requestSignal, redirect: "error"
+                body: JSON.stringify(body), signal: requestSignal, redirect: "error",
+                ...(remote ? { allowHost: remoteHost } : {})
             });
             httpStatus = httpResponse.status;
             // Required OWN-await: only a literal 200 can acknowledge owned completion (not any 2xx).
@@ -324,7 +353,10 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 throw new Error(`local_http_status:${httpResponse.status}`);
             }
             response = await boundedJson(httpResponse, requestSignal);
-            if (response.id !== requestId || response.model !== condition.model ||
+            // Remote servers need not echo x-mtplx-request-id; ownership there rests on the dedicated box,
+            // concurrency 1 and the frozen quiescence probe (disclosed), with the served model name checked.
+            if ((remote ? typeof response.id !== "string" : response.id !== requestId) ||
+                response.model !== (remote ? condition.responseModel ?? condition.model : condition.model) ||
                 response.choices?.length !== 1 || response.choices[0].message?.role !== "assistant")
                 throw new Error("local_response_identity_or_shape");
             const usage = response.usage;
@@ -375,6 +407,7 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             }
             const wallMs = monotonic() - startedMonotonic;
             finishReason = response.choices[0].finish_reason ?? null;
+            if (metering) energy = await meter.stop(metering);
             const pcRawAtFinish = response.mtplx_stats?.session_postcommit_snapshot;
             const pcProjection = projectPostcommitSnapshot(pcRawAtFinish,
                 pcPlain(response.mtplx_stats) && Object.hasOwn(response.mtplx_stats, "session_postcommit_snapshot"));
@@ -398,8 +431,11 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 speedScope: "completion tokens / HTTP wall time, including prefill; interpret with boundary pressure/co-tenancy",
                 prefillSeconds: stats.prompt_eval_time_s, decodeSeconds: stats.decode_elapsed_s,
                 prefillTokensPerSecond: stats.prefill_compute_tok_s ?? stats.prefill_tok_s,
-                decodeTokensPerSecond: stats.decode_tok_s, energyJoules: null });
+                decodeTokensPerSecond: stats.decode_tok_s, energyJoules: energy?.energyJoules ?? null,
+                ...(remote ? { serverResponseId: response.id.slice(0, 120), requestIdEchoed: response.id === requestId,
+                    power: energy } : {}) });
         } catch (error) {
+            if (metering && energy === null) energy = await meter.stop(metering).catch(() => null);
             record({ type: "local_request_failed", requestId, httpStatus, wallMs: monotonic() - startedMonotonic,
                 reason: error.name === "TimeoutError" ? "deadline" : error.message,
                 errorName: error.name ?? null, causeCode: error.cause?.code ?? error.code ?? null,
