@@ -1102,7 +1102,7 @@ for (const bad of [{endpoint:'http://example.com:8080/v1'},{endpoint:'http://10.
   {endpoint:'https://ai-01:8080/v1'},{endpoint:'http://100.200.1.1:80/v1',remoteHost:'100.200.1.1'}])
  assert.throws(()=>validateLocalCondition({...base,...bad}),/local_endpoint_denied/);
 for (const bad of [{remoteHost:'ai-02'},{postcommitRequired:true},{quiescenceProbe:'metrics'},{deployment:'home-other'},
-  {responseModel:''}])
+  {responseModel:''},{thinkingTransport:'kwargs-only'}])
  assert.throws(()=>validateLocalCondition({...base,...bad}),/local_condition_denied|local_endpoint_denied/);
 // Without the exact validated host the loopback client refuses a remote URL.
 await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models'),/local_endpoint_denied/);
@@ -1139,10 +1139,10 @@ let mode='ok',http=0,busy=false,slots='ok';
 const server=createServer((req,res)=>{const reply=(v,s=200)=>{res.writeHead(s,{'content-type':'application/json'});res.end(JSON.stringify(v))};
  if(req.url==='/v1/models')return reply({data:[{id:'other'},{id:'inkling-2-mini'}]});
  if(req.url==='/slots')return slots==='bad'?reply({nope:1}):reply([{id:0,is_processing:busy}]);
- http++;req.resume();req.on('end',()=>{
+ http++;const parts=[];req.on('data',p=>parts.push(p));req.on('end',()=>{globalThis.lastBody=JSON.parse(Buffer.concat(parts));
   if(mode==='500')return reply({error:'x'},500);
   reply({id:'chatcmpl-serverchosen',model:'inkling-2-mini-iq4nl',usage:{prompt_tokens:30,completion_tokens:3,total_tokens:33},
-   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]});});});
+   choices:[{message:{role:'assistant',content:'done',...(mode==='think'?{reasoning_content:'hmm'}:{})},finish_reason:'stop'}]});});});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const now=Date.now();
 const condition={deployment:'home-strix',synthetic:true,endpoint:`http://127.0.0.1:${server.address().port}/v1`,quiescenceProbe:'slots',
@@ -1159,6 +1159,14 @@ assert.equal(fin.requestIdEchoed,false);assert.equal(fin.serverResponseId,'chatc
 assert.equal(fin.energyJoules,12.5);assert.equal(fin.power.source,'amdgpu hwmon power1_average');
 assert.equal(events.find(e=>e.type==='local_boundary').resources.server.gpuPowerWatts,40);
 let rel=await w.release();assert.equal(rel.ownedRequestsDrained,true);assert.equal(rel.drainBasis,'observed idle via slots');
+assert.equal(fin.reasoningObserved,false);
+// Thinking transport mirror: same frozen values also in chat_template_kwargs; reasoning evidence recorded.
+let lastBody=null;mode='think';http=0;
+({events,w}=make({...condition,sampling:{enable_thinking:true,reasoning_effort:'medium'},thinkingTransport:'top-level+chat_template_kwargs'}));
+assert.equal((await w.run(opts)).status,'completed');
+assert.deepEqual(globalThis.lastBody.chat_template_kwargs,{enable_thinking:true,reasoning_effort:'medium'});
+assert.equal(globalThis.lastBody.enable_thinking,true);assert.equal(globalThis.lastBody.reasoning_effort,'medium');
+assert.equal(events.find(e=>e.type==='local_request_finished').reasoningObserved,true);mode='ok';
 // Busy slot at a boundary: contention stop before any request.
 busy=true;http=0;({events,w}=make());
 await assert.rejects(()=>w.run(opts),/local_endpoint_contention/);assert.equal(http,0);busy=false;

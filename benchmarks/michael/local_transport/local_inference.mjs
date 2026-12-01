@@ -36,7 +36,9 @@ export function validateLocalCondition(condition) {
     if (remote && (condition.postcommitRequired === true || !REMOTE_QUIESCENCE.includes(condition.quiescenceProbe) ||
         (!condition.synthetic && (typeof condition.remoteHost !== "string" || !remoteHostAllowed(condition.remoteHost) ||
             condition.remoteHost !== endpoint.hostname.split(".")[0] && condition.remoteHost !== endpoint.hostname)) ||
-        (condition.responseModel !== undefined && (typeof condition.responseModel !== "string" || !condition.responseModel))))
+        (condition.responseModel !== undefined && (typeof condition.responseModel !== "string" || !condition.responseModel))) ||
+        (condition.thinkingTransport !== undefined && (!remote ||
+            !["top-level", "top-level+chat_template_kwargs"].includes(condition.thinkingTransport))))
         throw new Error("local_condition_denied");
     if (condition.limits?.inputTokens !== LOCAL_LIMITS.inputTokens ||
         condition.limits?.contextTokens !== LOCAL_LIMITS.contextTokens ||
@@ -331,8 +333,14 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         // Per-request server policy hints (Local AI setup source finding: Qwen on MTPLX 2.12.3 honours
         // metadata.tool_prompt_mode; native is required for a native-template benchmark). Allowlisted only.
         const metadata = condition.requestMetadata?.tool_prompt_mode === "native" ? { tool_prompt_mode: "native" } : null;
+        // Remote runtimes (llama.cpp family) read thinking switches from chat_template_kwargs; the same frozen
+        // values are mirrored there when the condition says so (disclosed), never altered or dropped.
+        const templateKwargs = condition.thinkingTransport === "top-level+chat_template_kwargs" ?
+            Object.fromEntries(["enable_thinking", "reasoning_effort"].filter(key => key in sampling)
+                .map(key => [key, sampling[key]])) : null;
         const body = { model: condition.model, messages, tools, stream: false,
-            max_tokens: LOCAL_LIMITS.outputTokens, ...sampling, ...(metadata ? { metadata } : {}) };
+            max_tokens: LOCAL_LIMITS.outputTokens, ...sampling, ...(metadata ? { metadata } : {}),
+            ...(templateKwargs && Object.keys(templateKwargs).length ? { chat_template_kwargs: templateKwargs } : {}) };
         const started = clock();
         const startedMonotonic = monotonic();
         record({ type: "local_request_started", requestId, sessionId, startedMs: started,
@@ -426,6 +434,11 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                         bytes: typeof value === "string" ? Buffer.byteLength(value) : null }];
                 })),
                 historyPolicy: "resend content, tool_calls and string reasoning_content verbatim",
+                // Whether the runtime actually produced reasoning (thinking requested): channel text or native count.
+                reasoningObserved: ["reasoning_content", "reasoning", "thinking"].some(key => {
+                    const value = response.choices[0].message?.[key];
+                    return typeof value === "string" ? value.length > 0 : Array.isArray(value) && value.length > 0;
+                }) || (nativeUsage.reasoningTokens ?? 0) > 0,
                 exploratoryInput: nativeUsage.inputTokens === null ? null : nativeUsage.inputTokens > 131072,
                 tokensPerSecond: wallMs > 0 && nativeUsage.outputTokens !== null ?
                     nativeUsage.outputTokens * 1000 / wallMs : null,
