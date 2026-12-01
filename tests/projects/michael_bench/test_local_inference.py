@@ -1316,11 +1316,11 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {validateLocalCondition,localLoop,LOCAL_LIMITS,inputGuardrail} from './benchmarks/michael/local_transport/local_inference.mjs';
 const limits32={inputTokens:212992,contextTokens:262144,outputTokens:32768};
-let cap=32768,body=null;
+let cap=32768,body=null,stats=null;
 const server=createServer((req,res)=>{const parts=[];req.on('data',p=>parts.push(p));req.on('end',()=>{body=JSON.parse(Buffer.concat(parts));
  res.writeHead(200,{'content-type':'application/json'});
  res.end(JSON.stringify({id:req.headers['x-mtplx-request-id'],model:'m',usage:{prompt_tokens:10,completion_tokens:2,total_tokens:12},
-  mtplx_stats:{server_max_response_tokens:cap,effective_max_tokens:cap},
+  ...(stats===undefined?{}:{mtplx_stats:stats??{request_max_tokens:32768,server_max_response_tokens:cap,effective_max_tokens:cap,decode_lease_tokens:cap}}),
   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]}));});});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const now=Date.now();
@@ -1334,6 +1334,18 @@ assert.throws(()=>validateLocalCondition({...c,outputCap:65536}),/local_conditio
 const run=()=>localLoop({condition:c,prompt:'p',tools:[],signal:new AbortController().signal,boundary:async()=>{},record:()=>{},execute:async()=>({})});
 assert.equal((await run()).status,'completed');assert.equal(body.max_tokens,32768);
 cap=16384;await assert.rejects(run,/local_server_output_cap_mismatch/);                               // silent server clamp stops
+cap=32768;
+const ok={request_max_tokens:32768,server_max_response_tokens:32768,effective_max_tokens:32768,decode_lease_tokens:32768};
+for (const bad of [undefined,{},{...ok,effective_max_tokens:null},{...ok,effective_max_tokens:'32768'},
+  {...ok,effective_max_tokens:16384},{...ok,decode_lease_tokens:16384},{...ok,request_max_tokens:16384},
+  {...ok,server_max_response_tokens:undefined},{...ok,effective_max_tokens:32768.5}]) {
+ stats=bad;await assert.rejects(run,/local_server_output_cap_mismatch/,JSON.stringify(bad));
+}
+stats=ok;assert.equal((await run()).status,'completed');
+// The 16K (no outputCap) arm is unchanged: no cap evidence required.
+const c16={...c,limits:LOCAL_LIMITS};delete c16.outputCap;stats=undefined;
+assert.equal((await localLoop({condition:c16,prompt:'p',tools:[],signal:new AbortController().signal,boundary:async()=>{},record:()=>{},execute:async()=>({})})).status,'completed');
+assert.equal(body.max_tokens,16384);
 server.close();
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)

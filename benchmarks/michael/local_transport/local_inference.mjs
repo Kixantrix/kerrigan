@@ -425,10 +425,16 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 response.model !== (remote ? condition.responseModel ?? condition.model : condition.model) ||
                 response.choices?.length !== 1 || response.choices[0].message?.role !== "assistant")
                 throw new Error("local_response_identity_or_shape");
-            // A silent server-side clamp below the frozen output cap would mislabel the condition: stop.
-            const serverCap = response.mtplx_stats?.server_max_response_tokens;
-            if (condition.outputCap === OUTPUT_CAP_32K && serverCap != null && serverCap !== OUTPUT_CAP_32K)
-                throw new Error("local_server_output_cap_mismatch");
+            // Mac native 32K condition: the request, server, effective and decode caps must ALL be present and exactly
+            // 32,768 on every response (212,992 input + 32,768 output < 262,144, so no context clamp can apply).
+            // Absent, null, non-integer or different values stop the window; a silent clamp cannot mislabel the run.
+            if (condition.outputCap === OUTPUT_CAP_32K && !isRemote(condition)) {
+                const st = response.mtplx_stats;
+                const caps = ["request_max_tokens", "server_max_response_tokens", "effective_max_tokens", "decode_lease_tokens"];
+                if (st === null || typeof st !== "object" || Array.isArray(st) ||
+                    caps.some(key => !Number.isSafeInteger(st[key]) || st[key] !== OUTPUT_CAP_32K))
+                    throw new Error("local_server_output_cap_mismatch");
+            }
             const usage = response.usage;
             const count = value => value === undefined ? null : value;
             nativeUsage = {
