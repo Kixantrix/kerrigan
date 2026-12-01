@@ -674,3 +674,543 @@ server.close();
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
                    check=True, timeout=20)
+
+
+POSTCOMMIT_PARITY_CASES = json.loads('[[{"stored": true, "mode": "generation_final_exact", "reason": "token_identical", "prefix_len": 5844, "nbytes": 123, "elapsed_s": 0.04, "error": null, "cache_hit": false, "mlx_cache_cleanup": {"cleared": true, "elapsed_s": 0.0, "reason": null, "error": ""}}, true, {"snapshot_state": "PRESENT", "stored": true, "cache_hit": false, "ssd_cache_hit": "UNKNOWN", "prefix_len": 5844, "nbytes": 123, "history_suffix_tokens": "UNKNOWN", "cached_tokens": "UNKNOWN", "suffix_tokens": "UNKNOWN", "ssd_cached_tokens": "UNKNOWN", "ssd_suffix_tokens": "UNKNOWN", "elapsed_s": 0.04, "ssd_restore_s": "UNKNOWN", "mode": "generation_final_exact", "reason": "token_identical", "error_present": null, "mlx_cache_cleanup": {"cleared": true, "elapsed_s": 0.0, "reason": null, "error_present": false}}], [{"stored": false, "mode": "async_error", "reason": "async_postcommit_raised:ValueError boom", "error": "secret text", "prefix_len": -1, "nbytes": "x", "elapsed_s": -2, "session_id": "abc", "mlx_cache_cleanup": null}, true, {"snapshot_state": "PRESENT", "stored": false, "cache_hit": "UNKNOWN", "ssd_cache_hit": "UNKNOWN", "prefix_len": "UNKNOWN", "nbytes": "UNKNOWN", "history_suffix_tokens": "UNKNOWN", "cached_tokens": "UNKNOWN", "suffix_tokens": "UNKNOWN", "ssd_cached_tokens": "UNKNOWN", "ssd_suffix_tokens": "UNKNOWN", "elapsed_s": "UNKNOWN", "ssd_restore_s": "UNKNOWN", "mode": "async_error", "reason": "async_postcommit_raised", "error_present": true, "mlx_cache_cleanup": null}], [{"mode": "weird", "reason": "memory_pressure_critical", "stored": 0, "cache_hit": null, "mlx_cache_cleanup": {"reason": "other"}}, true, {"snapshot_state": "PRESENT", "stored": "UNKNOWN", "cache_hit": null, "ssd_cache_hit": "UNKNOWN", "prefix_len": "UNKNOWN", "nbytes": "UNKNOWN", "history_suffix_tokens": "UNKNOWN", "cached_tokens": "UNKNOWN", "suffix_tokens": "UNKNOWN", "ssd_cached_tokens": "UNKNOWN", "ssd_suffix_tokens": "UNKNOWN", "elapsed_s": "UNKNOWN", "ssd_restore_s": "UNKNOWN", "mode": "UNKNOWN", "reason": "memory_pressure_critical", "error_present": "UNKNOWN", "mlx_cache_cleanup": {"cleared": "UNKNOWN", "elapsed_s": "UNKNOWN", "reason": "UNKNOWN", "error_present": "UNKNOWN"}}], [null, true, {"snapshot_state": "NULL", "stored": "UNKNOWN", "cache_hit": "UNKNOWN", "ssd_cache_hit": "UNKNOWN", "prefix_len": "UNKNOWN", "nbytes": "UNKNOWN", "history_suffix_tokens": "UNKNOWN", "cached_tokens": "UNKNOWN", "suffix_tokens": "UNKNOWN", "ssd_cached_tokens": "UNKNOWN", "ssd_suffix_tokens": "UNKNOWN", "elapsed_s": "UNKNOWN", "ssd_restore_s": "UNKNOWN", "mode": "UNKNOWN", "reason": "UNKNOWN", "error_present": "UNKNOWN", "mlx_cache_cleanup": "UNKNOWN"}], [null, false, {"snapshot_state": "ABSENT", "stored": "UNKNOWN", "cache_hit": "UNKNOWN", "ssd_cache_hit": "UNKNOWN", "prefix_len": "UNKNOWN", "nbytes": "UNKNOWN", "history_suffix_tokens": "UNKNOWN", "cached_tokens": "UNKNOWN", "suffix_tokens": "UNKNOWN", "ssd_cached_tokens": "UNKNOWN", "ssd_suffix_tokens": "UNKNOWN", "elapsed_s": "UNKNOWN", "ssd_restore_s": "UNKNOWN", "mode": "UNKNOWN", "reason": "UNKNOWN", "error_present": "UNKNOWN", "mlx_cache_cleanup": "UNKNOWN"}], ["str", true, {"snapshot_state": "INVALID", "stored": "UNKNOWN", "cache_hit": "UNKNOWN", "ssd_cache_hit": "UNKNOWN", "prefix_len": "UNKNOWN", "nbytes": "UNKNOWN", "history_suffix_tokens": "UNKNOWN", "cached_tokens": "UNKNOWN", "suffix_tokens": "UNKNOWN", "ssd_cached_tokens": "UNKNOWN", "ssd_suffix_tokens": "UNKNOWN", "elapsed_s": "UNKNOWN", "ssd_restore_s": "UNKNOWN", "mode": "UNKNOWN", "reason": "UNKNOWN", "error_present": "UNKNOWN", "mlx_cache_cleanup": "UNKNOWN"}], [{}, true, {"snapshot_state": "PRESENT", "stored": "UNKNOWN", "cache_hit": "UNKNOWN", "ssd_cache_hit": "UNKNOWN", "prefix_len": "UNKNOWN", "nbytes": "UNKNOWN", "history_suffix_tokens": "UNKNOWN", "cached_tokens": "UNKNOWN", "suffix_tokens": "UNKNOWN", "ssd_cached_tokens": "UNKNOWN", "ssd_suffix_tokens": "UNKNOWN", "elapsed_s": "UNKNOWN", "ssd_restore_s": "UNKNOWN", "mode": "UNKNOWN", "reason": "UNKNOWN", "error_present": "UNKNOWN", "mlx_cache_cleanup": "UNKNOWN"}]]')
+
+
+def test_postcommit_snapshot_projection_matches_prep_reviewed_python_projection():
+    script = f"""
+import assert from 'node:assert/strict';
+import {{projectPostcommitSnapshot}} from './benchmarks/michael/local_transport/local_inference.mjs';
+for (const [raw, present, expected] of {json.dumps(POSTCOMMIT_PARITY_CASES)})
+  assert.deepEqual(projectPostcommitSnapshot(raw, present), expected);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_postcommit_projection_wire_json_boundaries_are_disclosed_divergences():
+    # Disclosed difference from the Python projection: JSON integral floats (3.0, 3e0) parse to the JS number 3 and
+    # are accepted as counts (Python: UNKNOWN). Counts above Number.MAX_SAFE_INTEGER are UNKNOWN in JS (never a
+    # rounded value), whereas Python keeps arbitrary-precision integers.
+    script = """
+import assert from 'node:assert/strict';
+import {projectPostcommitSnapshot} from './benchmarks/michael/local_transport/local_inference.mjs';
+const wire = JSON.parse('{"prefix_len":3.0,"nbytes":3e0,"cached_tokens":9007199254740993,"suffix_tokens":9007199254740991}');
+const out = projectPostcommitSnapshot(wire, true);
+assert.equal(out.prefix_len, 3);
+assert.equal(out.nbytes, 3);
+assert.equal(out.cached_tokens, 'UNKNOWN');
+assert.equal(out.suffix_tokens, 9007199254740991);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_http_200_postcommit_resource_or_failure_stops_admissions_but_valid_skip_does_not():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+const condition={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:2,windowStartMs:0,windowEndMs:3600000,concurrency:1,grading:'after-window-release'};
+const run=async snapshot=>{let sent=0;const records=[];
+ const result=await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,boundary:async()=>{},
+  record:r=>records.push(r),clock:()=>1000,execute:async()=>({}),
+  fetcher:async(url,options)=>{sent++;const first=sent===1;
+   return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+    usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},
+    mtplx_stats:snapshot===undefined?{}:{session_postcommit_snapshot:snapshot},
+    choices:[{message:first?{role:'assistant',content:null,tool_calls:[{id:'c',type:'function',
+     function:{name:'mb_action',arguments:'{}'}}]}:{role:'assistant',content:'done'},finish_reason:first?'tool_calls':'stop'}]}));}})
+  .then(r=>r,e=>({error:e.message}));
+ return {result,sent,usage:records.filter(r=>r.type==='local_request_finished').length};};
+// Durable usage is retained (one finished record with usage) and no next request is sent.
+let r=await run({stored:false,mode:'aborted',reason:'memory_pressure_critical'});
+assert.equal(r.result.error,'local_postcommit_memory_pressure_resource_fault');assert.equal(r.sent,1);assert.equal(r.usage,1);
+r=await run({stored:false,mode:'async_error',reason:'async_postcommit_raised:Boom',error:'x'});
+assert.equal(r.result.error,'local_postcommit_harness_fault');assert.equal(r.sent,1);assert.equal(r.usage,1);
+r=await run({stored:false,mode:'skipped',reason:'session_commit_error:IOError'});
+assert.equal(r.result.error,'local_postcommit_harness_fault');assert.equal(r.sent,1);
+r=await run({stored:false,mode:'skipped',reason:'sessionbank_snapshot_skipped',prefix_len:0,error:null});
+assert.equal(r.result.status,'completed');assert.equal(r.sent,2);
+r=await run(undefined);
+assert.equal(r.result.status,'completed');
+const required={...condition,postcommitRequired:true};
+const runReq=async snapshot=>{let sent=0;
+ const result=await localLoop({condition:required,prompt:'p',tools:[],signal:new AbortController().signal,boundary:async()=>{},
+  record:()=>{},clock:()=>1000,execute:async()=>({}),
+  fetcher:async(url,options)=>{sent++;return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+   usage:{prompt_tokens:5,completion_tokens:1,total_tokens:6},mtplx_stats:snapshot===undefined?{}:{session_postcommit_snapshot:snapshot},
+   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]}));}}).then(r=>r,e=>({error:e.message}));
+ return {result,sent};};
+// Stock async (not required): async_pending is an ordinary response and continues.
+r=await run({stored:false,mode:'async_pending',reason:null});
+assert.equal(r.result.status,'completed');assert.equal(r.sent,2);
+assert.equal((await runReq({stored:false,mode:'async_pending',reason:null})).result.error,'local_postcommit_unresolved_completion_fault');
+assert.equal((await runReq({stored:false,mode:'aborted',reason:null})).result.error,'local_postcommit_unresolved_completion_fault');
+assert.equal((await runReq({stored:false,mode:'abandoned_stale',reason:'stale_session_revision'})).result.error,'local_postcommit_unresolved_completion_fault');
+assert.equal((await runReq({stored:false,mode:'abandoned_foreground_busy',reason:'foreground_preempted_postcommit'})).result.error,'local_postcommit_unresolved_completion_fault');
+assert.equal((await runReq({mode:'skipped',reason:'no_session_id'})).result.error,'local_postcommit_unknown_completion_fault');
+// Positively documented skip with no mode at all continues.
+assert.equal((await runReq({stored:false,reason:'no_session_id'})).result.status,'completed');
+assert.equal((await runReq({stored:false,mode:'retokenized_history',reason:'estimated_oversized_snapshot'})).result.status,'completed');
+// stored true with no mode, or nested cleanup error, are not successes.
+assert.equal((await runReq({stored:true})).result.error,'local_postcommit_unknown_completion_fault');
+assert.equal((await runReq({stored:true,mode:'generation_final_exact',mlx_cache_cleanup:{cleared:false,error:'x'}})).result.error,'local_postcommit_harness_fault');
+assert.equal((await runReq({stored:false,mode:'skipped',reason:'something_new'})).result.error,'local_postcommit_unknown_completion_fault');
+assert.equal((await runReq(undefined)).result.error,'local_postcommit_unknown_completion_fault');
+assert.equal((await runReq({stored:true,reason:'token_identical'})).result.error,'local_postcommit_unknown_completion_fault');
+assert.equal((await runReq({stored:false,mode:'skipped',reason:'no_session_id'})).result.error,'local_postcommit_unknown_completion_fault');
+assert.equal((await runReq({stored:true,mode:'generation_final_exact',reason:'token_identical'})).result.status,'completed');
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_controller_treats_postcommit_faults_as_window_level_stops():
+    import importlib.util, sys
+    path = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py"
+    if not __import__("os").path.exists(path):
+        pytest.skip("executor controller not present in this checkout")
+    sys.path.insert(0, str(api.packages.ROOT))
+    spec = importlib.util.spec_from_file_location("executor_controller", path)
+    controller = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    ok = {"quiescent": True, "backendDrained": True}
+    for reason in ("memory_pressure_resource_fault", "harness_fault", "unresolved_completion_fault",
+                   "unknown_completion_fault"):
+        assert controller.window_stop(ok, {"stopReason": f"runtime:local_postcommit_{reason}"}, {"events": []}, {})
+    assert not controller.window_stop(ok, {"stopReason": "session_idle"}, {"events": []}, {})
+
+POSTCOMMIT_TABLE = [
+    # (snapshot or None for absent, required, expected fault or None)
+    ({"reason": "memory_pressure_critical"}, True, "local_postcommit_memory_pressure_resource_fault"),
+    ({"reason": "memory_pressure_critical"}, False, "local_postcommit_memory_pressure_resource_fault"),
+    ({"mode": "async_error", "stored": False}, False, "local_postcommit_harness_fault"),
+    ({"reason": "session_commit_error:IOError", "stored": False}, True, "local_postcommit_harness_fault"),
+    ({"stored": True, "mode": "generation_final_exact", "error": "boom"}, True, "local_postcommit_harness_fault"),
+    ({"stored": True, "mode": "generation_final_exact", "mlx_cache_cleanup": {"error": "x"}}, True, "local_postcommit_harness_fault"),
+    ({"stored": False, "mode": "async_pending"}, False, None),
+    ({"stored": False, "mode": "async_pending"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "mode": "aborted"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "mode": "abandoned_stale"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "mode": "abandoned_foreground_busy"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "mode": "unsafe"}, True, "local_postcommit_unresolved_completion_fault"),
+    ({"stored": False, "reason": "no_session_id"}, True, None),
+    ({"stored": False, "reason": "empty_boundary_prefix"}, True, None),
+    ({"stored": False, "reason": "vision_keying_failed"}, True, None),
+    ({"stored": False, "reason": "vision_session_cache_disabled"}, True, None),
+    ({"stored": False, "reason": "no_session_id", "mode": "garbage"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "reason": "no_session_id", "mode": None}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "reason": "no_session_id", "mode": 0}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "reason": "no_session_id", "error": None}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "mode": "retokenized_history", "reason": "sessionbank_snapshot_skipped"}, True, None),
+    ({"stored": False, "mode": "retokenized_history", "reason": "estimated_oversized_snapshot"}, True, None),
+    ({"stored": False, "mode": "skipped", "reason": "sessionbank_snapshot_skipped"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "mode": "disabled", "reason": "tool_rewrite_postcommit_disabled"}, True, None),
+    ({"stored": False, "mode": "skipped", "reason": "gemma4_retokenized_postcommit_unsupported"}, True, None),
+    ({"stored": False, "reason": "vision_session_frontier_skip"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "reason": "something_undocumented"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "mode": "generation_final_exact", "reason": "no_session_id"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": False, "mode": "generation_prompt_boundary"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": True, "mode": "skipped"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": True, "mode": "generation_final_exact", "reason": "no_session_id"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": True, "mode": "retokenized_history"}, True, None),
+    ({"stored": True, "mode": "generation_final_prefix", "reason": "generation_boundary_prefix_of_history"}, True, None),
+    ({"stored": True}, True, "local_postcommit_unknown_completion_fault"),
+    ({"stored": None, "mode": "generation_final_exact"}, True, "local_postcommit_unknown_completion_fault"),
+    ({"mode": "generation_final_exact"}, True, "local_postcommit_unknown_completion_fault"),
+    (None, True, "local_postcommit_unknown_completion_fault"),
+    (None, False, None),
+]
+
+
+def test_postcommit_required_completion_table():
+    script = f"""
+import assert from 'node:assert/strict';
+import {{projectPostcommitSnapshot,postcommitFault}} from './benchmarks/michael/local_transport/local_inference.mjs';
+for (const [raw, required, expected] of {json.dumps(POSTCOMMIT_TABLE)}) {{
+  const got = postcommitFault(raw === null ? projectPostcommitSnapshot(undefined, false) : projectPostcommitSnapshot(raw, true), required, raw === null ? undefined : raw);
+  assert.equal(got, expected, JSON.stringify([raw, required]));
+}}
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+@pytest.mark.parametrize("snapshot,stop,tasks,http", [
+    ({"stored": False, "mode": "aborted", "reason": "memory_pressure_critical"},
+     "runtime:local_postcommit_memory_pressure_resource_fault", ["first"], 1),
+    # private V2 surfaces a nested session_commit exception only as public error:true
+    ({"stored": True, "mode": "retokenized_history", "error": True},
+     "runtime:local_postcommit_harness_fault", ["first"], 1),
+    ({"stored": True, "mode": "retokenized_history"}, "session_idle", ["first", "second"], 2),
+])
+def test_controller_admission_loop_stops_all_tasks_on_http_200_postcommit_fault(tmp_path, snapshot, stop, tasks, http):
+    import importlib.util, sys
+    path = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py"
+    if not __import__("os").path.exists(path):
+        pytest.skip("executor controller not present in this checkout")
+    sys.path.insert(0, str(api.packages.ROOT))
+    spec = importlib.util.spec_from_file_location("executor_controller", path)
+    controller = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    model = "synthetic-only"
+    script = """
+import {createServer} from 'node:http';
+import {writeFileSync,mkdirSync} from 'node:fs';
+import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+const out=process.argv[1];const snapshot=JSON.parse(process.argv[2]);let http=0;
+const server=createServer((req,res)=>{http++;let b='';req.on('data',c=>b+=c);req.on('end',()=>{
+ res.writeHead(200,{'content-type':'application/json'});
+ res.end(JSON.stringify({id:req.headers['x-mtplx-request-id'],model:'synthetic-only',
+  usage:{prompt_tokens:40842,completion_tokens:7,total_tokens:40849},
+  mtplx_stats:{session_postcommit_snapshot:snapshot},
+  choices:[http===1?{message:{role:'assistant',content:null,tool_calls:[{id:'c',type:'function',function:{name:'mb_action',arguments:'{}'}}]},finish_reason:'tool_calls'}
+   :{message:{role:'assistant',content:'done'},finish_reason:'stop'}]}));});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const condition={endpoint:`http://127.0.0.1:${server.address().port}/v1`,synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:5,windowStartMs:Date.now()-1000,windowEndMs:Date.now()+3600000,concurrency:1,grading:'after-window-release',postcommitRequired:true};
+mkdirSync(out+'/receipt',{recursive:true});const events=[];let n=0;
+const record=r=>{events.push(r);writeFileSync(`${out}/receipt/local-event-${++n}.json`,JSON.stringify(r));};
+let stop='session_idle';
+try{await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,boundary:async()=>{},record,execute:async()=>({})});}
+catch(e){stop='runtime:'+e.message;}
+server.close();
+writeFileSync(out+'/receipt/terminal.json',JSON.stringify({stopReason:stop,localInference:{events,httpRequests:http}}));
+"""
+    schedule = [{"task": "first", "slot": "trials/first/repeat-1"}, {"task": "second", "slot": "trials/second/repeat-1"}]
+    started = []
+
+    def execute(slot):
+        started.append(slot.parent.name)
+        run = slot / model
+        subprocess.run(["node", "--input-type=module", "-e", script, str(run), json.dumps(snapshot)], cwd=api.packages.ROOT,
+                       check=True, timeout=20)
+        return {"quiescent": True, "backendDrained": True, "status": "awaiting-post-window-verification"}
+
+    condition = {"model": model, "windowEndMs": (__import__("time").time() + 3600) * 1000, "inputBound": "empirical-v15"}
+    executed = controller.admit_tasks(tmp_path, condition, schedule, [], lambda label: None, execute)
+    assert executed == tasks and started == tasks                  # fault: no next TASK admission
+    terminal = json.loads((tmp_path / "trials/first/repeat-1" / model / "receipt/terminal.json").read_text())
+    assert terminal["stopReason"] == stop
+    assert terminal["localInference"]["httpRequests"] == http      # fault: no second HTTP request
+    finished = [e for e in terminal["localInference"]["events"] if e["type"] == "local_request_finished"]
+    assert finished[0]["usage"]["inputTokens"] == 40842 and finished[0]["usage"]["outputTokens"] == 7
+    durable = json.loads((tmp_path / "trials/first/repeat-1" / model / "receipt/local-event-2.json").read_text())
+    assert durable["type"] == "local_request_finished" and durable["usage"]["inputTokens"] == 40842
+    assert durable["postcommitSnapshot"]["reason"] == snapshot.get("reason", "UNKNOWN")  # absent is UNKNOWN
+    assert durable["postcommitSnapshot"]["stored"] is snapshot["stored"]
+    assert durable["postcommitSnapshot"]["error_present"] == (True if snapshot.get("error") else "UNKNOWN")
+    assert durable["postcommitSnapshot"].get("mode") == snapshot["mode"]
+
+
+@pytest.mark.parametrize("mode,required,drained", [
+    ("http500", True, False), ("timeout", True, False), ("invalid", True, False),
+    ("forged", True, False),           # adapter receipt claims drained; durable events lack the HTTP 200
+    ("http204", True, False),          # 2xx is not the literal 200 required for acknowledgement
+    ("malformedpc", True, False),      # finished event exists, but PC completion metadata is malformed
+    ("error200", True, True),          # literal 200 + awaited harness fault (error:true): drained, still a stop
+    ("pressure200", True, True),       # literal 200 + awaited critical-pressure outcome: drained, still a stop
+    ("http500", False, True),          # stock comparator: health idle remains the drain basis
+])
+def test_required_owned_completion_is_not_drained_by_health_idle_alone(tmp_path, monkeypatch, mode, required, drained):
+    import importlib.util, sys
+    path = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py"
+    if not __import__("os").path.exists(path):
+        pytest.skip("executor controller not present in this checkout")
+    sys.path.insert(0, str(api.packages.ROOT))
+    spec = importlib.util.spec_from_file_location("executor_controller", path)
+    controller = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    model, ns = "synthetic-only", "mbr3-synthetic-pc"
+    # The stub's health always reports active 0, standing in for queued idle post-commit work it does not count.
+    script = """
+import {createServer} from 'node:http';
+import {writeFileSync,mkdirSync} from 'node:fs';
+import {localWindow} from './benchmarks/michael/local_transport/local_window.mjs';
+import {LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+const [out,mode,required]=[process.argv[1],process.argv[2],process.argv[3]==='true'];let http=0;
+const server=createServer((req,res)=>{const reply=(v,s=200)=>{res.writeHead(s,{'content-type':'application/json'});res.end(JSON.stringify(v))};
+ if(req.url==='/health')return reply({ok:true,active_requests:0});
+ if(req.url==='/v1/models')return reply({data:[{id:'synthetic-only'}]});
+ http++;req.resume();req.on('end',()=>{
+  if(mode==='http500'||mode==='forged')return reply({error:'x'},500);
+  if(mode==='timeout')return;
+  if(mode==='invalid')return res.end('not json');
+  const pc={malformedpc:{stored:true,mode:'garbage'},pressure200:{stored:false,mode:'aborted',reason:'memory_pressure_critical'}}[mode]
+   ??{stored:true,mode:'retokenized_history',error:true};
+  reply({id:req.headers['x-mtplx-request-id'],model:'synthetic-only',usage:{prompt_tokens:9,completion_tokens:2,total_tokens:11},
+   mtplx_stats:{session_postcommit_snapshot:pc},
+   choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]},mode==='http204'?204:200);});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const now=Date.now();
+const condition={endpoint:`http://127.0.0.1:${server.address().port}/v1`,synthetic:true,model:'synthetic-only',limits:LOCAL_LIMITS,
+ requestSeconds:mode==='timeout'?0.2:5,windowStartMs:now-1000,windowEndMs:now+60000,concurrency:1,grading:'after-window-release',
+ requestNamespace:'mbr3-synthetic-pc',postcommitRequired:required};
+const events=[];const window=localWindow({condition,record:r=>events.push(r),
+ snapshot:()=>({memoryPressureFreePercent:45,memoryPressureState:'normal',loadAverage:[1,1,1],heavyProcesses:[]})});
+let stop='session_idle';
+try{await window.run({prompt:'p',tools:[],signal:new AbortController().signal,execute:async()=>({})});}catch(e){stop='runtime:'+e.message;}
+const release=await window.release();
+if(mode==='forged')release.ownedRequestsDrained=true;
+server.closeAllConnections();server.close();
+mkdirSync(out+'/receipt',{recursive:true});
+writeFileSync(out+'/receipt/terminal.json',JSON.stringify({stopReason:stop,localInference:{events,release,httpRequests:http}}));
+writeFileSync(out+'/local-outcome.json',JSON.stringify({quiescent:true,backendDrained:release.ownedRequestsDrained}));
+"""
+    slot = tmp_path / "trials/first/repeat-1"
+    (slot / model).mkdir(parents=True)
+    (slot / "ledger.jsonl").write_text("")
+    subprocess.run(["node", "--input-type=module", "-e", script, str(slot / model), mode, str(required).lower()],
+                   cwd=api.packages.ROOT, check=True, timeout=20)
+    (tmp_path / "condition.json").write_text(json.dumps({"model": model, "requestNamespace": ns,
+        "owningSession": "synthetic", "postcommitRequired": required}))
+    (tmp_path / "schedule.json").write_text(json.dumps([{"task": "first", "slot": "trials/first/repeat-1"}]))
+    (tmp_path / "execution-ended.json").write_text(json.dumps({"executed": ["first"]}))  # positive closure
+    health_calls = []
+    monkeypatch.setattr(controller, "health", lambda c: health_calls.append(1) or {"ok": True, "activeRequests": 0})
+    monkeypatch.setattr(controller, "metadata", lambda: {})
+    terminal = json.loads((slot / model / "receipt/terminal.json").read_text())
+    assert terminal["localInference"]["httpRequests"] == 1         # no retry
+    adapter = terminal["localInference"]["release"]
+    assert adapter["endpointIdle"] is True
+    if mode != "forged":
+        assert adapter["ownedRequestsDrained"] is drained
+    if drained:
+        receipt = controller.release(tmp_path)
+    else:
+        with pytest.raises(api.TrialError, match="unproven"):
+            controller.release(tmp_path)
+        receipt = json.loads((tmp_path / "release.json").read_text())
+        with pytest.raises(api.TrialError, match="complete global release"):
+            controller.finalize(tmp_path)                           # no deferred grading
+    assert health_calls == [1] and receipt["endpointIdle"] is True
+    assert receipt["released"] is drained and receipt["ownedRequestsDrained"] is drained
+    assert receipt["nativeRestoration"] == ("observed_idle" if drained else "blocked_unknown_owned_completion")
+    supervisor = controller.supervisor_release(tmp_path)
+    assert supervisor["complete_drain"] is drained
+    assert (supervisor["owned_completion_unacknowledged"] == []) is drained
+    by_type = lambda kind: [e for e in terminal["localInference"]["events"] if e["type"] == kind]
+    if required and mode == "http204":
+        assert by_type("local_request_failed")[0]["httpStatus"] == 204 and not by_type("local_request_finished")
+    elif required and mode in ("malformedpc", "error200", "pressure200"):
+        finished = by_type("local_request_finished")[0]
+        assert finished["httpStatus"] == 200
+        assert finished["postcommitAcknowledgement"] == {"malformedpc": "unknown", "error200": "awaited_harness_fault",
+                                                         "pressure200": "awaited_resource_fault"}[mode]
+    outcome = json.loads((slot / model / "local-outcome.json").read_text())
+    stops = controller.window_stop(outcome, terminal, terminal["localInference"], {})
+    assert stops is True                                            # every arm, incl. error200, is a global stop
+    if not drained:
+        # Unknown owned completion: no termination path exists; restoration stays with Local AI setup/user.
+        assert not hasattr(controller, "accept_supervisor_termination")
+        assert supervisor["native_restoration"] == "RESTORATION_BLOCKED"
+        assert supervisor["termination_authorized"] is False
+        assert receipt["windowStop"] == "harness_fault:owned_completion_unknown"
+        assert not (tmp_path / "finalized.json").exists()
+    else:
+        assert receipt["windowStop"] is None and supervisor["termination_authorized"] is False
+
+
+def _controller(monkeypatch):
+    import importlib.util, sys
+    path = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/controllers/local_window_controller.py"
+    if not __import__("os").path.exists(path):
+        pytest.skip("executor controller not present in this checkout")
+    sys.path.insert(0, str(api.packages.ROOT))
+    spec = importlib.util.spec_from_file_location("executor_controller", path)
+    controller = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    monkeypatch.setattr(controller, "health", lambda c: {"ok": True, "activeRequests": 0})
+    monkeypatch.setattr(controller, "metadata", lambda: {})
+    monkeypatch.setattr(controller.native, "sources", lambda: {"native": "pinned"})
+    return controller
+
+
+def _window(root, controller, required=True):
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "serving.json").write_text('{"serving":1}')
+    (root / "lease.json").write_text('{"lease":1}')
+    (root / "condition.json").write_text(json.dumps({"model": "synthetic-only", "requestNamespace": "mbr3-synthetic-pc",
+        "owningSession": "synthetic", "postcommitRequired": required,
+        "servingReceiptSha256": controller.digest(root / "serving.json")}))
+    (root / "schedule.json").write_text(json.dumps([{"task": "first", "slot": "trials/first/repeat-1"},
+                                                    {"task": "second", "slot": "trials/second/repeat-1"}]))
+    (root / "controller.json").write_text(json.dumps({"sha256": controller.digest(controller.__file__),
+                                                      "source": {"native": "pinned"}}))
+    controller.bind_lease(root, root / "lease.json")
+
+
+def test_required_release_needs_positive_admission_closure_and_zero_admissions_is_proven(tmp_path, monkeypatch):
+    controller = _controller(monkeypatch)
+    # No execution-ended.json and no ledger: absence is not zero admissions.
+    open_root = tmp_path / "open"
+    _window(open_root, controller)
+    (open_root / "started.json").write_text("{}")
+    with pytest.raises(api.TrialError, match="unproven"):
+        controller.release(open_root)
+    assert json.loads((open_root / "release.json").read_text())["nativeRestoration"] == "blocked_unknown_owned_completion"
+    assert controller.supervisor_release(open_root)["complete_drain"] is False
+    packet = controller.completion_packet(open_root, open_root / "serving.json", open_root / "lease.json")
+    assert packet["completion"] == "unknown_admissions_open" and packet["ownedStarted"] is None
+    assert packet["zeroAdmissionsProven"] is False
+    # Positively closed with nothing executed and no ledger: proven zero admissions, drained.
+    zero = tmp_path / "zero"
+    _window(zero, controller)
+    (zero / "started.json").write_text("{}")
+    (zero / "execution-ended.json").write_text(json.dumps({"executed": []}))
+    packet = controller.completion_packet(zero, zero / "serving.json", zero / "lease.json")
+    assert packet["completion"] == "zero_admissions_proven" and packet["ownedStarted"] == 0
+    assert packet["bindingProblems"] == [] and packet["phase"] == "admissions_closed"
+    receipt = controller.release(zero)
+    assert receipt["released"] is True and receipt["ownedCompletion"]["admissionsClosed"] is True
+    assert controller.supervisor_release(zero)["complete_drain"] is True
+    # A ledger that execution-ended does not list breaks closure.
+    gap = tmp_path / "gap"
+    _window(gap, controller)
+    (gap / "started.json").write_text("{}")
+    (gap / "execution-ended.json").write_text(json.dumps({"executed": []}))
+    (gap / "trials/first/repeat-1").mkdir(parents=True)
+    (gap / "trials/first/repeat-1/ledger.jsonl").write_text("")
+    packet = controller.completion_packet(gap, gap / "serving.json", gap / "lease.json")
+    assert packet["completion"] == "blocked_binding_mismatch" and "executed_ledger_mismatch" in packet["bindingProblems"]
+
+
+def test_completion_packet_counts_and_binding_mismatches(tmp_path, monkeypatch):
+    controller = _controller(monkeypatch)
+    _window(tmp_path, controller)
+    (tmp_path / "started.json").write_text("{}")
+    (tmp_path / "execution-ended.json").write_text(json.dumps({"executed": ["first"]}))
+    run = tmp_path / "trials/first/repeat-1/synthetic-only"
+    (run / "receipt").mkdir(parents=True)
+    (tmp_path / "trials/first/repeat-1/ledger.jsonl").write_text("")
+    a, b = "chatcmpl-mbr3-synthetic-pc-a", "chatcmpl-mbr3-synthetic-pc-b"
+    events = [{"type": "local_request_started", "requestId": a},
+              {"type": "local_request_finished", "requestId": a, "httpStatus": 200,
+               "postcommitAcknowledgement": "awaited_completed_or_documented_skip"},
+              {"type": "local_request_started", "requestId": b},
+              {"type": "local_request_failed", "requestId": b, "httpStatus": 500}]
+    (run / "receipt/terminal.json").write_text(json.dumps({"localInference": {"events": events}}))
+    packet = controller.completion_packet(tmp_path, tmp_path / "serving.json", tmp_path / "lease.json")
+    assert (packet["ownedStarted"], packet["ownedAcknowledgedHttp200"], packet["ownedUnknown"],
+            packet["ownedFailedEvents"]) == (2, 1, 1, 1)
+    assert packet["unacknowledgedRequestIds"] == [b] and packet["completion"] == "unknown_owned_completion"
+    assert packet["bindings"]["postcommitRequired"] is True and packet["bindingProblems"] == []
+    (tmp_path / "other.json").write_text("{}")
+    stale = controller.completion_packet(tmp_path, tmp_path / "other.json", tmp_path / "other.json")
+    assert {"servingReceiptSha256_mismatch", "acceptedLeaseSha256_mismatch"} <= set(stale["bindingProblems"])
+    assert stale["completion"] == "blocked_binding_mismatch" and stale["ownedStarted"] is None
+    monkeypatch.setattr(controller.native, "sources", lambda: {"native": "changed"})
+    assert "native_source_epoch_mismatch" in controller.completion_packet(
+        tmp_path, tmp_path / "serving.json", tmp_path / "lease.json")["bindingProblems"]
+    monkeypatch.setattr(controller.native, "sources", lambda: {"native": "pinned"})
+    events[0]["requestId"] = "chatcmpl-foreign-a"
+    (run / "receipt/terminal.json").write_text(json.dumps({"localInference": {"events": events}}))
+    assert "request_namespace_or_identity_mismatch" in controller.completion_packet(
+        tmp_path, tmp_path / "serving.json", tmp_path / "lease.json")["bindingProblems"]
+
+
+def test_remote_home_strix_condition_validation():
+    script = """
+import assert from 'node:assert/strict';
+import {validateLocalCondition,LOCAL_LIMITS,localFetch} from './benchmarks/michael/local_transport/local_inference.mjs';
+const base={deployment:'home-strix',endpoint:'http://ai-01:8080/v1',remoteHost:'ai-01',quiescenceProbe:'slots',
+ model:'inkling-2-mini',limits:LOCAL_LIMITS,requestSeconds:600,windowStartMs:0,windowEndMs:3600000,concurrency:1,
+ grading:'after-window-release',windowApproved:true,setupAcknowledged:true,owningSession:'s',requestNamespace:'mbr3-home-x'};
+validateLocalCondition(base);
+validateLocalCondition({...base,endpoint:'http://ai-02.tail1234.ts.net:8000/v1',remoteHost:'ai-02'});
+validateLocalCondition({...base,endpoint:'http://100.101.2.3:8080/v1',remoteHost:'100.101.2.3',quiescenceProbe:'none'});
+validateLocalCondition({...base,windowEndMs:12*3600000});
+assert.throws(()=>validateLocalCondition({...base,windowEndMs:12*3600000+1}),/local_condition_denied/);
+const {deployment,remoteHost,quiescenceProbe,...mac}=base;
+assert.throws(()=>validateLocalCondition({...mac,endpoint:'http://127.0.0.1:8000/v1',windowEndMs:3*3600000+1}),/local_condition_denied/);
+for (const bad of [{endpoint:'http://example.com:8080/v1'},{endpoint:'http://10.0.0.5:8080/v1',remoteHost:'10.0.0.5'},
+  {endpoint:'https://ai-01:8080/v1'},{endpoint:'http://100.200.1.1:80/v1',remoteHost:'100.200.1.1'}])
+ assert.throws(()=>validateLocalCondition({...base,...bad}),/local_endpoint_denied/);
+for (const bad of [{remoteHost:'ai-02'},{postcommitRequired:true},{quiescenceProbe:'metrics'},{deployment:'home-other'},
+  {responseModel:''},{thinkingTransport:'kwargs-only'}])
+ assert.throws(()=>validateLocalCondition({...base,...bad}),/local_condition_denied|local_endpoint_denied/);
+// Without the exact validated host the loopback client refuses a remote URL.
+await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models'),/local_endpoint_denied/);
+await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models',{allowHost:'ai-02'}),/local_endpoint_denied/);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_remote_parser_and_energy_integration_disclose_unknowns():
+    script = r"""
+import assert from 'node:assert/strict';
+import {parseRemoteProbe,integrateEnergy} from './benchmarks/michael/local_transport/local_window.mjs';
+const full=parseRemoteProbe('MemTotal:  131072000 kB\nMemAvailable: 65536000 kB\nSwapTotal: 8388608 kB\nSwapFree: 8388608 kB\nloadavg 0.5 0.4 0.3\npower1_average 85000000\ntemp1_input 61000\nmem_info_gtt_used 60000000000\nmem_info_gtt_total 120259084288\n');
+assert.equal(full.memAvailablePercent,50);assert.equal(full.swapUsedBytes,0);assert.equal(full.gpuPowerWatts,85);
+assert.equal(full.gpuPowerSource,'amdgpu hwmon power1_average');assert.equal(full.gpuTempC,61);
+const nopower=parseRemoteProbe('MemTotal: 100 kB\nMemAvailable: 50 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB\n');
+assert.equal(nopower.gpuPowerWatts,null);assert.equal(nopower.gpuPowerSource,null);   // unknown, not zero
+assert.throws(()=>parseRemoteProbe('garbage'),/remote_metadata_unavailable/);
+const s=[[0n,100e6],[1000000000n,100e6],[2000000000n,200e6]];
+const e=integrateEnergy(s,0n,2000000000n);
+assert.equal(e.energyJoules,250);assert.equal(e.samples,3);assert.equal(e.coverage,1);
+assert.equal(integrateEnergy([[0n,1]],0n,1n).energyJoules,null);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_remote_real_http_stub_slots_probe_identity_meter_and_stop_on_ambiguous():
+    script = """
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {localWindow} from './benchmarks/michael/local_transport/local_window.mjs';
+import {LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+let mode='ok',http=0,busy=false,slots='ok';
+const server=createServer((req,res)=>{const reply=(v,s=200)=>{res.writeHead(s,{'content-type':'application/json'});res.end(JSON.stringify(v))};
+ if(req.url==='/v1/models')return reply({data:[{id:'other'},{id:'inkling-2-mini'}]});
+ if(req.url==='/slots')return slots==='bad'?reply({nope:1}):reply([{id:0,is_processing:busy}]);
+ http++;const parts=[];req.on('data',p=>parts.push(p));req.on('end',()=>{globalThis.lastBody=JSON.parse(Buffer.concat(parts));
+  if(mode==='500')return reply({error:'x'},500);
+  reply({id:'chatcmpl-serverchosen',model:'inkling-2-mini-iq4nl',usage:{prompt_tokens:30,completion_tokens:3,total_tokens:33},
+   choices:[{message:{role:'assistant',content:'done',...(mode==='think'?{reasoning_content:'hmm'}:{})},finish_reason:'stop'}]});});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const now=Date.now();
+const condition={deployment:'home-strix',synthetic:true,endpoint:`http://127.0.0.1:${server.address().port}/v1`,quiescenceProbe:'slots',
+ model:'inkling-2-mini',responseModel:'inkling-2-mini-iq4nl',limits:LOCAL_LIMITS,requestSeconds:5,windowStartMs:now-1000,
+ windowEndMs:now+60000,concurrency:1,grading:'after-window-release',requestNamespace:'mbr3-home-test'};
+const meter={start:()=>({t:1}),stop:async()=>({energyJoules:12.5,samples:4,coverage:0.9,source:'amdgpu hwmon power1_average'})};
+const opts={prompt:'p',tools:[],signal:new AbortController().signal,execute:async()=>({})};
+const make=(c=condition)=>{const events=[];return {events,w:localWindow({condition:c,record:e=>events.push(e),meter,
+ remoteMetadata:()=>({memAvailablePercent:60,swapUsedBytes:0,gpuPowerWatts:40}),snapshot:()=>({})})};};
+let {events,w}=make();
+assert.equal((await w.run(opts)).status,'completed');
+const fin=events.find(e=>e.type==='local_request_finished');
+assert.equal(fin.requestIdEchoed,false);assert.equal(fin.serverResponseId,'chatcmpl-serverchosen');
+assert.equal(fin.energyJoules,12.5);assert.equal(fin.power.source,'amdgpu hwmon power1_average');
+assert.equal(events.find(e=>e.type==='local_boundary').resources.server.gpuPowerWatts,40);
+let rel=await w.release();assert.equal(rel.ownedRequestsDrained,true);assert.equal(rel.drainBasis,'observed idle via slots');
+assert.equal(fin.reasoningObserved,false);
+// Thinking transport mirror: same frozen values also in chat_template_kwargs; reasoning evidence recorded.
+let lastBody=null;mode='think';http=0;
+({events,w}=make({...condition,sampling:{enable_thinking:true,reasoning_effort:'medium'},thinkingTransport:'top-level+chat_template_kwargs'}));
+assert.equal((await w.run(opts)).status,'completed');
+assert.deepEqual(globalThis.lastBody.chat_template_kwargs,{enable_thinking:true,reasoning_effort:'medium'});
+assert.equal(globalThis.lastBody.enable_thinking,true);assert.equal(globalThis.lastBody.reasoning_effort,'medium');
+assert.equal(events.find(e=>e.type==='local_request_finished').reasoningObserved,true);mode='ok';
+// Busy slot at a boundary: contention stop before any request.
+busy=true;http=0;({events,w}=make());
+await assert.rejects(()=>w.run(opts),/local_endpoint_contention/);assert.equal(http,0);busy=false;
+// Malformed /slots is ambiguous: stop.
+slots='bad';({events,w}=make());await assert.rejects(()=>w.run(opts),/local_health_identity_ambiguous/);slots='ok';
+// Wrong served model name: identity stop after one request, no retry.
+({events,w}=make({...condition,responseModel:'something-else'}));http=0;
+await assert.rejects(()=>w.run(opts),/local_response_identity_or_shape/);assert.equal(http,1);
+// HTTP 500: request failed, one HTTP, no retry; meter still stopped.
+mode='500';http=0;({events,w}=make());
+await assert.rejects(()=>w.run(opts),/local_http_status:500/);assert.equal(http,1);
+assert.equal(events.filter(e=>e.type==='local_request_failed').length,1);
+// Probe 'none': server idle unobservable; drain basis is client conclusion, disclosed.
+mode='ok';({events,w}=make({...condition,quiescenceProbe:'none'}));
+assert.equal((await w.run(opts)).status,'completed');rel=await w.release();
+assert.equal(rel.endpointIdle,null);assert.equal(rel.ownedRequestsDrained,true);
+assert.match(rel.drainBasis,/unobservable/);
+// Remote metadata failure is a stop.
+({events,w}=make());w=localWindow({condition,record:()=>{},meter,remoteMetadata:()=>{throw new Error('ssh')},snapshot:()=>({})});
+await assert.rejects(()=>w.run(opts),/remote_metadata_unavailable/);
+server.closeAllConnections();server.close();
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=30)

@@ -26,7 +26,11 @@ def prepare(owned, root, name, condition, safety):
     frozen = native.freeze(owned, name, files, policy, [model], instruction)
     if safety.get("passed") is not True or safety.get("source") != frozen["source"]:
         raise api.TrialError("current native safety proof required")
-    frozen.update(condition="MB-R3/local-laptop", localInference=condition,
+    # Remote home-lab boxes are a separate deployment class, never pooled with the Mac or cloud.
+    deployment = condition.get("deployment")
+    if deployment not in (None, "home-strix"):
+        raise api.TrialError("unknown local deployment")
+    frozen.update(condition="MB-R3/" + (deployment or "local-laptop"), localInference=condition,
                   localTrialSha256=api.sha(Path(__file__).read_bytes()))
     root.mkdir(parents=True)
     api.grader.persist(root / "safety.json", safety)

@@ -9,13 +9,37 @@ export const LOCAL_LIMITS = Object.freeze({
     toolCallsPerResponse: 8
 });
 
+// Home-lab remote deployment (coordinator, 2026-11-30): an already-running OpenAI-compatible server on a
+// dedicated Strix Halo box over Tailscale. The bench never starts, stops or reconfigures it.
+// Hosts: MagicDNS short names ai-01..ai-09, their *.ts.net names, or Tailscale CGNAT IPv4 (100.64.0.0/10).
+export const REMOTE_DEPLOYMENTS = Object.freeze(["home-strix"]);
+export const REMOTE_QUIESCENCE = Object.freeze(["slots", "health-active", "none"]);
+export function remoteHostAllowed(host) {
+    if (/^ai-0[1-9](\.[a-z0-9-]+\.ts\.net)?$/.test(host)) return true;
+    const quad = /^100\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+    return !!quad && Number(quad[1]) >= 64 && Number(quad[1]) <= 127 && quad.slice(2).every(x => Number(x) <= 255);
+}
+export function isRemote(condition) { return REMOTE_DEPLOYMENTS.includes(condition?.deployment); }
+
 export function validateLocalCondition(condition) {
     const endpoint = new URL(condition.endpoint);
-    if (endpoint.protocol !== "http:" || endpoint.hostname !== "127.0.0.1" ||
-        endpoint.username || endpoint.password || endpoint.pathname !== "/v1" ||
+    const remote = isRemote(condition);
+    if (condition.deployment !== undefined && !remote) throw new Error("local_condition_denied");
+    if (endpoint.protocol !== "http:" || endpoint.username || endpoint.password || endpoint.pathname !== "/v1" ||
         endpoint.search || endpoint.hash ||
-        (condition.synthetic ? endpoint.port === "8000" : endpoint.port !== "8000"))
+        (remote ? !(condition.synthetic ? endpoint.hostname === "127.0.0.1" && endpoint.port !== "8000" :
+            remoteHostAllowed(endpoint.hostname)) :
+            endpoint.hostname !== "127.0.0.1" ||
+            (condition.synthetic ? endpoint.port === "8000" : endpoint.port !== "8000")))
         throw new Error("local_endpoint_denied");
+    // Remote servers are not MTPLX: no post-commit protocol; quiescence probe and ssh metadata host are frozen.
+    if (remote && (condition.postcommitRequired === true || !REMOTE_QUIESCENCE.includes(condition.quiescenceProbe) ||
+        (!condition.synthetic && (typeof condition.remoteHost !== "string" || !remoteHostAllowed(condition.remoteHost) ||
+            condition.remoteHost !== endpoint.hostname.split(".")[0] && condition.remoteHost !== endpoint.hostname)) ||
+        (condition.responseModel !== undefined && (typeof condition.responseModel !== "string" || !condition.responseModel))) ||
+        (condition.thinkingTransport !== undefined && (!remote ||
+            !["top-level", "top-level+chat_template_kwargs"].includes(condition.thinkingTransport))))
+        throw new Error("local_condition_denied");
     if (condition.limits?.inputTokens !== LOCAL_LIMITS.inputTokens ||
         condition.limits?.contextTokens !== LOCAL_LIMITS.contextTokens ||
         condition.limits?.outputTokens !== LOCAL_LIMITS.outputTokens ||
@@ -27,7 +51,8 @@ export function validateLocalCondition(condition) {
         // Optional per-request admission cutoff: every admitted request keeps its full deadline plus cleanup.
         (condition.admissionCutoffMs !== undefined && (!Number.isFinite(condition.admissionCutoffMs) ||
             condition.admissionCutoffMs > condition.windowEndMs - (condition.requestSeconds + 15) * 1000)) ||
-        condition.windowEndMs - condition.windowStartMs > 3 * 3600000 ||
+        // The 3 h cap is the Mac guardrail; a dedicated home-lab box may run the full task set in one window.
+        condition.windowEndMs - condition.windowStartMs > (isRemote(condition) ? 12 : 3) * 3600000 ||
         condition.concurrency !== 1 || condition.grading !== "after-window-release" ||
         (!condition.synthetic && (condition.windowApproved !== true ||
             condition.setupAcknowledged !== true || typeof condition.owningSession !== "string" ||
@@ -38,12 +63,15 @@ export function validateLocalCondition(condition) {
 // Loopback HTTP client for chat completions. Node's built-in fetch has a fixed 300 s headers timeout, which
 // cut off a non-streamed Qwen generation at 306.9 s although the frozen request deadline is 600 s.
 // node:http has no implicit client timeout; the caller's AbortSignal (the request deadline) governs.
-export function localFetch(url, { method = "GET", headers = {}, body, signal } = {}) {
+// A remote home-lab host is admitted only when the caller passes the exact validated condition host.
+export function localFetch(url, { method = "GET", headers = {}, body, signal, allowHost = null } = {}) {
     return new Promise((resolve, reject) => {
         const target = new URL(url);
-        if (target.protocol !== "http:" || target.hostname !== "127.0.0.1")
+        const host = target.hostname === "127.0.0.1" ? "127.0.0.1" :
+            allowHost && target.hostname === allowHost && remoteHostAllowed(allowHost) ? allowHost : null;
+        if (target.protocol !== "http:" || host === null)
             return reject(new Error("local_endpoint_denied"));
-        const req = httpRequest({ host: "127.0.0.1", port: target.port, path: target.pathname + target.search,
+        const req = httpRequest({ host, port: target.port || 80, path: target.pathname + target.search,
             method, headers: { ...headers, ...(body === undefined ? {} : { "content-length": Buffer.byteLength(body) }) },
             signal, agent: false }, res => resolve({
                 ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode,
@@ -56,6 +84,134 @@ export function localFetch(url, { method = "GET", headers = {}, body, signal } =
         if (body !== undefined) req.write(body);
         req.end();
     });
+}
+
+// Diagnostic-only projection of mtplx_stats.session_postcommit_snapshot, ported verbatim from Local AI evaluation
+// prep's reviewed diagnostic_projection.py (sha256 a74fe0e4...2da84; schema 8f9dfd58...84e3bf); parity is proven on
+// the reviewed fixtures, not unrestricted equivalence. Disclosed JS boundaries: JSON integral floats (3.0, 3e0) are
+// counts here (Python: UNKNOWN); counts above Number.MAX_SAFE_INTEGER are UNKNOWN (Python keeps them). Typed values only:
+// 0/false/null preserved; missing/invalid -> "UNKNOWN"; categories copied only when documented; error is
+// presence-only. No exception text, session IDs, hashes, prefixes or cache strings are retained.
+const PC_UNKNOWN = "UNKNOWN";
+const PC_BOOLEANS = ["stored", "cache_hit", "ssd_cache_hit"];
+const PC_COUNTS = ["prefix_len", "nbytes", "history_suffix_tokens", "cached_tokens", "suffix_tokens",
+    "ssd_cached_tokens", "ssd_suffix_tokens"];
+const PC_SECONDS = ["elapsed_s", "ssd_restore_s"];
+const PC_MODES = new Set(["abandoned_foreground_busy", "abandoned_stale", "aborted", "async_error", "async_pending",
+    "async_skipped", "disabled", "generation_final_exact", "generation_final_prefix", "generation_prompt_boundary",
+    "retokenized_history", "skipped", "unsafe"]);
+const PC_REASONS = new Set(["empty_boundary_prefix", "empty_generation_boundary", "estimated_oversized_snapshot",
+    "gemma4_retokenized_postcommit_unsupported", "generated_token_mismatch", "generation_boundary_prefix_of_history",
+    "generation_boundary_prefix_of_history_after_splice", "generation_final_state_unsafe",
+    "missing_generation_final_state", "model_lock_busy_before_retokenized_commit", "model_lock_busy_past_deadline",
+    "no_session_id", "prompt_boundary_before_unsafe_history", "prompt_boundary_retained",
+    "sessionbank_snapshot_skipped", "stale_session_revision", "stats_footer_in_assistant_history", "token_identical",
+    "token_identical_after_splice", "tool_rewrite_postcommit_disabled", "vision_keying_failed",
+    "vision_session_cache_disabled", "vision_session_frontier_skip", "memory_pressure_critical",
+    "foreground_preempted_postcommit", "postcommit_abort_requested", "stop_token_boundary_mismatch"]);
+const PC_REASON_FAMILIES = ["async_postcommit_raised", "session_commit_error"];
+const PC_CLEANUP_REASONS = new Set(["disabled", "model_lock_busy", "mlx_unavailable", "clear_cache_unavailable",
+    "clear_cache_error", "stop_token_boundary_mismatch_postcommit_skipped"]);
+const pcPlain = value => value !== null && typeof value === "object" && !Array.isArray(value);
+function pcTyped(value, kind) {
+    if (value === null) return null;
+    if (kind === "bool") return typeof value === "boolean" ? value : PC_UNKNOWN;
+    if (kind === "count") return Number.isSafeInteger(value) && value >= 0 ? value : PC_UNKNOWN;
+    return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : PC_UNKNOWN;
+}
+function pcCategory(value, allowed, families = []) {
+    if (value === null) return null;
+    if (typeof value !== "string") return PC_UNKNOWN;
+    if (allowed.has(value)) return value;
+    for (const family of families) if (value.startsWith(family + ":")) return family;
+    return PC_UNKNOWN;
+}
+function pcErrorPresent(mapping) {
+    if (!Object.hasOwn(mapping, "error")) return PC_UNKNOWN;
+    const value = mapping.error;
+    if (value === null || typeof value === "boolean") return value;
+    if (typeof value === "string") return Boolean(value);
+    return PC_UNKNOWN;
+}
+// Post-commit outcome policy (Local AI setup, 2026-11-29; categories pending prep confirmation): a source-defined
+// post-commit resource fault or failure/unknown-completion stops ALL further admissions under the existing global
+// resource/harness fault policy, even after an HTTP 200 with native usage (which is retained). Documented
+// stored=false skips, 0 and false are not failures. Absent snapshot = UNKNOWN, not a fault.
+// Gate order (Local AI evaluation prep source policy, 2026-11-29; provisional pending source review):
+// 1. any condition: critical pressure -> resource fault; async_error, exception reason families, or explicit
+//    error presence (including nested cleanup) -> harness fault;
+// 2. postcommitRequired only: terminal non-completion modes (pending/aborted/abandoned_*) -> unresolved fault;
+// 3. positively documented stored=false skips continue, even without a mode;
+// 4. postcommitRequired only: anything else not a positively identified completion -> unknown-completion fault.
+// Stock async (postcommitRequired false): async_pending, absent and unknown are ordinary, not faults.
+const PC_HARNESS_MODES = new Set(["async_error"]);
+const PC_HARNESS_REASONS = new Set(["async_postcommit_raised", "session_commit_error"]);
+const PC_UNRESOLVED_MODES = new Set(["async_pending", "aborted", "abandoned_stale", "abandoned_foreground_busy"]);
+const PC_COMPLETED_MODES = new Set(["generation_prompt_boundary", "generation_final_exact", "generation_final_prefix",
+    "retokenized_history"]);
+// Literal top-level skip producers (pinned stock openai.py lines per prep): reason -> required raw mode
+// (ABSENT = the mode key is not present at all; error must then also be absent).
+const PC_SKIP_TABLE = new Map([["no_session_id", "ABSENT"], ["empty_boundary_prefix", "ABSENT"],
+    ["vision_keying_failed", "ABSENT"], ["vision_session_cache_disabled", "ABSENT"],
+    ["estimated_oversized_snapshot", "retokenized_history"], ["sessionbank_snapshot_skipped", "retokenized_history"],
+    ["tool_rewrite_postcommit_disabled", "disabled"], ["gemma4_retokenized_postcommit_unsupported", "skipped"]]);
+function pcDocumentedSkip(projection, raw) {
+    if (projection.stored !== false || !pcPlain(raw) || !PC_SKIP_TABLE.has(projection.reason)) return false;
+    const wanted = PC_SKIP_TABLE.get(projection.reason);
+    if (wanted === "ABSENT") return !Object.hasOwn(raw, "mode") && !Object.hasOwn(raw, "error");
+    return raw.mode === wanted;
+}
+export function postcommitFault(projection, required = false, raw = undefined) {
+    const present = projection && projection.snapshot_state === "PRESENT";
+    if (present) {
+        if (projection.reason === "memory_pressure_critical") return "local_postcommit_memory_pressure_resource_fault";
+        if (PC_HARNESS_MODES.has(projection.mode) || PC_HARNESS_REASONS.has(projection.reason) ||
+            projection.error_present === true ||
+            (pcPlain(projection.mlx_cache_cleanup) && projection.mlx_cache_cleanup.error_present === true))
+            return "local_postcommit_harness_fault";
+    }
+    if (!required) return null;
+    if (!present) return "local_postcommit_unknown_completion_fault";
+    if (PC_UNRESOLVED_MODES.has(projection.mode) || projection.mode === "unsafe" ||
+        projection.reason === "postcommit_abort_requested")
+        return "local_postcommit_unresolved_completion_fault";
+    if (projection.stored === true)  // completed methods only; a skip reason alongside is contradictory
+        return PC_COMPLETED_MODES.has(projection.mode) && !PC_SKIP_TABLE.has(projection.reason)
+            ? null : "local_postcommit_unknown_completion_fault";
+    if (projection.stored === false)  // only an exact literal skip producer shape
+        return pcDocumentedSkip(projection, raw) ? null : "local_postcommit_unknown_completion_fault";
+    return "local_postcommit_unknown_completion_fault";  // stored null/UNKNOWN is not a completion
+}
+
+// Required OWN-await: whether a validated HTTP 200 acknowledges that the owned post-commit was awaited.
+// Documented awaited failures (critical pressure, harness error) are acknowledged-but-faulted; unresolved
+// or unknown/malformed completion metadata is NOT acknowledged, even though a finished event exists.
+export const PC_ACKNOWLEDGED = new Set(["awaited_completed_or_documented_skip", "awaited_resource_fault",
+    "awaited_harness_fault"]);
+export function postcommitAcknowledgement(fault, required) {
+    if (!required) return "not_required";
+    return fault === null ? "awaited_completed_or_documented_skip" :
+        fault === "local_postcommit_memory_pressure_resource_fault" ? "awaited_resource_fault" :
+        fault === "local_postcommit_harness_fault" ? "awaited_harness_fault" :
+        fault === "local_postcommit_unresolved_completion_fault" ? "unresolved" : "unknown";
+}
+
+export function projectPostcommitSnapshot(raw, present = true) {
+    const result = { snapshot_state: pcPlain(raw) ? "PRESENT" : !present ? "ABSENT" : raw === null ? "NULL" : "INVALID" };
+    const values = pcPlain(raw) ? raw : {};
+    for (const [keys, kind] of [[PC_BOOLEANS, "bool"], [PC_COUNTS, "count"], [PC_SECONDS, "seconds"]])
+        for (const key of keys) result[key] = Object.hasOwn(values, key) ? pcTyped(values[key], kind) : PC_UNKNOWN;
+    result.mode = Object.hasOwn(values, "mode") ? pcCategory(values.mode, PC_MODES) : PC_UNKNOWN;
+    result.reason = Object.hasOwn(values, "reason") ? pcCategory(values.reason, PC_REASONS, PC_REASON_FAMILIES) : PC_UNKNOWN;
+    result.error_present = pcErrorPresent(values);
+    const cleanup = values.mlx_cache_cleanup;
+    result.mlx_cache_cleanup = pcPlain(cleanup) ? {
+        cleared: Object.hasOwn(cleanup, "cleared") ? pcTyped(cleanup.cleared, "bool") : PC_UNKNOWN,
+        elapsed_s: Object.hasOwn(cleanup, "elapsed_s") ? pcTyped(cleanup.elapsed_s, "seconds") : PC_UNKNOWN,
+        reason: Object.hasOwn(cleanup, "reason") ? pcCategory(cleanup.reason, PC_CLEANUP_REASONS) : PC_UNKNOWN,
+        error_present: pcErrorPresent(cleanup),
+    } : Object.hasOwn(values, "mlx_cache_cleanup") && cleanup === null ? null : PC_UNKNOWN;
+    return result;
 }
 
 async function boundedJson(response, signal) {
@@ -129,8 +285,10 @@ export function splitCallArgs(name, args) {
 }
 
 export async function localLoop({ condition, prompt, tools, execute, boundary, record, signal,
-    fetcher = localFetch, clock = Date.now, monotonic = () => performance.now(), onStrictStop = null }) {
+    fetcher = localFetch, clock = Date.now, monotonic = () => performance.now(), onStrictStop = null, meter = null }) {
     validateLocalCondition(condition);
+    const remote = isRemote(condition);
+    const remoteHost = remote ? new URL(condition.endpoint).hostname : null;
     const split = condition.toolShape === "split-v1";
     if (split) tools = splitTools(tools);
     const messages = [{ role: "user", content: prompt }];
@@ -175,21 +333,39 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         // Per-request server policy hints (Local AI setup source finding: Qwen on MTPLX 2.12.3 honours
         // metadata.tool_prompt_mode; native is required for a native-template benchmark). Allowlisted only.
         const metadata = condition.requestMetadata?.tool_prompt_mode === "native" ? { tool_prompt_mode: "native" } : null;
+        // Remote runtimes (llama.cpp family) read thinking switches from chat_template_kwargs; the same frozen
+        // values are mirrored there when the condition says so (disclosed), never altered or dropped.
+        const templateKwargs = condition.thinkingTransport === "top-level+chat_template_kwargs" ?
+            Object.fromEntries(["enable_thinking", "reasoning_effort"].filter(key => key in sampling)
+                .map(key => [key, sampling[key]])) : null;
         const body = { model: condition.model, messages, tools, stream: false,
-            max_tokens: LOCAL_LIMITS.outputTokens, ...sampling, ...(metadata ? { metadata } : {}) };
+            max_tokens: LOCAL_LIMITS.outputTokens, ...sampling, ...(metadata ? { metadata } : {}),
+            ...(templateKwargs && Object.keys(templateKwargs).length ? { chat_template_kwargs: templateKwargs } : {}) };
         const started = clock();
         const startedMonotonic = monotonic();
         record({ type: "local_request_started", requestId, sessionId, startedMs: started,
             inputBytes, inputTokenHeuristic,
             inputEstimate: "unverified heuristic (previous native input + added bytes + template margin); admission uses the 64 KiB cap" });
-        let response, nativeUsage, limitsVerified, finishReason;
+        let response, nativeUsage, limitsVerified, finishReason, httpStatus = null, energy = null;
+        const metering = meter ? meter.start() : null;
         try {
-            response = await boundedJson(await fetcher(condition.endpoint + "/chat/completions", {
+            const httpResponse = await fetcher(condition.endpoint + "/chat/completions", {
                 method: "POST", headers: { "content-type": "application/json", "x-mtplx-request-id": requestId,
                     "x-mtplx-session-id": sessionId },
-                body: JSON.stringify(body), signal: requestSignal, redirect: "error"
-            }), requestSignal);
-            if (response.id !== requestId || response.model !== condition.model ||
+                body: JSON.stringify(body), signal: requestSignal, redirect: "error",
+                ...(remote ? { allowHost: remoteHost } : {})
+            });
+            httpStatus = httpResponse.status;
+            // Required OWN-await: only a literal 200 can acknowledge owned completion (not any 2xx).
+            if (condition.postcommitRequired === true && httpResponse.status !== 200) {
+                await httpResponse.body?.cancel();
+                throw new Error(`local_http_status:${httpResponse.status}`);
+            }
+            response = await boundedJson(httpResponse, requestSignal);
+            // Remote servers need not echo x-mtplx-request-id; ownership there rests on the dedicated box,
+            // concurrency 1 and the frozen quiescence probe (disclosed), with the served model name checked.
+            if ((remote ? typeof response.id !== "string" : response.id !== requestId) ||
+                response.model !== (remote ? condition.responseModel ?? condition.model : condition.model) ||
                 response.choices?.length !== 1 || response.choices[0].message?.role !== "assistant")
                 throw new Error("local_response_identity_or_shape");
             const usage = response.usage;
@@ -240,9 +416,17 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             }
             const wallMs = monotonic() - startedMonotonic;
             finishReason = response.choices[0].finish_reason ?? null;
-            record({ type: "local_request_finished", requestId, wallMs,
+            if (metering) energy = await meter.stop(metering);
+            const pcRawAtFinish = response.mtplx_stats?.session_postcommit_snapshot;
+            const pcProjection = projectPostcommitSnapshot(pcRawAtFinish,
+                pcPlain(response.mtplx_stats) && Object.hasOwn(response.mtplx_stats, "session_postcommit_snapshot"));
+            record({ type: "local_request_finished", requestId, wallMs, httpStatus,
                 model: response.model, usage: usage ? nativeUsage : null, limitsVerified,
                 finishReason, nativeStats: stats, nativeToolParse: parse,
+                postcommitSnapshot: pcProjection,
+                postcommitAcknowledgement: postcommitAcknowledgement(
+                    postcommitFault(pcProjection, condition.postcommitRequired === true, pcRawAtFinish),
+                    condition.postcommitRequired === true),
                 // Reasoning channel shape (field, type, bytes) and the history policy applied to it; no content.
                 reasoningChannel: Object.fromEntries(["reasoning_content", "reasoning", "thinking"].map(key => {
                     const value = response.choices[0].message?.[key];
@@ -250,15 +434,23 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                         bytes: typeof value === "string" ? Buffer.byteLength(value) : null }];
                 })),
                 historyPolicy: "resend content, tool_calls and string reasoning_content verbatim",
+                // Whether the runtime actually produced reasoning (thinking requested): channel text or native count.
+                reasoningObserved: ["reasoning_content", "reasoning", "thinking"].some(key => {
+                    const value = response.choices[0].message?.[key];
+                    return typeof value === "string" ? value.length > 0 : Array.isArray(value) && value.length > 0;
+                }) || (nativeUsage.reasoningTokens ?? 0) > 0,
                 exploratoryInput: nativeUsage.inputTokens === null ? null : nativeUsage.inputTokens > 131072,
                 tokensPerSecond: wallMs > 0 && nativeUsage.outputTokens !== null ?
                     nativeUsage.outputTokens * 1000 / wallMs : null,
                 speedScope: "completion tokens / HTTP wall time, including prefill; interpret with boundary pressure/co-tenancy",
                 prefillSeconds: stats.prompt_eval_time_s, decodeSeconds: stats.decode_elapsed_s,
                 prefillTokensPerSecond: stats.prefill_compute_tok_s ?? stats.prefill_tok_s,
-                decodeTokensPerSecond: stats.decode_tok_s, energyJoules: null });
+                decodeTokensPerSecond: stats.decode_tok_s, energyJoules: energy?.energyJoules ?? null,
+                ...(remote ? { serverResponseId: response.id.slice(0, 120), requestIdEchoed: response.id === requestId,
+                    power: energy } : {}) });
         } catch (error) {
-            record({ type: "local_request_failed", requestId, wallMs: monotonic() - startedMonotonic,
+            if (metering && energy === null) energy = await meter.stop(metering).catch(() => null);
+            record({ type: "local_request_failed", requestId, httpStatus, wallMs: monotonic() - startedMonotonic,
                 reason: error.name === "TimeoutError" ? "deadline" : error.message,
                 errorName: error.name ?? null, causeCode: error.cause?.code ?? error.code ?? null,
                 causeMessage: typeof error.cause?.message === "string" ? error.cause.message.slice(0, 200) : null,
@@ -268,6 +460,11 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         await boundary({ expectedModel: condition.model, ownRequestId: null });
         calls++;
         if (!limitsVerified) throw new Error("local_ambiguous_native_fit");
+        const pcRaw = response.mtplx_stats?.session_postcommit_snapshot;
+        const pcFault = postcommitFault(projectPostcommitSnapshot(pcRaw,
+            pcPlain(response.mtplx_stats) && Object.hasOwn(response.mtplx_stats, "session_postcommit_snapshot")),
+            condition.postcommitRequired === true, pcRaw);
+        if (pcFault) throw new Error(pcFault);
         previous = { inputTokens: nativeUsage.inputTokens, inputBytes, messages: messages.length };
         const ratio = nativeUsage.inputTokens / inputBytes;
         if (empirical?.ratioAdvisory) {
