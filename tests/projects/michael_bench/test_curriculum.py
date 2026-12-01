@@ -535,21 +535,22 @@ CURRENT = {"sl-possession-model": "sl-possession-model-v4",
            "yv-relevance-instrument-v3": "yv-relevance-instrument-v5",
            "kerrigan-plan-conflict-queue-v3": "kerrigan-plan-conflict-queue-v4",
            "design-alethiometer-case-v3": "design-alethiometer-case-v4",
-           "orchestrate-voice-integration-v4": "orchestrate-voice-integration-v5",
+           "orchestrate-voice-integration-v4": "orchestrate-voice-integration-v6",
+           "orchestrate-voice-integration-v5": "orchestrate-voice-integration-v6",
            "kerrigan-plan-conflict-queue": "kerrigan-plan-conflict-queue-v4",
            "review-conflict-predictor-v3": "review-conflict-predictor-v4",
            "design-alethiometer-case-v2": "design-alethiometer-case-v4",
            "kerrigan-plan-conflict-queue-v2": "kerrigan-plan-conflict-queue-v4",
            "yv-relevance-instrument-v2": "yv-relevance-instrument-v5",
            "emv-thumbnails-gallery-v2": "emv-thumbnails-gallery-v3",
-           "orchestrate-voice-integration-v3": "orchestrate-voice-integration-v5",
+           "orchestrate-voice-integration-v3": "orchestrate-voice-integration-v6",
            "plan-dashboard-waves": "plan-dashboard-waves-v2", "review-conflict-predictor": "review-conflict-predictor-v4",
            "review-conflict-predictor-v2": "review-conflict-predictor-v4",
            "design-alethiometer-case": "design-alethiometer-case-v4",
            "yv-relevance-instrument": "yv-relevance-instrument-v5",
            "emv-thumbnails-gallery": "emv-thumbnails-gallery-v3",
-           "orchestrate-voice-integration": "orchestrate-voice-integration-v5",
-           "orchestrate-voice-integration-v2": "orchestrate-voice-integration-v5",
+           "orchestrate-voice-integration": "orchestrate-voice-integration-v6",
+           "orchestrate-voice-integration-v2": "orchestrate-voice-integration-v6",
            "research-serverless-cost": "research-serverless-cost-v4"}
 NON_PYTHON = {"typescript", "javascript"}
 APP_OR_GAME_REPOS = {"Kixantrix/your-voice", "Kixantrix/event-media-vault", "Kixantrix/clinical-scribe",
@@ -1815,3 +1816,33 @@ def test_ga2_v4_checks_the_lab_tuple_and_accepts_an_independent_tuple_implementa
     as_tuple = alternative.replace("    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)]",
                                    "    return (116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz))")
     assert as_tuple != alternative and _failed(as_tuple.encode(), GA2_V4, tmp_path) == []
+
+
+# --- Round 5: orchestrate-voice v6 states the one-entry-per-category ledger rule ---------------
+
+VOICE_V6 = "orchestrate-voice-integration-v6"
+DUPLICATE_ROW = "no nonexistent or duplicate defects listed"
+
+
+def test_voice_v6_keeps_oracle_and_states_the_category_rule():
+    assert curriculum.verifier_files(VOICE_V6)["reference"] == curriculum.verifier_files(
+        "orchestrate-voice-integration-v5")["reference"]
+    info = curriculum.meta(VOICE_V6)
+    assert info["round"] == 5 and info["supersedes"] == "orchestrate-voice-integration-v5"
+    assert info["admission_evidence"]["path"].endswith("MBR3-voice-v5-luce-home-ai01-v2-task-adjudication.json")
+    assert curriculum.retired()["orchestrate-voice-integration-v5"]["evidence"] == info["admission_evidence"]
+    text = curriculum.agent_files(VOICE_V6)["TASK.md"].decode()
+    assert "one entry per distinct genuine defect" not in text and "List each category at\n     most once" in text
+
+
+def test_voice_v6_fails_only_the_duplicate_clause_when_a_category_is_listed_twice(tmp_path):
+    def split(ledger):
+        ledger["defects"].append({"category": "requirement-dropped", "files": ["src/session.ts"]})
+    assert _failed(_json_reference(VOICE_V6, "INTEGRATION.json", split), VOICE_V6, tmp_path) == [DUPLICATE_ROW]
+
+
+def test_voice_v6_accepts_grouped_same_category_files(tmp_path):
+    def widen(ledger):
+        entry = next(d for d in ledger["defects"] if d["category"] == "requirement-dropped")
+        entry["files"] = ["src/session.ts", "src/server.ts"]
+    assert _failed(_json_reference(VOICE_V6, "INTEGRATION.json", widen), VOICE_V6, tmp_path) == []
