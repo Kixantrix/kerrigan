@@ -19,6 +19,24 @@ export function remoteHostAllowed(host) {
     const quad = /^100\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
     return !!quad && Number(quad[1]) >= 64 && Number(quad[1]) <= 127 && quad.slice(2).every(x => Number(x) <= 255);
 }
+// Runtime-native timing block (e.g. Lucebox usage.timings): finite numbers and booleans only, one nested level
+// flattened as parent.child, bounded; never text. Absent is null (unknown), not zero.
+export function runtimeTimings(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+    const out = {};
+    const keyOk = key => /^[A-Za-z0-9_]{1,40}$/.test(key);
+    const add = (key, item) => {
+        if (Object.keys(out).length < 48 && ((typeof item === "number" && Number.isFinite(item)) || typeof item === "boolean"))
+            out[key] = item;
+    };
+    for (const [key, item] of Object.entries(value)) {
+        if (!keyOk(key)) continue;
+        if (item && typeof item === "object" && !Array.isArray(item)) {
+            for (const [child, leaf] of Object.entries(item)) if (keyOk(child)) add(`${key}.${child}`, leaf);
+        } else add(key, item);
+    }
+    return out;
+}
 export function isRemote(condition) { return REMOTE_DEPLOYMENTS.includes(condition?.deployment); }
 
 export function validateLocalCondition(condition) {
@@ -446,7 +464,8 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 prefillSeconds: stats.prompt_eval_time_s, decodeSeconds: stats.decode_elapsed_s,
                 prefillTokensPerSecond: stats.prefill_compute_tok_s ?? stats.prefill_tok_s,
                 decodeTokensPerSecond: stats.decode_tok_s, energyJoules: energy?.energyJoules ?? null,
-                ...(remote ? { serverResponseId: response.id.slice(0, 120), requestIdEchoed: response.id === requestId,
+                ...(remote ? { runtimeTimings: runtimeTimings(usage?.timings),
+                    serverResponseId: response.id.slice(0, 120), requestIdEchoed: response.id === requestId,
                     power: energy } : {}) });
         } catch (error) {
             if (metering && energy === null) energy = await meter.stop(metering).catch(() => null);

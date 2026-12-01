@@ -1141,7 +1141,8 @@ const server=createServer((req,res)=>{const reply=(v,s=200)=>{res.writeHead(s,{'
  if(req.url==='/slots')return slots==='bad'?reply({nope:1}):reply([{id:0,is_processing:busy}]);
  http++;const parts=[];req.on('data',p=>parts.push(p));req.on('end',()=>{globalThis.lastBody=JSON.parse(Buffer.concat(parts));
   if(mode==='500')return reply({error:'x'},500);
-  reply({id:'chatcmpl-serverchosen',model:'inkling-2-mini-iq4nl',usage:{prompt_tokens:30,completion_tokens:3,total_tokens:33},
+  reply({id:'chatcmpl-serverchosen',model:'inkling-2-mini-iq4nl',usage:{prompt_tokens:30,completion_tokens:3,total_tokens:33,
+   timings:{prefill_ms:12.5,decode_tokens_per_sec:58.4,note:'text dropped',spec:{accept_rate:0.4,ran:true,name:'x'},arr:[1]}},
    choices:[{message:{role:'assistant',content:'done',...(mode==='think'?{reasoning_content:'hmm'}:{})},finish_reason:'stop'}]});});});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const now=Date.now();
@@ -1160,6 +1161,7 @@ assert.equal(fin.energyJoules,12.5);assert.equal(fin.power.source,'amdgpu hwmon 
 assert.equal(events.find(e=>e.type==='local_boundary').resources.server.gpuPowerWatts,40);
 let rel=await w.release();assert.equal(rel.ownedRequestsDrained,true);assert.equal(rel.drainBasis,'observed idle via slots');
 assert.equal(fin.reasoningObserved,false);
+assert.deepEqual(fin.runtimeTimings,{prefill_ms:12.5,decode_tokens_per_sec:58.4,'spec.accept_rate':0.4,'spec.ran':true});
 // Thinking transport mirror: same frozen values also in chat_template_kwargs; reasoning evidence recorded.
 let lastBody=null;mode='think';http=0;
 ({events,w}=make({...condition,sampling:{enable_thinking:true,reasoning_effort:'medium'},thinkingTransport:'top-level+chat_template_kwargs'}));
