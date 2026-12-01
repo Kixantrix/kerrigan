@@ -165,6 +165,7 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/local-laptop/v21:mtplx-inkling-2-mini-optimized-quality | local laptop | Research × small | 2 | 2/2 (34.2%–100.0%) | 98.64 | 233,953 / 14,181 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v21:mtplx-inkling-2-mini-optimized-quality | local laptop | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 1107.47 | 2,703,470 / 81,518 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
 | MB-R3/local-laptop/v21:mtplx-inkling-2-mini-optimized-quality | local laptop | Understand and plan × small | 1 | 1/1 (20.7%–100.0%) | 351.59 | 643,377 / 17,518 | 0.0; unknown; unknown | none observed |
+| MB-R3/local-laptop/v22c:mtplx-inkling-2-mini-optimized-quality | local laptop | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 201.08 | 306,582 / 15,027 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v9b:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 91.59 | 104,895 / 7,370 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v9d:mtplx-inkling-2-mini-optimized-quality | local laptop | Design × medium | 1 | 1/1 (20.7%–100.0%) | unknown (1 host-sleep timing excluded) | 348,494 / 15,256 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v9d:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × small | 2 | 1/2 (9.5%–90.5%) | 154.44 | 140,221 / 11,574 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
@@ -530,6 +531,7 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/local-laptop/v21:mtplx-inkling-2-mini-optimized-quality | design-alethiometer-gear-mesh | unscored | output-cap policy: 16,384-token per-request output cap reached |
 | MB-R3/local-laptop/v21:mtplx-inkling-2-mini-optimized-quality | orchestrate-voice-integration-v5 | unscored | output-cap policy: 16,384-token per-request output cap reached |
 | MB-R3/local-laptop/v21:mtplx-inkling-2-mini-optimized-quality | vhs-room-registry-sync-v2 | unscored | output-cap policy: 16,384-token per-request output cap reached |
+| MB-R3/local-laptop/v22c:mtplx-inkling-2-mini-optimized-quality | design-alethiometer-gear-mesh | environment-abort | external-stop-file |
 | MB-R3/home-strix/ai01-v1:luce | design-alethiometer-gear-mesh | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925) |
 | MB-R3/home-strix/ai01-v1:luce | foal-meadow-regression-review-v2 | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925) |
 | MB-R3/home-strix/ai01-v1:luce | kirkland-compose-adoption | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925) |

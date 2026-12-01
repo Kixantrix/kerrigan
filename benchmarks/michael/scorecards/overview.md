@@ -15,7 +15,7 @@ One row per base model: its best usable configuration. Selection: highest **full
 | GPT 6.2 Astra | [GPT 6.2 Astra](gpt-6.2-astra.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 66s | n/a / n/a | 93% | $0.436 | none |
 | Gemini 4 Neon | [Gemini 4 Neon](gemini-4-neon.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 156s | n/a / n/a | 73% | $0.420 | none |
 | GPT 5.6 Sol | [GPT 5.6 Sol](gpt-5.6-sol.md) | 95% | 95%; raw 74/78 (88%–98%) | 26/26 | 84s | n/a / n/a | 92% | $0.466 | `unsupported-defect-claim` ×3 |
-| Inkling-2-mini | [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | 77% | 87%; raw 20/23 (68%–95%) | 23/26 | 233s | 982 / 73 | 96% | n/a (energy not measured) | `wrong-domain-rule` ×1 |
+| Inkling-2-mini | [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | 81% | 88%; raw 21/24 (69%–96%) | 24/26 | 222s | 960 / 74 | 96% | n/a (energy not measured) | `wrong-domain-rule` ×1 |
 
 ## How to choose
 
@@ -63,7 +63,7 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | ★ [GPT 6.2 Astra](gpt-6.2-astra.md) | cloud | 100% | tasks: 26/26, repeats: 3 | — | 66s | 259,387 / 4,071 | n/a | n/a | 93% | n/a | $0.436 (26/26 tasks) | $11.33 | $0.436 | 78/78 (95%–100%) | $0.436/run | none | 15/15 / 15/15 |
 | ★ [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 156s | 156,731 / 18,426 | n/a | n/a | 73% | n/a | $0.420 (26/26 tasks) | $10.92 | $0.420 | 78/78 (95%–100%) | $0.420/run | none | 15/15 / 15/15 |
 | ★ [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 95% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 84s | 421,396 / 7,326 | n/a | n/a | 92% | n/a | $0.442 (26/26 tasks) | $11.50 | $0.466 | 74/78 (88%–98%) | $0.442/run | `unsupported-defect-claim` ×3 | 12/15 / 12/15 |
-| ★ [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | local laptop | 87% | tasks fitted: 23/26, repeats: 1 | 3 pending rerun, 1 excluded: task fault | 233s | 498,096 / 18,803 (23/26 tasks) | 982 [275–1668] | 73 [55–107] | 96% | 0.36s | $0.000 (23/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 20/23 (68%–95%) | $0.000/run | `wrong-domain-rule` ×1 | — |
+| ★ [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | local laptop | 88% | tasks fitted: 24/26, repeats: 1 | 2 pending rerun, 1 excluded: task fault | 222s | 490,116 / 18,646 (24/26 tasks) | 960 [282–1678] | 74 [56–109] | 96% | 0.35s | $0.000 (24/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 21/24 (69%–96%) | $0.000/run | `wrong-domain-rule` ×1 | — |
 | [Inkling-2-mini (local, native/tokenizer config)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer.md) | local laptop | 47% | tasks fitted: 15/26, repeats: 1 | 3 pending rerun | 270s | 337,813 / 14,831 (15/26 tasks) | 1024 [259–1759] | 82 [55–114] | 97% | 0.39s | $0.000 (15/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 7/15 (25%–70%) | $0.000/run | `model-failure-unclassified` ×3 | — |
 | [Inkling-2-mini (local, earlier hybrid config)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 59% | tasks fitted: 11/26, repeats: 1–2 | 7 pending rerun | 135s | 120,037 / 8,619 (11/26 tasks) | 1186 [441–1926] | 94 [64–128] | 94% | 0.35s | $0.000 (11/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 11/18 (39%–80%) | $0.000/run | `premature-stop-without-edit` ×4 | — |
 | [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | self-hosted infrastructure | 82% | tasks fitted: 17/26, repeats: 1 | 1 pending rerun | 457s | 999,765 / 33,722 (17/26 tasks) | 404 [173–705] | 58 [34–90] | 98% | n/a | $0.000 (17/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 14/17 (59%–94%) | $0.000/run | `unsupported-defect-claim` ×1 | — |
@@ -100,7 +100,7 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 | Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | — | — |
 | Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 |
 | Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | — | — |
-| Orchestrate × medium | 3/3 | 1/1 | 2/3 | 0/1 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | — | 0/1 | 0/1 | 0/1 | 1/1 | — | — |
+| Orchestrate × medium | 3/3 | 1/1 | 2/3 | 0/1 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 | — | — |
 | Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — |
 | Research × small | 3/6 | — | 3/6 | — | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | 2/2 | — | — | — | — | — | — |
 | Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 1/1 | 1/2 | — | 1/1 |

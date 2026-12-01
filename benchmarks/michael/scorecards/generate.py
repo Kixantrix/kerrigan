@@ -31,7 +31,9 @@ LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
                        "MB-R3/local-laptop/v17r": "-split", "MB-R3/local-laptop/v18q": "-split",
                        "MB-R3/local-laptop/v17b": "-split", "MB-R3/local-laptop/v18b": "-split",
                        # v21: same native config and split tools; only the admission gate changed (disclosed).
-                       "MB-R3/local-laptop/v21": "-native-tokenizer-split"}
+                       "MB-R3/local-laptop/v21": "-native-tokenizer-split",
+                       # v22c: disclosed 32,768-output supplement for the output-capped tasks (global live cap, restored).
+                       "MB-R3/local-laptop/v22c": "-native-tokenizer-split"}
 # Conditions whose measurements were redone under a corrected condition; kept as separate, marked-superseded rows.
 SUPERSEDED_CONDITIONS = {}
 # Base models for the "Best run per model" table.
@@ -355,6 +357,10 @@ def scorecard(card, value, blind):
         else:
             caveats.append("Admission: served-context guardrail (context − 16,384 output tokens); budgets otherwise "
                            "match the Mac Inkling split row.")
+    if any(c.endswith("/v22c") for c in card["conditions"]):
+        caveats.append("Includes the v22c supplement: tasks capped at 16,384 output tokens were rerun with a disclosed "
+                       "32,768-token output budget (native cap raised by a global live setting and restored; input "
+                       "guardrail 212,992); there a cap hit counts as runaway generation (model failure).")
     if card["unscored"]:
         caveats.append(f"{len(card['unscored'])} unscored physical attempt(s) (harness/environment), excluded "
                        "from rates: " + "; ".join(f"{r['task']} ({str(r['noncompletion_reason'])[:60]})"
