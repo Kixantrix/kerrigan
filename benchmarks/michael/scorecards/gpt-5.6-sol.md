@@ -13,6 +13,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Pass-any:** 26/26 tasks
 - **Verified time:** median [IQR] 88s [65–135]
 - **Tokens per run (in / out):** 421,396 / 7,326
+- **Throughput per request (median [p10–p90]):** input n/a tok/s, output n/a tok/s; cached 92% of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
 - **Cost:** $0.442/run ($34.50 total)
 - **Cost breakdown per run (list-price share):** uncached input 35,328 tok (32%), cache read 386,068 tok (35%), cache write 0 tok (0%), output 7,326 tok (33%), reasoning 2,768 tok (in output)
 - **List-price check:** estimate $0.442/run vs native $0.442/run (+0%; reasoning inside output)

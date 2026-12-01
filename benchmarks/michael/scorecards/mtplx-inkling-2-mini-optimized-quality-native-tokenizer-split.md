@@ -13,6 +13,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Pass-any:** 12/17 tasks
 - **Verified time:** median [IQR] 235s [177–259]
 - **Tokens per run (in / out):** 321,711 / 18,059
+- **Throughput per request (median [p10–p90]):** input 1105 [302–1766] tok/s, output 75 [60–111] tok/s; cached 96% of prompt tokens; TTFT 0.35s (n/a where the runtime does not report it)
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Implement × medium, Implement × small

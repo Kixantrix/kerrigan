@@ -29,7 +29,44 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
 LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
                        "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split", "MB-R3/local-laptop/v17q": "-split",
                        "MB-R3/local-laptop/v17r": "-split", "MB-R3/local-laptop/v18q": "-split",
-                       "MB-R3/local-laptop/v17b": "-split", "MB-R3/local-laptop/v18b": "-split"}
+                       "MB-R3/local-laptop/v17b": "-split", "MB-R3/local-laptop/v18b": "-split",
+                       # v21: same native config and split tools; only the admission gate changed (disclosed).
+                       "MB-R3/local-laptop/v21": "-native-tokenizer-split"}
+# Conditions whose measurements were redone under a corrected condition; kept as separate, marked-superseded rows.
+SUPERSEDED_CONDITIONS = {}
+# Base models for the "Best run per model" table.
+BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
+               ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"))
+DEPRIORITIZED = {"mtplx-qwen38-27b-optimized-speed-split", "mtplx-qwen38-27b-optimized-speed",
+                 "mtplx-bonsai-2-27b-optimized-speed-split"}
+
+
+def base_model(model):
+    for prefix, name in BASE_MODELS:
+        if model.startswith(prefix):
+            return name
+    return NAMES.get(model.removesuffix("-split"), model)
+
+
+def spread(values):
+    if not values:
+        return "n/a"
+    v = sorted(values)
+    q = lambda f: v[min(len(v) - 1, int(f * (len(v) - 1) + 0.5))]
+    return f"{median(v):.0f} [{q(0.1):.0f}–{q(0.9):.0f}]"
+
+
+def throughput(rows):
+    """Per-request input (prefill) and output (decode) tok/s, median [p10–p90]; cached % of prompt tokens."""
+    metrics = [r.get("request_metrics") or {} for r in rows]
+    inp = [v for m in metrics for v in m.get("input_tps", [])]
+    out = [v for m in metrics for v in m.get("output_tps", [])]
+    ttft = [v for m in metrics for v in m.get("ttft_s", [])]
+    known = [m for m in metrics if m.get("prompt_tokens")]
+    cached = (f"{sum(m['cached_tokens'] for m in known) / sum(m['prompt_tokens'] for m in known):.0%}"
+              if known else "n/a")
+    return {"in": spread(inp), "out": spread(out), "cached": cached,
+            "ttft": f"{median(ttft):.2f}s" if ttft else "n/a"}
 
 
 def config_row(record):
@@ -37,9 +74,12 @@ def config_row(record):
         suffix = "-split" if "/split-v1" in str(record.get("condition", "")) else ""
     else:
         condition = str(record.get("condition", ""))
-        suffix = ("-home-strix-fullctx" if condition.startswith("MB-R3/home-strix-fullctx") else
-                  "-home-strix" if condition.startswith("MB-R3/home-strix")
+        # The full-context supplement merges into its home row (the 192 KiB cap only gated admission).
+        suffix = ("-home-strix" if condition.startswith("MB-R3/home-strix")
                   else LOCAL_CONFIG_SUFFIX.get(record.get("condition"), ""))
+        for prefix, mark in SUPERSEDED_CONDITIONS.items():
+            if condition.startswith(prefix):
+                suffix += mark
     return {**record, "model": record["model"] + suffix} if suffix else record
 SELECTION = {
     "gemini-4-neon": "Selection role in admission: every admitted round-3 task required a passing Gemini 4 Neon "
@@ -253,6 +293,8 @@ def scorecard(card, value, blind):
              f"- **Verified time:** median [IQR] {seconds(card['times'])}"
              + (f"; {card['excluded_times']} host-sleep timing(s) excluded" if card["excluded_times"] else ""),
              f"- **Tokens per run (in / out):** {tokens(card['rows'])}",
+             "- **Throughput per request (median [p10–p90]):** input {in} tok/s, output {out} tok/s; cached "
+             "{cached} of prompt tokens; TTFT {ttft} (n/a where the runtime does not report it)".format(**throughput(card["rows"])),
              f"- **Cost:** {cost(card['rows'])}",
              *breakdown_lines(card),
              energy_line(card),
@@ -302,13 +344,17 @@ def scorecard(card, value, blind):
                        "already-running server and never managed it. Weights/quant and drafter differ from the Mac "
                        "MTPLX pack (see name), so this row is never pooled with Mac or cloud rows. Thinking on / "
                        "reasoning medium as on the Mac split row; reasoning observed, effort level not characterised.")
-        if card["model"].endswith("-fullctx"):
-            caveats.append("Disclosed supplement, never merged into the capped row: only the tasks that hit the 192 KiB "
-                           "input cap, rerun with the byte cap removed and the native 229,376-token guardrail "
-                           "(reaching it is a budget noncompletion). Everything else frozen.")
+        if any("home-strix-fullctx" in c for c in card["conditions"]):
+            caveats.append("Merged row: the capped windows used the Mac row's 192 KiB input-JSON admission cap; the tasks it "
+                           "blocked were rerun as a disclosed full-context supplement (byte cap removed, native "
+                           "229,376-token guardrail, everything else frozen). The cap only gated admission and never "
+                           "changed a fitted run, so the supplement's runs fill those tasks here.")
+        elif any("/ai02-glm" in c for c in card["conditions"]):
+            caveats.append("ds4 serves 65,536 context, so admission uses the served-context guardrail "
+                           "(65,536 − 16,384 output = 49,152 input tokens); tasks beyond it are unscored (do not fit).")
         else:
-            caveats.append("Same budgets and 22 tasks as the Mac Inkling split row, including its 192 KiB input-JSON "
-                           "admission cap; tasks that reach the cap are unscored, not model budget failures.")
+            caveats.append("Admission: served-context guardrail (context − 16,384 output tokens); budgets otherwise "
+                           "match the Mac Inkling split row.")
     if card["unscored"]:
         caveats.append(f"{len(card['unscored'])} unscored physical attempt(s) (harness/environment), excluded "
                        "from rates: " + "; ".join(f"{r['task']} ({str(r['noncompletion_reason'])[:60]})"
@@ -424,22 +470,92 @@ def anchor_cell(card):
     return f"{rp}/{rn} / {ap}/{an}"
 
 
+def row_stats(c, task_list):
+    per_task = defaultdict(list)
+    for r in c["rows"]:
+        per_task[r["task"]].append(r["resolved"])
+    covered = [t for t in task_list if t in per_task]
+    full = sum(sum(per_task[t]) / len(per_task[t]) for t in covered) / len(task_list) if task_list else 0
+    m = matched_metrics(c["rows"], task_list)
+    energy = [r["energy_joules"] for r in c["rows"] if isinstance(r.get("energy_joules"), (int, float))]
+    passes = sum(r["resolved"] for r in c["rows"])
+    per_pass = (m["per_pass"] if c["deployment"] == "cloud" else
+                f"{sum(energy) / passes / 1000:.0f} kJ/pass" if energy and len(energy) == len(c["rows"]) and passes
+                else "n/a (energy not measured)")
+    return {"full": full, "covered": len(covered), "time": m["_time"], "per_pass": per_pass,
+            "cost": m["_per_pass"], "m": m}
+
+
+def kind(c):
+    model = c["model"]
+    if any(model.endswith(mark) for mark in SUPERSEDED_CONDITIONS.values()):
+        return "superseded"
+    if model.endswith("-split") and c["deployment"] == "cloud":
+        return "control"
+    if model in DEPRIORITIZED:
+        return "partial (deprioritized by user)"
+    return None
+
+
+def best_section(cards, task_list):
+    groups = defaultdict(list)
+    for c in cards:
+        groups[base_model(c["model"])].append(c)
+    lines = ["## Best run per model", "",
+             f"One row per base model: its best usable configuration. Selection: highest **full-set pass rate** over all "
+             f"{len(task_list)} current tasks (unrun, unfit and budget-noncompleted tasks count as not passed, so a small "
+             "denominator cannot win), then median task time, then cost. Superseded, control and deprioritized rows "
+             "are not eligible. Every run is in **All runs** below.", "",
+             "| Model | Best configuration | Full-set pass | Matched score (95% Wilson) | Coverage | Median task time | "
+             "In / out tok/s (median) | Cached % | Cost or energy per pass | Top failure pattern |",
+             "|---|---|---:|---|---|---:|---|---:|---|---|"]
+    best = {}
+    for base, members in groups.items():
+        eligible = [c for c in members if kind(c) is None and c["rows"]]
+        if not eligible:
+            continue
+        stats = {c["model"]: row_stats(c, task_list) for c in eligible}
+        winner = sorted(eligible, key=lambda c: (-stats[c["model"]]["full"],
+                        stats[c["model"]]["time"] if stats[c["model"]]["time"] is not None else 1e12,
+                        stats[c["model"]]["cost"] if stats[c["model"]]["cost"] is not None else 1e12))[0]
+        best[base] = winner["model"]
+        st = stats[winner["model"]]
+        tp = throughput(winner["rows"])
+        top = winner["failures"].most_common(1)
+        matched = sum(sum(v) / len(v) for v in [[r["resolved"] for r in winner["rows"] if r["task"] == t]
+                      for t in task_list] if v) / max(1, st["covered"])
+        lines.append(f"| {base} | [{winner['name']}]({winner['model']}.md) | {st['full']:.0%} | {matched:.0%}; raw "
+                     f"{ci(winner['successes'], winner['n'])} | {st['covered']}/{len(task_list)} | {st['m']['time']} | "
+                     f"{tp['in'].split(' ')[0]} / {tp['out'].split(' ')[0]} | {tp['cached']} | {st['per_pass']} | "
+                     f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} |")
+    return lines + [""], best
+
+
 def overview(cards, value):
     columns = sorted({f for c in cards for f in c["families"]})
     name = lambda m: NAMES.get(m, m) if m else "insufficient evidence"
     task_list = sorted({r["task"] for c in cards if c["deployment"] == "cloud" for r in c["rows"]})
+    best_lines, best = best_section(cards, task_list)
+    order = []
+    for base in dict.fromkeys(base_model(c["model"]) for c in cards):
+        order += [c for c in cards if base_model(c["model"]) == base]
+    cards = order
     lines = ["# Model overview", "", "Generated from verified ledgers; do not hand-edit. Cloud and local are never "
-             "pooled in one cell. " + COST_NOTE, ""] + choose_section(cards, task_list) + [
-             "## All models", "",
+             "pooled in one cell. " + COST_NOTE, ""] + best_lines + choose_section(cards, task_list) + [
+             "## All runs", "",
+             "Every row and condition, grouped by base model. ★ marks the row chosen above; superseded, control and "
+             "deprioritized rows are marked. Throughput is per request, median [p10–p90]; n/a where the runtime does "
+             "not report it (cloud APIs report no timings).", "",
              f"**Matched score** = for each of the same {len(task_list)} tasks, the share of that model's scored "
              "repeats that passed, averaged across tasks, so every model is scored on the same task list.", "",
              "Cost, tokens and time are matched the same way: per task first (mean over that model's measured runs), "
              "then across the same tasks. Full-suite cost = running every task once; cost per verified pass = "
              "full-suite cost ÷ expected passes (Σ per-task pass rates).", "",
              "| Model | Deployment | Matched score | Coverage | Not scored | Matched median verified | "
-             "Matched tokens in / out per task | Matched cost per task (coverage) | Full-suite cost | Cost per verified pass | "
+             "Matched tokens in / out per task | Input tok/s | Output tok/s | Cached % | TTFT | "
+             "Matched cost per task (coverage) | Full-suite cost | Cost per verified pass | "
              "Raw attempts (95% Wilson) | Raw cost per run | Top failure pattern | Anchors raw / adjusted |",
-             "|---|---|---:|---|---|---:|---:|---|---:|---:|---|---|---|---|"]
+             "|---|---|---:|---|---|---:|---:|---|---|---:|---:|---|---:|---:|---|---|---|---|"]
     for c in cards:
         top = c["failures"].most_common(1)
         per_task = defaultdict(list)
@@ -461,9 +577,13 @@ def overview(cards, value):
         not_scored = ", ".join(part for part in (f"{pending} pending rerun" if pending else "",
             f"{task_faults} excluded: task fault" if task_faults else "") if part) or "—"
         m = matched_metrics(c["rows"], task_list)
-        lines.append(f"| [{c['name']}]({c['model']}.md) | {c['deployment']} | "
+        tp = throughput(c["rows"])
+        mark = ("★ " if best.get(base_model(c["model"])) == c["model"] else "") + (
+            f" *({kind(c)})*" if kind(c) else "")
+        lines.append(f"| {mark.split(' *')[0]}[{c['name']}]({c['model']}.md){(' *' + mark.split(' *', 1)[1]) if ' *' in mark else ''} | {c['deployment']} | "
                      f"{'—' if matched is None else f'{matched:.0%}'} | {label}: {len(covered)}/{len(task_list)}, "
-                     f"repeats: {span} | {not_scored} | {m['time']} | {m['tokens']} | {m['cost']} | {m['suite']} | "
+                     f"repeats: {span} | {not_scored} | {m['time']} | {m['tokens']} | {tp['in']} | {tp['out']} | "
+                     f"{tp['cached']} | {tp['ttft']} | {m['cost']} | {m['suite']} | "
                      f"{m['per_pass']} | {ci(c['successes'], c['n']) if c['n'] else '—'} | "
                      f"{cost(c['rows']).split(' (')[0]} | "
                      f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} | {anchor_cell(c)} |")
