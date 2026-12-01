@@ -51,6 +51,8 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | [Bonsai 2 27B (local, native config, split tools)](mtplx-bonsai-2-27b-optimized-speed-split.md) | local laptop | 40% | tasks fitted: 10/26, repeats: 1 | 1 excluded: task fault | 742s | 245,072 / 26,263 (10/26 tasks) | $0.000 (10/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 4/10 (17%–69%) | $0.000/run | `budget-noncompletion` ×5 | — |
 | [Claude Sonnet 5.5 (split tools control, single repeat, not pooled)](claude-sonnet-5.5-split.md) | cloud | 94% | tasks: 18/26, repeats: 1 | — | 39s | 232,159 / 6,993 (18/26 tasks) | $0.148 (18/26 tasks, incomplete) | $2.66 (incomplete) | $0.157 (incomplete) | 17/18 (74%–99%) | $0.148/run | `wrong-domain-rule` ×1 | — |
 | [MAI Code 2 (split tools control, single repeat, not pooled)](mai-code-2-split.md) | cloud | 78% | tasks: 18/26, repeats: 1 | — | 119s | 310,962 / 8,375 (18/26 tasks) | $0.047 (18/26 tasks, incomplete) | $0.85 (incomplete) | $0.060 (incomplete) | 14/18 (55%–91%) | $0.047/run | `stale-derived-document` ×1 | — |
+| [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | self-hosted infrastructure | 85% | tasks fitted: 13/26, repeats: 1 | 5 pending rerun | 447s | 321,347 / 17,896 (13/26 tasks) | $0.000 (13/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 11/13 (58%–96%) | $0.000/run | `unsupported-defect-claim` ×1 | — |
+| [Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)](inkling-2-mini-sq-20-home-strix.md) | self-hosted infrastructure | 86% | tasks fitted: 14/26, repeats: 1 | 4 pending rerun | 368s | 243,551 / 14,172 (14/26 tasks) | $0.000 (14/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 12/14 (60%–96%) | $0.000/run | `ignored-existing-state` ×1 | — |
 
 ## Cost reconciliation
 
@@ -70,22 +72,22 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 ## Pass rate by work type
 
-| Work type | Claude Sonnet 5.5 | MAI Code 2 | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 (split tools control, single repeat, not pooled) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Design × medium | 4/6 | 3/6 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 1/2 | 1/2 | 0/1 | 0/1 | 2/2 | 0/2 |
-| Experiment × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | — | — | 1/1 | 1/1 |
-| Experiment × medium | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | — | — |
-| Experiment × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 2/2 | 1/1 | 1/1 | 1/1 |
-| Implement × medium | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 3/3 | 2/3 | 0/1 | — | 0/1 | 3/3 | 3/3 |
-| Implement × small | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 2/3 | 1/3 | 3/3 | 3/3 |
-| Operate × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | 1/1 | 1/1 |
-| Operate × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 |
-| Orchestrate × large | 1/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | — | — | 0/1 | 1/1 |
-| Orchestrate × medium | 3/3 | 2/3 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 0/1 | 0/1 | 0/1 | — | — | 1/1 | 0/1 |
-| Research × medium | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | — | — | 1/1 | 1/1 |
-| Research × small | 3/6 | 3/6 | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | — | — | — | — | — | — | — |
-| Review and repair × medium | 9/9 | 7/9 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 1/2 | 1/2 | 1/3 | 0/1 | 1/2 | 2/2 | 1/2 |
-| Understand and plan × small | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 0/1 | 0/1 | 1/2 | 1/1 | 0/1 | 1/1 | 1/1 |
+| Work type | Claude Sonnet 5.5 | MAI Code 2 | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 (split tools control, single repeat, not pooled) | Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools) | Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Design × medium | 4/6 | 3/6 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 1/2 | 1/2 | 0/1 | 0/1 | 2/2 | 0/2 | 1/1 | 1/1 |
+| Experiment × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 |
+| Experiment × medium | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | — | — | — | — |
+| Experiment × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 2/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| Implement × medium | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 3/3 | 2/3 | 0/1 | — | 0/1 | 3/3 | 3/3 | 2/2 | 2/2 |
+| Implement × small | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 2/3 | 1/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| Operate × large | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | 1/1 | 1/1 | — | — |
+| Operate × small | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| Orchestrate × large | 1/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | — | — | 0/1 | 1/1 | — | — |
+| Orchestrate × medium | 3/3 | 2/3 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 0/1 | 0/1 | 0/1 | — | — | 1/1 | 0/1 | 0/1 | 1/1 |
+| Research × medium | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | — | — | 1/1 | 1/1 | 1/1 | 1/1 |
+| Research × small | 3/6 | 3/6 | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | — | — | — | — | — | — | — | — | — |
+| Review and repair × medium | 9/9 | 7/9 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 1/2 | 1/2 | 1/3 | 0/1 | 1/2 | 2/2 | 1/2 | 1/1 | 1/2 |
+| Understand and plan × small | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 0/1 | 0/1 | 1/2 | 1/1 | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 |
 
 ## Routing picks (cloud, pooled across conditions)
 

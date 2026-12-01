@@ -240,6 +240,15 @@ def seed():
     return records, sources
 
 
+def home_energy(native):
+    """Remote GPU energy: mean sampled watts x request wall time, only when every request was metered."""
+    rows = [e for e in native.get("localInference", {}).get("events", []) if e["type"] == "local_request_finished"]
+    watts = [(e.get("power") or {}).get("meanWatts") for e in rows]
+    if not rows or not all(isinstance(w, (int, float)) and w >= 0 for w in watts):
+        return None
+    return round(sum(w * e["wallMs"] / 1000 for w, e in zip(watts, rows)), 3)
+
+
 def resolved_attribution(root, task, repeat, model, run):
     """Keep split panels immutable; accept only published, artifact-bound adjudication."""
     path = Path(root) / "attribution" / task / f"repeat-{repeat}" / model / "attribution.json"
@@ -291,6 +300,8 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 raise ValueError("incomplete or retried matrix ledger slot")
             attempt = trial["attempts"][0]
             local = frozen.get("localInference")
+            # Home-lab boxes (dedicated remote servers) are self-hosted infrastructure, never the laptop.
+            home = bool(local) and str(frozen.get("condition", "")).startswith("MB-R3/home-strix")
             ungraded = attempt["verdict"] == "ungraded"
             if attempt["verdict"] not in ("passed", "failed") and not (local and ungraded):
                 raise ValueError("ungraded matrix attempt; attribution required")
@@ -300,9 +311,13 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
             artifact = run / "collected-source.bin"
             source_sha = (hashlib.sha256(artifact.read_bytes()).hexdigest()
                           if artifact.exists() else None)
+            # Disclosed: home-strix ai-01 v1 (probe "none") polled the whole 15 s release reserve before dev 2bf8925;
+            # an UNGRADED, quiescent home slot may exceed 15 s by that poll (<= 16 s). Graded slots never may.
+            release_poll = (home and ungraded and local.get("quiescenceProbe") == "none" and
+                            native["cleanupSeconds"] <= 16)
             if (outcome["conditionSha256"] != condition_digest(frozen) or
                     outcome["sourceSha256"] != source_sha or native["wholeProcessQuiescent"] is not True or
-                    native["cleanupSeconds"] > 15 or (not ungraded and source_sha is None)):
+                    (native["cleanupSeconds"] > 15 and not release_poll) or (not ungraded and source_sha is None)):
                 raise ValueError("matrix native condition/artifact/cleanup mismatch")
             passed = attempt["verdict"] == "passed"
             timing = attempt["time_to_verified_completion"]
@@ -335,6 +350,11 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                     # The agreed 229,376-token input guardrail itself: a real budget noncompletion.
                     budget, reason = True, "local input-token guardrail reached (229,376 tokens)"
                     failures = ["budget-noncompletion"]
+                elif stop == "runtime:local_context_budget" and home:
+                    budget, reason = False, ("harness-cap: input-admission unavailable (192 KiB input-JSON cap "
+                                             "frozen from the Mac split row), not a model budget")
+                    if native["cleanupSeconds"] > 15:
+                        reason += "; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925)"
                 elif stop == "runtime:local_context_budget":
                     # Harness limit (64 KiB JSON heuristic), far below the agreed token guardrail.
                     budget, reason = False, ("harness-cap: input-admission unavailable "
@@ -365,15 +385,15 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                                  "cache_read": total("cacheReadTokens"), "cache_write": total("cacheWriteTokens"),
                                  "output": total("outputTokens"), "reasoning": total("reasoningTokens")}
             records.append({"task": name, "repeat": repeat, "model": model,
-                "deployment_class": "local laptop" if local else "cloud",
+                "deployment_class": "self-hosted infrastructure" if home else "local laptop" if local else "cloud",
                 **({"token_breakdown": breakdown} if breakdown else {}),
-                "condition": frozen["condition"] + ("/" + Path(root).name.removeprefix("mbr3-local-")
+                "condition": frozen["condition"] + ("/" + Path(root).name.removeprefix("mbr3-local-").removeprefix("mbr3-home-")
                     if local else "") + ("/split-v1" if not local and trial["bundle"]["agent"]["configuration"][
                     "value"].get("toolShape") == "split-v1" else ""), "tool_host": "local macOS MXC", "round": "v3",
                 "family": family(name),
                 "size": size(name), "resolved": passed,
                 "completion_seconds": seconds, "tokens": tokens, "cost": 0.0 if local else cost,
-                "peak_memory_bytes": None, "energy_joules": None,
+                "peak_memory_bytes": None, "energy_joules": home_energy(native) if home else None,
                 "failure_modes": failures,
                 **local_state,
                 **({"tool_call_recovered": outcome["strict"]["recovered"]["status"] == "pass"}
@@ -545,10 +565,11 @@ def sealed_epoch_records(path):
             raise ValueError("matrix epoch archive incomplete")
         records, epoch_source = epoch_records(root / data["primaryPlanPath"])
         for alias in data.get("localRunRoots", []):
-            if Path(alias).name != alias or not alias.startswith("mbr3-local-"):
+            if Path(alias).name != alias or not alias.startswith(("mbr3-local-", "mbr3-home-")):
                 raise ValueError("matrix local archive alias denied")
             local = ledger_records(root / alias)
-            if any(row["deployment_class"] != "local laptop" for row in local):
+            if any(row["deployment_class"] != ("self-hosted infrastructure" if alias.startswith("mbr3-home-")
+                                               else "local laptop") for row in local):
                 raise ValueError("matrix local archive condition mismatch")
             records.extend(local)
     sources = [epoch_source, {"path": str(path.relative_to(ROOT)),
@@ -589,7 +610,7 @@ def sealed_local_records(path):
             raise ValueError("matrix local archive incomplete")
         excluded = []
         for alias in data["localRunRoots"]:
-            if Path(alias).name != alias or not alias.startswith("mbr3-local-"):
+            if Path(alias).name != alias or not alias.startswith(("mbr3-local-", "mbr3-home-")):
                 raise ValueError("matrix local archive alias denied")
             exclude = set()
             for candidate in sorted((ROOT / "benchmarks/michael/curriculum").glob("MBR3-*-task-adjudication.json")):
@@ -606,12 +627,13 @@ def sealed_local_records(path):
                 states = Ledger(run.parent / "ledger.jsonl")._read(io.BytesIO((run.parent / "ledger.jsonl").read_bytes()))[0]
                 frozen = states[receipt["model"]]["bundle"]["agent"]["configuration"]["value"]["condition"]
                 excluded.append({"task": receipt["task"], "model": receipt["model"], "round": alias,
-                                 "condition": frozen + "/" + alias.removeprefix("mbr3-local-"),
+                                 "condition": frozen + "/" + alias.removeprefix("mbr3-local-").removeprefix("mbr3-home-"),
                                  "status": "task-caused", "closes_scheduled_slot": True, "failure_modes": ["task-caused"],
                                  "label": receipt.get("label"), "adjudication": candidate.name,
                                  "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest()})
             local = ledger_records(root / alias, exclude=exclude)
-            if any(row["deployment_class"] != "local laptop" for row in local):
+            if any(row["deployment_class"] != ("self-hosted infrastructure" if alias.startswith("mbr3-home-")
+                                               else "local laptop") for row in local):
                 raise ValueError("matrix local archive condition mismatch")
             records.extend(local)
     return records, [{"path": str(path.relative_to(ROOT)), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
