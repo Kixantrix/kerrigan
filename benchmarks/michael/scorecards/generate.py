@@ -19,7 +19,9 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "mtplx-qwen38-27b-optimized-speed-split": "Qwen 3.8 27B (local, native config, split tools)",
          "mtplx-qwen38-27b-optimized-speed": "Qwen 3.8 27B (local, native config)",
          "mtplx-bonsai-2-27b-optimized-speed-split": "Bonsai 2 27B (local, native config, split tools)",
-         "claude-sonnet-5.5-split": "Claude Sonnet 5.5 (split tools control, single repeat, not pooled)", "mai-code-2-split": "MAI Code 2 (split tools control, single repeat, not pooled)"}
+         "claude-sonnet-5.5-split": "Claude Sonnet 5.5 (split tools control, single repeat, not pooled)", "mai-code-2-split": "MAI Code 2 (split tools control, single repeat, not pooled)",
+         "luce-home-strix": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)",
+         "inkling-2-mini-sq-20-home-strix": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
 LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
                        "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split", "MB-R3/local-laptop/v17q": "-split",
@@ -31,7 +33,8 @@ def config_row(record):
     if record.get("deployment_class") == "cloud":
         suffix = "-split" if "/split-v1" in str(record.get("condition", "")) else ""
     else:
-        suffix = LOCAL_CONFIG_SUFFIX.get(record.get("condition"), "")
+        suffix = ("-home-strix" if str(record.get("condition", "")).startswith("MB-R3/home-strix")
+                  else LOCAL_CONFIG_SUFFIX.get(record.get("condition"), ""))
     return {**record, "model": record["model"] + suffix} if suffix else record
 SELECTION = {
     "gemini-4-neon": "Selection role in admission: every admitted round-3 task required a passing Gemini 4 Neon "
@@ -182,6 +185,15 @@ def routing(value, model):
     return picks
 
 
+def energy_line(card):
+    values = [r.get("energy_joules") for r in card["rows"]]
+    if values and all(isinstance(v, (int, float)) for v in values):
+        mean = sum(values) / len(values)
+        return (f"- **Peak memory / energy:** unknown / {mean / 1000:.1f} kJ per run (remote GPU package power, "
+                "amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)")
+    return "- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)"
+
+
 def breakdown_lines(card):
     check = reconcile(card["rows"], card["model"])
     if not check:
@@ -229,7 +241,7 @@ def scorecard(card, value, blind):
              f"- **Tokens per run (in / out):** {tokens(card['rows'])}",
              f"- **Cost:** {cost(card['rows'])}",
              *breakdown_lines(card),
-             "- **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)",
+             energy_line(card),
              f"- **Use it for:** {use}", f"- **Avoid it for:** {avoid}", "",
              "## By work type", "", "| Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |",
              "|---|---:|---|---:|---:|"]
@@ -271,6 +283,13 @@ def scorecard(card, value, blind):
         caveats.append("Overall combines local adapter epochs (v9b, v9d, v12b) that share the 64 KiB input cap; "
                        "v12b also passes multiple tool calls and raised the protocol event-count cap. "
                        "Per-epoch cells are in the matrix; later epochs run concurrently with cloud cohorts.")
+    if card["deployment"] == "self-hosted infrastructure":
+        caveats.append("Home-lab Strix Halo box (Ryzen AI Max+ 395, 112 GiB GTT) over Tailscale; the bench drove an "
+                       "already-running server and never managed it. Weights/quant and drafter differ from the Mac "
+                       "MTPLX pack (see name), so this row is never pooled with Mac or cloud rows. Thinking on / "
+                       "reasoning medium as on the Mac split row; reasoning observed, effort level not characterised.")
+        caveats.append("Same budgets and 22 tasks as the Mac Inkling split row, including its 192 KiB input-JSON "
+                       "admission cap; tasks that reach the cap are unscored, not model budget failures.")
     if card["unscored"]:
         caveats.append(f"{len(card['unscored'])} unscored physical attempt(s) (harness/environment), excluded "
                        "from rates: " + "; ".join(f"{r['task']} ({str(r['noncompletion_reason'])[:60]})"
@@ -479,7 +498,7 @@ def build(records, value, blind=(0, 0)):
         for prior in source.get("prior_attempts", []):
             if prior.get("closes_scheduled_slot"):
                 prior = config_row({**prior, "deployment_class": "local" if prior.get("condition", "").startswith(
-                    "MB-R3/local-laptop") else "cloud"})
+                    ("MB-R3/local-laptop", "MB-R3/home-strix")) else "cloud"})
                 excluded[prior["model"]].append((prior["task"], prior["status"]))
     records, superseded = latest_only([config_row(r) for r in records])
     by_model = defaultdict(list)

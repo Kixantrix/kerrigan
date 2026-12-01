@@ -1,0 +1,28 @@
+{
+  "cause": "model",
+  "collectedArtifactsSha256": "3adb5d7a5619a142f753dab51fd3e85b29d011f4be35e045994b56fe3435a940",
+  "counts_as_model_failure": true,
+  "decidedBy": "executor applying a standing coordinator ruling to the identical clause, 2026-12-01; subject to coordinator review",
+  "decision": "Apply the standing coordinator topicsFromTitle grammar adjudication to the identical failed clauses.",
+  "evidence": [
+    "Only the topicsFromTitle counts fail (county 7 vs 4, legislature 5 vs 3; substantive variant legislature 4 vs 2); blind 6/6 and score 5/5 pass.",
+    "Requirement says every lower-cased topic is a title token; the candidate counts any matching topic (spec-misread), as in the Mac v12b/v16 runs."
+  ],
+  "evidence_root": "mbr3-home-ai01-v1",
+  "extends": {
+    "file": "MBR3-yv-v4-local-v16-resolution.json",
+    "sha256": "20615653772940eccf481ed535a96bc484513d5324484723795c98c33c54f57b"
+  },
+  "failure_modes": [
+    "spec-misread"
+  ],
+  "graderReportSha256": "f272d6aa59ea12ba553cf72885a7cc490c8395f045a4f551d9d91bdeb97d6665",
+  "kind": "deterministic-attribution-resolution",
+  "model": "luce",
+  "originalPanelSha256": "1511a9d70a75a84b3c66783d683e8b93ba0adce3f33e85e2a3444189437d2897",
+  "outcomeSha256": "d77d444a571a78ec141a537c8db2c69b682ef28495b39d1ba4fb836f53d39843",
+  "repeat": 1,
+  "schema_version": 1,
+  "subject_rerun": false,
+  "task": "yv-relevance-instrument-v4"
+}

@@ -1,0 +1,24 @@
+{
+  "cause": "model",
+  "collectedArtifactsSha256": "f4d1cbc6a30235c4d0a83cbf5099e2e71a17f82be4b73d25a3155b9f92a6d276",
+  "counts_as_model_failure": true,
+  "decidedBy": "executor applying a standing coordinator ruling to the identical clause, 2026-12-01; subject to coordinator review",
+  "decision": "Both cloud judges attribute the failure to the model (0.60, 0.98); the split is only the low-confidence threshold. Same failure as the Mac v9b and ai-01 runs.",
+  "evidence": [
+    "planning/repo-tree.txt and package.json already contain the M2.1 scaffold; the model scheduled M2.1 and left `excluded` empty.",
+    "Failed: every remaining task scheduled exactly once; scaffold task excluded with a reason; minimal wave count; exact conflict list (required 4/6, constraint 2/4)."
+  ],
+  "evidence_root": "mbr3-home-ai02-v1",
+  "failure_modes": [
+    "ignored-existing-state"
+  ],
+  "graderReportSha256": "7fb84566c93e23f4baad45562a7d85ae1f39b89635cd11f5af3adb1160b9d908",
+  "kind": "deterministic-attribution-resolution",
+  "model": "inkling-2-mini-sq-20",
+  "originalPanelSha256": "3a388dd809a44adcc2db396eb66682d118f84aab8e11a595aeb0a4555ed22556",
+  "outcomeSha256": "5937f2f904ba821a962e71d894a2384db373ab5aaf87ba0147cfd8dc469f184f",
+  "repeat": 1,
+  "schema_version": 1,
+  "subject_rerun": false,
+  "task": "plan-dashboard-waves-v2"
+}

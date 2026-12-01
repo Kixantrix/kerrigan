@@ -79,6 +79,30 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/gapfill-v8:mai-code-2 | cloud | Orchestrate × large | 3 | 3/3 (43.9%–100.0%) | 257.71 | 3,899,142 / 34,710 | 0.3555908; unknown; unknown | none observed |
 | MB-R3/gapfill-v8:mai-code-2 | cloud | Research × medium | 3 | 3/3 (43.9%–100.0%) | 62.04 | 456,448 / 7,681 | 0.08460410000000002; unknown; unknown | none observed |
 | MB-R3/gapfill-v8:mai-code-2 | cloud | Research × small | 3 | 3/3 (43.9%–100.0%) | 68.09 | 454,538 / 6,337 | 0.0704395; unknown; unknown | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 519.42 | 395,330 / 20,645 | 0.0; unknown; 43716.291 | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 462.53 | 370,521 / 18,546 | 0.0; unknown; 39155.158 | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 1,164,461 / 36,939 | 0.0; unknown; 94415.643 | spec-misread ×1 |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 266.09 | 189,677 / 9,959 | 0.0; unknown; 20448.859 | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 523.12 | 469,429 / 41,705 | 0.0; unknown; 94161.231 | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 447.39 | 906,986 / 49,697 | 0.0; unknown; 95973.992 | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 138.01 | 73,986 / 3,725 | 0.0; unknown; 8812.282 | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 443,551 / 25,169 | 0.0; unknown; 60559.099 | unsupported-defect-claim ×1 |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 236.66 | 136,963 / 8,310 | 0.0; unknown; 17147.448 | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 234.79 | 257,006 / 15,475 | 0.0; unknown; 35441.475 | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 869.73 | 934,378 / 31,299 | 0.0; unknown; 76539.674 | none observed |
+| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 256,696 / 23,598 | 0.0; unknown; 56211.359 | ignored-existing-state ×1 |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 454.34 | 250,902 / 14,692 | 0.0; unknown; 39478.139 | none observed |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 382.98 | 256,954 / 12,856 | 0.0; unknown; 33237.944 | none observed |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 528,474 / 20,753 | 0.0; unknown; 56927.817 | model-failure-unclassified ×1 |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 231.02 | 119,024 / 7,824 | 0.0; unknown; 19532.232 | none observed |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 522.04 | 471,034 / 38,145 | 0.0; unknown; 95918.861 | none observed |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 253.46 | 400,939 / 29,886 | 0.0; unknown; 72988.756 | none observed |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 79.69 | 47,173 / 2,106 | 0.0; unknown; 5072.824 | none observed |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 471.01 | 221,801 / 15,018 | 0.0; unknown; 40877.212 | none observed |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 179.64 | 68,582 / 6,194 | 0.0; unknown; 15071.404 | none observed |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 181.72 | 197,651 / 11,944 | 0.0; unknown; 28078.061 | none observed |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 622.32 | 1,450,429 / 59,454 | 0.0; unknown; 179302.73500000002 | unsupported-defect-claim ×1 |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 122,871 / 12,227 | 0.0; unknown; 31756.292 | ignored-existing-state ×1 |
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Design × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 49,495 / 16,973 | 0.0; unknown; unknown | budget-noncompletion ×1 |
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 192,344 / 12,792 | 0.0; unknown; unknown | spec-misread ×1 |
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 14,406 / 4,899 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
@@ -481,6 +505,17 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/local-laptop/v16:mtplx-inkling-2-mini-optimized-quality | vhs-room-registry-sync-v2 | unscored | scratch:scratch_identity_changed |
 | MB-R3/local-laptop/v16q:mtplx-qwen38-27b-optimized-speed | status | unscored | runtime:fetch failed |
 | MB-R3/local-laptop/v17b:mtplx-bonsai-2-27b-optimized-speed | foal-meadow-regression-review-v2 | unscored | harness-cap: input-admission unavailable (64 KiB input-JSON cap), not a model budget |
+| MB-R3/home-strix/ai01-v1:luce | design-alethiometer-gear-mesh | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925) |
+| MB-R3/home-strix/ai01-v1:luce | foal-meadow-regression-review-v2 | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925) |
+| MB-R3/home-strix/ai01-v1:luce | kirkland-compose-adoption | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925) |
+| MB-R3/home-strix/ai01-v1:luce | orchestrate-sl-sim-phase-one | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925) |
+| MB-R3/home-strix/ai01-v1:luce | review-conflict-predictor-v4 | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925) |
+| MB-R3/home-strix/ai01-v1:luce | vhs-room-registry-sync-v2 | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget; cleanup 15.2 s from the disclosed probe-none release poll (fixed 2bf8925) |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | design-alethiometer-gear-mesh | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | foal-meadow-regression-review-v2 | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | kirkland-compose-adoption | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | orchestrate-sl-sim-phase-one | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
+| MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | vhs-room-registry-sync-v2 | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
 
 ## Provenance and prior attempts
 

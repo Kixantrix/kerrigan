@@ -394,6 +394,29 @@ retained. Unknown completion blocks release and grading
 through the public snapshot, and every v18 row discloses this. Queued under
 v18, pending release: Qwen 12, then the Bonsai 9 continuation, then flash.
 
+### Home-lab Strix Halo boxes (home-strix, 2026-12-01)
+
+Two dedicated AMD Ryzen AI Max+ 395 boxes (112 GiB GTT, Ubuntu, over Tailscale) served Inkling 2 Mini. The bench
+drove each already-running server and never managed it. The two boxes ran concurrently, one runtime each, with
+Docker grading on the Mac after release. Budgets, thinking settings (on, reasoning medium) and the 22 tasks match
+the Mac Inkling split row. These rows are labelled **self-hosted infrastructure** and are never pooled with Mac or
+cloud rows; the weights and drafters differ from the Mac MTPLX pack.
+
+| Box / runtime | Pass | Model fail | Unscored | Median decode | Median GPU power |
+|---|---|---|---|---|---|
+| ai-01 Lucebox, stock IQ4_NL GGUF + DSpark drafter | 13 | 3 (plan-dashboard-v2, voice-v5, yv-v4) | 6 | 64.8 tok/s | 75.8 W |
+| ai-02 Strata 0.2.23, SQv2-20 pack + DFlash2 drafter | 14 | 3 (plan-dashboard-v2, review-v4, yv-v4) | 5 | 41.8 tok/s | 77.1 W |
+
+Every unscored slot reached the frozen 192 KiB input-JSON admission cap (about 52–70K native tokens): foal-v2,
+gear-mesh, kirkland, sl-sim, vhs-v2, plus review-v4 on ai-01. These are harness caps, not model budgets. ai-01 ran
+with no quiescence probe (Lucebox has no active-request endpoint), so server idle is unobservable and drain rests
+on client-concluded requests. On those six cap slots the release polled the full 15 s reserve (cleanup 15.2 s); this
+is fixed in dev 2bf8925 and disclosed. yv-v4 (ai-01) and plan-dashboard-v2 (ai-02) carry deterministic model
+resolutions under existing rulings. Energy is remote GPU package power (amdgpu hwmon, 1 Hz) × request wall time,
+about 38–39 kJ per scored run; the client Mac is excluded. Two smokes passed validator first. An earlier ai-01 smoke
+made no requests: the owner could not find the ssh key, a harness fault fixed in dev bb2d427. All attempts are
+preserved.
+
 ## Local condition and reproducible evidence
 
 The local condition is
