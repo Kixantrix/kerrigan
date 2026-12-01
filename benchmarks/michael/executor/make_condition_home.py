@@ -1,0 +1,35 @@
+"""Frozen home-strix condition (remote dedicated box). Budgets match the Mac Inkling split-v1 row (v16).
+
+usage: make_condition_home.py START_MS END_MS OUT HOST PORT MODEL PROBE RUNTIME_LABEL QUANT NAMESPACE [RESPONSE_MODEL]
+env: MB_THINKING_TRANSPORT (top-level | top-level+chat_template_kwargs), MB_THINKING_HONORED (true|false|unverified),
+     MB_THINKING_DISCLOSURE (required when false)
+"""
+import json, sys
+start_ms, end_ms, out, host, port, model, probe, runtime, quant, namespace = sys.argv[1:11]
+condition = {
+    "deployment": "home-strix", "endpoint": f"http://{host}:{int(port)}/v1", "remoteHost": host,
+    "quiescenceProbe": probe, "model": model,
+    "limits": {"inputTokens": 229376, "contextTokens": 262144, "outputTokens": 16384},
+    "requestSeconds": 600, "windowStartMs": int(start_ms), "windowEndMs": int(end_ms), "concurrency": 1,
+    "grading": "after-window-release", "windowApproved": True,
+    "setupAcknowledged": True,  # coordinator assignment 2026-11-30 (toolu_01QZ2K8oXdQh5NWoPkyiqTaX); no Mac lease applies
+    "owningSession": "michael-bench-local-executor-2:home-strix", "requestNamespace": namespace,
+    "allowWarning": True, "synthetic": False, "exploratoryInputTokensAbove": 131072,
+    "inputBound": "empirical-v15", "sampling": {"enable_thinking": True, "reasoning_effort": "medium"},
+    "toolShape": "split-v1", "toolCallRecovery": False,
+    "runtimeLabel": runtime, "quantDisclosure": quant,
+    "runtime": {"hardware": "AMD Ryzen AI Max+ 395 (Strix Halo), 112 GiB GTT, Ubuntu; reached over Tailscale",
+                "server": runtime, "weights": quant,
+                "note": "Differs from the Mac MTPLX weights/runtime; never pooled with Mac or cloud rows."},
+    "energy": "amdgpu hwmon power over ssh (ops@host), 1 Hz per request; unknown when unavailable, never zero",
+    "sleepPrevention": "process-scoped caffeinate -i -w <driver pid> on the client Mac",
+    "adapterEpoch": "home-strix (dev, remote endpoint condition on top of v18 2dc3429)",
+}
+import os
+condition["thinkingTransport"] = os.environ.get("MB_THINKING_TRANSPORT", "top-level")
+condition["thinkingHonored"] = {"true": True, "false": False}.get(os.environ.get("MB_THINKING_HONORED", "unverified"), "unverified")
+if os.environ.get("MB_THINKING_DISCLOSURE"):
+    condition["thinkingDisclosure"] = os.environ["MB_THINKING_DISCLOSURE"]
+if len(sys.argv) > 11:
+    condition["responseModel"] = sys.argv[11]
+open(out, "w").write(json.dumps(condition, indent=2) + "\n")
