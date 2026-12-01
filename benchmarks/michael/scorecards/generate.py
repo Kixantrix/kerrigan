@@ -22,6 +22,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "claude-sonnet-5.5-split": "Claude Sonnet 5.5 (split tools control, single repeat, not pooled)", "mai-code-2-split": "MAI Code 2 (split tools control, single repeat, not pooled)",
          "luce-home-strix": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)",
          "inkling-2-mini-sq-20-home-strix": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)",
+         "glm-5.3-flash-home-strix": "GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
          "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
