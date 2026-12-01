@@ -15,7 +15,7 @@ One row per base model: its best usable configuration. Selection: highest **full
 | GPT 6.2 Astra | [GPT 6.2 Astra](gpt-6.2-astra.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 66s | n/a / n/a | 93% | $0.436 | none |
 | Gemini 4 Neon | [Gemini 4 Neon](gemini-4-neon.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 156s | n/a / n/a | 73% | $0.420 | none |
 | GPT 5.6 Sol | [GPT 5.6 Sol](gpt-5.6-sol.md) | 95% | 95%; raw 74/78 (88%–98%) | 26/26 | 84s | n/a / n/a | 92% | $0.466 | `unsupported-defect-claim` ×3 |
-| Inkling-2-mini | [Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)](inkling-2-mini-sq-20-home-strix.md) | 54% | 78%; raw 14/18 (55%–91%) | 18/26 | 405s | 462 / 39 | 98% | 105 kJ/pass | `unsupported-defect-claim` ×2 |
+| Inkling-2-mini | [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | 77% | 87%; raw 20/23 (68%–95%) | 23/26 | 233s | 982 / 73 | 96% | n/a (energy not measured) | `wrong-domain-rule` ×1 |
 
 ## How to choose
 
@@ -63,13 +63,13 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | ★ [GPT 6.2 Astra](gpt-6.2-astra.md) | cloud | 100% | tasks: 26/26, repeats: 3 | — | 66s | 259,387 / 4,071 | n/a | n/a | 93% | n/a | $0.436 (26/26 tasks) | $11.33 | $0.436 | 78/78 (95%–100%) | $0.436/run | none | 15/15 / 15/15 |
 | ★ [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 156s | 156,731 / 18,426 | n/a | n/a | 73% | n/a | $0.420 (26/26 tasks) | $10.92 | $0.420 | 78/78 (95%–100%) | $0.420/run | none | 15/15 / 15/15 |
 | ★ [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 95% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 84s | 421,396 / 7,326 | n/a | n/a | 92% | n/a | $0.442 (26/26 tasks) | $11.50 | $0.466 | 74/78 (88%–98%) | $0.442/run | `unsupported-defect-claim` ×3 | 12/15 / 12/15 |
-| [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | local laptop | 71% | tasks fitted: 17/26, repeats: 1 | 1 pending rerun, 1 excluded: task fault | 235s | 321,711 / 18,059 (17/26 tasks) | 1105 [302–1766] | 75 [60–111] | 96% | 0.35s | $0.000 (17/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 12/17 (47%–87%) | $0.000/run | `budget-noncompletion` ×3 | — |
-| [Inkling-2-mini (local, native/tokenizer config)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer.md) | local laptop | 41% | tasks fitted: 17/26, repeats: 1 | 1 pending rerun | 270s | 303,483 / 15,149 (17/26 tasks) | 1059 [259–1770] | 82 [56–114] | 97% | 0.41s | $0.000 (17/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 7/17 (22%–64%) | $0.000/run | `model-failure-unclassified` ×3 | — |
-| [Inkling-2-mini (local, earlier hybrid config)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 50% | tasks fitted: 13/26, repeats: 1–2 | 5 pending rerun | 135s | 107,204 / 9,893 (13/26 tasks) | 1216 [497–1973] | 94 [64–128] | 93% | 0.39s | $0.000 (13/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 11/20 (34%–74%) | $0.000/run | `premature-stop-without-edit` ×4 | — |
+| ★ [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | local laptop | 87% | tasks fitted: 23/26, repeats: 1 | 3 pending rerun, 1 excluded: task fault | 233s | 498,096 / 18,803 (23/26 tasks) | 982 [275–1668] | 73 [55–107] | 96% | 0.36s | $0.000 (23/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 20/23 (68%–95%) | $0.000/run | `wrong-domain-rule` ×1 | — |
+| [Inkling-2-mini (local, native/tokenizer config)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer.md) | local laptop | 47% | tasks fitted: 15/26, repeats: 1 | 3 pending rerun | 270s | 337,813 / 14,831 (15/26 tasks) | 1024 [259–1759] | 82 [55–114] | 97% | 0.39s | $0.000 (15/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 7/15 (25%–70%) | $0.000/run | `model-failure-unclassified` ×3 | — |
+| [Inkling-2-mini (local, earlier hybrid config)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 59% | tasks fitted: 11/26, repeats: 1–2 | 7 pending rerun | 135s | 120,037 / 8,619 (11/26 tasks) | 1186 [441–1926] | 94 [64–128] | 94% | 0.35s | $0.000 (11/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 11/18 (39%–80%) | $0.000/run | `premature-stop-without-edit` ×4 | — |
 | [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | self-hosted infrastructure | 82% | tasks fitted: 17/26, repeats: 1 | 1 pending rerun | 457s | 999,765 / 33,722 (17/26 tasks) | 404 [173–705] | 58 [34–90] | 98% | n/a | $0.000 (17/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 14/17 (59%–94%) | $0.000/run | `unsupported-defect-claim` ×1 | — |
-| ★ [Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)](inkling-2-mini-sq-20-home-strix.md) | self-hosted infrastructure | 78% | tasks fitted: 18/26, repeats: 1 | — | 405s | 688,962 / 24,886 (18/26 tasks) | 462 [90–1214] | 39 [26–55] | 98% | n/a | $0.000 (18/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 14/18 (55%–91%) | $0.000/run | `unsupported-defect-claim` ×2 | — |
-| [Qwen 3.8 27B (local, native config, split tools)](mtplx-qwen38-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 62% | tasks fitted: 8/26, repeats: 1–2 | — | 367s | 97,956 / 18,204 (8/26 tasks) | 499 [234–641] | 45 [37–68] | 93% | 1.29s | $0.000 (8/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 6/9 (35%–88%) | $0.000/run | `budget-noncompletion` ×3 | — |
-| [Bonsai 2 27B (local, native config, split tools)](mtplx-bonsai-2-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 40% | tasks fitted: 10/26, repeats: 1 | 1 excluded: task fault | 742s | 245,072 / 26,263 (10/26 tasks) | 440 [207–751] | 49 [36–70] | 97% | 1.01s | $0.000 (10/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 4/10 (17%–69%) | $0.000/run | `budget-noncompletion` ×5 | — |
+| [Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)](inkling-2-mini-sq-20-home-strix.md) | self-hosted infrastructure | 78% | tasks fitted: 18/26, repeats: 1 | — | 405s | 688,962 / 24,886 (18/26 tasks) | 462 [90–1214] | 39 [26–55] | 98% | n/a | $0.000 (18/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 14/18 (55%–91%) | $0.000/run | `unsupported-defect-claim` ×2 | — |
+| [Qwen 3.8 27B (local, native config, split tools)](mtplx-qwen38-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 100% | tasks fitted: 5/26, repeats: 1–2 | 3 pending rerun | 367s | 132,070 / 15,266 (5/26 tasks) | 484 [231–660] | 44 [37–71] | 95% | 0.99s | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 6/6 (61%–100%) | $0.000/run | none | — |
+| [Bonsai 2 27B (local, native config, split tools)](mtplx-bonsai-2-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 80% | tasks fitted: 5/26, repeats: 1 | 5 pending rerun, 1 excluded: task fault | 742s | 477,898 / 35,783 (5/26 tasks) | 386 [199–644] | 48 [35–70] | 98% | 0.62s | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 4/5 (38%–96%) | $0.000/run | `model-failure-unclassified` ×1 | — |
 
 ## Cost reconciliation
 
@@ -91,20 +91,20 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 | Work type | Claude Sonnet 5.5 | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 | MAI Code 2 (split tools control, single repeat, not pooled) | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools) | Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools) | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 1/2 | 1/2 | 1/2 | 1/2 | 0/1 | 0/1 |
+| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/1 | 1/1 | 1/1 | 1/2 | 1/2 | — | — |
 | Experiment × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | 1/1 | 1/1 | — | — |
-| Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | — | — |
+| Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | — | — | — | — | — | — |
 | Experiment × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 2/2 | 1/1 |
-| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 3/3 | 2/3 | 0/1 | 3/3 | 3/3 | — | 0/1 |
-| Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 2/3 | 1/3 |
+| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 6/6 | 2/3 | 0/1 | 3/3 | 3/3 | — | — |
+| Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 2/2 | 1/2 |
 | Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | — | — |
 | Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 |
 | Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | — | — |
-| Orchestrate × medium | 3/3 | 1/1 | 2/3 | 0/1 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 | — | — |
+| Orchestrate × medium | 3/3 | 1/1 | 2/3 | 0/1 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | — | 0/1 | 0/1 | 0/1 | 1/1 | — | — |
 | Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — |
-| Research × small | 3/6 | — | 3/6 | — | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | — | — | — | — | — | — | — |
-| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 1/2 | 1/2 | 1/3 | 1/1 | 1/2 | 0/1 | 1/2 |
-| Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 0/1 | 0/1 | 1/2 | 0/1 | 0/1 | 1/1 | 0/1 |
+| Research × small | 3/6 | — | 3/6 | — | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | 2/2 | — | — | — | — | — | — |
+| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 1/1 | 1/2 | — | 1/1 |
+| Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 0/1 | 1/2 | 0/1 | 0/1 | 1/1 | — |
 
 ## Routing picks (cloud, pooled across conditions)
 
