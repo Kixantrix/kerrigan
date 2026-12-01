@@ -2,16 +2,16 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality-native-tokenizer`
 - **Deployment:** local laptop
 - **Conditions/epochs:** MB-R3/local-laptop/v15
-- **Overall:** 8/18 (25%–66%) across 18 tasks; pass@1 44%
+- **Overall:** 7/17 (22%–64%) across 17 tasks; pass@1 41%
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 8/18 tasks
-- **Verified time:** median [IQR] 203s [117–333]
-- **Tokens per run (in / out):** 292,525 / 14,690
+- **Pass-any:** 7/17 tasks
+- **Verified time:** median [IQR] 270s [127–369]
+- **Tokens per run (in / out):** 303,483 / 15,149
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** no work type with ≥3 runs at ≥90% yet
@@ -30,7 +30,6 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Orchestrate × large | 1 | 0/1 (0%–79%) | — | 2,343,564 / 43,530 |
 | Orchestrate × medium | 1 | 0/1 (0%–79%) | — | 168,591 / 14,639 |
 | Research × medium | 1 | 1/1 (21%–100%) | 79s | 77,785 / 4,892 |
-| Research × small | 1 | 1/1 (21%–100%) | 110s | 106,223 / 6,873 |
 | Review and repair × medium | 2 | 1/2 (9%–91%) | 270s | 164,672 / 17,798 |
 | Understand and plan × small | 1 | 0/1 (0%–79%) | — | 69,915 / 11,423 |
 

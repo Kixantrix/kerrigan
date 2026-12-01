@@ -2,16 +2,16 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality`
 - **Deployment:** local laptop
 - **Conditions/epochs:** MB-R3/local-laptop/v12b, MB-R3/local-laptop/v13a, MB-R3/local-laptop/v13b, MB-R3/local-laptop/v14, MB-R3/local-laptop/v9b, MB-R3/local-laptop/v9c, MB-R3/local-laptop/v9d
-- **Overall:** 13/22 (39%–77%) across 14 tasks; pass@1 59%
+- **Overall:** 11/20 (34%–74%) across 13 tasks; pass@1 55%
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 10/14 tasks
-- **Verified time:** median [IQR] 131s [98–156]; 1 host-sleep timing(s) excluded
-- **Tokens per run (in / out):** 102,975 / 8,867
+- **Pass-any:** 9/13 tasks
+- **Verified time:** median [IQR] 133s [99–158]; 1 host-sleep timing(s) excluded
+- **Tokens per run (in / out):** 100,820 / 9,040
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** no work type with ≥3 runs at ≥90% yet
@@ -28,7 +28,6 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Operate × small | 2 | 1/2 (9%–91%) | 31s | 22,249 / 888 |
 | Orchestrate × medium | 1 | 0/1 (0%–79%) | — | 232,581 / 16,903 |
 | Research × medium | 1 | 1/1 (21%–100%) | 81s | 102,176 / 5,573 |
-| Research × small | 2 | 2/2 (34%–100%) | 120s | 124,521 / 7,138 |
 | Review and repair × medium | 3 | 1/3 (6%–79%) | 159s | 68,403 / 8,645 |
 | Understand and plan × small | 2 | 1/2 (9%–91%) | 177s | 81,604 / 12,018 |
 

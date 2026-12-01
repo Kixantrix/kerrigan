@@ -2,19 +2,19 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `gemini-4-neon`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-rerun-v19c, MB-R3/mbr4-round4b-v19, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
-- **Overall:** 72/72 (95%–100%) across 24 tasks; pass@1 100%
-- **pass^3:** 24/24 tasks with ≥3 runs
-- **Pass-any:** 24/24 tasks
-- **Verified time:** median [IQR] 155s [111–223]
-- **Tokens per run (in / out):** 154,531 / 18,315
-- **Cost:** $0.416/run ($29.92 total)
-- **Cost breakdown per run (list-price share):** uncached input 41,287 tok (30%), cache read 113,244 tok (4%), cache write 0 tok (0%), output 18,315 tok (66%), reasoning 9,405 tok (in output)
-- **List-price check:** estimate $0.416/run vs native $0.416/run (+0%; reasoning inside output)
+- **Conditions/epochs:** MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-rerun-v19c, MB-R3/mbr4-round4b-v19, MB-R3/mbr4-round4c-cont-v21, MB-R3/mbr4-round4c-v20, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
+- **Overall:** 78/78 (95%–100%) across 26 tasks; pass@1 100%
+- **pass^3:** 26/26 tasks with ≥3 runs
+- **Pass-any:** 26/26 tasks
+- **Verified time:** median [IQR] 161s [112–227]
+- **Tokens per run (in / out):** 156,731 / 18,426
+- **Cost:** $0.420/run ($32.76 total)
+- **Cost breakdown per run (list-price share):** uncached input 42,143 tok (30%), cache read 114,588 tok (4%), cache write 0 tok (0%), output 18,426 tok (66%), reasoning 9,279 tok (in output)
+- **List-price check:** estimate $0.420/run vs native $0.420/run (-0%; reasoning inside output)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Design × medium, Experiment × large, Experiment × medium, Experiment × small, Implement × medium, Implement × small, Operate × large, Operate × small, Orchestrate × large, Orchestrate × medium, Research × medium, Research × small, Review and repair × medium, Understand and plan × small
 - **Avoid it for:** no work type with ≥2 runs below 67%
@@ -27,14 +27,14 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Experiment × large | 3 | 3/3 (44%–100%) | 188s | 183,294 / 18,556 |
 | Experiment × medium | 3 | 3/3 (44%–100%) | 164s | 129,430 / 15,849 |
 | Experiment × small | 3 | 3/3 (44%–100%) | 100s | 106,761 / 9,057 |
-| Implement × medium | 12 | 12/12 (76%–100%) | 183s | 133,309 / 18,372 |
+| Implement × medium | 18 | 18/18 (82%–100%) | 196s | 148,768 / 18,671 |
 | Implement × small | 9 | 9/9 (70%–100%) | 147s | 103,990 / 14,180 |
 | Operate × large | 3 | 3/3 (44%–100%) | 302s | 199,370 / 35,332 |
 | Operate × small | 3 | 3/3 (44%–100%) | 63s | 64,982 / 3,790 |
 | Orchestrate × large | 3 | 3/3 (44%–100%) | 342s | 369,942 / 36,767 |
 | Orchestrate × medium | 3 | 3/3 (44%–100%) | 168s | 96,739 / 16,218 |
 | Research × medium | 3 | 3/3 (44%–100%) | 105s | 70,589 / 9,480 |
-| Research × small | 6 | 6/6 (61%–100%) | 106s | 79,523 / 9,412 |
+| Research × small | 6 | 6/6 (61%–100%) | 108s | 82,970 / 9,899 |
 | Review and repair × medium | 9 | 9/9 (70%–100%) | 248s | 257,863 / 29,419 |
 | Understand and plan × small | 6 | 6/6 (61%–100%) | 130s | 159,114 / 10,903 |
 

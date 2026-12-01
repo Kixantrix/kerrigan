@@ -74,7 +74,8 @@ def quiescence(condition):
 
 def server_metadata(condition):
     return node_json("import {remoteSnapshot} from './benchmarks/michael/local_transport/local_window.mjs';"
-                     f"console.log(JSON.stringify(remoteSnapshot({json.dumps(condition['remoteHost'])})));")
+                     f"console.log(JSON.stringify(remoteSnapshot({json.dumps(condition['remoteHost'])}, "
+                     f"{json.dumps(condition.get('sshIdentity') or os.path.expanduser('~/.ssh/homelab_ed25519'))})));")
 
 
 class ServerTrend:
@@ -128,7 +129,8 @@ def validate(condition):
     # Thinking/reasoning must match the Mac Inkling split row exactly (coordinator); whether the runtime honours
     # them is evidence from the smoke (reasoningObserved), disclosed as a condition difference when not.
     if (condition.get("sampling") != MAC_SPLIT_SAMPLING or condition.get("thinkingHonored") not in (True, False, "unverified")
-            or (condition["thinkingHonored"] is False and not condition.get("thinkingDisclosure"))):
+            or (condition["thinkingHonored"] is False and not condition.get("thinkingDisclosure"))
+            or not isinstance(condition.get("sshIdentity"), str)):
         raise api.TrialError("Mac-identical thinking settings and an explicit honoured/disclosed state required")
 
 
