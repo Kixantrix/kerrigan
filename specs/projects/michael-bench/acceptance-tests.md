@@ -20,6 +20,8 @@ Historical-import, manifest, bounded sandbox-proof, and ledger/report API tests 
 | AC-MB-014 | `skill_activation_canaries` | Given relevant, unrelated, overlapping, ambiguous, repeated, and missing-resource tasks, activation/resource events and duplicate loads are recorded alongside held-out outcomes and intervention; required permission/verification constraints remain enforced. |
 | AC-MB-015 | `paired_harness_ablation` | Given frozen B0 and a single-dimension candidate plus an intentionally confounded variant, comparisons retain all attempts, paired conditions, predeclared promotion criteria, and held-out confirmation; confounded evidence cannot support an isolated harness improvement claim. |
 | AC-MB-016 | `portable_harness_event_contract` | Given fake-model/tool traces for supported semantics, cancellation, duplicate action identity, checkpoint/resume, compaction loss, and unavailable GHCP controls, both adapters produce the common contract or an explicit incompatibility, with independent verifier state intact. |
+| AC-MB-017 | `throughput_and_cache_metrics` | Given sealed records with and without native timings and cached-token usage, each request yields input/output tok/s, TTFT and cached % or explicit n/a, and the scorecard row shows median and p10/p90 without treating missing values as zero. |
+| AC-MB-018 | `task_coverage_accounting` | Given a row with fitted, cap-blocked, budget-exhausted, unrun and pending-rerun tasks, the coverage report attributes every task in the current set to a real outcome or a scheduled rerun, and flags any policy-blocked task as unresolved. |
 
 ## Completion timing
 
