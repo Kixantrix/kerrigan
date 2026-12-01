@@ -55,6 +55,8 @@ export function validateLocalCondition(condition) {
         (!condition.synthetic && (typeof condition.remoteHost !== "string" || !remoteHostAllowed(condition.remoteHost) ||
             condition.remoteHost !== endpoint.hostname.split(".")[0] && condition.remoteHost !== endpoint.hostname)) ||
         (condition.responseModel !== undefined && (typeof condition.responseModel !== "string" || !condition.responseModel))) ||
+        (condition.sshIdentity !== undefined && (!remote || typeof condition.sshIdentity !== "string" ||
+            !/^\/Users\/[A-Za-z0-9._-]+\/\.ssh\/homelab_ed25519$/.test(condition.sshIdentity))) ||
         (condition.thinkingTransport !== undefined && (!remote ||
             !["top-level", "top-level+chat_template_kwargs"].includes(condition.thinkingTransport))))
         throw new Error("local_condition_denied");

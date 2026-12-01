@@ -1104,6 +1104,12 @@ for (const bad of [{endpoint:'http://example.com:8080/v1'},{endpoint:'http://10.
 for (const bad of [{remoteHost:'ai-02'},{postcommitRequired:true},{quiescenceProbe:'metrics'},{deployment:'home-other'},
   {responseModel:''},{thinkingTransport:'kwargs-only'}])
  assert.throws(()=>validateLocalCondition({...base,...bad}),/local_condition_denied|local_endpoint_denied/);
+validateLocalCondition({...base,sshIdentity:'/Users/mvh/.ssh/homelab_ed25519'});
+for (const bad of ['~/.ssh/homelab_ed25519','/Users/mvh/.ssh/id_rsa','/tmp/homelab_ed25519','/Users/x/../y/.ssh/homelab_ed25519'])
+ assert.throws(()=>validateLocalCondition({...base,sshIdentity:bad}),/local_condition_denied/);
+const {sshIdentity}=await import('./benchmarks/michael/local_transport/local_window.mjs');
+assert.equal(sshIdentity({sshIdentity:'/Users/mvh/.ssh/homelab_ed25519'}),'/Users/mvh/.ssh/homelab_ed25519');
+assert.throws(()=>sshIdentity({sshIdentity:'/etc/passwd'}),/remote_ssh_identity_denied/);
 // Without the exact validated host the loopback client refuses a remote URL.
 await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models'),/local_endpoint_denied/);
 await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models',{allowHost:'ai-02'}),/local_endpoint_denied/);

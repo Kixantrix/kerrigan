@@ -40,10 +40,19 @@ export function metadataSnapshot() {
 // by the bench). The amdgpu device is the first DRM card with PCI vendor 0x1002.
 const REMOTE_PROBE = String.raw`grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo; echo "loadavg $(cut -d' ' -f1-3 /proc/loadavg)"; for d in /sys/class/drm/card*/device; do [ -r "$d/vendor" ] && [ "$(cat "$d/vendor")" = 0x1002 ] || continue; for h in "$d"/hwmon/hwmon*; do for f in power1_average power1_input temp1_input; do [ -r "$h/$f" ] && echo "$f $(cat "$h/$f")"; done; done; for f in mem_info_gtt_used mem_info_gtt_total mem_info_vram_used mem_info_vram_total gpu_busy_percent; do [ -r "$d/$f" ] && echo "$f $(cat "$d/$f")"; done; break; done`;
 const POWER_LOOP = String.raw`P=; for d in /sys/class/drm/card*/device; do [ -r "$d/vendor" ] && [ "$(cat "$d/vendor")" = 0x1002 ] || continue; for h in "$d"/hwmon/hwmon*; do for f in power1_average power1_input; do [ -r "$h/$f" ] && P="$h/$f" && break 3; done; done; done; [ -n "$P" ] || { echo NOPOWER; exit 0; }; echo "SOURCE $(basename "$P")"; while :; do echo "$(date +%s%N) $(cat "$P")"; sleep 1; done`;
-function sshArgs(host, command) {
+// The owner runs with HOME set to its own run state, so the identity and known_hosts are absolute paths in the
+// user's ~/.ssh, frozen in the condition (the key file is passed to ssh, never read by the bench). Host keys must
+// already be known (StrictHostKeyChecking=yes); no user ssh_config is consulted.
+export function sshIdentity(condition) {
+    const identity = condition?.sshIdentity ?? `${homedir()}/.ssh/homelab_ed25519`;
+    if (!/^\/Users\/[A-Za-z0-9._-]+\/\.ssh\/homelab_ed25519$/.test(identity)) throw new Error("remote_ssh_identity_denied");
+    return identity;
+}
+function sshArgs(host, command, identity) {
     if (!remoteHostAllowed(host)) throw new Error("remote_host_denied");
-    return ["-i", `${homedir()}/.ssh/homelab_ed25519`, "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
-        "-o", "StrictHostKeyChecking=accept-new", "-o", "IdentitiesOnly=yes", `ops@${host}`, command];
+    return ["-F", "/dev/null", "-i", identity, "-o", `UserKnownHostsFile=${identity.replace(/homelab_ed25519$/, "known_hosts")}`,
+        "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-o", "StrictHostKeyChecking=yes", "-o", "IdentitiesOnly=yes",
+        `ops@${host}`, command];
 }
 export function parseRemoteProbe(text) {
     const value = {};
@@ -67,8 +76,8 @@ export function parseRemoteProbe(text) {
         gttUsedBytes: value.mem_info_gtt_used ?? null, gttTotalBytes: value.mem_info_gtt_total ?? null,
         gpuBusyPercent: value.gpu_busy_percent ?? null };
 }
-export function remoteSnapshot(host) {
-    const result = spawnSync("/usr/bin/ssh", sshArgs(host, REMOTE_PROBE), { encoding: "utf8", timeout: 10000,
+export function remoteSnapshot(host, identity = sshIdentity()) {
+    const result = spawnSync("/usr/bin/ssh", sshArgs(host, REMOTE_PROBE, identity), { encoding: "utf8", timeout: 10000,
         maxBuffer: 65536 });
     if (result.status !== 0) throw new Error("remote_metadata_unavailable");
     return parseRemoteProbe(result.stdout);
@@ -85,10 +94,10 @@ export function integrateEnergy(samples, startNs, endNs) {
         meanWatts: joules / (span / 1e9) };
 }
 // Per-request GPU power meter (1 Hz, remote clock). Unavailable power is UNKNOWN, never zero.
-export function remoteMeter(host) {
+export function remoteMeter(host, identity = sshIdentity()) {
     return {
         start() {
-            const child = spawn("/usr/bin/ssh", sshArgs(host, POWER_LOOP), { stdio: ["ignore", "pipe", "ignore"] });
+            const child = spawn("/usr/bin/ssh", sshArgs(host, POWER_LOOP, identity), { stdio: ["ignore", "pipe", "ignore"] });
             const state = { child, text: "", first: null };
             child.stdout.setEncoding("utf8");
             child.stdout.on("data", chunk => { if (state.text.length < 1048576) state.text += chunk; });
@@ -114,8 +123,9 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
     validateLocalCondition(condition);
     const remote = isRemote(condition);
     const remoteHost = remote ? (condition.remoteHost ?? new URL(condition.endpoint).hostname) : null;
-    remoteMetadata = remoteMetadata ?? (remote && !condition.synthetic ? () => remoteSnapshot(remoteHost) : null);
-    meter = meter ?? (remote && !condition.synthetic ? remoteMeter(remoteHost) : null);
+    const identity = remote && !condition.synthetic ? sshIdentity(condition) : null;
+    remoteMetadata = remoteMetadata ?? (identity ? () => remoteSnapshot(remoteHost, identity) : null);
+    meter = meter ?? (identity ? remoteMeter(remoteHost, identity) : null);
     let running = false, released = false, failed = false;
     const events = [], ownIds = new Set();
     let previousSwap = null, growingSwap = 0, baseline = false;
