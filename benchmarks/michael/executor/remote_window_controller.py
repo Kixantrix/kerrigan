@@ -61,6 +61,12 @@ def quiescence(condition):
     probe = condition["quiescenceProbe"]
     if probe == "none":
         return {"ok": True, "activeRequests": None, "quiescence": "unobservable"}
+    if probe == "props-load":
+        load = get(condition, "/props").get("load") or {}
+        if type(load.get("slots_busy")) is not int or type(load.get("waiting", 0)) is not int:
+            raise api.TrialError("remote props load probe ambiguous")
+        return {"ok": True, "activeRequests": load["slots_busy"] + load.get("waiting", 0), "quiescence": "props-load",
+                "slots": load.get("slots")}
     if probe == "slots":
         value = get(condition, "/slots")
         if not isinstance(value, list) or not value or any(type(s.get("is_processing")) is not bool for s in value):
@@ -111,7 +117,7 @@ def boundary(root, condition, trend, label):
     persist(path.with_suffix(".trend.json"), trend.observe(server))
     if condition["model"] not in ids:
         raise api.TrialError("remote model identity ambiguous")
-    if state["activeRequests"] not in (None, 0):
+    if state["activeRequests"] is not None and state["activeRequests"] > condition.get("sweepStreams", 1) - 1:
         raise api.TrialError("remote endpoint is not quiescent; do not compete with another request")
     return row
 
@@ -285,6 +291,91 @@ def release(root):
     return receipt
 
 
+SAMPLER = ("D=; for d in /sys/class/drm/card*/device; do [ \"$(cat $d/vendor 2>/dev/null)\" = 0x1002 ] && D=$d && break; done; "
+           "while :; do echo \"$(date +%s%N) $(cat $D/hwmon/hwmon*/power1_average 2>/dev/null | head -1) "
+           "$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)\"; sleep 1; done")
+
+
+def level_sampler(condition, out):
+    identity = condition.get("sshIdentity") or os.path.expanduser("~/.ssh/homelab_ed25519")
+    known = identity.replace("homelab_ed25519", "known_hosts")
+    return subprocess.Popen(["/usr/bin/ssh", "-F", "/dev/null", "-i", identity, "-o", f"UserKnownHostsFile={known}",
+                             "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "IdentitiesOnly=yes",
+                             f"ops@{condition['remoteHost']}", SAMPLER], stdout=open(out, "wb"), stderr=subprocess.DEVNULL)
+
+
+def level_energy(path, start_ns, end_ns):
+    rows = []
+    for line in Path(path).read_text().splitlines():
+        parts = line.split()
+        if len(parts) == 3 and all(p.isdigit() for p in parts):
+            rows.append((int(parts[0]), int(parts[1]) / 1e6, int(parts[2]) * 1024))
+    inside = [r for r in rows if start_ns <= r[0] <= end_ns]
+    if len(inside) < 2:
+        return {"energyJoules": None, "samples": len(inside)}
+    joules = sum((a[1] + b[1]) / 2 * (b[0] - a[0]) / 1e9 for a, b in zip(inside, inside[1:]))
+    return {"energyJoules": joules, "samples": len(inside), "meanWatts": joules / ((inside[-1][0] - inside[0][0]) / 1e9),
+            "minMemAvailableBytes": min(r[2] for r in inside), "scope": "remote GPU package power over the level, remote clock"}
+
+
+def run_parallel(root, streams):
+    """One sweep level: N streams take tasks from the frozen schedule; a window-level stop ends new admissions."""
+    import concurrent.futures, threading
+    condition = read(root / "condition.json")
+    if condition.get("sweepStreams") != streams or (root / "started.json").exists():
+        raise api.TrialError("sweep level condition mismatch or already started")
+    remaining = (condition["windowStartMs"] - time.time() * 1000) / 1000
+    if not 0 <= remaining <= 900:
+        raise api.TrialError("start must be upcoming within fifteen minutes")
+    time.sleep(remaining)
+    schedule = read(root / "schedule.json")
+    trend, lock, stop, executed = ServerTrend(), threading.Lock(), threading.Event(), []
+    stop_requested = stop_guard(root, condition)
+    boundary(root, condition, trend, "baseline")
+    persist(root / "started.json", {"at": stamp(), "atMs": time.time() * 1000, "streams": streams})
+    sampler = level_sampler(condition, root / "level-power.txt")
+    caffeinate = subprocess.Popen(["/usr/bin/caffeinate", "-i", "-w", str(os.getpid())])
+    begin_ns = time.time_ns()
+    queue = list(schedule)
+
+    def worker():
+        while not stop.is_set():
+            with lock:
+                if not queue or time.time() * 1000 >= condition["windowEndMs"] - 15000:
+                    return
+                row = queue.pop(0)
+            try:
+                with lock:
+                    boundary(root, condition, trend, "before:" + row["task"])
+                outcome = local_trial.execute(root / row["slot"], stop_requested=stop_requested)
+            except (OSError, ValueError, api.TrialError, subprocess.SubprocessError) as error:
+                persist(root / f"stream-error-{row['task']}.json", {"at": stamp(), "reason": str(error)})
+                stop.set()
+                return
+            with lock:
+                executed.append(row["task"])
+                persist(root / f"executed-{len(executed):02d}.json", {"task": row["task"], "outcome": outcome})
+            terminal = read(root / row["slot"] / condition["model"] / "receipt/terminal.json")
+            if base.window_stop(outcome, terminal, terminal.get("localInference") or {}, condition):
+                stop.set()
+
+    try:
+        with concurrent.futures.ThreadPoolExecutor(streams) as pool:
+            for future in [pool.submit(worker) for _ in range(streams)]:
+                future.result()
+    finally:
+        end_ns = time.time_ns()
+        persist(root / "execution-ended.json", {"at": stamp(), "executed": [r["task"] for r in schedule
+                                                                            if r["task"] in executed]})
+        time.sleep(2)
+        sampler.terminate()
+        caffeinate.terminate()
+        persist(root / "level-energy.json", {**level_energy(root / "level-power.txt", begin_ns, end_ns),
+                                             "wallSeconds": (end_ns - begin_ns) / 1e9, "streams": streams})
+        release(root)
+    return read(root / "release.json")
+
+
 def probe(endpoint, remote_host):
     """Read-only discovery for the smoke: served models, available probes, ssh metadata and power."""
     condition = {"endpoint": endpoint, "remoteHost": remote_host}
@@ -305,7 +396,8 @@ def probe(endpoint, remote_host):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("prepare", "run", "release", "finalize", "probe"))
+    parser.add_argument("command", choices=("prepare", "run", "release", "finalize", "probe", "run-parallel"))
+    parser.add_argument("--streams", type=int)
     parser.add_argument("--root", type=Path)
     parser.add_argument("--owned", type=Path)
     parser.add_argument("--condition", type=Path)
@@ -315,9 +407,19 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.command == "probe":
         print(json.dumps(probe(args.endpoint, args.remote_host), indent=1, sort_keys=True))
+    elif args.command == "run-parallel":
+        print(json.dumps(run_parallel(args.root, args.streams), sort_keys=True))
     elif args.command == "prepare":
         prepare(args.owned, args.root, args.condition, args.safety)
     elif args.command == "finalize":
+        # Docker grading never overlaps a Mac native window: wait (bounded) while its marker exists.
+        marker = Path("/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc/mac-window-active.json")
+        waited = 0
+        while marker.exists() and waited < 8 * 3600:
+            time.sleep(60)
+            waited += 60
+        if marker.exists():
+            raise api.TrialError("Mac native window still active; Docker grading deferred")
         print(json.dumps(base.finalize(args.root), sort_keys=True))
     else:
         print(json.dumps(globals()[args.command](args.root), sort_keys=True))

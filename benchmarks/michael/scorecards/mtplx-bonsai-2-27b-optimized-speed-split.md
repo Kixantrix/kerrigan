@@ -7,40 +7,36 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Model ID:** `mtplx-bonsai-2-27b-optimized-speed-split`
 - **Deployment:** local laptop
 - **Conditions/epochs:** MB-R3/local-laptop/v17b
-- **Overall:** 4/10 (17%–69%) across 10 tasks; pass@1 40%
-- **Outcomes:** 4 pass, 1 model fail, 5 budget noncompletion, 1 unscored
+- **Overall:** 4/5 (38%–96%) across 5 tasks; pass@1 80%
+- **Outcomes:** 4 pass, 1 model fail, 0 budget noncompletion, 6 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 4/10 tasks
+- **Pass-any:** 4/5 tasks
 - **Verified time:** median [IQR] 742s [574–913]
-- **Tokens per run (in / out):** 245,072 / 26,263
-- **Throughput per request (median [p10–p90]):** input 440 [207–751] tok/s, output 49 [36–70] tok/s; cached 97% of prompt tokens; TTFT 1.01s (n/a where the runtime does not report it)
+- **Tokens per run (in / out):** 477,898 / 35,783
+- **Throughput per request (median [p10–p90]):** input 386 [199–644] tok/s, output 48 [35–70] tok/s; cached 98% of prompt tokens; TTFT 0.62s (n/a where the runtime does not report it)
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** no work type with ≥3 runs at ≥90% yet
-- **Avoid it for:** Implement × small, Review and repair × medium
+- **Avoid it for:** Implement × small
 
 ## By work type
 
 | Work type | Runs | Pass (95% Wilson) | Median verified | Tokens in / out per run |
 |---|---:|---|---:|---:|
-| Design × medium | 1 | 0/1 (0%–79%) | — | 10,375 / 16,615 |
 | Experiment × small | 1 | 1/1 (21%–100%) | 796s | 458,510 / 37,665 |
-| Implement × medium | 1 | 0/1 (0%–79%) | — | 9,911 / 16,738 |
-| Implement × small | 3 | 1/3 (6%–79%) | 688s | 412,364 / 32,254 |
+| Implement × small | 2 | 1/2 (9%–91%) | 688s | 613,334 / 40,068 |
 | Operate × small | 1 | 1/1 (21%–100%) | 231s | 116,313 / 10,340 |
-| Review and repair × medium | 2 | 1/2 (9%–91%) | 1262s | 304,765 / 33,914 |
-| Understand and plan × small | 1 | 0/1 (0%–79%) | — | 8,986 / 16,680 |
+| Review and repair × medium | 1 | 1/1 (21%–100%) | 1262s | 587,997 / 50,775 |
 
 ## Failure patterns
 
 | Pattern | Count | Example |
 |---|---:|---|
-| `budget-noncompletion` | 5 | design-alethiometer-case-v4 repeat 1 (MB-R3/local-laptop/v17b) |
 | `model-failure-unclassified` | 1 | status repeat 1 (MB-R3/local-laptop/v17b) |
 
 ## Quality panel
 
-6 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
+1 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
 
 ## Routing picks
 
@@ -50,5 +46,5 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - Local co-tenancy: resident idle Colima/pa-dev-postgres; sleep-affected timings excluded; never pooled with cloud.
 - Overall combines local adapter epochs (v9b, v9d, v12b) that share the 64 KiB input cap; v12b also passes multiple tool calls and raised the protocol event-count cap. Per-epoch cells are in the matrix; later epochs run concurrently with cloud cohorts.
-- 1 unscored physical attempt(s) (harness/environment), excluded from rates: foal-meadow-regression-review-v2 (harness-cap: input-admission unavailable (64 KiB input-JSON )
+- 6 unscored physical attempt(s) (harness/environment), excluded from rates: design-alethiometer-case-v4 (output-cap policy: 16,384-token per-request output cap reach); emv-thumbnails-gallery-v3 (output-cap policy: 16,384-token per-request output cap reach); foal-meadow-regression-review-v2 (harness-cap: input-admission unavailable (64 KiB input-JSON ); plan-dashboard-waves-v2 (output-cap policy: 16,384-token per-request output cap reach); review-conflict-predictor-v4 (output-cap policy: 16,384-token per-request output cap reach); validator (output-cap policy: 16,384-token per-request output cap reach)
 - Every run is a fresh session; repeats share tasks, so intervals are descriptive.

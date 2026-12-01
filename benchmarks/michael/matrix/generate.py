@@ -382,7 +382,15 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 stop = str(native.get("stopReason"))
                 slept = (outcome.get("hostSleepSuspectedSeconds") or 0) > 1
                 reason = outcome.get("externalStopReason") or stop
-                if local.get("inputBound") == "server-context-v20" and stop in (
+                if stop == "runtime:local_output_cap" or native.get("stopReason") == "local_output_cap":
+                    # Coordinator: the 16,384 output cap is our policy, not a model outcome -> unscored; under the
+                    # disclosed 32,768-output condition a cap hit is runaway generation, a model failure.
+                    if local.get("outputCap") == 32768:
+                        budget, reason = True, "runaway generation: 32,768-token output cap reached"
+                        failures = ["runaway-generation"]
+                    else:
+                        budget, reason = False, "output-cap policy: 16,384-token per-request output cap reached"
+                elif local.get("inputBound") == "server-context-v20" and stop in (
                         "runtime:local_context_budget_token_guardrail", "runtime:local_native_context_budget"):
                     # Coordinator: a guardrail hit means the task does not fit; unscored (budget is the 1 h task budget).
                     budget, reason = False, (f"does not fit: served-context input guardrail reached "
