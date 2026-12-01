@@ -466,7 +466,7 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 prefillSeconds: stats.prompt_eval_time_s, decodeSeconds: stats.decode_elapsed_s,
                 prefillTokensPerSecond: stats.prefill_compute_tok_s ?? stats.prefill_tok_s,
                 decodeTokensPerSecond: stats.decode_tok_s, energyJoules: energy?.energyJoules ?? null,
-                ...(remote ? { runtimeTimings: runtimeTimings(usage?.timings),
+                ...(remote ? { runtimeTimings: runtimeTimings(usage?.timings), responseTimings: runtimeTimings(response.timings),
                     serverResponseId: response.id.slice(0, 120), requestIdEchoed: response.id === requestId,
                     power: energy } : {}) });
         } catch (error) {

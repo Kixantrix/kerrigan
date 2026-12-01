@@ -1149,6 +1149,7 @@ const server=createServer((req,res)=>{const reply=(v,s=200)=>{res.writeHead(s,{'
   if(mode==='500')return reply({error:'x'},500);
   reply({id:'chatcmpl-serverchosen',model:'inkling-2-mini-iq4nl',usage:{prompt_tokens:30,completion_tokens:3,total_tokens:33,
    timings:{prefill_ms:12.5,decode_tokens_per_sec:58.4,note:'text dropped',spec:{accept_rate:0.4,ran:true,name:'x'},arr:[1]}},
+   timings:{predicted_per_second:38.6,draft_n:10,draft_n_accepted:4},
    choices:[{message:{role:'assistant',content:'done',...(mode==='think'?{reasoning_content:'hmm'}:{})},finish_reason:'stop'}]});});});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const now=Date.now();
@@ -1168,6 +1169,7 @@ assert.equal(events.find(e=>e.type==='local_boundary').resources.server.gpuPower
 let rel=await w.release();assert.equal(rel.ownedRequestsDrained,true);assert.equal(rel.drainBasis,'observed idle via slots');
 assert.equal(fin.reasoningObserved,false);
 assert.deepEqual(fin.runtimeTimings,{prefill_ms:12.5,decode_tokens_per_sec:58.4,'spec.accept_rate':0.4,'spec.ran':true});
+assert.deepEqual(fin.responseTimings,{predicted_per_second:38.6,draft_n:10,draft_n_accepted:4});
 // Thinking transport mirror: same frozen values also in chat_template_kwargs; reasoning evidence recorded.
 let lastBody=null;mode='think';http=0;
 ({events,w}=make({...condition,sampling:{enable_thinking:true,reasoning_effort:'medium'},thinkingTransport:'top-level+chat_template_kwargs'}));
