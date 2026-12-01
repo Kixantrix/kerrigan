@@ -59,3 +59,37 @@ def test_release_requires_closed_admissions_drained_slots_and_idle_probe(tmp_pat
     (tmp_path / "execution-ended.json").unlink()                  # absence of closure is not proof
     with pytest.raises(remote.api.TrialError, match="unproven"):
         remote.release(tmp_path)
+
+
+def test_run_parallel_runs_n_streams_and_stops_admissions_on_window_stop(tmp_path, monkeypatch):
+    import threading
+    cond = condition("props-load", sweepStreams=2, windowStartMs=__import__("time").time() * 1000 + 200,
+                     windowEndMs=__import__("time").time() * 1000 + 3600e3)
+    (tmp_path / "condition.json").write_text(json.dumps(cond))
+    schedule = [{"task": t, "slot": f"trials/{t}/repeat-1"} for t in ("a", "b", "c", "d", "e")]
+    (tmp_path / "schedule.json").write_text(json.dumps(schedule))
+    (tmp_path / "boundaries").mkdir()
+    active, peak, lock = [0], [0], threading.Lock()
+
+    def execute(slot, stop_requested=None):
+        with lock:
+            active[0] += 1; peak[0] = max(peak[0], active[0])
+        __import__("time").sleep(0.2)
+        run = slot / "m" / "receipt"; run.mkdir(parents=True); (slot / "ledger.jsonl").write_text("")
+        bad = slot.parent.name == "b"
+        (run / "terminal.json").write_text(json.dumps({"stopReason": "runtime:local_http_status:500" if bad else "session_idle",
+                                                        "localInference": {"events": []}}))
+        with lock:
+            active[0] -= 1
+        return {"quiescent": True, "backendDrained": True, "status": "x"}
+
+    monkeypatch.setattr(remote.local_trial, "execute", execute)
+    monkeypatch.setattr(remote, "boundary", lambda *a: None)
+    monkeypatch.setattr(remote, "level_sampler", lambda c, out: type("P", (), {"terminate": lambda self: None})())
+    monkeypatch.setattr(remote, "level_energy", lambda *a: {"energyJoules": None})
+    monkeypatch.setattr(remote, "release", lambda root: (root / "release.json").write_text("{}"))
+    monkeypatch.setattr(remote.subprocess, "Popen", lambda *a, **k: type("P", (), {"terminate": lambda self: None})())
+    remote.run_parallel(tmp_path, 2)
+    executed = json.loads((tmp_path / "execution-ended.json").read_text())["executed"]
+    assert peak[0] == 2                                   # two streams overlapped
+    assert "b" in executed and len(executed) < 5          # window-level stop ended new admissions
