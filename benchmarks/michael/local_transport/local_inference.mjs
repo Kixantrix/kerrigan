@@ -12,7 +12,15 @@ export const LOCAL_LIMITS = Object.freeze({
 // Home-lab remote deployment (coordinator, 2026-11-30): an already-running OpenAI-compatible server on a
 // dedicated Strix Halo box over Tailscale. The bench never starts, stops or reconfigures it.
 // Hosts: MagicDNS short names ai-01..ai-09, their *.ts.net names, or Tailscale CGNAT IPv4 (100.64.0.0/10).
-export const REMOTE_DEPLOYMENTS = Object.freeze(["home-strix"]);
+export const REMOTE_DEPLOYMENTS = Object.freeze(["home-strix", "home-strix-fullctx"]);
+// home-strix-fullctx (coordinator, 2026-12-01): no input-JSON byte cap; the native 229,376-token guardrail governs.
+export const NATIVE_TOKEN_BOUND = "native-token-v19";
+export function nativeTokenEstimate(previous, inputBytes, messages) {
+    // Proportional to the last native count with a 10% margin; before any native count, bytes/2.
+    return previous === null ? Math.ceil(inputBytes / 2) + LOCAL_LIMITS.templateTokensPerMessage :
+        Math.ceil(previous.inputTokens * inputBytes * 11 / (previous.inputBytes * 10)) +
+        Math.max(0, messages - previous.messages) * LOCAL_LIMITS.templateTokensPerMessage;
+}
 export const REMOTE_QUIESCENCE = Object.freeze(["slots", "health-active", "none"]);
 export function remoteHostAllowed(host) {
     if (/^ai-0[1-9](\.[a-z0-9-]+\.ts\.net)?$/.test(host)) return true;
@@ -51,6 +59,8 @@ export function validateLocalCondition(condition) {
             (condition.synthetic ? endpoint.port === "8000" : endpoint.port !== "8000")))
         throw new Error("local_endpoint_denied");
     // Remote servers are not MTPLX: no post-commit protocol; quiescence probe and ssh metadata host are frozen.
+    if ((condition.deployment === "home-strix-fullctx") !== (condition.inputBound === NATIVE_TOKEN_BOUND))
+        throw new Error("local_condition_denied");
     if (remote && (condition.postcommitRequired === true || !REMOTE_QUIESCENCE.includes(condition.quiescenceProbe) ||
         (!condition.synthetic && (typeof condition.remoteHost !== "string" || !remoteHostAllowed(condition.remoteHost) ||
             condition.remoteHost !== endpoint.hostname.split(".")[0] && condition.remoteHost !== endpoint.hostname)) ||
@@ -337,9 +347,12 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             condition.inputBound === "empirical-v14" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608 } :
             // v15 (Local AI setup, future windows): same cap and native stop; the byte ratio is ADVISORY (flagged only).
             condition.inputBound === "empirical-v15" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608, ratioAdvisory: true } : null;
-        if (inputBytes > (empirical ? empirical.bytes : LOCAL_LIMITS.inputBytes) ||
+        const fullContext = condition.inputBound === NATIVE_TOKEN_BOUND;
+        const tokenEstimate = fullContext ? nativeTokenEstimate(previous, inputBytes, messages.length) : null;
+        if (fullContext ? tokenEstimate > LOCAL_LIMITS.inputTokens :
+            inputBytes > (empirical ? empirical.bytes : LOCAL_LIMITS.inputBytes) ||
             (!empirical && inputTokenHeuristic > LOCAL_LIMITS.inputTokens))
-            throw new Error("local_context_budget");
+            throw new Error(fullContext ? "local_context_budget_token_guardrail" : "local_context_budget");
         await boundary({ expectedModel: condition.model, ownRequestId: null });
         const remaining = condition.windowEndMs - clock() - LOCAL_LIMITS.cleanupSeconds * 1000;
         if (remaining <= 0 || signal.aborted) throw new Error("local_window_closed");
@@ -364,7 +377,7 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         const started = clock();
         const startedMonotonic = monotonic();
         record({ type: "local_request_started", requestId, sessionId, startedMs: started,
-            inputBytes, inputTokenHeuristic,
+            inputBytes, inputTokenHeuristic, ...(fullContext ? { nativeTokenEstimate: tokenEstimate } : {}),
             inputEstimate: "unverified heuristic (previous native input + added bytes + template margin); admission uses the 64 KiB cap" });
         let response, nativeUsage, limitsVerified, finishReason, httpStatus = null, energy = null;
         const metering = meter ? meter.start() : null;

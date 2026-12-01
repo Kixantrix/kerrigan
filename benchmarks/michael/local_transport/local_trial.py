@@ -28,7 +28,7 @@ def prepare(owned, root, name, condition, safety):
         raise api.TrialError("current native safety proof required")
     # Remote home-lab boxes are a separate deployment class, never pooled with the Mac or cloud.
     deployment = condition.get("deployment")
-    if deployment not in (None, "home-strix"):
+    if deployment not in (None, "home-strix", "home-strix-fullctx"):
         raise api.TrialError("unknown local deployment")
     frozen.update(condition="MB-R3/" + (deployment or "local-laptop"), localInference=condition,
                   localTrialSha256=api.sha(Path(__file__).read_bytes()))

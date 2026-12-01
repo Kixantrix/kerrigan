@@ -1110,6 +1110,11 @@ for (const bad of ['~/.ssh/homelab_ed25519','/Users/mvh/.ssh/id_rsa','/tmp/homel
 const {sshIdentity}=await import('./benchmarks/michael/local_transport/local_window.mjs');
 assert.equal(sshIdentity({sshIdentity:'/Users/mvh/.ssh/homelab_ed25519'}),'/Users/mvh/.ssh/homelab_ed25519');
 assert.throws(()=>sshIdentity({sshIdentity:'/etc/passwd'}),/remote_ssh_identity_denied/);
+validateLocalCondition({...base,deployment:'home-strix-fullctx',inputBound:'native-token-v19'});
+assert.throws(()=>validateLocalCondition({...base,deployment:'home-strix-fullctx'}),/local_condition_denied/);
+assert.throws(()=>validateLocalCondition({...base,inputBound:'native-token-v19'}),/local_condition_denied/);
+const {nativeTokenEstimate}=await import('./benchmarks/michael/local_transport/local_inference.mjs');
+assert.equal(nativeTokenEstimate({inputTokens:100000,inputBytes:400000,messages:10},440000,12),121000+512);
 // Without the exact validated host the loopback client refuses a remote URL.
 await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models'),/local_endpoint_denied/);
 await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models',{allowHost:'ai-02'}),/local_endpoint_denied/);
@@ -1202,3 +1207,33 @@ await assert.rejects(()=>w.run(opts),/remote_metadata_unavailable/);
 server.closeAllConnections();server.close();
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=30)
+
+
+def test_fullctx_has_no_byte_cap_and_stops_at_the_native_token_guardrail():
+    script = """
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
+let http=0;const prompts=[];
+const server=createServer((req,res)=>{http++;const parts=[];req.on('data',p=>parts.push(p));req.on('end',()=>{
+ prompts.push(Buffer.concat(parts).length);
+ res.writeHead(200,{'content-type':'application/json'});
+ res.end(JSON.stringify({id:'x',model:'m',usage:{prompt_tokens:http===1?60000:225000,completion_tokens:5,total_tokens:http===1?60005:225005},
+  choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'c'+http,type:'function',function:{name:'read_file',arguments:'{"path":"a"}'}}]},finish_reason:'tool_calls'}]}));});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const now=Date.now();
+const condition={deployment:'home-strix-fullctx',inputBound:'native-token-v19',synthetic:true,quiescenceProbe:'none',
+ endpoint:`http://127.0.0.1:${server.address().port}/v1`,model:'m',limits:LOCAL_LIMITS,requestSeconds:5,toolShape:'split-v1',
+ windowStartMs:now-1000,windowEndMs:now+60000,concurrency:1,grading:'after-window-release',requestNamespace:'mbr3-home-fc'};
+const tools=[{type:'function',function:{name:'mb_action',description:'d',parameters:{type:'object',properties:{op:{type:'string'},path:{type:'string'},data:{type:'string'},offset:{type:'integer'}},required:['op']}}}];
+const events=[];
+// A 250 KB prompt is admitted (no 192 KiB byte cap), then the native-count estimate stops the next request.
+const big='x'.repeat(250000);
+await assert.rejects(()=>localLoop({condition,prompt:big,tools,signal:new AbortController().signal,boundary:async()=>{},
+ record:e=>events.push(e),execute:async()=>({resultType:'success',textResultForLlm:'y'.repeat(20000)})}),
+ /local_context_budget_token_guardrail/);
+assert.equal(http,2);assert(prompts[0]>196608);
+assert(events.filter(e=>e.type==='local_request_started').every(e=>Number.isInteger(e.nativeTokenEstimate)));
+server.close();
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=20)
