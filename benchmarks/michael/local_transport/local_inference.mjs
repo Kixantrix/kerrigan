@@ -15,6 +15,12 @@ export const LOCAL_LIMITS = Object.freeze({
 export const REMOTE_DEPLOYMENTS = Object.freeze(["home-strix", "home-strix-fullctx"]);
 // home-strix-fullctx (coordinator, 2026-12-01): no input-JSON byte cap; the native 229,376-token guardrail governs.
 export const NATIVE_TOKEN_BOUND = "native-token-v19";
+// Context-limited servers (e.g. ds4 at 32K/64K): the input guardrail is the served context minus the output budget.
+export const SERVER_CONTEXT_BOUND = "server-context-v20";
+export function inputGuardrail(condition) {
+    return condition.inputBound === SERVER_CONTEXT_BOUND ?
+        condition.serverContextTokens - LOCAL_LIMITS.outputTokens : LOCAL_LIMITS.inputTokens;
+}
 export function nativeTokenEstimate(previous, inputBytes, messages) {
     // Proportional to the last native count with a 10% margin; before any native count, bytes/2.
     return previous === null ? Math.ceil(inputBytes / 2) + LOCAL_LIMITS.templateTokensPerMessage :
@@ -61,6 +67,10 @@ export function validateLocalCondition(condition) {
     // Remote servers are not MTPLX: no post-commit protocol; quiescence probe and ssh metadata host are frozen.
     if ((condition.deployment === "home-strix-fullctx") !== (condition.inputBound === NATIVE_TOKEN_BOUND))
         throw new Error("local_condition_denied");
+    if (condition.inputBound === SERVER_CONTEXT_BOUND ? (condition.deployment !== "home-strix" ||
+            !Number.isSafeInteger(condition.serverContextTokens) || condition.serverContextTokens < 16384 + 4096 ||
+            condition.serverContextTokens > LOCAL_LIMITS.contextTokens) : condition.serverContextTokens !== undefined)
+        throw new Error("local_condition_denied");
     if (remote && (condition.postcommitRequired === true || !REMOTE_QUIESCENCE.includes(condition.quiescenceProbe) ||
         (!condition.synthetic && (typeof condition.remoteHost !== "string" || !remoteHostAllowed(condition.remoteHost) ||
             condition.remoteHost !== endpoint.hostname.split(".")[0] && condition.remoteHost !== endpoint.hostname)) ||
@@ -75,7 +85,7 @@ export function validateLocalCondition(condition) {
         condition.limits?.outputTokens !== LOCAL_LIMITS.outputTokens ||
         typeof condition.model !== "string" || !condition.model ||
         !Number.isFinite(condition.requestSeconds) || condition.requestSeconds <= 0 ||
-        condition.requestSeconds > 900 ||
+        condition.requestSeconds > (isRemote(condition) ? 2400 : 900) ||
         !Number.isFinite(condition.windowStartMs) || !Number.isFinite(condition.windowEndMs) ||
         condition.windowEndMs <= condition.windowStartMs ||
         // Optional per-request admission cutoff: every admitted request keeps its full deadline plus cleanup.
@@ -347,9 +357,9 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             condition.inputBound === "empirical-v14" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608 } :
             // v15 (Local AI setup, future windows): same cap and native stop; the byte ratio is ADVISORY (flagged only).
             condition.inputBound === "empirical-v15" ? { ...LOCAL_LIMITS.empiricalInput, bytes: 196608, ratioAdvisory: true } : null;
-        const fullContext = condition.inputBound === NATIVE_TOKEN_BOUND;
+        const fullContext = condition.inputBound === NATIVE_TOKEN_BOUND || condition.inputBound === SERVER_CONTEXT_BOUND;
         const tokenEstimate = fullContext ? nativeTokenEstimate(previous, inputBytes, messages.length) : null;
-        if (fullContext ? tokenEstimate > LOCAL_LIMITS.inputTokens :
+        if (fullContext ? tokenEstimate > inputGuardrail(condition) :
             inputBytes > (empirical ? empirical.bytes : LOCAL_LIMITS.inputBytes) ||
             (!empirical && inputTokenHeuristic > LOCAL_LIMITS.inputTokens))
             throw new Error(fullContext ? "local_context_budget_token_guardrail" : "local_context_budget");
@@ -414,7 +424,7 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 throw new Error("local_native_usage_shape");
             limitsVerified = [nativeUsage.inputTokens, nativeUsage.outputTokens,
                 nativeUsage.totalTokens].every(value => value !== null);
-            if ((nativeUsage.inputTokens ?? 0) > LOCAL_LIMITS.inputTokens ||
+            if ((nativeUsage.inputTokens ?? 0) > inputGuardrail(condition) ||
                 (nativeUsage.outputTokens ?? 0) > LOCAL_LIMITS.outputTokens ||
                 (nativeUsage.totalTokens ?? 0) > LOCAL_LIMITS.contextTokens ||
                 (limitsVerified && nativeUsage.totalTokens !== nativeUsage.inputTokens + nativeUsage.outputTokens) ||

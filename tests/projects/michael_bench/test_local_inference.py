@@ -1113,6 +1113,14 @@ assert.throws(()=>sshIdentity({sshIdentity:'/etc/passwd'}),/remote_ssh_identity_
 validateLocalCondition({...base,deployment:'home-strix-fullctx',inputBound:'native-token-v19'});
 assert.throws(()=>validateLocalCondition({...base,deployment:'home-strix-fullctx'}),/local_condition_denied/);
 assert.throws(()=>validateLocalCondition({...base,inputBound:'native-token-v19'}),/local_condition_denied/);
+validateLocalCondition({...base,inputBound:'server-context-v20',serverContextTokens:65536,requestSeconds:2400});
+for (const bad of [{inputBound:'server-context-v20'},{inputBound:'server-context-v20',serverContextTokens:16384},
+  {serverContextTokens:65536},{inputBound:'server-context-v20',serverContextTokens:65536,deployment:'home-strix-fullctx'},
+  {requestSeconds:2401}])
+ assert.throws(()=>validateLocalCondition({...base,...bad}),/local_condition_denied/);
+const {inputGuardrail}=await import('./benchmarks/michael/local_transport/local_inference.mjs');
+assert.equal(inputGuardrail({inputBound:'server-context-v20',serverContextTokens:65536}),49152);
+assert.equal(inputGuardrail({}),229376);
 const {nativeTokenEstimate}=await import('./benchmarks/michael/local_transport/local_inference.mjs');
 assert.equal(nativeTokenEstimate({inputTokens:100000,inputBytes:400000,messages:10},440000,12),121000+512);
 // Without the exact validated host the loopback client refuses a remote URL.
