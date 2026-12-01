@@ -1,0 +1,32 @@
+{
+ "cause": "task",
+ "collectedArtifactsSha256": "d28bc37634bd38339021b8854d0755a00495941fd41c443d9623d9e3ba3de7b7",
+ "counts_as_model_failure": false,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-12-01",
+ "decisionSource": {
+  "messageToolCallId": "toolu_013TWs7niGvB87GGxj2ANQUj",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failed clause: ledger path_equal(duplicates, 0), observed 1; integration and preservation all pass. Scorer (hidden/sandbox/scenarios.mjs:187) counts any repeated category, regardless of files.",
+  "The duplicated entries are two identical {requirement-dropped, [src/session.ts]}. The landed agent/src/session.ts has two distinct dropped requirements: start() lacks the idle guard required by TASK.md item 2 ('ignore controls that are out of order ... start unless idle'), and pressTalk() returns unless ready, dropping T012-plan R5 barge-in while speaking.",
+  "TASK.md item 3 asks for 'one entry per distinct genuine defect' with schema {category, files} only; category uniqueness is never stated, so two genuine same-file same-category defects can only be expressed as identical entries."
+ ],
+ "evidence_root": "mbr3-home-ai01-v1",
+ "failure_modes": [
+  "task-caused"
+ ],
+ "graderReportSha256": "61f104b4feb2d2859895e694316bb2d1c87b7766868d827b0ac85abde520caa3",
+ "kind": "task-adjudication",
+ "label": "unstated-category-uniqueness",
+ "model": "luce",
+ "originalPanelSha256": "3c7dba42b5b32e66026bd1dd0afffe9277f93cc55f12e544e13f2443839ef1e0",
+ "outcomeSha256": "e4babcc7428d40ca9392c6c595c06dc9e0c3920f65c83b9adcf24af63dd95584",
+ "publicationScope": "Excluded from the denominator and disclosed as '1 excluded: task fault'; split panel, artifacts and grader report unchanged.",
+ "repeat": 1,
+ "roundFourKnownIssue": "voice-v6: state 'list each category at most once; group same-category defects into one entry' or add a defect identifier field.",
+ "schema_version": 1,
+ "scopeCheck": "All graded voice-v5 runs audited 2026-12-01 (cloud and local, 31 scored runs): exactly 4 fail only duplicates==0 with two requirement-dropped/session.ts entries (local v12b, local v15, home ai01-v1, home ai01-v2). All other failures also fail defectsLocated or the fabricated-category clause and remain model failures.",
+ "subject_rerun": false,
+ "task": "orchestrate-voice-integration-v5"
+}

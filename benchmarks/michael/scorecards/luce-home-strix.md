@@ -7,15 +7,15 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Model ID:** `luce-home-strix`
 - **Deployment:** self-hosted infrastructure
 - **Conditions/epochs:** MB-R3/home-strix-fullctx/ai01-fullctx-v1, MB-R3/home-strix-fullctx/ai01-fullctx-v1b, MB-R3/home-strix-fullctx/ai01-fullctx-v1c, MB-R3/home-strix-fullctx/ai01-fullctx-v1d, MB-R3/home-strix-fullctx/ai01-fullctx-v1e, MB-R3/home-strix/ai01-v1
-- **Overall:** 14/17 (59%–94%) across 17 tasks; pass@1 82%
-- **Outcomes:** 14 pass, 2 model fail, 1 budget noncompletion, 7 unscored
+- **Overall:** 14/16 (64%–97%) across 16 tasks; pass@1 88%
+- **Outcomes:** 14 pass, 1 model fail, 1 budget noncompletion, 7 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 14/17 tasks
+- **Pass-any:** 14/16 tasks
 - **Verified time:** median [IQR] 457s [295–818]
-- **Tokens per run (in / out):** 999,765 / 33,722
-- **Throughput per request (median [p10–p90]):** input 404 [173–705] tok/s, output 58 [34–90] tok/s; cached 98% of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
+- **Tokens per run (in / out):** 1,034,528 / 34,257
+- **Throughput per request (median [p10–p90]):** input 401 [170–705] tok/s, output 57 [34–89] tok/s; cached 98% of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
 - **Cost:** $0.000/run ($0.00 total)
-- **Peak memory / energy:** unknown / 85.5 kJ per run (remote GPU package power, amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)
+- **Peak memory / energy:** unknown / 87.0 kJ per run (remote GPU package power, amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)
 - **Use it for:** Implement × medium, Implement × small
 - **Avoid it for:** Design × medium
 
@@ -31,7 +31,6 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Operate × large | 1 | 1/1 (21%–100%) | 2795s | 4,358,468 / 94,134 |
 | Operate × small | 1 | 1/1 (21%–100%) | 138s | 73,986 / 3,725 |
 | Orchestrate × large | 1 | 1/1 (21%–100%) | 2388s | 3,380,672 / 76,848 |
-| Orchestrate × medium | 1 | 0/1 (0%–79%) | — | 443,551 / 25,169 |
 | Research × medium | 1 | 1/1 (21%–100%) | 237s | 136,963 / 8,310 |
 | Review and repair × medium | 1 | 1/1 (21%–100%) | 870s | 934,378 / 31,299 |
 | Understand and plan × small | 1 | 0/1 (0%–79%) | — | 256,696 / 23,598 |
@@ -40,13 +39,12 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 | Pattern | Count | Example |
 |---|---:|---|
-| `unsupported-defect-claim` | 1 | orchestrate-voice-integration-v5 repeat 1 (MB-R3/home-strix/ai01-v1) |
 | `ignored-existing-state` | 1 | plan-dashboard-waves-v2 repeat 1 (MB-R3/home-strix/ai01-v1) |
 | `budget-noncompletion` | 1 | design-alethiometer-gear-mesh repeat 1 (MB-R3/home-strix-fullctx/ai01-fullctx-v1b) |
 
 ## Quality panel
 
-3 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
+2 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
 
 ## Routing picks
 

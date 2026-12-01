@@ -96,7 +96,6 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 523.12 | 469,429 / 41,705 | 0.0; unknown; 94161.231 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 447.39 | 906,986 / 49,697 | 0.0; unknown; 95973.992 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 138.01 | 73,986 / 3,725 | 0.0; unknown; 8812.282 | none observed |
-| MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 443,551 / 25,169 | 0.0; unknown; 60559.099 | unsupported-defect-claim ×1 |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 236.66 | 136,963 / 8,310 | 0.0; unknown; 17147.448 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 234.79 | 257,006 / 15,475 | 0.0; unknown; 35441.475 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 869.73 | 934,378 / 31,299 | 0.0; unknown; 76539.674 | none observed |
@@ -116,7 +115,6 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 192,344 / 12,792 | 0.0; unknown; unknown | spec-misread ×1 |
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 14,406 / 4,899 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × small | 1 | 1/1 (20.7%–100.0%) | 204.31 | 295,944 / 17,645 | 0.0; unknown; unknown | none observed |
-| MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 232,581 / 16,903 | 0.0; unknown; unknown | unsupported-defect-claim ×1 |
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Research × medium | 1 | 1/1 (20.7%–100.0%) | 81.19 | 102,176 / 5,573 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v14:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × small | 1 | 0/1 (0.0%–79.3%) | unknown | 18,002 / 4,341 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
 | MB-R3/local-laptop/v14:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × small | 3 | 3/3 (43.9%–100.0%) | 122.96 | 297,270 / 28,511 | 0.0; unknown; unknown | none observed |
@@ -132,7 +130,6 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × small | 3 | 2/3 (20.8%–93.9%) | 279.88 | 593,628 / 44,923 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Operate × small | 1 | 0/1 (0.0%–79.3%) | unknown | 1,945 / 108 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Orchestrate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 2,343,564 / 43,530 | 0.0; unknown; unknown | wrong-domain-rule ×1 |
-| MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 168,591 / 14,639 | 0.0; unknown; unknown | unsupported-defect-claim ×1 |
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Research × medium | 1 | 1/1 (20.7%–100.0%) | 78.93 | 77,785 / 4,892 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Research × small | 2 | 2/2 (34.2%–100.0%) | 95.39 | 144,792 / 12,252 | 0.0; unknown; unknown | none observed |
 | MB-R3/local-laptop/v15:mtplx-inkling-2-mini-optimized-quality | local laptop | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 269.75 | 320,252 / 19,554 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
@@ -577,8 +574,11 @@ The following deterministically attributed prior attempts are excluded from prim
 | foal-meadow-regression-review-v3 | gemini-4-neon | v3 | ungraded | model-failure-unclassified ×1 |
 | foal-meadow-regression-review-v2 | mai-code-2 | v3 | task-caused | task-caused ×1 |
 | sl-possession-model-v3 | gemini-4-neon | v3 | ungraded | harness-error ×1 |
+| orchestrate-voice-integration-v5 | mtplx-inkling-2-mini-optimized-quality | mbr3-local-v12b | task-caused | task-caused ×1 |
+| orchestrate-voice-integration-v5 | mtplx-inkling-2-mini-optimized-quality | mbr3-local-v15 | task-caused | task-caused ×1 |
 | foal-meadow-regression-review-v2 | mtplx-inkling-2-mini-optimized-quality | mbr3-local-v16 | task-caused | task-caused ×1 |
 | research-serverless-cost-v2 | mtplx-bonsai-2-27b-optimized-speed | mbr3-local-v17b | task-caused | task-caused ×1 |
+| orchestrate-voice-integration-v5 | luce | mbr3-home-ai01-v1 | task-caused | task-caused ×1 |
 
 ## Pooled routing view
 

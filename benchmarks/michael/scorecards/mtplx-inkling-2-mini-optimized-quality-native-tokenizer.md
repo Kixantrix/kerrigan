@@ -7,13 +7,13 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality-native-tokenizer`
 - **Deployment:** local laptop
 - **Conditions/epochs:** MB-R3/local-laptop/v15
-- **Overall:** 7/15 (25%–70%) across 15 tasks; pass@1 47%
-- **Outcomes:** 7 pass, 8 model fail, 0 budget noncompletion, 3 unscored
+- **Overall:** 7/14 (27%–73%) across 14 tasks; pass@1 50%
+- **Outcomes:** 7 pass, 7 model fail, 0 budget noncompletion, 3 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 7/15 tasks
+- **Pass-any:** 7/14 tasks
 - **Verified time:** median [IQR] 270s [127–369]
-- **Tokens per run (in / out):** 337,813 / 14,831
-- **Throughput per request (median [p10–p90]):** input 1024 [259–1759] tok/s, output 82 [55–114] tok/s; cached 97% of prompt tokens; TTFT 0.39s (n/a where the runtime does not report it)
+- **Tokens per run (in / out):** 349,900 / 14,845
+- **Throughput per request (median [p10–p90]):** input 1017 [244–1759] tok/s, output 82 [54–114] tok/s; cached 97% of prompt tokens; TTFT 0.41s (n/a where the runtime does not report it)
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** no work type with ≥3 runs at ≥90% yet
@@ -30,7 +30,6 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Implement × small | 3 | 2/3 (21%–94%) | 280s | 197,876 / 14,974 |
 | Operate × small | 1 | 0/1 (0%–79%) | — | 1,945 / 108 |
 | Orchestrate × large | 1 | 0/1 (0%–79%) | — | 2,343,564 / 43,530 |
-| Orchestrate × medium | 1 | 0/1 (0%–79%) | — | 168,591 / 14,639 |
 | Research × medium | 1 | 1/1 (21%–100%) | 79s | 77,785 / 4,892 |
 | Review and repair × medium | 1 | 1/1 (21%–100%) | 270s | 297,434 / 18,419 |
 | Understand and plan × small | 1 | 0/1 (0%–79%) | — | 69,915 / 11,423 |
@@ -42,12 +41,11 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | `model-failure-unclassified` | 3 | emv-thumbnails-gallery-v3 repeat 1 (MB-R3/local-laptop/v15) |
 | `premature-stop-without-edit` | 2 | selfhost-redeploy-state repeat 1 (MB-R3/local-laptop/v15) |
 | `wrong-domain-rule` | 1 | orchestrate-sl-sim-phase-one repeat 1 (MB-R3/local-laptop/v15) |
-| `unsupported-defect-claim` | 1 | orchestrate-voice-integration-v5 repeat 1 (MB-R3/local-laptop/v15) |
 | `ignored-existing-state` | 1 | plan-dashboard-waves-v2 repeat 1 (MB-R3/local-laptop/v15) |
 
 ## Quality panel
 
-8 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
+7 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
 
 ## Routing picks
 
