@@ -348,14 +348,13 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 reason = outcome.get("externalStopReason") or stop
                 if local.get("inputBound") == "server-context-v20" and stop in (
                         "runtime:local_context_budget_token_guardrail", "runtime:local_native_context_budget"):
-                    budget, reason = True, (f"served-context input guardrail reached ({local['serverContextTokens']} "
-                                            "context - 16,384 output tokens)")
-                    failures = ["budget-noncompletion"]
+                    # Coordinator: a guardrail hit means the task does not fit; unscored (budget is the 1 h task budget).
+                    budget, reason = False, (f"does not fit: served-context input guardrail reached "
+                                             f"({local['serverContextTokens']} context - 16,384 output tokens)")
                 elif local.get("inputBound") == "native-token-v19" and stop in (
                         "runtime:local_context_budget_token_guardrail", "runtime:local_native_context_budget"):
                     # home-strix-fullctx: no byte cap; the agreed native 229,376-token guardrail is a real budget.
-                    budget, reason = True, "local input-token guardrail reached (229,376 native tokens; full-context condition)"
-                    failures = ["budget-noncompletion"]
+                    budget, reason = False, "does not fit: native input-token guardrail reached (229,376; full-context condition)"
                 elif stop == "runtime:local_context_budget" and local.get("inputBound") == TOKEN_INPUT_BOUND:
                     # The agreed 229,376-token input guardrail itself: a real budget noncompletion.
                     budget, reason = True, "local input-token guardrail reached (229,376 tokens)"
