@@ -17,9 +17,16 @@ export const REMOTE_DEPLOYMENTS = Object.freeze(["home-strix", "home-strix-fullc
 export const NATIVE_TOKEN_BOUND = "native-token-v19";
 // Context-limited servers (e.g. ds4 at 32K/64K): the input guardrail is the served context minus the output budget.
 export const SERVER_CONTEXT_BOUND = "server-context-v20";
+// Disclosed 32,768-output condition (coordinator, 2026-12-01): the input guardrail shrinks by the same amount, so the
+// context margin is unchanged. Hitting 32,768 is runaway generation (a model failure), not a policy cap.
+export const OUTPUT_CAP_32K = 32768;
+export function outputLimit(condition) {
+    return condition?.outputCap === OUTPUT_CAP_32K ? OUTPUT_CAP_32K : LOCAL_LIMITS.outputTokens;
+}
 export function inputGuardrail(condition) {
     return condition.inputBound === SERVER_CONTEXT_BOUND ?
-        condition.serverContextTokens - LOCAL_LIMITS.outputTokens : LOCAL_LIMITS.inputTokens;
+        condition.serverContextTokens - outputLimit(condition) :
+        LOCAL_LIMITS.inputTokens - (outputLimit(condition) - LOCAL_LIMITS.outputTokens);
 }
 export function nativeTokenEstimate(previous, inputBytes, messages) {
     // Proportional to the last native count with a 10% margin; before any native count, bytes/2.
@@ -82,9 +89,10 @@ export function validateLocalCondition(condition) {
         (condition.thinkingTransport !== undefined && (!remote ||
             !["top-level", "top-level+chat_template_kwargs"].includes(condition.thinkingTransport))))
         throw new Error("local_condition_denied");
-    if (condition.limits?.inputTokens !== LOCAL_LIMITS.inputTokens ||
+    if ((condition.outputCap !== undefined && condition.outputCap !== OUTPUT_CAP_32K) ||
+        condition.limits?.inputTokens !== LOCAL_LIMITS.inputTokens - (outputLimit(condition) - LOCAL_LIMITS.outputTokens) ||
         condition.limits?.contextTokens !== LOCAL_LIMITS.contextTokens ||
-        condition.limits?.outputTokens !== LOCAL_LIMITS.outputTokens ||
+        condition.limits?.outputTokens !== outputLimit(condition) ||
         typeof condition.model !== "string" || !condition.model ||
         !Number.isFinite(condition.requestSeconds) || condition.requestSeconds <= 0 ||
         condition.requestSeconds > (isRemote(condition) ? 2400 : 900) ||
@@ -367,7 +375,7 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         const tokenEstimate = fullContext ? nativeTokenEstimate(previous, inputBytes, messages.length) : null;
         if (fullContext ? tokenEstimate > inputGuardrail(condition) :
             inputBytes > (empirical ? empirical.bytes : LOCAL_LIMITS.inputBytes) ||
-            (!empirical && inputTokenHeuristic > LOCAL_LIMITS.inputTokens))
+            (!empirical && inputTokenHeuristic > inputGuardrail(condition)))
             throw new Error(fullContext ? "local_context_budget_token_guardrail" : "local_context_budget");
         await boundary({ expectedModel: condition.model, ownRequestId: null });
         const remaining = condition.windowEndMs - clock() - LOCAL_LIMITS.cleanupSeconds * 1000;
@@ -388,7 +396,7 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             Object.fromEntries(["enable_thinking", "reasoning_effort"].filter(key => key in sampling)
                 .map(key => [key, sampling[key]])) : null;
         const body = { model: condition.model, messages, tools, stream: false,
-            max_tokens: LOCAL_LIMITS.outputTokens, ...sampling, ...(metadata ? { metadata } : {}),
+            max_tokens: outputLimit(condition), ...sampling, ...(metadata ? { metadata } : {}),
             ...(templateKwargs && Object.keys(templateKwargs).length ? { chat_template_kwargs: templateKwargs } : {}) };
         const started = clock();
         const startedMonotonic = monotonic();
@@ -417,6 +425,10 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 response.model !== (remote ? condition.responseModel ?? condition.model : condition.model) ||
                 response.choices?.length !== 1 || response.choices[0].message?.role !== "assistant")
                 throw new Error("local_response_identity_or_shape");
+            // A silent server-side clamp below the frozen output cap would mislabel the condition: stop.
+            const serverCap = response.mtplx_stats?.server_max_response_tokens;
+            if (condition.outputCap === OUTPUT_CAP_32K && serverCap != null && serverCap !== OUTPUT_CAP_32K)
+                throw new Error("local_server_output_cap_mismatch");
             const usage = response.usage;
             const count = value => value === undefined ? null : value;
             nativeUsage = {
@@ -431,7 +443,7 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             limitsVerified = [nativeUsage.inputTokens, nativeUsage.outputTokens,
                 nativeUsage.totalTokens].every(value => value !== null);
             if ((nativeUsage.inputTokens ?? 0) > inputGuardrail(condition) ||
-                (nativeUsage.outputTokens ?? 0) > LOCAL_LIMITS.outputTokens ||
+                (nativeUsage.outputTokens ?? 0) > outputLimit(condition) ||
                 (nativeUsage.totalTokens ?? 0) > LOCAL_LIMITS.contextTokens ||
                 (limitsVerified && nativeUsage.totalTokens !== nativeUsage.inputTokens + nativeUsage.outputTokens) ||
                 (nativeUsage.cachedTokens !== null && nativeUsage.inputTokens !== null &&

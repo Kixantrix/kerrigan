@@ -1308,3 +1308,32 @@ assert.equal(e.source,'amdgpu hwmon power1_average');assert.equal(e.energyJoules
 t=9000;assert.equal(sampler.latest(),null);                                          // stale stream -> fallback
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_output_cap_32k_condition_binds_budgets_request_and_server_clamp():
+    script = """
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {validateLocalCondition,localLoop,LOCAL_LIMITS,inputGuardrail} from './benchmarks/michael/local_transport/local_inference.mjs';
+const limits32={inputTokens:212992,contextTokens:262144,outputTokens:32768};
+let cap=32768,body=null;
+const server=createServer((req,res)=>{const parts=[];req.on('data',p=>parts.push(p));req.on('end',()=>{body=JSON.parse(Buffer.concat(parts));
+ res.writeHead(200,{'content-type':'application/json'});
+ res.end(JSON.stringify({id:req.headers['x-mtplx-request-id'],model:'m',usage:{prompt_tokens:10,completion_tokens:2,total_tokens:12},
+  mtplx_stats:{server_max_response_tokens:cap,effective_max_tokens:cap},
+  choices:[{message:{role:'assistant',content:'done'},finish_reason:'stop'}]}));});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const now=Date.now();
+const c={synthetic:true,endpoint:`http://127.0.0.1:${server.address().port}/v1`,model:'m',limits:limits32,outputCap:32768,
+ inputBound:'native-token-v19',requestSeconds:5,windowStartMs:now-1000,windowEndMs:now+60000,concurrency:1,grading:'after-window-release'};
+validateLocalCondition(c);
+assert.equal(inputGuardrail(c),212992);
+assert.equal(inputGuardrail({deployment:'home-strix',inputBound:'server-context-v20',serverContextTokens:65536,outputCap:32768}),32768);
+assert.throws(()=>validateLocalCondition({...c,limits:LOCAL_LIMITS}),/local_condition_denied/);       // labels must match the cap
+assert.throws(()=>validateLocalCondition({...c,outputCap:65536}),/local_condition_denied/);
+const run=()=>localLoop({condition:c,prompt:'p',tools:[],signal:new AbortController().signal,boundary:async()=>{},record:()=>{},execute:async()=>({})});
+assert.equal((await run()).status,'completed');assert.equal(body.max_tokens,32768);
+cap=16384;await assert.rejects(run,/local_server_output_cap_mismatch/);                               // silent server clamp stops
+server.close();
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
