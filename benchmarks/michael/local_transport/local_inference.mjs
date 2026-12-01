@@ -27,7 +27,7 @@ export function nativeTokenEstimate(previous, inputBytes, messages) {
         Math.ceil(previous.inputTokens * inputBytes * 11 / (previous.inputBytes * 10)) +
         Math.max(0, messages - previous.messages) * LOCAL_LIMITS.templateTokensPerMessage;
 }
-export const REMOTE_QUIESCENCE = Object.freeze(["slots", "health-active", "none"]);
+export const REMOTE_QUIESCENCE = Object.freeze(["slots", "health-active", "props-load", "none"]);
 export function remoteHostAllowed(host) {
     if (/^ai-0[1-9](\.[a-z0-9-]+\.ts\.net)?$/.test(host)) return true;
     const quad = /^100\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
@@ -93,7 +93,11 @@ export function validateLocalCondition(condition) {
             condition.admissionCutoffMs > condition.windowEndMs - (condition.requestSeconds + 15) * 1000)) ||
         // The 3 h cap is the Mac guardrail; a dedicated home-lab box may run the full task set in one window.
         condition.windowEndMs - condition.windowStartMs > (isRemote(condition) ? 12 : 3) * 3600000 ||
+        // concurrency is per stream (one owner = one sequential agent session). A concurrency sweep runs N such
+        // streams side by side on a remote box; sweepStreams declares N so the others' requests are attributable.
         condition.concurrency !== 1 || condition.grading !== "after-window-release" ||
+        (condition.sweepStreams !== undefined && (!isRemote(condition) || !Number.isSafeInteger(condition.sweepStreams) ||
+            condition.sweepStreams < 1 || condition.sweepStreams > 8)) ||
         (!condition.synthetic && (condition.windowApproved !== true ||
             condition.setupAcknowledged !== true || typeof condition.owningSession !== "string" ||
             !/^[A-Za-z0-9_.:-]{1,40}$/.test(condition.requestNamespace || ""))))

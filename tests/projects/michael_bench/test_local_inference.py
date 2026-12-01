@@ -1126,7 +1126,7 @@ for (const bad of [{endpoint:'http://example.com:8080/v1'},{endpoint:'http://10.
   {endpoint:'https://ai-01:8080/v1'},{endpoint:'http://100.200.1.1:80/v1',remoteHost:'100.200.1.1'}])
  assert.throws(()=>validateLocalCondition({...base,...bad}),/local_endpoint_denied/);
 for (const bad of [{remoteHost:'ai-02'},{postcommitRequired:true},{quiescenceProbe:'metrics'},{deployment:'home-other'},
-  {responseModel:''},{thinkingTransport:'kwargs-only'}])
+  {responseModel:''},{thinkingTransport:'kwargs-only'},{sweepStreams:9},{sweepStreams:0}])
  assert.throws(()=>validateLocalCondition({...base,...bad}),/local_condition_denied|local_endpoint_denied/);
 validateLocalCondition({...base,sshIdentity:'/Users/mvh/.ssh/homelab_ed25519'});
 for (const bad of ['~/.ssh/homelab_ed25519','/Users/mvh/.ssh/id_rsa','/tmp/homelab_ed25519','/Users/x/../y/.ssh/homelab_ed25519'])
@@ -1182,6 +1182,7 @@ let mode='ok',http=0,busy=false,slots='ok';
 const server=createServer((req,res)=>{const reply=(v,s=200)=>{res.writeHead(s,{'content-type':'application/json'});res.end(JSON.stringify(v))};
  if(req.url==='/v1/models')return reply({data:[{id:'other'},{id:'inkling-2-mini'}]});
  if(req.url==='/slots')return slots==='bad'?reply({nope:1}):reply([{id:0,is_processing:busy}]);
+ if(req.url==='/props')return slots==='bad'?reply({load:{slots:1}}):reply({load:{slots:1,slots_busy:busy?1:0,waiting:0}});
  http++;const parts=[];req.on('data',p=>parts.push(p));req.on('end',()=>{globalThis.lastBody=JSON.parse(Buffer.concat(parts));
   if(mode==='500')return reply({error:'x'},500);
   reply({id:'chatcmpl-serverchosen',model:'inkling-2-mini-iq4nl',usage:{prompt_tokens:30,completion_tokens:3,total_tokens:33,
@@ -1214,6 +1215,13 @@ assert.equal((await w.run(opts)).status,'completed');
 assert.deepEqual(globalThis.lastBody.chat_template_kwargs,{enable_thinking:true,reasoning_effort:'medium'});
 assert.equal(globalThis.lastBody.enable_thinking,true);assert.equal(globalThis.lastBody.reasoning_effort,'medium');
 assert.equal(events.find(e=>e.type==='local_request_finished').reasoningObserved,true);mode='ok';
+// Lucebox props-load probe: idle passes, busy is contention, malformed is ambiguous.
+({events,w}=make({...condition,quiescenceProbe:'props-load'}));assert.equal((await w.run(opts)).status,'completed');
+busy=true;({events,w}=make({...condition,quiescenceProbe:'props-load'}));await assert.rejects(()=>w.run(opts),/local_endpoint_contention/);busy=false;
+slots='bad';({events,w}=make({...condition,quiescenceProbe:'props-load'}));await assert.rejects(()=>w.run(opts),/local_health_identity_ambiguous/);slots='ok';
+// Sweep of N=2: one other active slot is our sibling stream, not contention.
+busy=true;http=0;({events,w}=make({...condition,sweepStreams:2}));
+assert.equal((await w.run(opts)).status,'completed');busy=false;
 // Busy slot at a boundary: contention stop before any request.
 busy=true;http=0;({events,w}=make());
 await assert.rejects(()=>w.run(opts),/local_endpoint_contention/);assert.equal(http,0);busy=false;

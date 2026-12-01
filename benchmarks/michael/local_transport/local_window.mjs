@@ -238,6 +238,15 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
     async function health(timeoutMs = 2000) {
         if (remote && condition.quiescenceProbe === "none")
             return { ok: true, activeRequests: null, quiescence: "unobservable (no probe on this runtime; dedicated box)" };
+        if (remote && condition.quiescenceProbe === "props-load") {
+            // Lucebox: GET /props -> load {slots, slots_busy, waiting}; queued requests count as active.
+            const load = (await metadata("/props", timeoutMs))?.load;
+            if (!load || !Number.isSafeInteger(load.slots_busy) || load.slots_busy < 0 ||
+                !Number.isSafeInteger(load.waiting ?? 0) || (load.waiting ?? 0) < 0)
+                throw new Error("local_health_identity_ambiguous");
+            return { ok: true, activeRequests: load.slots_busy + (load.waiting ?? 0), quiescence: "props-load",
+                slots: Number.isSafeInteger(load.slots) ? load.slots : null };
+        }
         if (remote && condition.quiescenceProbe === "slots") {
             // llama.cpp-style /slots: an array of slots, each with a boolean is_processing.
             const value = await metadata("/slots", timeoutMs);
@@ -271,7 +280,9 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             const resources = { condition: `${condition.deployment}: dedicated remote box over Tailscale`,
                 server, client, energyJoules: null };
             retain({ type: "local_boundary", atMs: clock(), model: condition.model, ...state, resources });
-            if (state.activeRequests !== null && state.activeRequests !== 0) throw new Error("local_endpoint_contention");
+            // Sweep: up to N-1 other active requests are our own sibling streams; anything beyond is foreign.
+            if (state.activeRequests !== null && state.activeRequests > (condition.sweepStreams ?? 1) - 1)
+                throw new Error("local_endpoint_contention");
             if (!Number.isFinite(server.memAvailablePercent) || server.memAvailablePercent <= 5 || growingSwap >= 2)
                 throw new Error("local_resource_pressure");
             return;
