@@ -2,17 +2,17 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `claude-sonnet-5.5-split`
 - **Deployment:** cloud
 - **Conditions/epochs:** MB-R3/split-v1/mbr4-split-control-v19
-- **Overall:** 18/19 (75%–99%) across 19 tasks; pass@1 95%
+- **Overall:** 17/18 (74%–99%) across 18 tasks; pass@1 94%
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 18/19 tasks
-- **Verified time:** median [IQR] 34s [23–46]
-- **Tokens per run (in / out):** 227,494 / 6,760
-- **Cost:** $0.144/run ($2.73 total)
+- **Pass-any:** 17/18 tasks
+- **Verified time:** median [IQR] 39s [23–46]
+- **Tokens per run (in / out):** 232,159 / 6,993
+- **Cost:** $0.148/run ($2.66 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Implement × medium, Implement × small
 - **Avoid it for:** no work type with ≥2 runs below 67%
@@ -31,7 +31,6 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Orchestrate × large | 1 | 0/1 (0%–79%) | — | 968,502 / 18,218 |
 | Orchestrate × medium | 1 | 1/1 (21%–100%) | 47s | 175,791 / 5,790 |
 | Research × medium | 1 | 1/1 (21%–100%) | 24s | 128,813 / 2,257 |
-| Research × small | 1 | 1/1 (21%–100%) | 29s | 143,535 / 2,561 |
 | Review and repair × medium | 2 | 2/2 (34%–100%) | 33s | 102,612 / 4,294 |
 | Understand and plan × small | 1 | 1/1 (21%–100%) | 18s | 73,275 / 1,607 |
 

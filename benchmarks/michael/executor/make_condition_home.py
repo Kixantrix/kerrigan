@@ -4,7 +4,7 @@ usage: make_condition_home.py START_MS END_MS OUT HOST PORT MODEL PROBE RUNTIME_
 env: MB_THINKING_TRANSPORT (top-level | top-level+chat_template_kwargs), MB_THINKING_HONORED (true|false|unverified),
      MB_THINKING_DISCLOSURE (required when false)
 """
-import json, sys
+import json, os, sys
 start_ms, end_ms, out, host, port, model, probe, runtime, quant, namespace = sys.argv[1:11]
 condition = {
     "deployment": "home-strix", "endpoint": f"http://{host}:{int(port)}/v1", "remoteHost": host,
@@ -23,6 +23,7 @@ condition = {
                 "note": "Differs from the Mac MTPLX weights/runtime; never pooled with Mac or cloud rows."},
     "energy": "amdgpu hwmon power over ssh (ops@host), 1 Hz per request; unknown when unavailable, never zero",
     "sleepPrevention": "process-scoped caffeinate -i -w <driver pid> on the client Mac",
+    "sshIdentity": os.path.expanduser("~/.ssh/homelab_ed25519"),
     "adapterEpoch": "home-strix (dev, remote endpoint condition on top of v18 2dc3429)",
 }
 import os

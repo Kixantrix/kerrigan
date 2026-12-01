@@ -2,19 +2,19 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `claude-sonnet-5.5`
 - **Deployment:** cloud
-- **Conditions/epochs:** MB-009r, MB-010r, MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/gapfill-v8, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-v19, MB-R3/models-fill-earlier-v13b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/successors-v7c
-- **Overall:** 65/72 (81%–95%) across 24 tasks; pass@1 90%
-- **pass^3:** 21/24 tasks with ≥3 runs
-- **Pass-any:** 23/24 tasks
-- **Verified time:** median [IQR] 30s [24–47]
-- **Tokens per run (in / out):** 214,888 / 5,876
-- **Cost:** $0.137/run ($9.07 total, 66/72 runs measured; rest unknown)
-- **Cost breakdown per run (list-price share):** uncached input 27 tok (0%), cache read 205,350 tok (15%), cache write 22,212 tok (40%), output 6,125 tok (45%), reasoning 1,156 tok (in output)
-- **List-price check:** estimate $0.137/run vs native $0.137/run (+0%; reasoning inside output)
+- **Conditions/epochs:** MB-009r, MB-010r, MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/gapfill-v8, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-v19, MB-R3/mbr4-round4c-cont-v21, MB-R3/mbr4-round4c-v20, MB-R3/models-fill-earlier-v13b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/successors-v7c
+- **Overall:** 71/78 (83%–96%) across 26 tasks; pass@1 91%
+- **pass^3:** 23/26 tasks with ≥3 runs
+- **Pass-any:** 25/26 tasks
+- **Verified time:** median [IQR] 30s [23–48]
+- **Tokens per run (in / out):** 213,174 / 6,037
+- **Cost:** $0.139/run ($10.03 total, 72/78 runs measured; rest unknown)
+- **Cost breakdown per run (list-price share):** uncached input 27 tok (0%), cache read 202,146 tok (15%), cache write 22,502 tok (40%), output 6,280 tok (45%), reasoning 1,099 tok (in output)
+- **List-price check:** estimate $0.139/run vs native $0.139/run (+0%; reasoning inside output)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Experiment × large, Experiment × medium, Experiment × small, Implement × medium, Implement × small, Operate × large, Operate × small, Orchestrate × medium, Research × medium, Review and repair × medium, Understand and plan × small
 - **Avoid it for:** Design × medium, Orchestrate × large, Research × small
@@ -27,14 +27,14 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Experiment × large | 3 | 3/3 (44%–100%) | 44s | 202,935 / 5,573 |
 | Experiment × medium | 3 | 3/3 (44%–100%) | 28s | 75,407 / 3,343 |
 | Experiment × small | 3 | 3/3 (44%–100%) | 25s | 68,239 / 2,715 |
-| Implement × medium | 12 | 12/12 (76%–100%) | 34s | 211,746 / 7,059 |
+| Implement × medium | 18 | 18/18 (82%–100%) | 34s | 206,827 / 7,384 |
 | Implement × small | 9 | 9/9 (70%–100%) | 19s | 71,997 / 2,778 |
 | Operate × large | 3 | 3/3 (44%–100%) | 140s | 633,065 / 21,206 |
 | Operate × small | 3 | 3/3 (44%–100%) | 13s | 59,346 / 943 |
 | Orchestrate × large | 3 | 1/3 (6%–79%) | 152s | 1,008,443 / 18,025 |
 | Orchestrate × medium | 3 | 3/3 (44%–100%) | 44s | 146,717 / 5,611 |
 | Research × medium | 3 | 3/3 (44%–100%) | 26s | 131,980 / 2,557 |
-| Research × small | 6 | 3/6 (19%–81%) | 30s | 117,120 / 2,373 |
+| Research × small | 6 | 3/6 (19%–81%) | 27s | 112,736 / 2,320 |
 | Review and repair × medium | 9 | 9/9 (70%–100%) | 41s | 205,678 / 3,938 |
 | Understand and plan × small | 6 | 6/6 (61%–100%) | 29s | 176,407 / 3,014 |
 
@@ -67,6 +67,7 @@ Public anchors are scored only here, never in work-type routing. Raw is upstream
 
 ## Routing picks
 
+- Implement × medium: established (cloud, pooled across conditions)
 - Implement × medium: provisional (cloud, pooled across conditions)
 - Implement × medium: most reliable (cloud, pooled across conditions)
 - Implement × small: provisional (cloud, pooled across conditions)

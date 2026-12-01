@@ -42,7 +42,10 @@ PHASES = {"screen": ("mbr3-models-screen-v11", (1,)), "screen12": ("mbr3-models-
           # native_model_failure:model.call_failure after 902.6 s (unscored, not a model result).
           "round4b-rerun2": ("mbr4-round4b-rerun-v19c", None),
           # Final round-4 attempt for the needs_fix successors (curriculum 5cbafea via parent ec21d4b).
-          "round4c": ("mbr4-round4c-v20", (1, 2, 3))}
+          "round4c": ("mbr4-round4c-v20", (1, 2, 3)),
+          # Disclosed continuation after the user-travel stop (2026-11-29 16:43Z): 17 unrun slots plus the
+          # harness-interrupted sl-possession-v3 r3 gemini-4-neon slot; fresh proof on a7bea12 sources.
+          "round4c-cont": ("mbr4-round4c-cont-v21", None)}
 ROUND4C = ("sl-possession-model-v3", "ga2-palette-conformance-v3", "research-cs-speech-stack-v4")
 ROUND4 = ("sl-possession-model", "voxel-tuning-swipe", "ga2-palette-conformance", "plan-pa-wave2-ownership",
           "yv-relevance-instrument-v5", "research-cs-speech-stack-v2", "research-serverless-cost-v3",
@@ -258,6 +261,27 @@ def round4c():
     run_schedule(root, schedule, proof, log)
 
 
+def round4c_cont():
+    alias, _ = PHASES["round4c-cont"]
+    root = OWNED / alias
+    root.mkdir(exist_ok=True)
+    proof = {**read(OWNED / "mbr4d-safety" / "safety.json"), "condition": "MB-R3"}
+    assert proof["passed"] and proof["source"] == native.sources()
+    persist(root / "safety.json", proof)
+    log = (root / "progress.log").open("a")
+    source = OWNED / PHASES["round4c"][0]
+    interrupted = {(r["task"], r["repeat"], r["model"]) for r in read(source / "stop-receipt.json")["interrupted"]}
+    schedule = []
+    for item in read(source / "schedule.json"):
+        batch = source / "trials" / item["task"] / f"repeat-{item['repeat']}"
+        missing = [m for m in item["models"] if (item["task"], item["repeat"], m) in interrupted or
+                   not (batch / m / "outcome.json").exists() and not (batch / m / "deferred-outcome.json").exists()]
+        if missing:
+            schedule.append({"task": item["task"], "repeat": item["repeat"], "models": missing, "rerunOf": source.name})
+    persist(root / "schedule.json", schedule)
+    run_schedule(root, schedule, proof, log)
+
+
 def round4b_rerun2():
     alias, _ = PHASES["round4b-rerun2"]
     root = OWNED / alias
@@ -335,6 +359,8 @@ def main(phase):
         return round4b_rerun2()
     if phase == "round4c":
         return round4c()
+    if phase == "round4c-cont":
+        return round4c_cont()
     alias, repeats = PHASES[phase]
     root = OWNED / alias
     root.mkdir(exist_ok=True)
@@ -428,6 +454,11 @@ def finalize(phase, released_at_ms):
     alias, _ = PHASES[phase]
     root = OWNED / alias
     proof = read(root / "safety.json")
+    # Judges need a proof matching the CURRENT sources; grading itself is bound to each slot's collected source.
+    override = __import__("os").environ.get("MB_ATTR_SAFETY")
+    if override:
+        proof = {**read(OWNED / override / "safety.json"), "condition": "MB-R3"}
+        assert proof["passed"] and proof["source"] == native.sources()
     log = (root / "progress.log").open("a")
     for item in read(root / "schedule.json"):
         batch = root / "trials" / item["task"] / f"repeat-{item['repeat']}"

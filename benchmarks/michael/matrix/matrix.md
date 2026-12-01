@@ -198,6 +198,34 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/mbr4-round4b-v19:mai-code-2 | cloud | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 138.13 | 236,164 / 7,713 | 0.042881300000000004; unknown; unknown | none observed |
 | MB-R3/mbr4-round4b-v19:mai-code-2 | cloud | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 129.19 | 150,364 / 8,615 | 0.0353115; unknown; unknown | none observed |
 | MB-R3/mbr4-round4b-v19:mai-code-2 | cloud | Understand and plan × small | 1 | 1/1 (20.7%–100.0%) | 151.44 | 789,378 / 5,562 | 0.07370760000000001; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:claude-opus-5.5 | cloud | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 34.05 | 61,856 / 3,610 | 0.146938; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:claude-opus-5.5 | cloud | Research × small | 1 | 1/1 (20.7%–100.0%) | 36.04 | 138,199 / 3,088 | 0.166889; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:claude-sonnet-5.5 | cloud | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 51.79 | 388,776 / 15,906 | 0.31523480000000004; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:claude-sonnet-5.5 | cloud | Research × small | 1 | 1/1 (20.7%–100.0%) | 26.79 | 126,882 / 2,631 | 0.0766758; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:gemini-4-neon | cloud | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 170.29 | 293,465 / 33,653 | 0.8473437000000001; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:gemini-4-neon | cloud | Research × small | 1 | 1/1 (20.7%–100.0%) | 96.82 | 65,924 / 8,897 | 0.21469335; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:gpt-5.6-sol | cloud | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 125.96 | 1,049,485 / 13,278 | 1.0793848000000001; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:gpt-5.6-sol | cloud | Research × small | 1 | 1/1 (20.7%–100.0%) | 46.39 | 134,462 / 2,639 | 0.19157520000000003; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:gpt-6.2-astra | cloud | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 66.46 | 152,510 / 1,952 | 0.247072; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:gpt-6.2-astra | cloud | Research × small | 1 | 1/1 (20.7%–100.0%) | 79.01 | 252,791 / 1,996 | 0.30590760000000006; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:gpt-6.2-sol | cloud | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 86.99 | 319,367 / 3,875 | 0.10470280000000001; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:gpt-6.2-sol | cloud | Research × small | 1 | 1/1 (20.7%–100.0%) | 59.84 | 256,055 / 2,535 | 0.08348930000000002; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:mai-code-2 | cloud | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 148.20 | 577,778 / 17,394 | 0.09902360000000002; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-cont-v21:mai-code-2 | cloud | Research × small | 1 | 1/1 (20.7%–100.0%) | 81.16 | 182,331 / 3,081 | 0.029556; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:claude-opus-5.5 | cloud | Implement × medium | 5 | 5/5 (56.6%–100.0%) | 105.40 | 2,645,333 / 39,010 | 2.0491242; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:claude-opus-5.5 | cloud | Research × small | 2 | 2/2 (34.2%–100.0%) | 38.31 | 276,609 / 6,043 | 0.3309538; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:claude-sonnet-5.5 | cloud | Implement × medium | 4 | 4/4 (51.0%–100.0%) | 51.36 | 793,170 / 32,300 | 0.6421664; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:claude-sonnet-5.5 | cloud | Research × small | 2 | 2/2 (34.2%–100.0%) | 29.62 | 270,964 / 5,299 | 0.15638380000000002; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:gemini-4-neon | cloud | Implement × medium | 4 | 4/4 (51.0%–100.0%) | 231.81 | 784,659 / 81,954 | 1.93465035; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:gemini-4-neon | cloud | Research × small | 2 | 2/2 (34.2%–100.0%) | 100.07 | 156,581 / 18,365 | 0.44917425000000005; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:gpt-5.6-sol | cloud | Implement × medium | 4 | 4/4 (51.0%–100.0%) | 93.47 | 1,444,571 / 22,383 | 1.5119600000000002; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:gpt-5.6-sol | cloud | Research × small | 2 | 2/2 (34.2%–100.0%) | 63.23 | 516,608 / 7,508 | 0.5402016000000001; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:gpt-6.2-astra | cloud | Implement × medium | 5 | 5/5 (56.6%–100.0%) | 174.90 | 2,193,610 / 36,715 | 3.5682344000000006; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:gpt-6.2-astra | cloud | Research × small | 2 | 2/2 (34.2%–100.0%) | 45.03 | 275,117 / 3,306 | 0.4734452; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:gpt-6.2-sol | cloud | Implement × medium | 5 | 5/5 (56.6%–100.0%) | 224.16 | 6,066,931 / 51,161 | 1.5380718; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:gpt-6.2-sol | cloud | Research × small | 2 | 2/2 (34.2%–100.0%) | 66.87 | 540,199 / 6,328 | 0.1866005; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:mai-code-2 | cloud | Implement × medium | 4 | 4/4 (51.0%–100.0%) | 134.16 | 1,876,172 / 31,275 | 0.21711830000000001; unknown; unknown | none observed |
+| MB-R3/mbr4-round4c-v20:mai-code-2 | cloud | Research × small | 2 | 2/2 (34.2%–100.0%) | 82.46 | 339,979 / 7,108 | 0.05703950000000001; unknown; unknown | none observed |
 | MB-R3/models-fill-earlier-v13b:claude-sonnet-5.5 | cloud | Experiment × small | 2 | 2/2 (34.2%–100.0%) | 23.59 | 133,242 / 5,412 | 0.1324548; unknown; unknown | none observed |
 | MB-R3/models-fill-earlier-v13b:claude-sonnet-5.5 | cloud | Implement × small | 6 | 6/6 (61.0%–100.0%) | 19.05 | 424,200 / 12,306 | 0.36140120000000003; unknown; unknown | none observed |
 | MB-R3/models-fill-earlier-v13b:claude-sonnet-5.5 | cloud | Operate × small | 2 | 2/2 (34.2%–100.0%) | 12.44 | 105,826 / 1,686 | 0.07880780000000001; unknown; unknown | none observed |
@@ -485,14 +513,15 @@ The following deterministically attributed prior attempts are excluded from prim
 | research-serverless-cost-v3 | gpt-6.2-sol | v3 | ungraded | harness-error ×1 |
 | foal-meadow-regression-review-v3 | gemini-4-neon | v3 | ungraded | model-failure-unclassified ×1 |
 | foal-meadow-regression-review-v2 | mai-code-2 | v3 | task-caused | task-caused ×1 |
+| sl-possession-model-v3 | gemini-4-neon | v3 | ungraded | harness-error ×1 |
 | foal-meadow-regression-review-v2 | mtplx-inkling-2-mini-optimized-quality | mbr3-local-v16 | task-caused | task-caused ×1 |
 | research-serverless-cost-v2 | mtplx-bonsai-2-27b-optimized-speed | mbr3-local-v17b | task-caused | task-caused ×1 |
 
 ## Pooled routing view
 
 Label: **pooled across conditions R1–R3 (native harness epochs differ)**. Deployment: cloud only; local is never pooled with cloud.
-Epochs: MB-009r, MB-010r, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/gapfill-v8, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-rerun-v19c, MB-R3/mbr4-round4b-v19, MB-R3/models-fill-earlier-v13b, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/split-v1/mbr4-split-control-v19, MB-R3/successors-v7c.
-Superseded task versions excluded: design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Epochs: MB-009r, MB-010r, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/gapfill-v8, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-rerun-v19c, MB-R3/mbr4-round4b-v19, MB-R3/mbr4-round4c-cont-v21, MB-R3/mbr4-round4c-v20, MB-R3/models-fill-earlier-v13b, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/split-v1/mbr4-split-control-v19, MB-R3/successors-v7c.
+Superseded task versions excluded: design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 Rule: n≥5, 95% lower bound ≥80%, fastest median verified time; secondary pick is most reliable: highest 95% Wilson lower bound with n ≥ minimum_n, ties by median.
 
 | Model | Family × size | n (tasks) | Success (95% Wilson) | Median verified s |
@@ -501,98 +530,98 @@ Rule: n≥5, 95% lower bound ≥80%, fastest median verified time; secondary pic
 | claude-opus-5.5 | Experiment × large | 3 (1) | 3/3 (43.9%–100.0%) | 66.88 |
 | claude-opus-5.5 | Experiment × medium | 3 (1) | 3/3 (43.9%–100.0%) | 58.50 |
 | claude-opus-5.5 | Experiment × small | 3 (1) | 3/3 (43.9%–100.0%) | 37.52 |
-| claude-opus-5.5 | Implement × medium | 12 (4) | 12/12 (75.8%–100.0%) | 86.34 |
+| claude-opus-5.5 | Implement × medium | 18 (6) | 18/18 (82.4%–100.0%) | 86.34 |
 | claude-opus-5.5 | Implement × small | 9 (3) | 9/9 (70.1%–100.0%) | 60.68 |
 | claude-opus-5.5 | Operate × large | 3 (1) | 3/3 (43.9%–100.0%) | 275.57 |
 | claude-opus-5.5 | Operate × small | 3 (1) | 3/3 (43.9%–100.0%) | 27.41 |
 | claude-opus-5.5 | Orchestrate × large | 3 (1) | 2/3 (20.8%–93.9%) | 318.17 |
 | claude-opus-5.5 | Orchestrate × medium | 3 (1) | 3/3 (43.9%–100.0%) | 85.92 |
 | claude-opus-5.5 | Research × medium | 3 (1) | 3/3 (43.9%–100.0%) | 38.89 |
-| claude-opus-5.5 | Research × small | 6 (2) | 6/6 (61.0%–100.0%) | 39.36 |
+| claude-opus-5.5 | Research × small | 6 (2) | 6/6 (61.0%–100.0%) | 37.19 |
 | claude-opus-5.5 | Review and repair × medium | 9 (3) | 9/9 (70.1%–100.0%) | 89.42 |
 | claude-opus-5.5 | Understand and plan × small | 6 (2) | 6/6 (61.0%–100.0%) | 47.74 |
 | claude-sonnet-5.5 | Design × medium | 8 (2) | 6/8 (40.9%–92.9%) | 120.67 |
 | claude-sonnet-5.5 | Experiment × large | 4 (1) | 4/4 (51.0%–100.0%) | 44.86 |
 | claude-sonnet-5.5 | Experiment × medium | 3 (1) | 3/3 (43.9%–100.0%) | 28.29 |
 | claude-sonnet-5.5 | Experiment × small | 4 (1) | 4/4 (51.0%–100.0%) | 23.81 |
-| claude-sonnet-5.5 | Implement × medium | 15 (4) | 15/15 (79.6%–100.0%) | 37.66 |
+| claude-sonnet-5.5 | Implement × medium | 21 (6) | 21/21 (84.5%–100.0%) | 37.66 |
 | claude-sonnet-5.5 | Implement × small | 12 (3) | 12/12 (75.8%–100.0%) | 21.87 |
 | claude-sonnet-5.5 | Operate × large | 4 (1) | 4/4 (51.0%–100.0%) | 140.52 |
 | claude-sonnet-5.5 | Operate × small | 4 (1) | 4/4 (51.0%–100.0%) | 12.73 |
 | claude-sonnet-5.5 | Orchestrate × large | 4 (1) | 1/4 (4.6%–69.9%) | 152.12 |
 | claude-sonnet-5.5 | Orchestrate × medium | 4 (1) | 4/4 (51.0%–100.0%) | 45.82 |
 | claude-sonnet-5.5 | Research × medium | 4 (1) | 4/4 (51.0%–100.0%) | 25.50 |
-| claude-sonnet-5.5 | Research × small | 7 (2) | 4/7 (25.0%–84.2%) | 29.27 |
+| claude-sonnet-5.5 | Research × small | 6 (2) | 3/6 (18.8%–81.2%) | 27.23 |
 | claude-sonnet-5.5 | Review and repair × medium | 11 (3) | 11/11 (74.1%–100.0%) | 39.32 |
 | claude-sonnet-5.5 | Understand and plan × small | 7 (2) | 7/7 (64.6%–100.0%) | 21.83 |
 | gemini-4-neon | Design × medium | 6 (2) | 6/6 (61.0%–100.0%) | 228.68 |
 | gemini-4-neon | Experiment × large | 3 (1) | 3/3 (43.9%–100.0%) | 187.81 |
 | gemini-4-neon | Experiment × medium | 3 (1) | 3/3 (43.9%–100.0%) | 164.30 |
 | gemini-4-neon | Experiment × small | 3 (1) | 3/3 (43.9%–100.0%) | 99.61 |
-| gemini-4-neon | Implement × medium | 12 (4) | 12/12 (75.8%–100.0%) | 182.99 |
+| gemini-4-neon | Implement × medium | 18 (6) | 18/18 (82.4%–100.0%) | 196.50 |
 | gemini-4-neon | Implement × small | 9 (3) | 9/9 (70.1%–100.0%) | 146.97 |
 | gemini-4-neon | Operate × large | 3 (1) | 3/3 (43.9%–100.0%) | 301.50 |
 | gemini-4-neon | Operate × small | 3 (1) | 3/3 (43.9%–100.0%) | 62.70 |
 | gemini-4-neon | Orchestrate × large | 3 (1) | 3/3 (43.9%–100.0%) | 341.99 |
 | gemini-4-neon | Orchestrate × medium | 3 (1) | 3/3 (43.9%–100.0%) | 167.71 |
 | gemini-4-neon | Research × medium | 3 (1) | 3/3 (43.9%–100.0%) | 104.72 |
-| gemini-4-neon | Research × small | 6 (2) | 6/6 (61.0%–100.0%) | 105.69 |
+| gemini-4-neon | Research × small | 6 (2) | 6/6 (61.0%–100.0%) | 107.52 |
 | gemini-4-neon | Review and repair × medium | 9 (3) | 9/9 (70.1%–100.0%) | 247.56 |
 | gemini-4-neon | Understand and plan × small | 6 (2) | 6/6 (61.0%–100.0%) | 130.15 |
 | gpt-5.6-sol | Design × medium | 6 (2) | 6/6 (61.0%–100.0%) | 132.68 |
 | gpt-5.6-sol | Experiment × large | 3 (1) | 3/3 (43.9%–100.0%) | 126.46 |
 | gpt-5.6-sol | Experiment × medium | 3 (1) | 3/3 (43.9%–100.0%) | 119.40 |
 | gpt-5.6-sol | Experiment × small | 3 (1) | 3/3 (43.9%–100.0%) | 63.25 |
-| gpt-5.6-sol | Implement × medium | 12 (4) | 12/12 (75.8%–100.0%) | 89.82 |
+| gpt-5.6-sol | Implement × medium | 18 (6) | 18/18 (82.4%–100.0%) | 89.82 |
 | gpt-5.6-sol | Implement × small | 9 (3) | 9/9 (70.1%–100.0%) | 72.41 |
 | gpt-5.6-sol | Operate × large | 3 (1) | 3/3 (43.9%–100.0%) | 255.77 |
 | gpt-5.6-sol | Operate × small | 3 (1) | 3/3 (43.9%–100.0%) | 36.35 |
 | gpt-5.6-sol | Orchestrate × large | 3 (1) | 3/3 (43.9%–100.0%) | 234.91 |
 | gpt-5.6-sol | Orchestrate × medium | 3 (1) | 2/3 (20.8%–93.9%) | 110.35 |
 | gpt-5.6-sol | Research × medium | 3 (1) | 3/3 (43.9%–100.0%) | 49.96 |
-| gpt-5.6-sol | Research × small | 4 (2) | 3/4 (30.1%–95.4%) | 65.69 |
+| gpt-5.6-sol | Research × small | 6 (2) | 5/6 (43.6%–97.0%) | 55.47 |
 | gpt-5.6-sol | Review and repair × medium | 9 (3) | 7/9 (45.3%–93.7%) | 117.73 |
 | gpt-5.6-sol | Understand and plan × small | 6 (2) | 6/6 (61.0%–100.0%) | 84.56 |
 | gpt-6.2-astra | Design × medium | 6 (2) | 6/6 (61.0%–100.0%) | 86.01 |
 | gpt-6.2-astra | Experiment × large | 3 (1) | 3/3 (43.9%–100.0%) | 76.35 |
 | gpt-6.2-astra | Experiment × medium | 3 (1) | 3/3 (43.9%–100.0%) | 74.47 |
 | gpt-6.2-astra | Experiment × small | 3 (1) | 3/3 (43.9%–100.0%) | 43.35 |
-| gpt-6.2-astra | Implement × medium | 12 (4) | 12/12 (75.8%–100.0%) | 76.13 |
+| gpt-6.2-astra | Implement × medium | 18 (6) | 18/18 (82.4%–100.0%) | 76.13 |
 | gpt-6.2-astra | Implement × small | 9 (3) | 9/9 (70.1%–100.0%) | 50.84 |
 | gpt-6.2-astra | Operate × large | 3 (1) | 3/3 (43.9%–100.0%) | 160.62 |
 | gpt-6.2-astra | Operate × small | 3 (1) | 3/3 (43.9%–100.0%) | 36.22 |
 | gpt-6.2-astra | Orchestrate × large | 3 (1) | 3/3 (43.9%–100.0%) | 206.75 |
 | gpt-6.2-astra | Orchestrate × medium | 3 (1) | 3/3 (43.9%–100.0%) | 94.54 |
 | gpt-6.2-astra | Research × medium | 3 (1) | 3/3 (43.9%–100.0%) | 48.11 |
-| gpt-6.2-astra | Research × small | 6 (2) | 6/6 (61.0%–100.0%) | 46.33 |
+| gpt-6.2-astra | Research × small | 6 (2) | 6/6 (61.0%–100.0%) | 46.97 |
 | gpt-6.2-astra | Review and repair × medium | 9 (3) | 9/9 (70.1%–100.0%) | 73.64 |
 | gpt-6.2-astra | Understand and plan × small | 6 (2) | 6/6 (61.0%–100.0%) | 59.88 |
 | gpt-6.2-sol | Design × medium | 6 (2) | 6/6 (61.0%–100.0%) | 100.60 |
 | gpt-6.2-sol | Experiment × large | 3 (1) | 3/3 (43.9%–100.0%) | 137.51 |
 | gpt-6.2-sol | Experiment × medium | 3 (1) | 3/3 (43.9%–100.0%) | 82.45 |
 | gpt-6.2-sol | Experiment × small | 3 (1) | 3/3 (43.9%–100.0%) | 56.91 |
-| gpt-6.2-sol | Implement × medium | 12 (4) | 12/12 (75.8%–100.0%) | 98.83 |
+| gpt-6.2-sol | Implement × medium | 18 (6) | 18/18 (82.4%–100.0%) | 98.83 |
 | gpt-6.2-sol | Implement × small | 9 (3) | 9/9 (70.1%–100.0%) | 96.33 |
 | gpt-6.2-sol | Operate × large | 3 (1) | 3/3 (43.9%–100.0%) | 288.42 |
 | gpt-6.2-sol | Operate × small | 3 (1) | 3/3 (43.9%–100.0%) | 34.65 |
 | gpt-6.2-sol | Orchestrate × large | 3 (1) | 3/3 (43.9%–100.0%) | 287.73 |
 | gpt-6.2-sol | Orchestrate × medium | 3 (1) | 0/3 (0.0%–56.1%) | unknown |
 | gpt-6.2-sol | Research × medium | 3 (1) | 3/3 (43.9%–100.0%) | 56.41 |
-| gpt-6.2-sol | Research × small | 6 (2) | 6/6 (61.0%–100.0%) | 58.37 |
+| gpt-6.2-sol | Research × small | 6 (2) | 6/6 (61.0%–100.0%) | 58.39 |
 | gpt-6.2-sol | Review and repair × medium | 9 (3) | 9/9 (70.1%–100.0%) | 103.45 |
 | gpt-6.2-sol | Understand and plan × small | 6 (2) | 6/6 (61.0%–100.0%) | 85.38 |
 | mai-code-2 | Design × medium | 8 (2) | 3/8 (13.7%–69.4%) | 103.32 |
 | mai-code-2 | Experiment × large | 4 (1) | 4/4 (51.0%–100.0%) | 209.13 |
 | mai-code-2 | Experiment × medium | 3 (1) | 3/3 (43.9%–100.0%) | 142.98 |
 | mai-code-2 | Experiment × small | 4 (1) | 4/4 (51.0%–100.0%) | 57.49 |
-| mai-code-2 | Implement × medium | 15 (4) | 15/15 (79.6%–100.0%) | 129.19 |
+| mai-code-2 | Implement × medium | 21 (6) | 21/21 (84.5%–100.0%) | 129.19 |
 | mai-code-2 | Implement × small | 12 (3) | 12/12 (75.8%–100.0%) | 133.19 |
 | mai-code-2 | Operate × large | 4 (1) | 4/4 (51.0%–100.0%) | 276.97 |
 | mai-code-2 | Operate × small | 4 (1) | 4/4 (51.0%–100.0%) | 50.34 |
 | mai-code-2 | Orchestrate × large | 4 (1) | 4/4 (51.0%–100.0%) | 286.87 |
 | mai-code-2 | Orchestrate × medium | 4 (1) | 2/4 (15.0%–85.0%) | 201.69 |
 | mai-code-2 | Research × medium | 4 (1) | 4/4 (51.0%–100.0%) | 70.02 |
-| mai-code-2 | Research × small | 7 (2) | 4/7 (25.0%–84.2%) | 73.62 |
+| mai-code-2 | Research × small | 6 (2) | 3/6 (18.8%–81.2%) | 81.16 |
 | mai-code-2 | Review and repair × medium | 11 (3) | 8/11 (43.4%–90.3%) | 134.87 |
 | mai-code-2 | Understand and plan × small | 7 (2) | 7/7 (64.6%–100.0%) | 56.55 |
 
@@ -604,7 +633,7 @@ Established: the rule above. Provisional (weaker, not established): n≥6 across
 | Experiment × large | insufficient evidence | insufficient evidence | insufficient evidence |
 | Experiment × medium | insufficient evidence | insufficient evidence | insufficient evidence |
 | Experiment × small | insufficient evidence | insufficient evidence | insufficient evidence |
-| Implement × medium | insufficient evidence | claude-sonnet-5.5 | claude-sonnet-5.5 (79.6%) |
+| Implement × medium | claude-sonnet-5.5 | claude-sonnet-5.5 | claude-sonnet-5.5 (84.5%) |
 | Implement × small | insufficient evidence | claude-sonnet-5.5 | claude-sonnet-5.5 (75.8%) |
 | Operate × large | insufficient evidence | insufficient evidence | insufficient evidence |
 | Operate × small | insufficient evidence | insufficient evidence | insufficient evidence |
