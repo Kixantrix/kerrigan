@@ -21,7 +21,10 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "mtplx-bonsai-2-27b-optimized-speed-split": "Bonsai 2 27B (local, native config, split tools)",
          "claude-sonnet-5.5-split": "Claude Sonnet 5.5 (split tools control, single repeat, not pooled)", "mai-code-2-split": "MAI Code 2 (split tools control, single repeat, not pooled)",
          "luce-home-strix": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)",
-         "inkling-2-mini-sq-20-home-strix": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)"}
+         "inkling-2-mini-sq-20-home-strix": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)",
+         "glm-5.3-flash-home-strix": "GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)",
+         "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
+         "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
 LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
                        "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split", "MB-R3/local-laptop/v17q": "-split",
@@ -33,7 +36,9 @@ def config_row(record):
     if record.get("deployment_class") == "cloud":
         suffix = "-split" if "/split-v1" in str(record.get("condition", "")) else ""
     else:
-        suffix = ("-home-strix" if str(record.get("condition", "")).startswith("MB-R3/home-strix")
+        condition = str(record.get("condition", ""))
+        suffix = ("-home-strix-fullctx" if condition.startswith("MB-R3/home-strix-fullctx") else
+                  "-home-strix" if condition.startswith("MB-R3/home-strix")
                   else LOCAL_CONFIG_SUFFIX.get(record.get("condition"), ""))
     return {**record, "model": record["model"] + suffix} if suffix else record
 SELECTION = {
@@ -185,6 +190,14 @@ def routing(value, model):
     return picks
 
 
+def outcome_line(card):
+    """Budget noncompletions (speed vs work done) are their own category, separate from model failures."""
+    budget = sum("budget-noncompletion" in (r.get("failure_modes") or []) for r in card["rows"])
+    passed = sum(r["resolved"] is True for r in card["rows"])
+    return (f"- **Outcomes:** {passed} pass, {len(card['rows']) - passed - budget} model fail, "
+            f"{budget} budget noncompletion, {len(card['unscored'])} unscored")
+
+
 def energy_line(card):
     values = [r.get("energy_joules") for r in card["rows"]]
     if values and all(isinstance(v, (int, float)) for v in values):
@@ -229,6 +242,7 @@ def scorecard(card, value, blind):
              f"- **Conditions/epochs:** {', '.join(card['conditions'])}",
              f"- **Overall:** {ci(card['successes'], card['n']) if card['n'] else 'no scored runs'} "
              f"across {card['tasks']} tasks; pass@1 {pct(card['successes'] / card['n'] if card['n'] else None)}",
+             outcome_line(card),
              "- **pass^3:** " + (f"{p3[0]}/{p3[1]} tasks with ≥3 runs" if p3[1]
                                  else "not yet (fewer than 3 runs per task)"),
              f"- **Pass-any:** {card['pass_any'][0]}/{card['pass_any'][1]} tasks",
@@ -288,8 +302,13 @@ def scorecard(card, value, blind):
                        "already-running server and never managed it. Weights/quant and drafter differ from the Mac "
                        "MTPLX pack (see name), so this row is never pooled with Mac or cloud rows. Thinking on / "
                        "reasoning medium as on the Mac split row; reasoning observed, effort level not characterised.")
-        caveats.append("Same budgets and 22 tasks as the Mac Inkling split row, including its 192 KiB input-JSON "
-                       "admission cap; tasks that reach the cap are unscored, not model budget failures.")
+        if card["model"].endswith("-fullctx"):
+            caveats.append("Disclosed supplement, never merged into the capped row: only the tasks that hit the 192 KiB "
+                           "input cap, rerun with the byte cap removed and the native 229,376-token guardrail "
+                           "(reaching it is a budget noncompletion). Everything else frozen.")
+        else:
+            caveats.append("Same budgets and 22 tasks as the Mac Inkling split row, including its 192 KiB input-JSON "
+                           "admission cap; tasks that reach the cap are unscored, not model budget failures.")
     if card["unscored"]:
         caveats.append(f"{len(card['unscored'])} unscored physical attempt(s) (harness/environment), excluded "
                        "from rates: " + "; ".join(f"{r['task']} ({str(r['noncompletion_reason'])[:60]})"

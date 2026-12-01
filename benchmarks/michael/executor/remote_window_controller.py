@@ -118,7 +118,7 @@ def boundary(root, condition, trend, label):
 
 def validate(condition):
     base.validate_condition(condition)
-    if (condition.get("deployment") != "home-strix" or condition.get("synthetic") or
+    if (condition.get("deployment") not in ("home-strix", "home-strix-fullctx") or condition.get("synthetic") or
             condition.get("windowApproved") is not True or condition.get("setupAcknowledged") is not True or
             condition.get("toolShape") != "split-v1" or condition.get("concurrency") != 1 or
             condition.get("postcommitRequired") is True or

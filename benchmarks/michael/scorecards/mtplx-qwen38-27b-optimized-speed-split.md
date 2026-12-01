@@ -8,6 +8,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 - **Deployment:** local laptop
 - **Conditions/epochs:** MB-R3/local-laptop/v16q, MB-R3/local-laptop/v17q
 - **Overall:** 6/9 (35%–88%) across 8 tasks; pass@1 67%
+- **Outcomes:** 6 pass, 0 model fail, 3 budget noncompletion, 1 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
 - **Pass-any:** 5/8 tasks
 - **Verified time:** median [IQR] 326s [267–527]
