@@ -63,6 +63,8 @@ export function isRemote(condition) { return REMOTE_DEPLOYMENTS.includes(conditi
 export function validateLocalCondition(condition) {
     const endpoint = new URL(condition.endpoint);
     const remote = isRemote(condition);
+    if (condition.toolCallIdRewrite !== undefined && (!(remote || condition.synthetic) || condition.toolCallIdRewrite !== "per-response-prefix"))
+        throw new Error("local_condition_denied");
     if (condition.deployment !== undefined && !remote) throw new Error("local_condition_denied");
     if (endpoint.protocol !== "http:" || endpoint.username || endpoint.password || endpoint.pathname !== "/v1" ||
         endpoint.search || endpoint.hash ||
@@ -546,9 +548,14 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
             throw new Error("local_context_budget");
         if (finishReason === "length") return { calls, status: "output-cap", limitsVerified };
         const message = response.choices[0].message;
-        const toolCalls = message.tool_calls || [];
+        let toolCalls = message.tool_calls || [];
         if (!Array.isArray(toolCalls) || toolCalls.length > LOCAL_LIMITS.toolCallsPerResponse)
             throw new Error("local_parallel_tools_denied");
+        // Disclosed condition flag: runtimes whose tool-call ids are unique only within one response (e.g. "call_0"
+        // every turn) get them prefixed with the response index; ids are opaque, so history stays consistent.
+        if (condition.toolCallIdRewrite === "per-response-prefix")
+            toolCalls = toolCalls.map(call => call && typeof call === "object" && typeof call.id === "string" &&
+                /^[A-Za-z0-9_-]{1,96}$/.test(call.id) ? { ...call, id: `r${calls}-${call.id}` } : call);
         messages.push({ role: "assistant", content: message.content ?? null,
             ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
             ...(typeof message.reasoning_content === "string" ? { reasoning_content: message.reasoning_content } : {}) });

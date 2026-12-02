@@ -1349,3 +1349,37 @@ assert.equal(body.max_tokens,16384);
 server.close();
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
+
+
+def test_tool_call_id_rewrite_makes_per_response_ids_unique_and_keeps_history_consistent():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS,validateLocalCondition} from './benchmarks/michael/local_transport/local_inference.mjs';
+const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',
+ limits:LOCAL_LIMITS,requestSeconds:2,windowStartMs:0,windowEndMs:3600000,
+ concurrency:1,grading:'after-window-release'};
+assert.throws(()=>validateLocalCondition({...base,toolCallIdRewrite:'other'}),/local_condition_denied/);
+const run=async condition=>{
+ let turn=0;const executed=[];const bodies=[];
+ const result=await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
+  boundary:async()=>{},record:()=>{},clock:()=>1000,
+  execute:async(id,args)=>{executed.push(id);return {ok:true}},
+  fetcher:async(url,options)=>{const body=JSON.parse(options.body);bodies.push(body);turn++;
+   const message=turn<=2?{role:'assistant',content:null,tool_calls:[{id:'call_0',type:'function',
+    function:{name:'mb_action',arguments:JSON.stringify({op:'read',path:'f'+turn})}}]}:{role:'assistant',content:'done'};
+   return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+    usage:{prompt_tokens:10,completion_tokens:1,total_tokens:11},choices:[{message,finish_reason:'stop'}]}));}});
+ return {result,executed,bodies};
+};
+const plain=await run(base);
+assert.deepEqual(plain.executed,['call_0','call_0']);
+const fixed=await run({...base,toolCallIdRewrite:'per-response-prefix'});
+assert.equal(fixed.result.status,'completed');
+assert.deepEqual(fixed.executed,['r1-call_0','r2-call_0']);
+const history=fixed.bodies[2].messages;
+const ids=history.filter(m=>m.role==='assistant'&&m.tool_calls).map(m=>m.tool_calls[0].id);
+assert.deepEqual(ids,['r1-call_0','r2-call_0']);
+assert.deepEqual(history.filter(m=>m.role==='tool').map(m=>m.tool_call_id),ids);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=10)
