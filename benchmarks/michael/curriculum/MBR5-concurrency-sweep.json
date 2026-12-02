@@ -1,0 +1,223 @@
+{
+ "kind": "concurrency-sweep",
+ "method": "Frozen 8-task subset; N streams each run one agent session at a time from a shared queue on one server, at concurrency levels 1, 2, 4 and 8; outcomes graded independently on the Mac after release. Per-agent context ceiling = shared pool / N (each live request reserves prompt + max_tokens). Memory headroom = minimum MemAvailable over the level (1 Hz ssh sampler). Prefill/decode tok/s and TTFT are per-request medians from server timings where reported (n/a otherwise, never zero). Aggregate output tok/s = total completion tokens / level wall time. Energy = GPU package power over the level wall.",
+ "schema_version": 1,
+ "servers": {
+  "ai01-halogen-ink": {
+   "label": "Inkling-2-mini, Halogen 0.20.7-inkling PREVIEW (1,048,576-position pool shared by 8 slots; drafting OFF whenever >1 request generates; sampled T=1.0 default)",
+   "levels": [
+    {
+     "aggregateOutputTokPerSec": 50.4,
+     "cachedPercent": null,
+     "energyJoules": 247723,
+     "fail": 1,
+     "finalizedSha256": "613c6a7c10df674626906d8ecfe1564a3da9b8d0cdb19ac3b35e00977ac16250",
+     "levelEnergySha256": "935fbc56797bb490d6259f5fa8cba145f1453f69932c86dd14b06b6d507e2770",
+     "medianDecodeTokPerSec": null,
+     "medianPrefillTokPerSec": null,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 67792224256,
+     "pass": 7,
+     "perAgentContextCeiling": 1048576,
+     "releaseSha256": "4336b23cb2f8d96437432329e4bf8f3f6b211df2d4e00d06ecb07407db4484a2",
+     "released": true,
+     "root": "mbr5-sweep-ai01-halogen-ink-n1",
+     "streams": 1,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 2911.7
+    },
+    {
+     "aggregateOutputTokPerSec": 42.8,
+     "cachedPercent": 96.2,
+     "energyJoules": 265971,
+     "fail": 0,
+     "finalizedSha256": "4935a741577b8ae6514652794bb3af27615a593d223f42982be32cfe92c3a887",
+     "levelEnergySha256": "cd7039ef38caa6816075109b4007ebccf97fab338374d9008d359c4562c22d6a",
+     "medianDecodeTokPerSec": null,
+     "medianPrefillTokPerSec": null,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 68052533248,
+     "pass": 7,
+     "perAgentContextCeiling": 524288,
+     "releaseSha256": "c6406e518a8034e24646ce1e1986203d30bf164bef440e5fdab44dc69990f9d5",
+     "released": true,
+     "root": "mbr5-sweep-ai01-halogen-ink-n2",
+     "streams": 2,
+     "unscored": 1,
+     "unscoredReasons": [
+      {
+       "stop": "per-request deadline (600 s) under contention",
+       "task": "vhs-room-registry-sync-v2"
+      }
+     ],
+     "wallSeconds": 3155.8
+    },
+    {
+     "aggregateOutputTokPerSec": 52.3,
+     "cachedPercent": 96.8,
+     "energyJoules": 296343,
+     "fail": 0,
+     "finalizedSha256": "da137276c885fed40ee6bec6b12f0b0e4e1208fae7bed2001f7a72117ec8eca5",
+     "levelEnergySha256": "c6160856258cf73b1ef80dad2c601df3fe54873f3267cb33809c228ffa2fca36",
+     "medianDecodeTokPerSec": null,
+     "medianPrefillTokPerSec": null,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 68261896192,
+     "pass": 8,
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "bbdaa482a13753a70ed092479fa8c862e0c0e7367969ce4544186570a7b647e2",
+     "released": true,
+     "root": "mbr5-sweep-ai01-halogen-ink-n4",
+     "streams": 4,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 3471.5
+    },
+    {
+     "aggregateOutputTokPerSec": 52.5,
+     "cachedPercent": 95.8,
+     "energyJoules": 189076,
+     "fail": 1,
+     "finalizedSha256": "53a8f8fafc4dac4be4904f65d0b65f42644c653f1533281d77a4625ef86d125b",
+     "levelEnergySha256": "0fc5a14d95093c02e83c316d093271d8d9578c2d515d8af09580c3d8e682c405",
+     "medianDecodeTokPerSec": null,
+     "medianPrefillTokPerSec": null,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 68808351744,
+     "pass": 5,
+     "perAgentContextCeiling": 131072,
+     "releaseSha256": "143150aef965085a237157864e228a52f07e5be5e3c24adc143cf80a66fd65fa",
+     "released": true,
+     "root": "mbr5-sweep-ai01-halogen-ink-n8",
+     "streams": 8,
+     "unscored": 2,
+     "unscoredReasons": [
+      {
+       "stop": "per-request deadline (600 s) under contention",
+       "task": "cs-mismatch-stage-authority-v2"
+      },
+      {
+       "stop": "per-request deadline (600 s) under contention",
+       "task": "vhs-room-registry-sync-v2"
+      }
+     ],
+     "wallSeconds": 2118.9
+    }
+   ],
+   "model": "inkling-2-mini",
+   "pool": 1048576
+  },
+  "ai02-halogen-fn-1m": {
+   "label": "Qwen3.8-Flash-Next, Halogen 0.21.0, 1M configuration (YaRN x4; 1,048,576-position pool shared by 8 slots; drafting on up to 8 requests; greedy default)",
+   "levels": [
+    {
+     "aggregateOutputTokPerSec": 81.5,
+     "cachedPercent": null,
+     "energyJoules": 357854,
+     "fail": 0,
+     "finalizedSha256": "68acf67c973459d07a8456819183f4631fa5f3b72bb3995c7cc4daf4e93ed856",
+     "levelEnergySha256": "337adbbf43d0959a24c91a76c6085f576a9a920f5b7584faa67139a12997365a",
+     "medianDecodeTokPerSec": 86.7,
+     "medianPrefillTokPerSec": 747.2,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 86242762752,
+     "pass": 7,
+     "perAgentContextCeiling": 1048576,
+     "releaseSha256": "6d50da42b2701d45f3005b2b0b70dcd1b42b6abb66f36f25932aa9e5cd473e57",
+     "released": true,
+     "root": "mbr5-sweep-ai02-halogen-fn-1m-n1",
+     "streams": 1,
+     "unscored": 1,
+     "unscoredReasons": [
+      {
+       "stop": "agent action budget",
+       "task": "cs-mismatch-stage-authority-v2"
+      }
+     ],
+     "wallSeconds": 3703.3
+    },
+    {
+     "aggregateOutputTokPerSec": 88.8,
+     "cachedPercent": null,
+     "energyJoules": 235431,
+     "fail": 0,
+     "finalizedSha256": "24b0f2c914104c2db6a753b42deac88d74fa98bf0550402289ceaf51426e249c",
+     "levelEnergySha256": "5c774b07ceddddd2b07f94c9d2b6b6b8c8d60df15eda3e8d17ca8432a936c298",
+     "medianDecodeTokPerSec": 56.5,
+     "medianPrefillTokPerSec": 1005.0,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 86235856896,
+     "pass": 8,
+     "perAgentContextCeiling": 524288,
+     "releaseSha256": "43e309d4927c4fe8f99912d027ac443b1a184ec5f1fe08f326f5c4b42826a503",
+     "released": true,
+     "root": "mbr5-sweep-ai02-halogen-fn-1m-n2",
+     "streams": 2,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 2389.3
+    },
+    {
+     "aggregateOutputTokPerSec": 102.1,
+     "cachedPercent": null,
+     "energyJoules": 176751,
+     "fail": 1,
+     "finalizedSha256": "c217ac0fd3898965cbfa21b697fdf0a7ea7b8105bc7821b3e07d37c7237ed14c",
+     "levelEnergySha256": "1428645804f45e4f222d2966171d06215c0802760e3857e1f019ffce5dbb1d42",
+     "medianDecodeTokPerSec": 33.6,
+     "medianPrefillTokPerSec": 1036.0,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 85509550080,
+     "pass": 7,
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "5201d6ec76db0bb58f9a740d981a21cf032e6a55a027342318eb3c0aa2260b64",
+     "released": true,
+     "root": "mbr5-sweep-ai02-halogen-fn-1m-n4",
+     "streams": 4,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 1779.9
+    },
+    {
+     "aggregateOutputTokPerSec": 100.6,
+     "cachedPercent": null,
+     "energyJoules": 107827,
+     "fail": 0,
+     "finalizedSha256": "dac5e81bdc7a8094188ed57e8d441f7588cc83b123e49abacaad0c0101868255",
+     "levelEnergySha256": "ca5c153b26848b8d7625df306e402be0971d62111993066d56ad6a0ed80ba2dc",
+     "medianDecodeTokPerSec": 15.7,
+     "medianPrefillTokPerSec": 991.6,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 85844897792,
+     "pass": 7,
+     "perAgentContextCeiling": 131072,
+     "releaseSha256": "29712af234a64fd91e93ad70a643b62f165f47ee3f6c62afe39d52e958bacae0",
+     "released": true,
+     "root": "mbr5-sweep-ai02-halogen-fn-1m-n8",
+     "streams": 8,
+     "unscored": 1,
+     "unscoredReasons": [
+      {
+       "stop": "per-request deadline (600 s) under contention",
+       "task": "vhs-room-registry-sync-v2"
+      }
+     ],
+     "wallSeconds": 1086.7
+    }
+   ],
+   "model": "halogen-qwen3.8-flash-next",
+   "pool": 1048576
+  }
+ },
+ "taskSubset": [
+  "validator",
+  "sr-temporal-assay",
+  "research-cs-speech-stack-v4",
+  "plan-pa-wave2-ownership",
+  "research-admin-auth-choice",
+  "cs-mismatch-stage-authority-v2",
+  "kirkland-compose-adoption",
+  "vhs-room-registry-sync-v2"
+ ]
+}
