@@ -1,0 +1,8 @@
+{"source": "Home server OS setup (4a95c7a3), 2026-12-02; client sends no temperature/top_p/top_k, only enable_thinking + reasoning_effort=medium",
+ "rows": {
+  "luce (Lucebox Inkling, ai-01 v1/v2/v2b/v2c)": "drafting ON [log: 1,710/1,710 decode lines with dspark steps, 55.5% accepted]; omitted temperature -> model card sampling T=1.0, top_p 0.95 [doc, live /props unverified]",
+  "Lucebox DeepSeek V4 Flash (planned)": "omitted temperature -> card T=1.0 and silent autoregressive decode (DSpark verifier greedy-only) [doc]; DSpark requires explicit temperature 0 (greedy)",
+  "halogen-qwen3.8-flash-next (ai-02)": "omitted temperature = greedy T=0 (server default) [doc/health]; MTP speculation on, including concurrent requests [log: draft_n/draft_n_accepted]",
+  "inkling-2-mini Halogen preview (ai-01)": "omitted temperature = sampled T=1.0 [health]; draft head on at concurrency 1 (sampled: up to 4 tokens/round) but OFF whenever >1 request generates [log] -> N=2/4/8 sweep runs without drafting",
+  "Strata SQv2-20 + DFlash2 (ai-02 v1)": "drafting active [log: draft_n 63 / accepted 32]; omitted-temperature sampler unverified",
+  "ds4 GLM-5.3-Flash (ai-02)": "documented default T=1, top_p 1, min_p 0.05 [doc]; --mtp opportunistic speculation on [doc]; server default unprobed"}}

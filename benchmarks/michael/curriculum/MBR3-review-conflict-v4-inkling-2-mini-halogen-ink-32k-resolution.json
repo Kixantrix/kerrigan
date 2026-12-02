@@ -1,0 +1,27 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "d0dabc94489494bd3fc094c2626b407448c2951672f9df87e12ad8535e9414c5",
+ "counts_as_model_failure": true,
+ "decidedBy": "executor (michael-bench-local-executor-2), 2026-12-02, applying the coordinator precedent MBR3-anchor-qutebrowser-mai-r3-resolution.json (both judges attribute to the model; unresolved only by the confidence threshold)",
+ "decision": "Both judges attribute to the model (0.6, 0.95); panel unresolved only by confidence threshold.",
+ "evidence": [
+  "Both judges attribute the failure to the model (confidences 0.6 and 0.95); grader counts {\"preservation\": {\"passed\": 11, \"total\": 11}, \"regression\": {\"passed\": 11, \"total\": 11}, \"review\": {\"passed\": 4, \"total\": 5}}."
+ ],
+ "evidence_root": "mbr3-home-ai01-halogen-ink-32k",
+ "failure_modes": [
+  "unsupported-defect-claim"
+ ],
+ "graderReportSha256": "d9493fbe9218996540c40ced4bcbc11c338d8ffaadd4c9c7c23f9bbbe34274c6",
+ "kind": "deterministic-attribution-resolution",
+ "model": "inkling-2-mini",
+ "originalPanelSha256": "9c54246373046f161d0b990034786ba8b9d68ca04ebe15f41c5cae1a5a853de4",
+ "outcomeSha256": "e33acf45cc25044bd9b70aa28bad71c92abe37ef5d9cea54a3681fd52b9b2321",
+ "precedent": {
+  "file": "MBR3-anchor-qutebrowser-mai-r3-resolution.json",
+  "sha256": "5f73e1fcf44569a75ceb378b2dd7baef7c3852e9d1dd3965e2ab1961d02d9566"
+ },
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "review-conflict-predictor-v4"
+}

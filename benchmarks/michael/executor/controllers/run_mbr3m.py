@@ -49,7 +49,12 @@ PHASES = {"screen": ("mbr3-models-screen-v11", (1,)), "screen12": ("mbr3-models-
           # Round 5 (parent 820dddc): admission, then 3 order-balanced repeats x 7 models for admitted packages.
           "round5": ("mbr5-round5-v22", (1, 2, 3)),
           # element-web + tutanota anchors, unblocked by the Rosetta mbench grading host (proof mbr5-grader-mbench-rosetta).
-          "anchors-ewtt": ("mbr5-anchors-ewtt-v22", (1, 2, 3))}
+          "anchors-ewtt": ("mbr5-anchors-ewtt-v22", (1, 2, 3)),
+          # Disclosed rerun: serverless-v4 r1 gemini-4-neon stopped on transport_probe_failed after 6.8 s (harness).
+          "round5-rerun": ("mbr5-round5-rerun-v22b", None),
+          # element-web under the coordinator's public-anchor-as-is exception (3 x 7), plus the disclosed rerun of
+          # tutanota r3 claude-opus-5.5 (transport_probe_failed after 6.8 s, harness).
+          "anchors-ewtt-b": ("mbr5-anchors-ewtt-b-v22c", (1, 2, 3))}
 ANCHORS_EWTT = ("anchor-swepro-element-web", "anchor-swepro-tutanota")
 ROUND5 = ("research-serverless-cost-v4", "sl-possession-model-v4", "ga2-palette-conformance-v4",
           "orchestrate-voice-integration-v6")
@@ -290,6 +295,47 @@ def round4c_cont():
     run_schedule(root, schedule, proof, log)
 
 
+def round5_rerun():
+    alias, _ = PHASES["round5-rerun"]
+    root = OWNED / alias
+    root.mkdir(exist_ok=True)
+    proof = {**read(OWNED / "mbr5-grader-mbench-rosetta" / "safety.json"), "condition": "MB-R3"}
+    assert proof["passed"] and proof["source"] == native.sources()
+    persist(root / "safety.json", proof)
+    log = (root / "progress.log").open("a")
+    schedule = [{"task": "research-serverless-cost-v4", "repeat": 1, "models": ["gemini-4-neon"],
+                 "rerunOf": PHASES["round5"][0]}]
+    persist(root / "schedule.json", schedule)
+    run_schedule(root, schedule, proof, log)
+
+
+def anchors_ewtt_b():
+    import hashlib
+    alias, repeats = PHASES["anchors-ewtt-b"]
+    root = OWNED / alias
+    root.mkdir(exist_ok=True)
+    source = OWNED / PHASES["anchors-ewtt"][0]
+    proof = {**read(OWNED / "mbr5-grader-mbench-rosetta" / "safety.json"), "condition": "MB-R3"}
+    assert proof["passed"] and proof["source"] == native.sources()
+    persist(root / "safety.json", proof)
+    containment = read(source / "harbor-containment-proof.json")
+    assert containment["passed"] and containment["source"] == proof["source"]
+    persist(root / "harbor-containment-proof.json", containment)
+    log = (root / "progress.log").open("a")
+    task = "anchor-swepro-element-web"
+    value = read(REPO / "benchmarks/michael/curriculum" / f"MBR3-{task}-admission-exception.json")
+    assert value["exception"] == "public-anchor-as-is" and value["admissionReceiptSha256"] == \
+        hashlib.sha256((source / "admission" / task / "admission.json").read_bytes()).hexdigest()
+    persist(root / f"admission-exception-{task}.json", value)
+    print("admission-exception", task, value["exception"], file=log, flush=True)
+    models = ("claude-sonnet-5.5", "mai-code-2") + MODELS
+    schedule = [{"task": task, "repeat": r, "models": list(models[(r - 1) % 7:] + models[:(r - 1) % 7])} for r in repeats]
+    schedule.append({"task": "anchor-swepro-tutanota", "repeat": 4, "models": ["claude-opus-5.5"],
+                     "rerunOf": source.name + "/trials/anchor-swepro-tutanota/repeat-3/claude-opus-5.5 (transport_probe_failed, harness)"})
+    persist(root / "schedule.json", schedule)
+    run_schedule(root, schedule, proof, log)
+
+
 def round4b_rerun2():
     alias, _ = PHASES["round4b-rerun2"]
     root = OWNED / alias
@@ -371,6 +417,10 @@ def main(phase):
         return round4c_cont()
     if phase == "round5":
         return round4c("round5", ROUND5, "mbr5-safety")
+    if phase == "round5-rerun":
+        return round5_rerun()
+    if phase == "anchors-ewtt-b":
+        return anchors_ewtt_b()
     alias, repeats = PHASES[phase]
     root = OWNED / alias
     root.mkdir(exist_ok=True)

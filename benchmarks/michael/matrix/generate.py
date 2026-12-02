@@ -30,7 +30,7 @@ FAILURE_MODES = ("unsupported-defect-claim", "claimed-fix-not-implemented", "san
                  "harness-error", "invented-path-read", "spec-misread", "budget-noncompletion",
                  "stale-derived-document", "wrong-domain-rule", "premature-stop-without-edit",
                  "ignored-existing-state", "anchor-overspecified",
-                 "incomplete-change")
+                 "incomplete-change", "runaway-generation")
 
 
 ANCHOR_FAMILY = "Public anchor"
@@ -64,6 +64,8 @@ def failure_modes(attribution):
     if cause == "harness":
         reason = attribution.get("nativeStop", "")
         return ["harness-cap" if any(word in reason for word in ("cap", "budget", "overflow")) else "harness-error"]
+    if attribution.get("deterministicEvidence", "").startswith("anchor-overspecified\n"):
+        return ["anchor-overspecified"]
     evidence = [attribution.get("deterministicEvidence", "")]
     evidence.extend(item if isinstance(item, str) else item.get("description", "")
         for verdict in attribution.get("verdicts", []) for item in verdict.get("evidence", []))
@@ -285,9 +287,37 @@ def request_metrics(native, local):
             "prompt_tokens": prompt if cache_known else None, "cached_tokens": cached if cache_known else None}
 
 
+def anchor_overspecified(root, task, repeat, model, run, path):
+    """Coordinator ruling (qutebrowser precedent): an anchor failure confined to a gold test that hard-codes behaviour
+    TASK.md does not specify stays a raw failure but is labelled anchor-overspecified (excluded from adjusted only).
+    The receipt binds the outcome, grader report, artifacts and either the attribution panel or, when the judge panel
+    could not complete, the preserved judge evidence."""
+    for candidate in (ROOT / "benchmarks/michael/curriculum").glob("MBR3-*-overspecified-resolution.json"):
+        receipt = json.loads(candidate.read_bytes())
+        if (receipt.get("task"), receipt.get("repeat"), receipt.get("model"),
+                receipt.get("evidence_root")) != (task, repeat, model, Path(root).name):
+            continue
+        bindings = {"outcomeSha256": run / "outcome.json", "collectedArtifactsSha256": run / "collected-source.bin",
+                    "graderReportSha256": run / "independent-grader/report.json"}
+        if path.exists():
+            bindings["originalPanelSha256"] = path
+        if (receipt.get("kind") != "anchor-overspecified-resolution" or not task.startswith("anchor-") or
+                receipt.get("failure_modes") != ["anchor-overspecified"] or
+                any(receipt.get(key) != hashlib.sha256(file.read_bytes()).hexdigest() for key, file in bindings.items())
+                or (not path.exists() and not receipt.get("panelUnavailable"))):
+            raise ValueError("anchor overspecified resolution mismatch")
+        return {"cause": "model", "counts_as_model_failure": True, "verdicts": [],
+                "deterministicEvidence": "anchor-overspecified\n" + "\n".join(receipt["evidence"])}, \
+            hashlib.sha256(candidate.read_bytes()).hexdigest()
+    return None, None
+
+
 def resolved_attribution(root, task, repeat, model, run):
     """Keep split panels immutable; accept only published, artifact-bound adjudication."""
     path = Path(root) / "attribution" / task / f"repeat-{repeat}" / model / "attribution.json"
+    flagged, flagged_sha = anchor_overspecified(root, task, repeat, model, run, path)
+    if flagged:
+        return flagged, flagged_sha
     original = json.loads(path.read_bytes())
     if original["cause"] != "unresolved":
         return original, None
@@ -488,7 +518,8 @@ def epoch_records(plan_path):
     paths = [ROOT / "benchmarks/michael/local_transport" / name for name in (
         "mbr3-tooltip-verification.json", "mbr3-parity-verification.json",
         "mbr3-discovery-verification.json", "mbr3-expanded-verification.json",
-        "mbr3-cloud-verification.json", "mbr3-final-verification.json", "mbr3-cloud-v2-verification.json")]
+        "mbr3-cloud-verification.json", "mbr3-final-verification.json", "mbr3-cloud-v2-verification.json",
+        "mbr3-cloud-v3-verification.json")]
     matches = [path for path in paths if path.is_file() and
                json.loads(path.read_bytes()).get("primaryPlan") == plan]
     if len(matches) != 1:
@@ -507,7 +538,7 @@ def epoch_records(plan_path):
     expected = set()
     for cohort in plan.get("cohortSchedules", []):
         alias = cohort["evidence_root"]
-        if not isinstance(alias, str) or not re.fullmatch(r"mbr[34]-[a-z0-9-]+", alias):
+        if not isinstance(alias, str) or not re.fullmatch(r"mbr[345]-[a-z0-9-]+", alias):
             raise ValueError("source epoch cohort alias denied")
         aliases.add(alias)
         raw = (parent / alias / "schedule.json").read_bytes()
@@ -712,7 +743,7 @@ def sealed_local_records(path):
 
 def default_records():
     records, sources = seed()
-    for name in ("MBR3-cloud-v2-verification.json", "MBR3-verification.json", "MBR3-cloud-verification.json",
+    for name in ("MBR3-cloud-v3-verification.json", "MBR3-cloud-v2-verification.json", "MBR3-verification.json", "MBR3-cloud-verification.json",
                  "MBR3-core-verification.json"):
         path = ROOT / "benchmarks/michael/curriculum" / name
         if path.is_file():

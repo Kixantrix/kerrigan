@@ -2,18 +2,18 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, ga2-palette-conformance-v3, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, orchestrate-voice-integration-v5, research-cs-speech-stack, research-serverless-cost-v2, research-serverless-cost-v3, review-conflict-predictor-v3, sl-possession-model-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split`
 - **Deployment:** local laptop
 - **Conditions/epochs:** MB-R3/local-laptop/v16, MB-R3/local-laptop/v21, MB-R3/local-laptop/v22c
-- **Overall:** 21/24 (69%–96%) across 24 tasks; pass@1 88%
-- **Outcomes:** 21 pass, 3 model fail, 0 budget noncompletion, 8 unscored
+- **Overall:** 17/20 (64%–95%) across 20 tasks; pass@1 85%
+- **Outcomes:** 17 pass, 3 model fail, 0 budget noncompletion, 8 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 21/24 tasks
-- **Verified time:** median [IQR] 222s [138–265]
-- **Tokens per run (in / out):** 490,116 / 18,646
-- **Throughput per request (median [p10–p90]):** input 960 [282–1678] tok/s, output 74 [56–109] tok/s; cached 96% of prompt tokens; TTFT 0.35s (n/a where the runtime does not report it)
+- **Pass-any:** 17/20 tasks
+- **Verified time:** median [IQR] 243s [198–265]
+- **Tokens per run (in / out):** 464,573 / 19,701
+- **Throughput per request (median [p10–p90]):** input 999 [282–1695] tok/s, output 73 [56–108] tok/s; cached 96% of prompt tokens; TTFT 0.36s (n/a where the runtime does not report it)
 - **Cost:** $0.000/run ($0.00 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Implement × medium, Implement × small
@@ -27,13 +27,12 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Experiment × large | 1 | 1/1 (21%–100%) | 248s | 271,806 / 16,432 |
 | Experiment × medium | 1 | 1/1 (21%–100%) | 222s | 291,733 / 13,524 |
 | Experiment × small | 1 | 1/1 (21%–100%) | 80s | 115,214 / 6,779 |
-| Implement × medium | 6 | 6/6 (61%–100%) | 254s | 649,203 / 20,710 |
+| Implement × medium | 4 | 4/4 (51%–100%) | 254s | 450,159 / 22,800 |
 | Implement × small | 3 | 3/3 (44%–100%) | 221s | 208,592 / 17,665 |
 | Operate × small | 1 | 1/1 (21%–100%) | 61s | 80,323 / 3,318 |
 | Orchestrate × large | 1 | 0/1 (0%–79%) | — | 1,429,344 / 43,047 |
-| Orchestrate × medium | 1 | 1/1 (21%–100%) | 201s | 306,582 / 15,027 |
 | Research × medium | 1 | 1/1 (21%–100%) | 116s | 100,787 / 7,635 |
-| Research × small | 2 | 2/2 (34%–100%) | 99s | 116,976 / 7,090 |
+| Research × small | 1 | 1/1 (21%–100%) | 118s | 163,786 / 8,794 |
 | Review and repair × medium | 3 | 2/3 (21%–94%) | 722s | 1,113,920 / 35,227 |
 | Understand and plan × small | 2 | 1/2 (9%–91%) | 352s | 355,304 / 14,062 |
 
