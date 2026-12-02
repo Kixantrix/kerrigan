@@ -134,6 +134,28 @@ Established: n≥5, 95% lower bound ≥80%, fastest. Provisional (weaker): n≥6
 
 Public anchors are scored only here, never in work-type routing. Raw is upstream-comparable; adjusted excludes failures confined to disclosed flagged behaviours (`anchor-overspecified`). Graded on the shared Colima VM (effective 2 GiB / 2 CPU cap). nginx base calibrates 2/8 natively vs 1/8 retained (admission holds). ansible and qutebrowser are admitted as `public-anchor-as-is`. element-web and tutanota: host-architecture-unavailable (amd64 verifiers under arm64 emulation exceed their frozen 300/330 s budget at 1 CPU; blocked pending the user's Rosetta decision; never graded on the Linux boxes).
 
+## Concurrency
+
+How the same server behaves when several agents share it. Frozen 8-task subset; N streams each run one agent session at a time from a shared queue on one server, at concurrency levels 1, 2, 4 and 8; outcomes graded independently on the Mac after release. Per-agent context ceiling = shared pool / N (each live request reserves prompt + max_tokens). Memory headroom = minimum MemAvailable over the level (1 Hz ssh sampler). Prefill/decode tok/s and TTFT are per-request medians from server timings where reported (n/a otherwise, never zero). Aggregate output tok/s = total completion tokens / level wall time. Energy = GPU package power over the level wall. Source: [MBR5-concurrency-sweep.json](../curriculum/MBR5-concurrency-sweep.json).
+
+**Inkling-2-mini, Halogen 0.20.7-inkling PREVIEW (1,048,576-position pool shared by 8 slots; drafting OFF whenever >1 request generates; sampled T=1.0 default)**
+
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s | Median prefill tok/s | Median decode tok/s | Median TTFT | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 7/8 | — | 1,048,576 | 2912s | 50.4 | n/a | n/a | n/a | n/a | 63.1 GiB |
+| 2 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 524,288 | 3156s | 42.8 | n/a | n/a | n/a | 96.2% | 63.4 GiB |
+| 4 | 8/8 | — | 262,144 | 3472s | 52.3 | n/a | n/a | n/a | 96.8% | 63.6 GiB |
+| 8 | 5/6 | cs-mismatch-stage-authority-v2: per-request deadline (600 s) under contention; vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 2119s | 52.5 | n/a | n/a | n/a | 95.8% | 64.1 GiB |
+
+**Qwen3.8-Flash-Next, Halogen 0.21.0, 1M configuration (YaRN x4; 1,048,576-position pool shared by 8 slots; drafting on up to 8 requests; greedy default)**
+
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s | Median prefill tok/s | Median decode tok/s | Median TTFT | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 7/7 | cs-mismatch-stage-authority-v2: agent action budget | 1,048,576 | 3703s | 81.5 | 747 | 86.7 | n/a | n/a | 80.3 GiB |
+| 2 | 8/8 | — | 524,288 | 2389s | 88.8 | 1005 | 56.5 | n/a | n/a | 80.3 GiB |
+| 4 | 7/8 | — | 262,144 | 1780s | 102.1 | 1036 | 33.6 | n/a | n/a | 79.6 GiB |
+| 8 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 1087s | 100.6 | 992 | 15.7 | n/a | n/a | 79.9 GiB |
+
 ## Context depth
 
 Synthetic long-context probe, separate from the task matrix (bench tasks peak near 140K input). Server: Halogen flash-server 0.21.0, Qwen3.8 Flash-Next v2 + MTP drafter r2-ht4 + n-gram table, 1M configuration (HALOGEN_ROPE_YARN=4, CTX=KV_POOL_POSITIONS=1048576, 8 slots, MAX_TOK 32768 requested / 16384 prefill arena, HOST_RESERVE_GIB=18), clean restart 2026-12-02T04:55:44Z with 0 compaction stalls; operator download SIGSTOPped. Deterministic seeded synthetic prompts, concurrency 1, cold (fresh prompt per request), streamed; retrieval = 8 vault codes spread through filler, exact JSON match; code-edit = one function buried mid-module, AST-equal check (never executed). Prompt tokens are server-reported; target labels were planning estimates (code tokenizes at ~2.73 chars/token, so the 1M code-edit at a 4.0 estimate exceeded the context: HTTP 400, rerun at 989,020 tokens). Prefill tok/s = prompt tokens / TTFT; decode tok/s = completion tokens / (wall - TTFT). Energy unknown. Source: [MBR5-context-depth-halogen-fn-1m.json](../curriculum/MBR5-context-depth-halogen-fn-1m.json).

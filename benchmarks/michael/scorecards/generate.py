@@ -706,8 +706,34 @@ def build(records, value, blind=(0, 0)):
             + (", ".join(superseded) or "none") + ".")
     return ({c["model"]: scorecard(c, value, blind).replace("\n\n- **Model ID", "\n\n" + note + "\n\n- **Model ID", 1)
              for c in cards}, overview(cards, value).replace(COST_NOTE, COST_NOTE + " " + note, 1)
-            + (lambda depth: "\n" + depth if depth else "")(
-                context_depth_section(generate.ROOT / "benchmarks/michael/curriculum")))
+            + "".join("\n" + part for part in (
+                concurrency_section(generate.ROOT / "benchmarks/michael/curriculum"),
+                context_depth_section(generate.ROOT / "benchmarks/michael/curriculum")) if part))
+
+
+def concurrency_section(root):
+    """Render the sealed concurrency sweep (frozen 8-task subset; outside the per-model rows)."""
+    path = root / "MBR5-concurrency-sweep.json"
+    if not path.is_file():
+        return ""
+    data = json.loads(path.read_bytes())
+    fmt = lambda v, f="{:.0f}": f.format(v) if isinstance(v, (int, float)) else "n/a"
+    lines = ["## Concurrency", "", "How the same server behaves when several agents share it. " + data["method"] +
+             f" Source: [{path.name}](../curriculum/{path.name}).", ""]
+    for key, server in data["servers"].items():
+        lines += [f"**{server['label']}**", "",
+                  "| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s | "
+                  "Median prefill tok/s | Median decode tok/s | Median TTFT | Cached % | Min free memory |",
+                  "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for l in server["levels"]:
+            reasons = "; ".join(f"{r['task']}: {r['stop']}" for r in l["unscoredReasons"]) or "—"
+            lines.append(f"| {l['streams']} | {l['pass']}/{l['pass'] + l['fail']} | {reasons} | "
+                         f"{l['perAgentContextCeiling']:,} | {l['wallSeconds']:.0f}s | {fmt(l['aggregateOutputTokPerSec'], '{:.1f}')} | "
+                         f"{fmt(l['medianPrefillTokPerSec'])} | {fmt(l['medianDecodeTokPerSec'], '{:.1f}')} | "
+                         f"{fmt(l['medianTtftSeconds'], '{:.2f}s')} | {fmt(l['cachedPercent'], '{:.1f}%')} | "
+                         f"{l['minMemAvailableBytes'] / 2**30:.1f} GiB |")
+        lines.append("")
+    return "\n".join(lines)
 
 
 def context_depth_section(root):
