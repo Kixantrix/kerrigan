@@ -2,20 +2,20 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, ga2-palette-conformance-v3, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, orchestrate-voice-integration-v5, research-cs-speech-stack, research-serverless-cost-v2, research-serverless-cost-v3, review-conflict-predictor-v3, sl-possession-model-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `inkling-2-mini-sq-20-home-strix`
 - **Deployment:** self-hosted infrastructure
 - **Conditions/epochs:** MB-R3/home-strix-fullctx/ai02-fullctx-v1, MB-R3/home-strix-fullctx/ai02-fullctx-v1b, MB-R3/home-strix-fullctx/ai02-fullctx-v1c, MB-R3/home-strix-fullctx/ai02-fullctx-v1d, MB-R3/home-strix/ai02-v1
-- **Overall:** 14/18 (55%–91%) across 18 tasks; pass@1 78%
-- **Outcomes:** 14 pass, 3 model fail, 1 budget noncompletion, 5 unscored
+- **Overall:** 13/17 (53%–90%) across 17 tasks; pass@1 76%
+- **Outcomes:** 13 pass, 3 model fail, 1 budget noncompletion, 5 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 14/18 tasks
-- **Verified time:** median [IQR] 405s [245–581]
-- **Tokens per run (in / out):** 688,962 / 24,886
-- **Throughput per request (median [p10–p90]):** input 462 [90–1214] tok/s, output 39 [26–55] tok/s; cached 98% of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
+- **Pass-any:** 13/17 tasks
+- **Verified time:** median [IQR] 383s [242–618]
+- **Tokens per run (in / out):** 716,442 / 25,466
+- **Throughput per request (median [p10–p90]):** input 487 [88–1214] tok/s, output 39 [25–54] tok/s; cached 98% of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
 - **Cost:** $0.000/run ($0.00 total)
-- **Peak memory / energy:** unknown / 81.9 kJ per run (remote GPU package power, amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)
+- **Peak memory / energy:** unknown / 84.4 kJ per run (remote GPU package power, amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)
 - **Use it for:** Implement × medium, Implement × small
 - **Avoid it for:** Design × medium, Review and repair × medium
 
@@ -31,7 +31,6 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Operate × large | 1 | 1/1 (21%–100%) | 2704s | 2,455,169 / 67,889 |
 | Operate × small | 1 | 1/1 (21%–100%) | 80s | 47,173 / 2,106 |
 | Orchestrate × large | 1 | 0/1 (0%–79%) | — | 2,308,990 / 56,666 |
-| Orchestrate × medium | 1 | 1/1 (21%–100%) | 471s | 221,801 / 15,018 |
 | Research × medium | 1 | 1/1 (21%–100%) | 180s | 68,582 / 6,194 |
 | Review and repair × medium | 2 | 1/2 (9%–91%) | 622s | 725,214 / 29,727 |
 | Understand and plan × small | 1 | 0/1 (0%–79%) | — | 122,871 / 12,227 |

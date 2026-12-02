@@ -32,6 +32,12 @@ condition = {
 import os
 condition["thinkingTransport"] = os.environ.get("MB_THINKING_TRANSPORT", "top-level")
 condition["thinkingHonored"] = {"true": True, "false": False}.get(os.environ.get("MB_THINKING_HONORED", "unverified"), "unverified")
+if os.environ.get("MB_OUTPUT_CAP") == "32768":
+    # Disclosed 32K-output rerun of output-capped tasks: per-request max_tokens 32,768 (remote: no MTPLX cap fields);
+    # input guardrail shrinks by the same 16,384; a 32,768 cap hit counts as runaway generation (model failure).
+    condition["outputCap"] = 32768
+    condition["limits"] = {**condition["limits"], "outputTokens": 32768,
+                           "inputTokens": condition["limits"]["inputTokens"] - 16384}
 if os.environ.get("MB_TOOL_ID_REWRITE"):
     condition["toolCallIdRewrite"] = os.environ["MB_TOOL_ID_REWRITE"]
 if os.environ.get("MB_PROBE_DISCLOSURE"):

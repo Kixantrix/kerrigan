@@ -1,6 +1,6 @@
 # Model overview
 
-Generated from verified ledgers; do not hand-edit. Cloud and local are never pooled in one cell. Cost = native copilotUsage.total_nano_aiu × 10⁻⁹ AI credits × $0.01 per credit (GitHub's published rate, checked 2026-11-28). Local inference is $0 spend; energy unknown. Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Generated from verified ledgers; do not hand-edit. Cloud and local are never pooled in one cell. Cost = native copilotUsage.total_nano_aiu × 10⁻⁹ AI credits × $0.01 per credit (GitHub's published rate, checked 2026-11-28). Local inference is $0 spend; energy unknown. Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, ga2-palette-conformance-v3, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, orchestrate-voice-integration-v5, research-cs-speech-stack, research-serverless-cost-v2, research-serverless-cost-v3, review-conflict-predictor-v3, sl-possession-model-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 ## Best run per model
 
@@ -8,16 +8,16 @@ One row per base model: its best usable configuration. Selection: highest **full
 
 | Model | Best configuration | Full-set pass | Matched score (95% Wilson) | Coverage | Median task time | In / out tok/s (median) | Cached % | Cost or energy per pass | Top failure pattern |
 |---|---|---:|---|---|---:|---|---:|---|---|
-| Claude Sonnet 5.5 | [Claude Sonnet 5.5](claude-sonnet-5.5.md) | 91% | 91%; raw 71/78 (83%–96%) | 26/26 | 28s | n/a / n/a | 90% | $0.146 | `model-failure-unclassified` ×3 |
-| MAI Code 2 | [MAI Code 2](mai-code-2.md) | 88% | 88%; raw 69/78 (80%–94%) | 26/26 | 113s | n/a / n/a | 87% | $0.057 | `unsupported-defect-claim` ×3 |
-| Claude Opus 5.5 | [Claude Opus 5.5](claude-opus-5.5.md) | 97% | 97%; raw 76/78 (91%–99%) | 26/26 | 64s | n/a / n/a | 92% | $0.396 | `wrong-domain-rule` ×2 |
-| GPT 6.2 Sol | [GPT 6.2 Sol](gpt-6.2-sol.md) | 96% | 96%; raw 75/78 (89%–99%) | 26/26 | 82s | n/a / n/a | 96% | $0.207 | `unsupported-defect-claim` ×3 |
-| GPT 6.2 Astra | [GPT 6.2 Astra](gpt-6.2-astra.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 66s | n/a / n/a | 93% | $0.436 | none |
-| Gemini 4 Neon | [Gemini 4 Neon](gemini-4-neon.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 156s | n/a / n/a | 73% | $0.420 | none |
-| GPT 5.6 Sol | [GPT 5.6 Sol](gpt-5.6-sol.md) | 95% | 95%; raw 74/78 (88%–98%) | 26/26 | 84s | n/a / n/a | 92% | $0.466 | `unsupported-defect-claim` ×3 |
-| Inkling-2-mini | [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | 88% | 92%; raw 23/25 (75%–98%) | 25/26 | 432s | 418 / 57 | 98% | 87 kJ/pass | `budget-noncompletion` ×1 |
+| Claude Sonnet 5.5 | [Claude Sonnet 5.5](claude-sonnet-5.5.md) | 92% | 92%; raw 72/78 (84%–96%) | 26/26 | 28s | n/a / n/a | 90% | $0.146 | `stale-derived-document` ×2 |
+| MAI Code 2 | [MAI Code 2](mai-code-2.md) | 87% | 87%; raw 68/78 (78%–93%) | 26/26 | 113s | n/a / n/a | 87% | $0.058 | `unsupported-defect-claim` ×4 |
+| Claude Opus 5.5 | [Claude Opus 5.5](claude-opus-5.5.md) | 97% | 97%; raw 76/78 (91%–99%) | 26/26 | 64s | n/a / n/a | 92% | $0.405 | `wrong-domain-rule` ×2 |
+| GPT 6.2 Sol | [GPT 6.2 Sol](gpt-6.2-sol.md) | 99% | 99%; raw 77/78 (93%–100%) | 26/26 | 89s | n/a / n/a | 96% | $0.201 | `model-failure-unclassified` ×1 |
+| GPT 6.2 Astra | [GPT 6.2 Astra](gpt-6.2-astra.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 69s | n/a / n/a | 93% | $0.441 | none |
+| Gemini 4 Neon | [Gemini 4 Neon](gemini-4-neon.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 155s | n/a / n/a | 75% | $0.423 | none |
+| GPT 5.6 Sol | [GPT 5.6 Sol](gpt-5.6-sol.md) | 97% | 97%; raw 76/78 (91%–99%) | 26/26 | 95s | n/a / n/a | 92% | $0.462 | `unsupported-defect-claim` ×2 |
+| Inkling-2-mini | [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | 77% | 91%; raw 20/22 (72%–97%) | 22/26 | 470s | 416 / 56 | 98% | 96 kJ/pass | `budget-noncompletion` ×1 |
 | GLM-5.3-Flash | [GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)](glm-5.3-flash-home-strix.md) | 19% | 100%; raw 5/5 (57%–100%) | 5/26 | 2441s | n/a / n/a | 98% | 207 kJ/pass | none |
-| Qwen3.8-Flash-Next | [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | 92% | 100%; raw 24/24 (86%–100%) | 24/26 | 173s | 937 / 90 | n/a | 22 kJ/pass | none |
+| Qwen3.8-Flash-Next | [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | 85% | 100%; raw 22/22 (85%–100%) | 22/26 | 186s | 901 / 89 | n/a | 29 kJ/pass | none |
 
 ## How to choose
 
@@ -27,13 +27,13 @@ One row per base model: its best usable configuration. Selection: highest **full
 
 | Tied model | Matched score (95% Wilson, attempts) | Matched median verified | Cost per verified pass | Top failure pattern | Frontier |
 |---|---:|---:|---:|---|---|
-| GPT 6.2 Astra | 100% (95%–100%) | 66s | $0.436 | none |  |
-| Gemini 4 Neon | 100% (95%–100%) | 156s | $0.420 | none |  |
-| Claude Opus 5.5 | 97% (91%–99%) | 64s | $0.396 | `wrong-domain-rule` ×2 |  |
-| GPT 6.2 Sol | 96% (89%–99%) | 82s | $0.207 | `unsupported-defect-claim` ×3 |  |
-| GPT 5.6 Sol | 95% (88%–98%) | 84s | $0.466 | `unsupported-defect-claim` ×3 |  |
-| Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | 94% (74%–99%) | 39s | $0.157 (incomplete) | `wrong-domain-rule` ×1 |  |
-| Claude Sonnet 5.5 | 91% (83%–96%) | 28s | $0.146 | `model-failure-unclassified` ×3 | ★ |
+| GPT 6.2 Astra | 100% (95%–100%) | 69s | $0.441 | none |  |
+| Gemini 4 Neon | 100% (95%–100%) | 155s | $0.423 | none |  |
+| GPT 6.2 Sol | 99% (93%–100%) | 89s | $0.201 | `model-failure-unclassified` ×1 |  |
+| Claude Opus 5.5 | 97% (91%–99%) | 64s | $0.405 | `wrong-domain-rule` ×2 |  |
+| GPT 5.6 Sol | 97% (91%–99%) | 95s | $0.462 | `unsupported-defect-claim` ×2 |  |
+| Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | 94% (73%–99%) | 33s | $0.159 (incomplete) | `wrong-domain-rule` ×1 |  |
+| Claude Sonnet 5.5 | 92% (84%–96%) | 28s | $0.146 | `stale-derived-document` ×2 | ★ |
 
 Not tied (clearly lower correctness): MAI Code 2, MAI Code 2 (split tools control, single repeat, not pooled). Figures marked incomplete lack measured cost on some tasks, so the frontier for them is provisional.
 
@@ -42,8 +42,7 @@ Not tied (clearly lower correctness): MAI Code 2, MAI Code 2 (split tools contro
 - **Claude Sonnet 5.5 on Design:** 4/6 vs best 100%; mostly `stale-derived-document`. Prefer another model for this work type.
 - **MAI Code 2 on Design:** 3/6 vs best 100%; mostly `wrong-domain-rule`. Prefer another model for this work type.
 - **Claude Sonnet 5.5 on Orchestrate:** 4/6 vs best 100%; mostly `wrong-domain-rule`. Prefer another model for this work type.
-- **GPT 6.2 Sol on Orchestrate:** 3/6 vs best 100%; mostly `unsupported-defect-claim`. Prefer another model for this work type.
-- **Claude Sonnet 5.5 on Research:** 6/9 vs best 100%; mostly `model-failure-unclassified`. Prefer another model for this work type.
+- **MAI Code 2 on Orchestrate:** 4/6 vs best 100%; mostly `unsupported-defect-claim`. Prefer another model for this work type.
 - **MAI Code 2 on Research:** 6/9 vs best 100%; mostly `model-failure-unclassified`. Prefer another model for this work type.
 
 ## All runs
@@ -56,26 +55,26 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 
 | Model | Deployment | Matched score | Coverage | Not scored | Matched median verified | Matched tokens in / out per task | Input tok/s | Output tok/s | Cached % | TTFT | Matched cost per task (coverage) | Full-suite cost | Cost per verified pass | Raw attempts (95% Wilson) | Raw cost per run | Top failure pattern | Anchors raw / adjusted |
 |---|---|---:|---|---|---:|---:|---|---|---:|---:|---|---:|---:|---|---|---|---|
-| ★ [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 91% | tasks: 26/26, repeats: 3 | — | 28s | 213,174 / 6,037 | n/a | n/a | 90% | n/a | $0.133 (26/26 tasks) | $3.46 | $0.146 | 71/78 (83%–96%) | $0.139/run | `model-failure-unclassified` ×3 | 12/15 / 12/15 |
-| [Claude Sonnet 5.5 (split tools control, single repeat, not pooled)](claude-sonnet-5.5-split.md) *(control)* | cloud | 94% | tasks: 18/26, repeats: 1 | — | 39s | 232,159 / 6,993 (18/26 tasks) | n/a | n/a | 90% | n/a | $0.148 (18/26 tasks, incomplete) | $2.66 (incomplete) | $0.157 (incomplete) | 17/18 (74%–99%) | $0.148/run | `wrong-domain-rule` ×1 | — |
-| ★ [MAI Code 2](mai-code-2.md) | cloud | 88% | tasks: 26/26, repeats: 3 | 1 excluded: task fault | 113s | 352,064 / 7,253 | n/a | n/a | 87% | n/a | $0.050 (26/26 tasks) | $1.30 | $0.057 | 69/78 (80%–94%) | $0.052/run | `unsupported-defect-claim` ×3 | 12/15 / 12/15 |
-| [MAI Code 2 (split tools control, single repeat, not pooled)](mai-code-2-split.md) *(control)* | cloud | 78% | tasks: 18/26, repeats: 1 | — | 119s | 310,962 / 8,375 (18/26 tasks) | n/a | n/a | 88% | n/a | $0.047 (18/26 tasks, incomplete) | $0.85 (incomplete) | $0.060 (incomplete) | 14/18 (55%–91%) | $0.047/run | `stale-derived-document` ×1 | — |
-| ★ [Claude Opus 5.5](claude-opus-5.5.md) | cloud | 97% | tasks: 26/26, repeats: 3 | 1 excluded: task fault | 64s | 329,133 / 9,576 | n/a | n/a | 92% | n/a | $0.386 (26/26 tasks) | $10.03 | $0.396 | 76/78 (91%–99%) | $0.386/run | `wrong-domain-rule` ×2 | 15/15 / 15/15 |
-| ★ [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 96% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 82s | 654,516 / 7,024 | n/a | n/a | 96% | n/a | $0.199 (26/26 tasks) | $5.18 | $0.207 | 75/78 (89%–99%) | $0.199/run | `unsupported-defect-claim` ×3 | 15/15 / 15/15 |
-| ★ [GPT 6.2 Astra](gpt-6.2-astra.md) | cloud | 100% | tasks: 26/26, repeats: 3 | — | 66s | 259,387 / 4,071 | n/a | n/a | 93% | n/a | $0.436 (26/26 tasks) | $11.33 | $0.436 | 78/78 (95%–100%) | $0.436/run | none | 15/15 / 15/15 |
-| ★ [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 156s | 156,731 / 18,426 | n/a | n/a | 73% | n/a | $0.420 (26/26 tasks) | $10.92 | $0.420 | 78/78 (95%–100%) | $0.420/run | none | 15/15 / 15/15 |
-| ★ [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 95% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 84s | 421,396 / 7,326 | n/a | n/a | 92% | n/a | $0.442 (26/26 tasks) | $11.50 | $0.466 | 74/78 (88%–98%) | $0.442/run | `unsupported-defect-claim` ×3 | 12/15 / 12/15 |
-| [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | local laptop | 88% | tasks fitted: 24/26, repeats: 1 | 1 excluded: task fault, 2 harness-blocked: Mac attribution guard | 222s | 490,116 / 18,646 (24/26 tasks) | 960 [282–1678] | 74 [56–109] | 96% | 0.35s | $0.000 (24/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 21/24 (69%–96%) | $0.000/run | `wrong-domain-rule` ×1 | — |
+| ★ [Claude Sonnet 5.5](claude-sonnet-5.5.md) | cloud | 92% | tasks: 26/26, repeats: 3 | — | 28s | 216,215 / 6,122 | n/a | n/a | 90% | n/a | $0.134 (26/26 tasks) | $3.49 | $0.146 | 72/78 (84%–96%) | $0.141/run | `stale-derived-document` ×2 | 18/21 / 18/21 |
+| [Claude Sonnet 5.5 (split tools control, single repeat, not pooled)](claude-sonnet-5.5-split.md) *(control)* | cloud | 94% | tasks: 17/26, repeats: 1 | — | 33s | 235,474 / 7,064 (17/26 tasks) | n/a | n/a | 90% | n/a | $0.149 (17/26 tasks, incomplete) | $2.54 (incomplete) | $0.159 (incomplete) | 16/17 (73%–99%) | $0.149/run | `wrong-domain-rule` ×1 | — |
+| ★ [MAI Code 2](mai-code-2.md) | cloud | 87% | tasks: 26/26, repeats: 3 | 1 excluded: task fault | 113s | 356,324 / 7,373 | n/a | n/a | 87% | n/a | $0.051 (26/26 tasks) | $1.31 | $0.058 | 68/78 (78%–93%) | $0.052/run | `unsupported-defect-claim` ×4 | 17/21 / 17/20 |
+| [MAI Code 2 (split tools control, single repeat, not pooled)](mai-code-2-split.md) *(control)* | cloud | 82% | tasks: 17/26, repeats: 1 | — | 119s | 311,084 / 8,192 (17/26 tasks) | n/a | n/a | 88% | n/a | $0.046 (17/26 tasks, incomplete) | $0.79 (incomplete) | $0.056 (incomplete) | 14/17 (59%–94%) | $0.046/run | `stale-derived-document` ×1 | — |
+| ★ [Claude Opus 5.5](claude-opus-5.5.md) | cloud | 97% | tasks: 26/26, repeats: 3 | 1 excluded: task fault | 64s | 336,803 / 9,853 | n/a | n/a | 92% | n/a | $0.394 (26/26 tasks) | $10.25 | $0.405 | 76/78 (91%–99%) | $0.394/run | `wrong-domain-rule` ×2 | 19/21 / 19/19 |
+| ★ [GPT 6.2 Sol](gpt-6.2-sol.md) | cloud | 99% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 89s | 646,959 / 7,046 | n/a | n/a | 96% | n/a | $0.199 (26/26 tasks) | $5.17 | $0.201 | 77/78 (93%–100%) | $0.199/run | `model-failure-unclassified` ×1 | 19/21 / 19/19 |
+| ★ [GPT 6.2 Astra](gpt-6.2-astra.md) | cloud | 100% | tasks: 26/26, repeats: 3 | — | 69s | 259,342 / 4,162 | n/a | n/a | 93% | n/a | $0.441 (26/26 tasks) | $11.47 | $0.441 | 78/78 (95%–100%) | $0.441/run | none | 20/21 / 20/20 |
+| ★ [Gemini 4 Neon](gemini-4-neon.md) | cloud | 100% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 155s | 166,574 / 18,597 | n/a | n/a | 75% | n/a | $0.423 (26/26 tasks) | $11.01 | $0.423 | 78/78 (95%–100%) | $0.423/run | none | 20/21 / 20/20 |
+| ★ [GPT 5.6 Sol](gpt-5.6-sol.md) | cloud | 97% | tasks: 26/26, repeats: 3 | 2 excluded: task fault | 95s | 426,272 / 7,521 | n/a | n/a | 92% | n/a | $0.450 (26/26 tasks) | $11.69 | $0.462 | 76/78 (91%–99%) | $0.450/run | `unsupported-defect-claim` ×2 | 18/21 / 18/21 |
+| [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | local laptop | 85% | tasks fitted: 20/26, repeats: 1 | 1 excluded: task fault, 2 harness-blocked: Mac attribution guard | 243s | 464,573 / 19,701 (20/26 tasks) | 999 [282–1695] | 73 [56–108] | 96% | 0.36s | $0.000 (20/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 17/20 (64%–95%) | $0.000/run | `wrong-domain-rule` ×1 | — |
 | [Inkling-2-mini (local, native/tokenizer config)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer.md) | local laptop | 50% | tasks fitted: 14/26, repeats: 1 | 3 pending rerun, 1 excluded: task fault | 270s | 349,900 / 14,845 (14/26 tasks) | 1017 [244–1759] | 82 [54–114] | 97% | 0.41s | $0.000 (14/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 7/14 (27%–73%) | $0.000/run | `model-failure-unclassified` ×3 | — |
 | [Inkling-2-mini (local, earlier hybrid config)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 65% | tasks fitted: 10/26, repeats: 1–2 | 7 pending rerun, 1 excluded: task fault | 135s | 108,782 / 7,791 (10/26 tasks) | 1186 [424–1926] | 93 [61–126] | 93% | 0.36s | $0.000 (10/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 11/17 (41%–83%) | $0.000/run | `premature-stop-without-edit` ×4 | — |
-| ★ [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | self-hosted infrastructure | 92% | tasks fitted: 25/26, repeats: 1 | 1 excluded: task fault | 432s | 990,640 / 30,409 (25/26 tasks) | 418 [178–696] | 57 [33–89] | 98% | n/a | $0.000 (25/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 23/25 (75%–98%) | $0.000/run | `budget-noncompletion` ×1 | — |
-| [Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)](inkling-2-mini-sq-20-home-strix.md) | self-hosted infrastructure | 78% | tasks fitted: 18/26, repeats: 1 | — | 405s | 688,962 / 24,886 (18/26 tasks) | 462 [90–1214] | 39 [26–55] | 98% | n/a | $0.000 (18/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 14/18 (55%–91%) | $0.000/run | `unsupported-defect-claim` ×2 | — |
-| [Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)](inkling-2-mini-home-strix.md) | self-hosted infrastructure | 86% | tasks fitted: 22/26, repeats: 1 | 4 pending rerun, 1 excluded: task fault | 278s | 554,619 / 18,719 (22/26 tasks) | n/a | n/a | 95% | n/a | $0.000 (22/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 19/22 (67%–95%) | $0.000/run | `stale-derived-document` ×1 | — |
+| ★ [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | self-hosted infrastructure | 91% | tasks fitted: 22/26, repeats: 1 | 1 excluded: task fault | 470s | 1,055,603 / 32,967 (22/26 tasks) | 416 [174–696] | 56 [32–89] | 98% | n/a | $0.000 (22/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 20/22 (72%–97%) | $0.000/run | `budget-noncompletion` ×1 | — |
+| [Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)](inkling-2-mini-sq-20-home-strix.md) | self-hosted infrastructure | 76% | tasks fitted: 17/26, repeats: 1 | — | 383s | 716,442 / 25,466 (17/26 tasks) | 487 [88–1214] | 39 [25–54] | 98% | n/a | $0.000 (17/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 13/17 (53%–90%) | $0.000/run | `unsupported-defect-claim` ×2 | — |
+| [Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)](inkling-2-mini-home-strix.md) | self-hosted infrastructure | 77% | tasks fitted: 22/26, repeats: 1 | 1 excluded: task fault | 287s | 732,749 / 24,447 (22/26 tasks) | n/a | n/a | 96% | n/a | $0.000 (22/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 17/22 (57%–90%) | $0.000/run | `stale-derived-document` ×1 | — |
 | [luce-home-strix-superseded-v1](luce-home-strix-superseded-v1.md) *(superseded)* | self-hosted infrastructure | 88% | tasks fitted: 16/26, repeats: 1 | 1 pending rerun, 1 excluded: task fault | 457s | 1,034,528 / 34,257 (16/26 tasks) | 401 [170–705] | 57 [34–89] | 98% | n/a | $0.000 (16/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 14/16 (64%–97%) | $0.000/run | `ignored-existing-state` ×1 | — |
 | [Qwen 3.8 27B (local, native config, split tools)](mtplx-qwen38-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 100% | tasks fitted: 5/26, repeats: 1–2 | 3 pending rerun | 367s | 132,070 / 15,266 (5/26 tasks) | 484 [231–660] | 44 [37–71] | 95% | 0.99s | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 6/6 (61%–100%) | $0.000/run | none | — |
 | [Bonsai 2 27B (local, native config, split tools)](mtplx-bonsai-2-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 80% | tasks fitted: 5/26, repeats: 1 | 5 pending rerun, 1 excluded: task fault | 742s | 477,898 / 35,783 (5/26 tasks) | 386 [199–644] | 48 [35–70] | 98% | 0.62s | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 4/5 (38%–96%) | $0.000/run | `model-failure-unclassified` ×1 | — |
-| ★ [GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)](glm-5.3-flash-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 5/26, repeats: 1 | 11 unscored (stopped early by user) | 2441s | 299,771 / 21,368 (5/26 tasks) | n/a | n/a | 98% | n/a | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 5/5 (57%–100%) | $0.000/run | none | — |
-| ★ [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 24/26, repeats: 1 | 2 pending rerun | 173s | 328,666 / 19,529 (24/26 tasks) | 937 [278–1537] | 90 [73–112] | n/a | n/a | $0.000 (24/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 24/24 (86%–100%) | $0.000/run | none | — |
+| ★ [GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)](glm-5.3-flash-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 5/26, repeats: 1 | 8 unscored (stopped early by user) | 2441s | 299,771 / 21,368 (5/26 tasks) | n/a | n/a | 98% | n/a | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 5/5 (57%–100%) | $0.000/run | none | — |
+| ★ [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 22/26, repeats: 1 | — | 186s | 499,498 / 23,419 (22/26 tasks) | 901 [276–1554] | 89 [73–112] | n/a | n/a | $0.000 (22/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 22/22 (85%–100%) | $0.000/run | none | — |
 
 ## Cost reconciliation
 
@@ -83,13 +82,13 @@ Native cost includes uncached input, cache reads and writes, output and reasonin
 
 | Model | Native $/run | List-price estimate $/run | Difference | Reasoning accounting | Flag (>15%) |
 |---|---:|---:|---:|---|---|
-| Claude Sonnet 5.5 | 0.139 | 0.139 | +0% | inside output | no |
-| MAI Code 2 | 0.052 | 0.052 | +0% | inside output | no |
-| Claude Opus 5.5 | 0.386 | 0.386 | -0% | inside output | no |
+| Claude Sonnet 5.5 | 0.141 | 0.141 | +0% | inside output | no |
+| MAI Code 2 | 0.052 | 0.052 | -0% | inside output | no |
+| Claude Opus 5.5 | 0.394 | 0.394 | +0% | inside output | no |
 | GPT 6.2 Sol | 0.199 | 0.199 | +0% | inside output | no |
-| GPT 6.2 Astra | 0.436 | 0.436 | +0% | inside output | no |
-| Gemini 4 Neon | 0.420 | 0.420 | -0% | inside output | no |
-| GPT 5.6 Sol | 0.442 | 0.442 | +0% | inside output | no |
+| GPT 6.2 Astra | 0.441 | 0.441 | +0% | inside output | no |
+| Gemini 4 Neon | 0.423 | 0.423 | +0% | inside output | no |
+| GPT 5.6 Sol | 0.450 | 0.450 | +0% | inside output | no |
 
 Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with three repeats, the newer models started with one screen attempt per task, and harness-fault, task-fault and local input-admission runs are not scored (shown under Not scored).
 
@@ -97,19 +96,19 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 | Work type | Claude Sonnet 5.5 | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 | MAI Code 2 (split tools control, single repeat, not pooled) | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools) | Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools) | Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools) | luce-home-strix-superseded-v1 | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools) | Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/1 | 1/1 | 1/1 | 1/2 | 1/2 | 0/1 | 1/2 | — | — | — | 1/1 |
+| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/1 | 1/1 | 1/1 | 1/2 | 1/2 | 0/2 | 1/2 | — | — | — | 2/2 |
 | Experiment × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 |
 | Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | — | — | 1/1 | — | 1/1 | — | — | — | — | 1/1 |
 | Experiment × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 |
-| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 6/6 | 2/3 | 0/1 | 6/6 | 3/3 | 6/6 | 3/3 | — | — | 1/1 | 6/6 |
+| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 4/4 | 2/3 | 0/1 | 4/4 | 3/3 | 4/4 | 3/3 | — | — | 1/1 | 4/4 |
 | Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 3/3 | 3/3 | 2/2 | 1/2 | 1/1 | 3/3 |
-| Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | — | 1/1 | — | — | — | 1/1 |
+| Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 |
 | Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 1/1 |
 | Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | 0/1 | 1/1 | — | — | — | 1/1 |
-| Orchestrate × medium | 3/3 | 1/1 | 2/3 | 0/1 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 1/1 | — | — | — | 1/1 | — | — | — | — | — | 1/1 |
+| Orchestrate × medium | 3/3 | — | 1/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | — | — | — | — | — | — |
 | Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 |
-| Research × small | 3/6 | — | 3/6 | — | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | 2/2 | — | — | 2/2 | — | 2/2 | — | — | — | 1/1 | 2/2 |
-| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 3/3 | 1/2 | 2/2 | 1/1 | — | 1/1 | 1/1 | 2/2 |
+| Research × small | 4/6 | — | 3/6 | — | 6/6 | 5/6 | 6/6 | 6/6 | 6/6 | 1/1 | — | — | 1/1 | — | 1/1 | — | — | — | 1/1 | 1/1 |
+| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 3/3 | 1/2 | 2/3 | 1/1 | — | 1/1 | 1/1 | 3/3 |
 | Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 0/1 | 1/2 | 1/2 | 0/1 | 1/2 | 0/1 | 1/1 | — | — | 2/2 |
 
 ## Routing picks (cloud, pooled across conditions)
@@ -134,3 +133,22 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 Established: n≥5, 95% lower bound ≥80%, fastest. Provisional (weaker): n≥6 across ≥2 tasks, point success ≥90%, lower bound ≥50%, fastest. Every run is a fresh session; selection roles in admission are disclosed per scorecard.
 
 Public anchors are scored only here, never in work-type routing. Raw is upstream-comparable; adjusted excludes failures confined to disclosed flagged behaviours (`anchor-overspecified`). Graded on the shared Colima VM (effective 2 GiB / 2 CPU cap). nginx base calibrates 2/8 natively vs 1/8 retained (admission holds). ansible and qutebrowser are admitted as `public-anchor-as-is`. element-web and tutanota: host-architecture-unavailable (amd64 verifiers under arm64 emulation exceed their frozen 300/330 s budget at 1 CPU; blocked pending the user's Rosetta decision; never graded on the Linux boxes).
+
+## Context depth
+
+Synthetic long-context probe, separate from the task matrix (bench tasks peak near 140K input). Server: Halogen flash-server 0.21.0, Qwen3.8 Flash-Next v2 + MTP drafter r2-ht4 + n-gram table, 1M configuration (HALOGEN_ROPE_YARN=4, CTX=KV_POOL_POSITIONS=1048576, 8 slots, MAX_TOK 32768 requested / 16384 prefill arena, HOST_RESERVE_GIB=18), clean restart 2026-12-02T04:55:44Z with 0 compaction stalls; operator download SIGSTOPped. Deterministic seeded synthetic prompts, concurrency 1, cold (fresh prompt per request), streamed; retrieval = 8 vault codes spread through filler, exact JSON match; code-edit = one function buried mid-module, AST-equal check (never executed). Prompt tokens are server-reported; target labels were planning estimates (code tokenizes at ~2.73 chars/token, so the 1M code-edit at a 4.0 estimate exceeded the context: HTTP 400, rerun at 989,020 tokens). Prefill tok/s = prompt tokens / TTFT; decode tok/s = completion tokens / (wall - TTFT). Energy unknown. Source: [MBR5-context-depth-halogen-fn-1m.json](../curriculum/MBR5-context-depth-halogen-fn-1m.json).
+
+| Probe | Prompt tokens (server) | Result | TTFT | Prefill tok/s | Decode tok/s |
+|---|---:|---|---:|---:|---:|
+| code-edit | 47,568 | exact edit | 25s | 1906 | 109 |
+| code-edit | 191,285 | exact edit | 116s | 1650 | 107 |
+| code-edit | 383,499 | exact edit | 255s | 1505 | 102 |
+| code-edit | 767,283 | exact edit | 564s | 1362 | 93 |
+| code-edit | 989,020 | exact edit | 755s | 1309 | 94 |
+| retrieval | 29,967 | 8/8 | 15s | 1967 | 107 |
+| retrieval | 119,907 | 8/8 | 67s | 1789 | 114 |
+| retrieval | 239,712 | 8/8 | 146s | 1638 | 107 |
+| retrieval | 478,941 | 8/8 | 323s | 1482 | 104 |
+| retrieval | 913,222 | 8/8 | 680s | 1343 | 97 |
+
+Not scored: code-edit target 1,000,000: HTTPError: HTTP Error 400: Bad Request (prompt over the 1,048,576 context; rerun at 989,020 tokens above).

@@ -705,8 +705,37 @@ def build(records, value, blind=(0, 0)):
     note = ("Latest admitted task versions only; superseded versions excluded here (still in the matrix): "
             + (", ".join(superseded) or "none") + ".")
     return ({c["model"]: scorecard(c, value, blind).replace("\n\n- **Model ID", "\n\n" + note + "\n\n- **Model ID", 1)
-             for c in cards}, overview(cards, value).replace(COST_NOTE,
-                                                             COST_NOTE + " " + note, 1))
+             for c in cards}, overview(cards, value).replace(COST_NOTE, COST_NOTE + " " + note, 1)
+            + (lambda depth: "\n" + depth if depth else "")(
+                context_depth_section(generate.ROOT / "benchmarks/michael/curriculum")))
+
+
+def context_depth_section(root):
+    """Render sealed context-depth probes (synthetic, outside the task matrix)."""
+    lines = []
+    for path in sorted(root.glob("MBR5-context-depth-*.json")):
+        data = json.loads(path.read_bytes())
+        rows = [a for a in data["attempts"] if a.get("score")]
+        if not rows:
+            continue
+        lines += ["## Context depth", "",
+                  f"Synthetic long-context probe, separate from the task matrix (bench tasks peak near 140K input). "
+                  f"Server: {data['server']}. {data['method']} Source: [{path.name}](../curriculum/{path.name}).", "",
+                  "| Probe | Prompt tokens (server) | Result | TTFT | Prefill tok/s | Decode tok/s |",
+                  "|---|---:|---|---:|---:|---:|"]
+        for a in sorted(rows, key=lambda a: (a["kind"], (a.get("usage") or {}).get("prompt_tokens") or 0)):
+            score = a["score"]
+            result = (f"{score['correct']}/{score['total']}" if "correct" in score else
+                      ("exact edit" if score.get("exact") else "wrong edit" if score.get("parsed") else "unparsable"))
+            lines.append(f"| {a['kind']} | {(a.get('usage') or {}).get('prompt_tokens', 0):,} | {result} | "
+                         f"{a['ttftSeconds']:.0f}s | {a['prefillTokPerSec']:.0f} | {a['decodeTokPerSec']:.0f} |")
+        failed = [a for a in data["attempts"] if not a.get("score")]
+        if failed:
+            lines += ["", "Not scored: " + "; ".join(f"{a['kind']} target {a['targetTokens']:,}: {a.get('error') or a.get('skipped')}"
+                                                     for a in failed) + " (prompt over the 1,048,576 context; rerun "
+                      "at 989,020 tokens above)."]
+        lines.append("")
+    return "\n".join(lines)
 
 
 def main():
