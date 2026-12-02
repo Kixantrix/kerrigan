@@ -77,7 +77,7 @@ def test_anchors_never_feed_routing_and_report_raw_and_adjusted():
     card = cards["gpt-6.2-astra"]
     assert "**Overall:** 3/3" in card  # anchors stay out of the overall rate
     assert "**Raw (upstream-comparable):** 2/3" in card and "**Adjusted:** 2/2" in card
-    assert "| 2/3 / 2/2 |" in table and "host-resource-unavailable" in table
+    assert "| 2/3 / 2/2 |" in table and "host-architecture-unavailable" in table
 
 
 def test_generation_needs_no_anchor_cache(tmp_path, monkeypatch):
