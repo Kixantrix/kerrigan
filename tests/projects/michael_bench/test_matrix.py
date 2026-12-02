@@ -361,7 +361,8 @@ def test_selected_ledger_reader_keeps_attempt_identity_separate_from_token_keys(
         outcome.update(status="ungraded", completionSeconds=None)
         trial["attempts"][0].update(verdict="ungraded",
                                    time_to_verified_completion={"status": "unknown"})
-        terminal.update(stopReason={"budget": "local_output_cap", "external": "external_cancel",
+        # The 1 h task budget (timeout) is a budget noncompletion; an output cap is now an unscored policy limit.
+        terminal.update(stopReason={"budget": "timeout", "external": "external_cancel",
                                     "unknown": "local_usage_unknown",
                                     "synthetic": "local_output_cap"}[state],
                         partialBudgetExhausted=state in ("budget", "synthetic"))

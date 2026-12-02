@@ -23,13 +23,62 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "luce-home-strix": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)",
          "inkling-2-mini-sq-20-home-strix": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)",
          "glm-5.3-flash-home-strix": "GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)",
+         "halogen-qwen3.8-flash-next-home-strix": "Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)",
+         "inkling-2-mini-home-strix": "Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
          "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
 LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
                        "MB-R3/local-laptop/v16": "-native-tokenizer-split", "MB-R3/local-laptop/v16q": "-split", "MB-R3/local-laptop/v17q": "-split",
                        "MB-R3/local-laptop/v17r": "-split", "MB-R3/local-laptop/v18q": "-split",
-                       "MB-R3/local-laptop/v17b": "-split", "MB-R3/local-laptop/v18b": "-split"}
+                       "MB-R3/local-laptop/v17b": "-split", "MB-R3/local-laptop/v18b": "-split",
+                       # v21: same native config and split tools; only the admission gate changed (disclosed).
+                       "MB-R3/local-laptop/v21": "-native-tokenizer-split",
+                       # v22c: disclosed 32,768-output supplement for the output-capped tasks (global live cap, restored).
+                       "MB-R3/local-laptop/v22c": "-native-tokenizer-split"}
+# Conditions whose measurements were redone under a corrected condition; kept as separate, marked-superseded rows.
+SUPERSEDED_CONDITIONS = {
+    # Lucebox v1 (blocking ssh meter, 192 KiB cap) and its full-context supplement were redone as ai01-v2/v2b/v2c.
+    "MB-R3/home-strix/ai01-v1": "-superseded-v1", "MB-R3/home-strix-fullctx/ai01-": "-superseded-v1"}
+# Base models for the "Best run per model" table.
+BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
+               ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"),
+               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"))
+USER_STOPPED = {"glm-5.3-flash-home-strix"}
+# Coordinator (2026-12-02): no further Mac window (v27) under the stop rule after the owner attribution-guard revision
+# failed offline review; these tasks are harness-blocked, not model failures and not pending.
+HARNESS_BLOCKED = {"mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split": (
+    ("design-alethiometer-gear-mesh", "vhs-room-registry-sync-v2"), "harness-blocked: Mac attribution guard")}
+DEPRIORITIZED = {"mtplx-qwen38-27b-optimized-speed-split", "mtplx-qwen38-27b-optimized-speed",
+                 "mtplx-bonsai-2-27b-optimized-speed-split"}
+
+
+def base_model(model):
+    for prefix, name in BASE_MODELS:
+        if model.startswith(prefix):
+            return name
+    return NAMES.get(model.removesuffix("-split"), model)
+
+
+def spread(values):
+    if not values:
+        return "n/a"
+    v = sorted(values)
+    q = lambda f: v[min(len(v) - 1, int(f * (len(v) - 1) + 0.5))]
+    return f"{median(v):.0f} [{q(0.1):.0f}–{q(0.9):.0f}]"
+
+
+def throughput(rows):
+    """Per-request input (prefill) and output (decode) tok/s, median [p10–p90]; cached % of prompt tokens."""
+    metrics = [r.get("request_metrics") or {} for r in rows]
+    inp = [v for m in metrics for v in m.get("input_tps", [])]
+    out = [v for m in metrics for v in m.get("output_tps", [])]
+    ttft = [v for m in metrics for v in m.get("ttft_s", [])]
+    known = [m for m in metrics if m.get("prompt_tokens")]
+    cached = (f"{sum(m['cached_tokens'] for m in known) / sum(m['prompt_tokens'] for m in known):.0%}"
+              if known else "n/a")
+    return {"in": spread(inp), "out": spread(out), "cached": cached,
+            "ttft": f"{median(ttft):.2f}s" if ttft else "n/a"}
 
 
 def config_row(record):
@@ -37,9 +86,12 @@ def config_row(record):
         suffix = "-split" if "/split-v1" in str(record.get("condition", "")) else ""
     else:
         condition = str(record.get("condition", ""))
-        suffix = ("-home-strix-fullctx" if condition.startswith("MB-R3/home-strix-fullctx") else
-                  "-home-strix" if condition.startswith("MB-R3/home-strix")
+        # The full-context supplement merges into its home row (the 192 KiB cap only gated admission).
+        suffix = ("-home-strix" if condition.startswith("MB-R3/home-strix")
                   else LOCAL_CONFIG_SUFFIX.get(record.get("condition"), ""))
+        for prefix, mark in SUPERSEDED_CONDITIONS.items():
+            if condition.startswith(prefix):
+                suffix += mark
     return {**record, "model": record["model"] + suffix} if suffix else record
 SELECTION = {
     "gemini-4-neon": "Selection role in admission: every admitted round-3 task required a passing Gemini 4 Neon "
@@ -52,7 +104,8 @@ ANCHOR_NOTES = ("Public anchors are scored only here, never in work-type routing
                 "adjusted excludes failures confined to disclosed flagged behaviours (`anchor-overspecified`). "
                 "Graded on the shared Colima VM (effective 2 GiB / 2 CPU cap). nginx base calibrates 2/8 natively "
                 "vs 1/8 retained (admission holds). ansible and qutebrowser are admitted as `public-anchor-as-is`. "
-                "element-web and tutanota: host-resource-unavailable (blocked pending user decision).")
+                "element-web and tutanota: host-architecture-unavailable (amd64 verifiers under arm64 emulation exceed their "
+                "frozen 300/330 s budget at 1 CPU; blocked pending the user's Rosetta decision; never graded on the Linux boxes).")
 
 
 def anchor_split(rows):
@@ -253,6 +306,8 @@ def scorecard(card, value, blind):
              f"- **Verified time:** median [IQR] {seconds(card['times'])}"
              + (f"; {card['excluded_times']} host-sleep timing(s) excluded" if card["excluded_times"] else ""),
              f"- **Tokens per run (in / out):** {tokens(card['rows'])}",
+             "- **Throughput per request (median [p10–p90]):** input {in} tok/s, output {out} tok/s; cached "
+             "{cached} of prompt tokens; TTFT {ttft} (n/a where the runtime does not report it)".format(**throughput(card["rows"])),
              f"- **Cost:** {cost(card['rows'])}",
              *breakdown_lines(card),
              energy_line(card),
@@ -302,13 +357,51 @@ def scorecard(card, value, blind):
                        "already-running server and never managed it. Weights/quant and drafter differ from the Mac "
                        "MTPLX pack (see name), so this row is never pooled with Mac or cloud rows. Thinking on / "
                        "reasoning medium as on the Mac split row; reasoning observed, effort level not characterised.")
-        if card["model"].endswith("-fullctx"):
-            caveats.append("Disclosed supplement, never merged into the capped row: only the tasks that hit the 192 KiB "
-                           "input cap, rerun with the byte cap removed and the native 229,376-token guardrail "
-                           "(reaching it is a budget noncompletion). Everything else frozen.")
+        if any("home-strix-fullctx" in c for c in card["conditions"]):
+            caveats.append("Merged row: the capped windows used the Mac row's 192 KiB input-JSON admission cap; the tasks it "
+                           "blocked were rerun as a disclosed full-context supplement (byte cap removed, native "
+                           "229,376-token guardrail, everything else frozen). The cap only gated admission and never "
+                           "changed a fitted run, so the supplement's runs fill those tasks here.")
+        elif any("/ai02-glm" in c for c in card["conditions"]):
+            caveats.append("ds4 serves 65,536 context, so admission uses the served-context guardrail "
+                           "(65,536 − 16,384 output = 49,152 input tokens); tasks beyond it are unscored (do not fit).")
+            caveats.append("Stopped early by user: ~10 tok/s judged impractical (00:31Z, task 16/26; the in-flight "
+                           "voice-v5 task is user-stopped and unscored; 10 tasks unrun). Partial row: excluded from "
+                           "best-run selection unless its coverage wins.")
+            caveats.append("Background activity on ai-02 by its operator during this window: throttled weight download "
+                           "17:20:55–19:18:40Z (40 MB/s in) and checksum verification 23:22:46Z–00:15:19Z (80 MB/s "
+                           "reads, idle I/O priority); timings in those spans may be affected.")
+            caveats.append("5 tasks stopped on local_tool_contract_denied (a tool call outside the declared split "
+                           "schema). Response content is not retained, so model vs ds4 tool-parser cause is "
+                           "unattributed; these are unscored, not model failures.")
         else:
-            caveats.append("Same budgets and 22 tasks as the Mac Inkling split row, including its 192 KiB input-JSON "
-                           "admission cap; tasks that reach the cap are unscored, not model budget failures.")
+            caveats.append("Admission: served-context guardrail (context − 16,384 output tokens); budgets otherwise "
+                           "match the Mac Inkling split row.")
+    if any("/ai02-halogen-fn" in c for c in card["conditions"]):
+        caveats.append("Halogen flash-server 0.21.0 on ai-02 (Qwen3.8 Flash-Next v2 checkpoint, MTP drafter r2-ht4 + "
+                       "n-gram lookup table, bf16 KV, 8 slots in a 524,288-position pool); run at concurrency 1 with the "
+                       "262,144 served-context guardrail and the GPU-idle probe.")
+    if any("/ai01-halogen-ink" in c for c in card["conditions"]):
+        caveats.append("Halogen 0.20.7-inkling-PREVIEW build on ai-01 (Halogen-converted Inkling-2-Mini, MTP head; "
+                       "differs from the Lucebox, Strata and Mac packs); concurrency 1, 262,144 served-context guardrail, "
+                       "GPU-idle probe. v1 stopped every task at the first tool call (the preview returns tool-call id "
+                       "call_0 in every response; harness compatibility, unscored); v2 reran all 26 on client epoch v23 "
+                       "with the disclosed per-response id prefix.")
+    if any("/ai01-v2" in c for c in card["conditions"]):
+        caveats.append("Lucebox v2 (persistent 1 Hz power sampler) ran as v2 + disclosed continuations: v2b (7 tasks "
+                       "left unrun by a 1 h budget stop; graded under an approved release supplement citing the server "
+                       "journal after a /props timeout during a long decode) and v2c (vhs-v2 rerun with the GPU-idle "
+                       "probe). Lucebox Inkling is single-stream (max concurrency 1: no paged decode path).")
+    if card["model"] in HARNESS_BLOCKED:
+        tasks, label = HARNESS_BLOCKED[card["model"]]
+        caveats.append(f"{label}: {', '.join(tasks)}. Their 32,768-output reruns (v22c, v24, v26) were stopped by the Local "
+                       "AI setup owner guard before or during the first task, and the guard's revision failed offline "
+                       "review (no live attempt), so no further Mac window runs. Harness-blocked, not model failures; "
+                       "gear-mesh v26 ran 18.7 s and is unscored, vhs-v2 never ran.")
+    if any(c.endswith("/v22c") for c in card["conditions"]):
+        caveats.append("Includes the v22c supplement: tasks capped at 16,384 output tokens were rerun with a disclosed "
+                       "32,768-token output budget (native cap raised by a global live setting and restored; input "
+                       "guardrail 212,992); there a cap hit counts as runaway generation (model failure).")
     if card["unscored"]:
         caveats.append(f"{len(card['unscored'])} unscored physical attempt(s) (harness/environment), excluded "
                        "from rates: " + "; ".join(f"{r['task']} ({str(r['noncompletion_reason'])[:60]})"
@@ -424,22 +517,92 @@ def anchor_cell(card):
     return f"{rp}/{rn} / {ap}/{an}"
 
 
+def row_stats(c, task_list):
+    per_task = defaultdict(list)
+    for r in c["rows"]:
+        per_task[r["task"]].append(r["resolved"])
+    covered = [t for t in task_list if t in per_task]
+    full = sum(sum(per_task[t]) / len(per_task[t]) for t in covered) / len(task_list) if task_list else 0
+    m = matched_metrics(c["rows"], task_list)
+    energy = [r["energy_joules"] for r in c["rows"] if isinstance(r.get("energy_joules"), (int, float))]
+    passes = sum(r["resolved"] for r in c["rows"])
+    per_pass = (m["per_pass"] if c["deployment"] == "cloud" else
+                f"{sum(energy) / passes / 1000:.0f} kJ/pass" if energy and len(energy) == len(c["rows"]) and passes
+                else "n/a (energy not measured)")
+    return {"full": full, "covered": len(covered), "time": m["_time"], "per_pass": per_pass,
+            "cost": m["_per_pass"], "m": m}
+
+
+def kind(c):
+    model = c["model"]
+    if any(model.endswith(mark) for mark in SUPERSEDED_CONDITIONS.values()):
+        return "superseded"
+    if model.endswith("-split") and c["deployment"] == "cloud":
+        return "control"
+    if model in DEPRIORITIZED:
+        return "partial (deprioritized by user)"
+    return None
+
+
+def best_section(cards, task_list):
+    groups = defaultdict(list)
+    for c in cards:
+        groups[base_model(c["model"])].append(c)
+    lines = ["## Best run per model", "",
+             f"One row per base model: its best usable configuration. Selection: highest **full-set pass rate** over all "
+             f"{len(task_list)} current tasks (unrun, unfit and budget-noncompleted tasks count as not passed, so a small "
+             "denominator cannot win), then median task time, then cost. Superseded, control and deprioritized rows "
+             "are not eligible. Every run is in **All runs** below.", "",
+             "| Model | Best configuration | Full-set pass | Matched score (95% Wilson) | Coverage | Median task time | "
+             "In / out tok/s (median) | Cached % | Cost or energy per pass | Top failure pattern |",
+             "|---|---|---:|---|---|---:|---|---:|---|---|"]
+    best = {}
+    for base, members in groups.items():
+        eligible = [c for c in members if kind(c) is None and c["rows"]]
+        if not eligible:
+            continue
+        stats = {c["model"]: row_stats(c, task_list) for c in eligible}
+        winner = sorted(eligible, key=lambda c: (-stats[c["model"]]["full"],
+                        stats[c["model"]]["time"] if stats[c["model"]]["time"] is not None else 1e12,
+                        stats[c["model"]]["cost"] if stats[c["model"]]["cost"] is not None else 1e12))[0]
+        best[base] = winner["model"]
+        st = stats[winner["model"]]
+        tp = throughput(winner["rows"])
+        top = winner["failures"].most_common(1)
+        matched = sum(sum(v) / len(v) for v in [[r["resolved"] for r in winner["rows"] if r["task"] == t]
+                      for t in task_list] if v) / max(1, st["covered"])
+        lines.append(f"| {base} | [{winner['name']}]({winner['model']}.md) | {st['full']:.0%} | {matched:.0%}; raw "
+                     f"{ci(winner['successes'], winner['n'])} | {st['covered']}/{len(task_list)} | {st['m']['time']} | "
+                     f"{tp['in'].split(' ')[0]} / {tp['out'].split(' ')[0]} | {tp['cached']} | {st['per_pass']} | "
+                     f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} |")
+    return lines + [""], best
+
+
 def overview(cards, value):
     columns = sorted({f for c in cards for f in c["families"]})
     name = lambda m: NAMES.get(m, m) if m else "insufficient evidence"
     task_list = sorted({r["task"] for c in cards if c["deployment"] == "cloud" for r in c["rows"]})
+    best_lines, best = best_section(cards, task_list)
+    order = []
+    for base in dict.fromkeys(base_model(c["model"]) for c in cards):
+        order += [c for c in cards if base_model(c["model"]) == base]
+    cards = order
     lines = ["# Model overview", "", "Generated from verified ledgers; do not hand-edit. Cloud and local are never "
-             "pooled in one cell. " + COST_NOTE, ""] + choose_section(cards, task_list) + [
-             "## All models", "",
+             "pooled in one cell. " + COST_NOTE, ""] + best_lines + choose_section(cards, task_list) + [
+             "## All runs", "",
+             "Every row and condition, grouped by base model. ★ marks the row chosen above; superseded, control and "
+             "deprioritized rows are marked. Throughput is per request, median [p10–p90]; n/a where the runtime does "
+             "not report it (cloud APIs report no timings).", "",
              f"**Matched score** = for each of the same {len(task_list)} tasks, the share of that model's scored "
              "repeats that passed, averaged across tasks, so every model is scored on the same task list.", "",
              "Cost, tokens and time are matched the same way: per task first (mean over that model's measured runs), "
              "then across the same tasks. Full-suite cost = running every task once; cost per verified pass = "
              "full-suite cost ÷ expected passes (Σ per-task pass rates).", "",
              "| Model | Deployment | Matched score | Coverage | Not scored | Matched median verified | "
-             "Matched tokens in / out per task | Matched cost per task (coverage) | Full-suite cost | Cost per verified pass | "
+             "Matched tokens in / out per task | Input tok/s | Output tok/s | Cached % | TTFT | "
+             "Matched cost per task (coverage) | Full-suite cost | Cost per verified pass | "
              "Raw attempts (95% Wilson) | Raw cost per run | Top failure pattern | Anchors raw / adjusted |",
-             "|---|---|---:|---|---|---:|---:|---|---:|---:|---|---|---|---|"]
+             "|---|---|---:|---|---|---:|---:|---|---|---:|---:|---|---:|---:|---|---|---|---|"]
     for c in cards:
         top = c["failures"].most_common(1)
         per_task = defaultdict(list)
@@ -456,14 +619,24 @@ def overview(cards, value):
         pending = sum(1 for task, status in c.get("excluded", []) if status != "task-caused" and
                       not task.startswith("anchor-") and len(per_task.get(task, [])) < max(full, 1))
         pending += len({u["task"] for u in c["unscored"] if u["task"] in task_list and u["task"] not in per_task})
+        blocked_tasks, blocked_label = HARNESS_BLOCKED.get(c["model"], ((), ""))
+        blocked = len([t for t in blocked_tasks if t in task_list and t not in per_task])
+        pending -= len({u["task"] for u in c["unscored"] if u["task"] in blocked_tasks and u["task"] not in per_task})
         task_faults = sum(1 for task, status in c.get("excluded", []) if status == "task-caused" and
                           not task.startswith("anchor-"))
-        not_scored = ", ".join(part for part in (f"{pending} pending rerun" if pending else "",
-            f"{task_faults} excluded: task fault" if task_faults else "") if part) or "—"
+        # A user-stopped row is not rerun: its unscored slots are disclosed as such, not as pending work.
+        pending_label = ("unscored (stopped early by user)" if c["model"] in USER_STOPPED else "pending rerun")
+        not_scored = ", ".join(part for part in (f"{pending} {pending_label}" if pending else "",
+            f"{task_faults} excluded: task fault" if task_faults else "",
+            f"{blocked} {blocked_label}" if blocked else "") if part) or "—"
         m = matched_metrics(c["rows"], task_list)
-        lines.append(f"| [{c['name']}]({c['model']}.md) | {c['deployment']} | "
+        tp = throughput(c["rows"])
+        mark = ("★ " if best.get(base_model(c["model"])) == c["model"] else "") + (
+            f" *({kind(c)})*" if kind(c) else "")
+        lines.append(f"| {mark.split(' *')[0]}[{c['name']}]({c['model']}.md){(' *' + mark.split(' *', 1)[1]) if ' *' in mark else ''} | {c['deployment']} | "
                      f"{'—' if matched is None else f'{matched:.0%}'} | {label}: {len(covered)}/{len(task_list)}, "
-                     f"repeats: {span} | {not_scored} | {m['time']} | {m['tokens']} | {m['cost']} | {m['suite']} | "
+                     f"repeats: {span} | {not_scored} | {m['time']} | {m['tokens']} | {tp['in']} | {tp['out']} | "
+                     f"{tp['cached']} | {tp['ttft']} | {m['cost']} | {m['suite']} | "
                      f"{m['per_pass']} | {ci(c['successes'], c['n']) if c['n'] else '—'} | "
                      f"{cost(c['rows']).split(' (')[0]} | "
                      f"{f'`{top[0][0]}` ×{top[0][1]}' if top else 'none'} | {anchor_cell(c)} |")
@@ -532,8 +705,37 @@ def build(records, value, blind=(0, 0)):
     note = ("Latest admitted task versions only; superseded versions excluded here (still in the matrix): "
             + (", ".join(superseded) or "none") + ".")
     return ({c["model"]: scorecard(c, value, blind).replace("\n\n- **Model ID", "\n\n" + note + "\n\n- **Model ID", 1)
-             for c in cards}, overview(cards, value).replace(COST_NOTE,
-                                                             COST_NOTE + " " + note, 1))
+             for c in cards}, overview(cards, value).replace(COST_NOTE, COST_NOTE + " " + note, 1)
+            + (lambda depth: "\n" + depth if depth else "")(
+                context_depth_section(generate.ROOT / "benchmarks/michael/curriculum")))
+
+
+def context_depth_section(root):
+    """Render sealed context-depth probes (synthetic, outside the task matrix)."""
+    lines = []
+    for path in sorted(root.glob("MBR5-context-depth-*.json")):
+        data = json.loads(path.read_bytes())
+        rows = [a for a in data["attempts"] if a.get("score")]
+        if not rows:
+            continue
+        lines += ["## Context depth", "",
+                  f"Synthetic long-context probe, separate from the task matrix (bench tasks peak near 140K input). "
+                  f"Server: {data['server']}. {data['method']} Source: [{path.name}](../curriculum/{path.name}).", "",
+                  "| Probe | Prompt tokens (server) | Result | TTFT | Prefill tok/s | Decode tok/s |",
+                  "|---|---:|---|---:|---:|---:|"]
+        for a in sorted(rows, key=lambda a: (a["kind"], (a.get("usage") or {}).get("prompt_tokens") or 0)):
+            score = a["score"]
+            result = (f"{score['correct']}/{score['total']}" if "correct" in score else
+                      ("exact edit" if score.get("exact") else "wrong edit" if score.get("parsed") else "unparsable"))
+            lines.append(f"| {a['kind']} | {(a.get('usage') or {}).get('prompt_tokens', 0):,} | {result} | "
+                         f"{a['ttftSeconds']:.0f}s | {a['prefillTokPerSec']:.0f} | {a['decodeTokPerSec']:.0f} |")
+        failed = [a for a in data["attempts"] if not a.get("score")]
+        if failed:
+            lines += ["", "Not scored: " + "; ".join(f"{a['kind']} target {a['targetTokens']:,}: {a.get('error') or a.get('skipped')}"
+                                                     for a in failed) + " (prompt over the 1,048,576 context; rerun "
+                      "at 989,020 tokens above)."]
+        lines.append("")
+    return "\n".join(lines)
 
 
 def main():

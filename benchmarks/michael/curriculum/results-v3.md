@@ -186,7 +186,7 @@ five runnable anchors.
 | openlibrary (SWE-Pro) | admitted with findings | scored |
 | ansible (SWE-Pro) | `public-anchor-as-is` ([exception](MBR3-anchor-swepro-ansible-admission-exception.json)): the oracle accepts a non-mapping `\|=` that no test exercises | runs after the fill |
 | qutebrowser (SWE-Pro) | `public-anchor-as-is` ([exception](MBR3-anchor-swepro-qutebrowser-admission-exception.json)): the tests overspecify the private API and mocking | runs after the fill; raw and adjusted scores |
-| element-web, tutanota (SWE-Pro) | — | **host-resource-unavailable**: the shared Colima VM (2 CPU / 2 GiB) cannot grade them; blocked pending the user |
+| element-web, tutanota (SWE-Pro) | — | **host-architecture-unavailable**: their verifier images are amd64; on the Mac's arm64 grading VM (also the new 6 CPU / 16 GiB `mbench` profile) they run under qemu emulation and exceed the frozen 300/330 s candidate budget at 1 CPU (element-web base and reference both stop at ~300.7 s, 0/385 vs 385/385 retained). Blocked pending the user's Rosetta decision; grading never runs on the Linux inference boxes |
 
 Three order-balanced repeats × 7 models on the three scored anchors: every
 model scores 9/9 except GPT 5.6 Sol at 8/9. Its fix-git failure restored one

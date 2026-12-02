@@ -2,18 +2,19 @@
 
 Generated from verified ledgers by `python -m benchmarks.michael.scorecards.generate`; do not hand-edit.
 
-Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, research-cs-speech-stack, research-serverless-cost-v2, review-conflict-predictor-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
+Latest admitted task versions only; superseded versions excluded here (still in the matrix): design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, ga2-palette-conformance-v3, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, orchestrate-voice-integration-v5, research-cs-speech-stack, research-serverless-cost-v2, research-serverless-cost-v3, review-conflict-predictor-v3, sl-possession-model-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 
 - **Model ID:** `claude-sonnet-5.5-split`
 - **Deployment:** cloud
 - **Conditions/epochs:** MB-R3/split-v1/mbr4-split-control-v19
-- **Overall:** 17/18 (74%–99%) across 18 tasks; pass@1 94%
-- **Outcomes:** 17 pass, 1 model fail, 0 budget noncompletion, 0 unscored
+- **Overall:** 16/17 (73%–99%) across 17 tasks; pass@1 94%
+- **Outcomes:** 16 pass, 1 model fail, 0 budget noncompletion, 0 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 17/18 tasks
-- **Verified time:** median [IQR] 39s [23–46]
-- **Tokens per run (in / out):** 232,159 / 6,993
-- **Cost:** $0.148/run ($2.66 total)
+- **Pass-any:** 16/17 tasks
+- **Verified time:** median [IQR] 33s [23–46]
+- **Tokens per run (in / out):** 235,474 / 7,064
+- **Throughput per request (median [p10–p90]):** input n/a tok/s, output n/a tok/s; cached 90% of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
+- **Cost:** $0.149/run ($2.54 total)
 - **Peak memory / energy:** unknown / unknown (not measured; unknown is not zero)
 - **Use it for:** Implement × medium, Implement × small
 - **Avoid it for:** no work type with ≥2 runs below 67%
@@ -30,7 +31,6 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Operate × large | 1 | 1/1 (21%–100%) | 155s | 619,497 / 22,797 |
 | Operate × small | 1 | 1/1 (21%–100%) | 13s | 54,567 / 862 |
 | Orchestrate × large | 1 | 0/1 (0%–79%) | — | 968,502 / 18,218 |
-| Orchestrate × medium | 1 | 1/1 (21%–100%) | 47s | 175,791 / 5,790 |
 | Research × medium | 1 | 1/1 (21%–100%) | 24s | 128,813 / 2,257 |
 | Review and repair × medium | 2 | 2/2 (34%–100%) | 33s | 102,612 / 4,294 |
 | Understand and plan × small | 1 | 1/1 (21%–100%) | 18s | 73,275 / 1,607 |

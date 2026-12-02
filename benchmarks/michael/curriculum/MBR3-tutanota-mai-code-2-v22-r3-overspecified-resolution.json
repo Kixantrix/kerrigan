@@ -1,0 +1,29 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "a4b96027f12dabb8deec286496d54fbd7147db09983cd4a63073bf8802c15a9f",
+ "counts_as_model_failure": true,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-12-02",
+ "decisionSource": {
+  "messageToolCallId": "toolu_013CkFRL6kcSmeeHToPobpki",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failure: fail_to_pass/harbor-reward 0/1 with verifier 'Missing tests: [test/tests/api/worker/facades/CalendarFacadeTest.js | test suite]': the gold CalendarFacadeTest does not load against the candidate's CalendarFacade.",
+  "The gold test hard-codes the private constructor/injection shape (OperationProgressTracker wiring into CalendarFacade) that TASK.md does not specify (qutebrowser precedent). 14/21 original runs pass.",
+  "Raw score keeps this failure (upstream-comparable); the adjusted anchor score excludes it. Anchors are never routed or pooled."
+ ],
+ "evidence_root": "mbr5-anchors-ewtt-v22",
+ "failure_modes": [
+  "anchor-overspecified"
+ ],
+ "graderReportSha256": "800eb74af5eb42e0b22ba0409263959ce44019c7da4a077432a19478f66c04b0",
+ "kind": "anchor-overspecified-resolution",
+ "model": "mai-code-2",
+ "originalPanelSha256": "dd582352c6f7260d2c9376fa2050eab4297e17b6ac0a6760f19cabdd9228cb09",
+ "outcomeSha256": "0ad265c6c2f1de9066d6463793256a923ef8f632299a6e7bfce2af943560d6ec",
+ "publicationScope": "Raw failure retained; labelled anchor-overspecified for the adjusted anchor score only.",
+ "repeat": 3,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "anchor-swepro-tutanota"
+}

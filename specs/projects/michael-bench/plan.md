@@ -13,6 +13,7 @@ Status: contracts, bounded engine proof, ledger/report, and three calibrated rep
 - Evaluate Kerrigan's own instruction/skill/tool/orchestration overhead and configuration effectiveness; preserve comparison portability to a future custom harness without selecting migration now.
 - November 24: proceed with offline implementation, then evaluate first bench versions in cloud Copilot sessions explicitly pinned to MAI Code 2 (`mai-code-2`) and Claude Sonnet 5.5 (`claude-sonnet-5.5`). Cloud-hosted agent execution is not proof of a directly controlled model API. Retain requested versus observed model identity and unsupported controls.
 - Actual time to verified completion is a primary comparison output, not only completion before a deadline. Separate queue/provisioning/setup, agent work, verification, and end-to-end elapsed time.
+- December 1 (user direction): the bench answers "can this model do the hard work I already do", not "which model is best on contrived difficulty". New tasks come only from real work; don't build artificially harder evals or duplicate public benchmarks. Saturated tasks stay in the suite. Among models that clear the fit bar, choose on time, cost/energy and context/concurrency.
 
 ## First cloud pilot
 

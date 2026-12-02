@@ -36,6 +36,9 @@ if os.environ.get("MB_SERVER_CONTEXT"):
     condition.update(inputBound="server-context-v20", serverContextTokens=int(os.environ["MB_SERVER_CONTEXT"]))
 if os.environ.get("MB_REQUEST_SECONDS"):
     condition["requestSeconds"] = int(os.environ["MB_REQUEST_SECONDS"])  # slow runtimes; disclosed, <= 2400
+if os.environ.get("MB_SWEEP_STREAMS"):
+    # Disclosed separate condition: concurrency sweep level with N parallel agent sessions (never pooled with N=1 rows).
+    condition["sweepStreams"] = int(os.environ["MB_SWEEP_STREAMS"])
 if os.environ.get("MB_FULLCTX") == "1":
     # Disclosed separate condition: input-JSON byte cap removed; native 229,376-token guardrail governs.
     condition.update(deployment="home-strix-fullctx", inputBound="native-token-v19")

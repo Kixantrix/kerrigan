@@ -1,0 +1,24 @@
+{
+ "admissionReceipt": "mbr5-anchors-ewtt-v22/admission/anchor-swepro-element-web/admission.json",
+ "admissionReceiptSha256": "1bd46332dd760b96063882782fae658e3196977393e7ce88bee4fcd0e20bd9b8",
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-12-02 (toolu_01APRptSmdvbRub9NaJunthw)",
+ "exception": "public-anchor-as-is",
+ "finding": "Auditors: the oracle recalculates activeIndex in a useEffect (not within the same render cycle the instruction states) and calls SpaceStore.getLastSelectedRoomIdForSpace once rather than 'again' as a fallback; the single fail_to_pass test ('active index is calculated with the last opened room in a space') exercises neither; the instruction discloses the gold patch's useRef mechanism (leakage). Blind Gemini 4 Neon solve passed 1/1 + 385/385.",
+ "flaggedBehaviors": [
+  "activeIndex recalculated within the same render cycle (oracle uses useEffect)",
+  "second getLastSelectedRoomIdForSpace fallback call (oracle calls once)"
+ ],
+ "kind": "admission-exception",
+ "originalDecision": {
+  "reasons": [
+   "contradiction",
+   "leakage",
+   "untested_requirement"
+  ],
+  "state": "needs_fix"
+ },
+ "rule": "Public anchors stay byte-identical to upstream for leaderboard comparability. A contradiction the hidden tests do not exercise cannot penalize a valid solution, so the anchor is admitted as-is; a contradiction the hidden tests enforce still blocks. Curriculum packages keep the strict gate. Dual reporting: raw and adjusted (failures confined to flagged behaviors labeled anchor-overspecified).",
+ "schema_version": 1,
+ "scoring": "Anchor column and anchor scorecard section only; never pooled into work-family routing cells.",
+ "task": "anchor-swepro-element-web"
+}

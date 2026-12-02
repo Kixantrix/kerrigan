@@ -50,7 +50,7 @@
   "orchestrate-voice-integration": {
    "by": "MB-010r live v1 outcomes",
    "reason": "task-caused: the exact-five ledger check rejected a genuine, fixed memory leak (Sonnet 12/13), while MAI's 12/13 was a correct rejection of a nonexistent auth-bypass; v2 admits only audited genuine extras with behavioral fix checks",
-   "superseded_by": "orchestrate-voice-integration-v5",
+   "superseded_by": "orchestrate-voice-integration-v6",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MB-010r-orchestrate-voice-integration-v1-outcomes.json",
     "sha256": "c7781661a9d3ec72bca2edcc1bf7fe0e5736713d87d72fcd654a19d58b77e008"
@@ -67,7 +67,7 @@
   },
   "orchestrate-voice-integration-v2": {
    "by": "MB-010r native behavior diagnostics",
-   "superseded_by": "orchestrate-voice-integration-v5",
+   "superseded_by": "orchestrate-voice-integration-v6",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MB-010r-orchestrate-v2-ledger-diagnostics.json",
     "sha256": "c049c7b4893772309b0244b4431852403562308b7ba9b529e15874fb7de83d90"
@@ -76,7 +76,7 @@
   },
   "orchestrate-voice-integration-v3": {
    "by": "MB-010r literal-overspecification audit",
-   "superseded_by": "orchestrate-voice-integration-v5",
+   "superseded_by": "orchestrate-voice-integration-v6",
    "reason": "task-caused: R1 required the literal session id 's1' though the plan says ids are opaque (MAI's randomUUID failed); admission also found unspecified telemetry event names, exact frame lists and unstated preserved behavior in hidden checks",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MB-010r-orchestrate-v3-outcomes.json",
@@ -139,7 +139,7 @@
   },
   "orchestrate-voice-integration-v4": {
    "by": "MB-010r literal-overspecification audit",
-   "superseded_by": "orchestrate-voice-integration-v5",
+   "superseded_by": "orchestrate-voice-integration-v6",
    "reason": "task-caused (native v4 admission needs_fix): L2 brief/plan said client-side budget accounting feeds R7 while the oracle meters on the server; the task said out-of-order controls are ignored while the oracle's start() was unguarded; round 2 finalizes on v3",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR3-orchestrate-voice-integration-v4-admission.json",
@@ -296,7 +296,7 @@
   },
   "sl-possession-model": {
    "by": "MBR4 native admission (needs_fix)",
-   "superseded_by": "sl-possession-model-v3",
+   "superseded_by": "sl-possession-model-v4",
    "reason": "task-caused (round-4 native admission needs_fix): TASK.md said a held ball is not integrated while the oracle still runs the sport's bounds rules on it; reload_tuning, zero facing, release momentum, export surface and randomness were stated but unchecked",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-sl-possession-model-admission.json",
@@ -305,7 +305,7 @@
   },
   "ga2-palette-conformance": {
    "by": "MBR4 native admission (needs_fix)",
-   "superseded_by": "ga2-palette-conformance-v3",
+   "superseded_by": "ga2-palette-conformance-v4",
    "reason": "task-caused (round-4 native admission needs_fix): stated requirements were unchecked (result class, inclusive boundary, repeated offenders, stdlib-only) or untestable (docstring rationale), and the Python 3.12 statement conflicted with the native 3.9 tools",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-ga2-palette-conformance-admission.json",
@@ -323,7 +323,7 @@
   },
   "sl-possession-model-v2": {
    "by": "MBR4 native admission (needs_fix, round-4 retry)",
-   "superseded_by": "sl-possession-model-v3",
+   "superseded_by": "sl-possession-model-v4",
    "reason": "task-caused (contradiction): TASK.md stated restart-clearing for MatchSim restarts generally, but the oracle clears possession only in SoccerRules.restart (MatchSim.kickoff delegates to the sport)",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-sl-possession-model-v2-admission.json",
@@ -332,7 +332,7 @@
   },
   "ga2-palette-conformance-v2": {
    "by": "MBR4 native admission (needs_fix, round-4 retry)",
-   "superseded_by": "ga2-palette-conformance-v3",
+   "superseded_by": "ga2-palette-conformance-v4",
    "reason": "task-caused: the repeat-call rule conflicted with one-shot iterators, the stdlib-only rule conflicted with the oracle's lazy Pillow PNG helper and was checked only at import, and attribute types and Python 3.9 were unchecked",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-ga2-palette-conformance-v2-admission.json",
@@ -355,6 +355,33 @@
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR4-research-serverless-cost-v3-admission.json",
     "sha256": "329c7f36cc1c490f3223754512cd3155dc16c8f2ef89cc8f06b9d5d2764394be"
+   }
+  },
+  "sl-possession-model-v3": {
+   "by": "MBR4 native admission (admitted_with_findings), round 5",
+   "superseded_by": "sl-possession-model-v4",
+   "reason": "task-caused (untested_requirement): near-zero nonzero facing, team values below -1, the submitted tuning.json carry entries, and RNG/cooldown non-mutation while held were stated but unchecked",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR4-sl-possession-model-v3-admission.json",
+    "sha256": "f0230825d69f591823d37f51afb0887ac0e0fbcf51d7dbe79ba7d7f7d5c34f69"
+   }
+  },
+  "ga2-palette-conformance-v3": {
+   "by": "MBR4 native admission (admitted_with_findings), round 5",
+   "superseded_by": "ga2-palette-conformance-v4",
+   "reason": "task-caused (untested_requirement): rgb_to_lab's stated (L, a, b) tuple return type was unchecked (the harness converted any iterable)",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR4-ga2-palette-conformance-v3-admission.json",
+    "sha256": "205405b02e1719a7b37c14f699783bab5a5c3e512d5aa1c2275c55085d5f3518"
+   }
+  },
+  "orchestrate-voice-integration-v5": {
+   "by": "executor ai01-v2 task adjudication (round 5)",
+   "superseded_by": "orchestrate-voice-integration-v6",
+   "reason": "task-caused (contradiction): TASK.md asked for one defect entry per distinct genuine defect, but the ledger check requires each category at most once and the reference groups session.ts's two dropped requirements (start() not idle-gated, pressTalk barge-in) into one requirement-dropped entry",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR3-voice-v5-luce-home-ai01-v2-task-adjudication.json",
+    "sha256": "70185282fe70626201b7a737aa396a9e37ae1b5e3ffab8022dece6f435a8cfb0"
    }
   }
  },

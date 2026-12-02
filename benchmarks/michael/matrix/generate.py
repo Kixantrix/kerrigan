@@ -30,7 +30,7 @@ FAILURE_MODES = ("unsupported-defect-claim", "claimed-fix-not-implemented", "san
                  "harness-error", "invented-path-read", "spec-misread", "budget-noncompletion",
                  "stale-derived-document", "wrong-domain-rule", "premature-stop-without-edit",
                  "ignored-existing-state", "anchor-overspecified",
-                 "incomplete-change")
+                 "incomplete-change", "runaway-generation")
 
 
 ANCHOR_FAMILY = "Public anchor"
@@ -64,6 +64,8 @@ def failure_modes(attribution):
     if cause == "harness":
         reason = attribution.get("nativeStop", "")
         return ["harness-cap" if any(word in reason for word in ("cap", "budget", "overflow")) else "harness-error"]
+    if attribution.get("deterministicEvidence", "").startswith("anchor-overspecified\n"):
+        return ["anchor-overspecified"]
     evidence = [attribution.get("deterministicEvidence", "")]
     evidence.extend(item if isinstance(item, str) else item.get("description", "")
         for verdict in attribution.get("verdicts", []) for item in verdict.get("evidence", []))
@@ -249,9 +251,73 @@ def home_energy(native):
     return round(sum(w * e["wallMs"] / 1000 for w, e in zip(watts, rows)), 3)
 
 
+def request_metrics(native, local):
+    """Per-request throughput/cache evidence. Values a runtime does not report are omitted (n/a), never zero."""
+    if local:
+        rows = [e for e in native.get("localInference", {}).get("events", []) if e["type"] == "local_request_finished"]
+    else:
+        rows = native.get("usage") if isinstance(native.get("usage"), list) else []
+    pos = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+    inp, out, ttft, prompt, cached = [], [], [], 0, 0
+    cache_known = bool(rows)
+    for e in rows:
+        if local:
+            u = e.get("usage") or {}
+            ns, rt, tt = e.get("nativeStats") or {}, e.get("runtimeTimings") or {}, e.get("responseTimings") or {}
+            pre_tps = (ns.get("prefill_compute_tok_s") or ns.get("prefill_tok_s") or
+                       (rt["prefilled_tokens"] / rt["prefill_ms"] * 1000 if pos(rt.get("prefilled_tokens")) and pos(rt.get("prefill_ms")) else None) or
+                       tt.get("prompt_per_second"))
+            dec_tps = ns.get("decode_tok_s") or rt.get("decode_tokens_per_sec") or tt.get("predicted_per_second")
+            if pos(ns.get("ttft_s")):
+                ttft.append(round(ns["ttft_s"], 3))
+            prompt_tokens, cached_tokens = u.get("inputTokens"), u.get("cachedTokens")
+        else:
+            pre_tps = dec_tps = None
+            prompt_tokens, cached_tokens = e.get("inputTokens"), e.get("cacheReadTokens")
+        if pos(pre_tps):
+            inp.append(round(pre_tps, 1))
+        if pos(dec_tps):
+            out.append(round(dec_tps, 1))
+        if type(prompt_tokens) is int and type(cached_tokens) is int:
+            prompt += prompt_tokens
+            cached += cached_tokens
+        else:
+            cache_known = False
+    return {"requests": len(rows), "input_tps": inp, "output_tps": out, "ttft_s": ttft,
+            "prompt_tokens": prompt if cache_known else None, "cached_tokens": cached if cache_known else None}
+
+
+def anchor_overspecified(root, task, repeat, model, run, path):
+    """Coordinator ruling (qutebrowser precedent): an anchor failure confined to a gold test that hard-codes behaviour
+    TASK.md does not specify stays a raw failure but is labelled anchor-overspecified (excluded from adjusted only).
+    The receipt binds the outcome, grader report, artifacts and either the attribution panel or, when the judge panel
+    could not complete, the preserved judge evidence."""
+    for candidate in (ROOT / "benchmarks/michael/curriculum").glob("MBR3-*-overspecified-resolution.json"):
+        receipt = json.loads(candidate.read_bytes())
+        if (receipt.get("task"), receipt.get("repeat"), receipt.get("model"),
+                receipt.get("evidence_root")) != (task, repeat, model, Path(root).name):
+            continue
+        bindings = {"outcomeSha256": run / "outcome.json", "collectedArtifactsSha256": run / "collected-source.bin",
+                    "graderReportSha256": run / "independent-grader/report.json"}
+        if path.exists():
+            bindings["originalPanelSha256"] = path
+        if (receipt.get("kind") != "anchor-overspecified-resolution" or not task.startswith("anchor-") or
+                receipt.get("failure_modes") != ["anchor-overspecified"] or
+                any(receipt.get(key) != hashlib.sha256(file.read_bytes()).hexdigest() for key, file in bindings.items())
+                or (not path.exists() and not receipt.get("panelUnavailable"))):
+            raise ValueError("anchor overspecified resolution mismatch")
+        return {"cause": "model", "counts_as_model_failure": True, "verdicts": [],
+                "deterministicEvidence": "anchor-overspecified\n" + "\n".join(receipt["evidence"])}, \
+            hashlib.sha256(candidate.read_bytes()).hexdigest()
+    return None, None
+
+
 def resolved_attribution(root, task, repeat, model, run):
     """Keep split panels immutable; accept only published, artifact-bound adjudication."""
     path = Path(root) / "attribution" / task / f"repeat-{repeat}" / model / "attribution.json"
+    flagged, flagged_sha = anchor_overspecified(root, task, repeat, model, run, path)
+    if flagged:
+        return flagged, flagged_sha
     original = json.loads(path.read_bytes())
     if original["cause"] != "unresolved":
         return original, None
@@ -280,6 +346,18 @@ def resolved_attribution(root, task, repeat, model, run):
     if failure_modes(resolved) != receipt["failure_modes"]:
         raise ValueError("published attribution resolution vocabulary mismatch")
     return resolved, hashlib.sha256(candidate.read_bytes()).hexdigest()
+
+
+def supplemented_drain(root, task, ungraded):
+    """An ungraded slot whose client-side drain was unproven may rely on the window's approved, disclosed
+    release-supplement.json, which must name the unchanged release.json hash and mark that slot drained."""
+    path = Path(root) / "release-supplement.json"
+    if not ungraded or not path.exists():
+        return False
+    supplement = json.loads(path.read_bytes())
+    release = hashlib.sha256((Path(root) / "release.json").read_bytes()).hexdigest()
+    return (supplement.get("released") is True and release in str(supplement.get("supplements")) and
+            any(row.get("task") == task and row.get("quiescent") is True for row in supplement.get("slots", [])))
 
 
 def ledger_records(root, *, selected=None, exclude=frozenset()):
@@ -332,7 +410,8 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                     raise ValueError("non-model matrix failure requires corrected primary attempt")
                 failures = failure_modes(attribution)
             if local and ((native.get("localInference", {}).get("release") or {}).get(
-                    "ownedRequestsDrained") is not True or native["nativePrompts"] != 0 or
+                    "ownedRequestsDrained") is not True and not supplemented_drain(root, name, ungraded) or
+                    native["nativePrompts"] != 0 or
                     native.get("localInference", {}).get("synthetic") is True or
                     (ungraded and native.get("localInference", {}).get("synthetic") is not False)):
                 raise ValueError("matrix local backend drain/prompt mismatch")
@@ -346,7 +425,15 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 stop = str(native.get("stopReason"))
                 slept = (outcome.get("hostSleepSuspectedSeconds") or 0) > 1
                 reason = outcome.get("externalStopReason") or stop
-                if local.get("inputBound") == "server-context-v20" and stop in (
+                if stop == "runtime:local_output_cap" or native.get("stopReason") == "local_output_cap":
+                    # Coordinator: the 16,384 output cap is our policy, not a model outcome -> unscored; under the
+                    # disclosed 32,768-output condition a cap hit is runaway generation, a model failure.
+                    if local.get("outputCap") == 32768:
+                        budget, reason = True, "runaway generation: 32,768-token output cap reached"
+                        failures = ["runaway-generation"]
+                    else:
+                        budget, reason = False, "output-cap policy: 16,384-token per-request output cap reached"
+                elif local.get("inputBound") == "server-context-v20" and stop in (
                         "runtime:local_context_budget_token_guardrail", "runtime:local_native_context_budget"):
                     # Coordinator: a guardrail hit means the task does not fit; unscored (budget is the 1 h task budget).
                     budget, reason = False, (f"does not fit: served-context input guardrail reached "
@@ -403,6 +490,7 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 "size": size(name), "resolved": passed,
                 "completion_seconds": seconds, "tokens": tokens, "cost": 0.0 if local else cost,
                 "peak_memory_bytes": None, "energy_joules": home_energy(native) if home else None,
+                "request_metrics": request_metrics(native, local),
                 "failure_modes": failures,
                 **local_state,
                 **({"tool_call_recovered": outcome["strict"]["recovered"]["status"] == "pass"}
@@ -430,7 +518,8 @@ def epoch_records(plan_path):
     paths = [ROOT / "benchmarks/michael/local_transport" / name for name in (
         "mbr3-tooltip-verification.json", "mbr3-parity-verification.json",
         "mbr3-discovery-verification.json", "mbr3-expanded-verification.json",
-        "mbr3-cloud-verification.json", "mbr3-final-verification.json", "mbr3-cloud-v2-verification.json")]
+        "mbr3-cloud-verification.json", "mbr3-final-verification.json", "mbr3-cloud-v2-verification.json",
+        "mbr3-cloud-v3-verification.json")]
     matches = [path for path in paths if path.is_file() and
                json.loads(path.read_bytes()).get("primaryPlan") == plan]
     if len(matches) != 1:
@@ -449,7 +538,7 @@ def epoch_records(plan_path):
     expected = set()
     for cohort in plan.get("cohortSchedules", []):
         alias = cohort["evidence_root"]
-        if not isinstance(alias, str) or not re.fullmatch(r"mbr[34]-[a-z0-9-]+", alias):
+        if not isinstance(alias, str) or not re.fullmatch(r"mbr[345]-[a-z0-9-]+", alias):
             raise ValueError("source epoch cohort alias denied")
         aliases.add(alias)
         raw = (parent / alias / "schedule.json").read_bytes()
@@ -654,7 +743,7 @@ def sealed_local_records(path):
 
 def default_records():
     records, sources = seed()
-    for name in ("MBR3-cloud-v2-verification.json", "MBR3-verification.json", "MBR3-cloud-verification.json",
+    for name in ("MBR3-cloud-v3-verification.json", "MBR3-cloud-v2-verification.json", "MBR3-verification.json", "MBR3-cloud-verification.json",
                  "MBR3-core-verification.json"):
         path = ROOT / "benchmarks/michael/curriculum" / name
         if path.is_file():
