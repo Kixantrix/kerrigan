@@ -466,7 +466,14 @@ def finalize(phase, released_at_ms):
         proof = {**read(OWNED / override / "safety.json"), "condition": "MB-R3"}
         assert proof["passed"] and proof["source"] == native.sources()
     log = (root / "progress.log").open("a")
-    for item in read(root / "schedule.json"):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    lock = threading.Lock()
+    schedule = read(root / "schedule.json")
+
+    def grade_batch(item):
+        # Models in one batch share its ledger, so a batch grades sequentially; batches run in parallel
+        # (MB_GRADE_JOBS, default 1). Each grading container keeps its own frozen CPU/memory limits.
         batch = root / "trials" / item["task"] / f"repeat-{item['repeat']}"
         for model in item["models"]:
             run = batch / model
@@ -476,11 +483,24 @@ def finalize(phase, released_at_ms):
                 outcome = read(run / "outcome.json") if (run / "outcome.json").exists() else \
                     native.finalize_deferred(batch, item["task"], model, released_at_ms=released_at_ms)
             except Exception as error:  # preserved and reported; one slot never stops the cohort's grading
-                print("grading-error", item["task"], item["repeat"], model, f"{type(error).__name__}: {error}",
-                      file=log, flush=True)
+                with lock:
+                    print("grading-error", item["task"], item["repeat"], model, f"{type(error).__name__}: {error}",
+                          file=log, flush=True)
                 continue
-            print("graded", item["task"], item["repeat"], model, outcome["status"], outcome.get("counts"),
-                  file=log, flush=True)
+            with lock:
+                print("graded", item["task"], item["repeat"], model, outcome["status"], outcome.get("counts"),
+                      file=log, flush=True)
+
+    with ThreadPoolExecutor(max_workers=int(__import__("os").environ.get("MB_GRADE_JOBS", "1"))) as pool:
+        list(pool.map(grade_batch, schedule))
+    # Attribution stays sequential: the judge pair is a module-level setting chosen per model family.
+    for item in schedule:
+        batch = root / "trials" / item["task"] / f"repeat-{item['repeat']}"
+        for model in item["models"]:
+            run = batch / model
+            if not (run / "outcome.json").exists():
+                continue
+            outcome = read(run / "outcome.json")
             where = root / "attribution" / item["task"] / f"repeat-{item['repeat']}" / model
             if outcome["status"] != "pass" and not (where / "attribution.json").exists():
                 admit.AUDITORS = JUDGES[FAMILY.get(model, "openai")]
@@ -488,7 +508,6 @@ def finalize(phase, released_at_ms):
                     live.attribution(OWNED, where, item["task"], run, proof)
                 except Exception as error:
                     print("attribution-error", item["task"], item["repeat"], model, error, file=log, flush=True)
-
 
 if __name__ == "__main__":
     if sys.argv[1] == "finalize" and sys.argv[2] == "anchors":

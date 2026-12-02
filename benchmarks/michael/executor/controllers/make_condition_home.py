@@ -32,6 +32,8 @@ condition = {
 import os
 condition["thinkingTransport"] = os.environ.get("MB_THINKING_TRANSPORT", "top-level")
 condition["thinkingHonored"] = {"true": True, "false": False}.get(os.environ.get("MB_THINKING_HONORED", "unverified"), "unverified")
+if os.environ.get("MB_TOOL_ID_REWRITE"):
+    condition["toolCallIdRewrite"] = os.environ["MB_TOOL_ID_REWRITE"]
 if os.environ.get("MB_PROBE_DISCLOSURE"):
     condition["probeDisclosure"] = os.environ["MB_PROBE_DISCLOSURE"]
 if os.environ.get("MB_THINKING_DISCLOSURE"):

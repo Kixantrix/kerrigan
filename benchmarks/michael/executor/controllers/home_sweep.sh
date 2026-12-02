@@ -5,7 +5,8 @@ F=/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files; 
 S=/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc
 A=$1 HOST=$2 MODEL=$3 PROBE=$4 SAFE=$5 RT=$6 Q=$7
 cd $F/native-conc
-export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock DOCKER_CONFIG=$S/docker-buildkit-v10 MB_LOCAL_TASKS=local_tasks_sweep8.json PYTHONPATH=.:$C
+GH=$HOME/.colima/mbench/docker.sock; docker -H unix://$GH info >/dev/null 2>&1 || GH=$HOME/.colima/default/docker.sock  # grading host: mbench profile when running
+export DOCKER_HOST=unix://$GH DOCKER_CONFIG=$S/docker-buildkit-v10 MB_LOCAL_TASKS=local_tasks_sweep8.json PYTHONPATH=.:$C
 P=$S/validation-venv/bin/python
 for N in ${MB_LEVELS:-1 2 4 8}; do
   NOW=$(python3 -c "import time;print(int(time.time()*1000))"); START=$((NOW+240000)); END=$((START+${MB_LEVEL_HOURS:-4}*3600000))
