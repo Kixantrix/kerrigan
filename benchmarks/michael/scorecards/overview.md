@@ -17,6 +17,7 @@ One row per base model: its best usable configuration. Selection: highest **full
 | GPT 5.6 Sol | [GPT 5.6 Sol](gpt-5.6-sol.md) | 95% | 95%; raw 74/78 (88%–98%) | 26/26 | 84s | n/a / n/a | 92% | $0.466 | `unsupported-defect-claim` ×3 |
 | Inkling-2-mini | [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | 88% | 92%; raw 23/25 (75%–98%) | 25/26 | 432s | 418 / 57 | 98% | 87 kJ/pass | `budget-noncompletion` ×1 |
 | GLM-5.3-Flash | [GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)](glm-5.3-flash-home-strix.md) | 19% | 100%; raw 5/5 (57%–100%) | 5/26 | 2441s | n/a / n/a | 98% | 207 kJ/pass | none |
+| Qwen3.8-Flash-Next | [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | 92% | 100%; raw 24/24 (86%–100%) | 24/26 | 173s | 937 / 90 | n/a | 22 kJ/pass | none |
 
 ## How to choose
 
@@ -69,10 +70,12 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | [Inkling-2-mini (local, earlier hybrid config)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 65% | tasks fitted: 10/26, repeats: 1–2 | 7 pending rerun, 1 excluded: task fault | 135s | 108,782 / 7,791 (10/26 tasks) | 1186 [424–1926] | 93 [61–126] | 93% | 0.36s | $0.000 (10/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 11/17 (41%–83%) | $0.000/run | `premature-stop-without-edit` ×4 | — |
 | ★ [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | self-hosted infrastructure | 92% | tasks fitted: 25/26, repeats: 1 | 1 excluded: task fault | 432s | 990,640 / 30,409 (25/26 tasks) | 418 [178–696] | 57 [33–89] | 98% | n/a | $0.000 (25/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 23/25 (75%–98%) | $0.000/run | `budget-noncompletion` ×1 | — |
 | [Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)](inkling-2-mini-sq-20-home-strix.md) | self-hosted infrastructure | 78% | tasks fitted: 18/26, repeats: 1 | — | 405s | 688,962 / 24,886 (18/26 tasks) | 462 [90–1214] | 39 [26–55] | 98% | n/a | $0.000 (18/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 14/18 (55%–91%) | $0.000/run | `unsupported-defect-claim` ×2 | — |
+| [Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)](inkling-2-mini-home-strix.md) | self-hosted infrastructure | 86% | tasks fitted: 22/26, repeats: 1 | 4 pending rerun, 1 excluded: task fault | 278s | 554,619 / 18,719 (22/26 tasks) | n/a | n/a | 95% | n/a | $0.000 (22/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 19/22 (67%–95%) | $0.000/run | `stale-derived-document` ×1 | — |
 | [luce-home-strix-superseded-v1](luce-home-strix-superseded-v1.md) *(superseded)* | self-hosted infrastructure | 88% | tasks fitted: 16/26, repeats: 1 | 1 pending rerun, 1 excluded: task fault | 457s | 1,034,528 / 34,257 (16/26 tasks) | 401 [170–705] | 57 [34–89] | 98% | n/a | $0.000 (16/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 14/16 (64%–97%) | $0.000/run | `ignored-existing-state` ×1 | — |
 | [Qwen 3.8 27B (local, native config, split tools)](mtplx-qwen38-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 100% | tasks fitted: 5/26, repeats: 1–2 | 3 pending rerun | 367s | 132,070 / 15,266 (5/26 tasks) | 484 [231–660] | 44 [37–71] | 95% | 0.99s | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 6/6 (61%–100%) | $0.000/run | none | — |
 | [Bonsai 2 27B (local, native config, split tools)](mtplx-bonsai-2-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 80% | tasks fitted: 5/26, repeats: 1 | 5 pending rerun, 1 excluded: task fault | 742s | 477,898 / 35,783 (5/26 tasks) | 386 [199–644] | 48 [35–70] | 98% | 0.62s | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 4/5 (38%–96%) | $0.000/run | `model-failure-unclassified` ×1 | — |
 | ★ [GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)](glm-5.3-flash-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 5/26, repeats: 1 | 11 unscored (stopped early by user) | 2441s | 299,771 / 21,368 (5/26 tasks) | n/a | n/a | 98% | n/a | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 5/5 (57%–100%) | $0.000/run | none | — |
+| ★ [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 24/26, repeats: 1 | 2 pending rerun | 173s | 328,666 / 19,529 (24/26 tasks) | 937 [278–1537] | 90 [73–112] | n/a | n/a | $0.000 (24/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 24/24 (86%–100%) | $0.000/run | none | — |
 
 ## Cost reconciliation
 
@@ -92,22 +95,22 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 ## Pass rate by work type
 
-| Work type | Claude Sonnet 5.5 | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 | MAI Code 2 (split tools control, single repeat, not pooled) | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools) | Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools) | luce-home-strix-superseded-v1 | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/1 | 1/1 | 1/1 | 1/2 | 1/2 | 1/2 | — | — | — |
-| Experiment × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | 1/1 | 1/1 | 1/1 | — | — | — |
-| Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | — | — | 1/1 | — | — | — | — | — |
-| Experiment × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 |
-| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 6/6 | 2/3 | 0/1 | 6/6 | 3/3 | 3/3 | — | — | 1/1 |
-| Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 3/3 | 2/2 | 1/2 | 1/1 |
-| Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | 1/1 | — | — | — |
-| Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — |
-| Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | 1/1 | — | — | — |
-| Orchestrate × medium | 3/3 | 1/1 | 2/3 | 0/1 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 1/1 | — | — | — | 1/1 | — | — | — | — |
-| Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — |
-| Research × small | 3/6 | — | 3/6 | — | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | 2/2 | — | — | 2/2 | — | — | — | — | 1/1 |
-| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 3/3 | 1/2 | 1/1 | — | 1/1 | 1/1 |
-| Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 0/1 | 1/2 | 1/2 | 0/1 | 0/1 | 1/1 | — | — |
+| Work type | Claude Sonnet 5.5 | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 | MAI Code 2 (split tools control, single repeat, not pooled) | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools) | Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools) | Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools) | luce-home-strix-superseded-v1 | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools) | Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/1 | 1/1 | 1/1 | 1/2 | 1/2 | 0/1 | 1/2 | — | — | — | 1/1 |
+| Experiment × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 |
+| Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | — | — | 1/1 | — | 1/1 | — | — | — | — | 1/1 |
+| Experiment × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 |
+| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 6/6 | 2/3 | 0/1 | 6/6 | 3/3 | 6/6 | 3/3 | — | — | 1/1 | 6/6 |
+| Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 3/3 | 3/3 | 2/2 | 1/2 | 1/1 | 3/3 |
+| Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | — | 1/1 | — | — | — | 1/1 |
+| Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 1/1 |
+| Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | 0/1 | 1/1 | — | — | — | 1/1 |
+| Orchestrate × medium | 3/3 | 1/1 | 2/3 | 0/1 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 1/1 | — | — | — | 1/1 | — | — | — | — | — | 1/1 |
+| Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 |
+| Research × small | 3/6 | — | 3/6 | — | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | 2/2 | — | — | 2/2 | — | 2/2 | — | — | — | 1/1 | 2/2 |
+| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 3/3 | 1/2 | 2/2 | 1/1 | — | 1/1 | 1/1 | 2/2 |
+| Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 0/1 | 1/2 | 1/2 | 0/1 | 1/2 | 0/1 | 1/1 | — | — | 2/2 |
 
 ## Routing picks (cloud, pooled across conditions)
 

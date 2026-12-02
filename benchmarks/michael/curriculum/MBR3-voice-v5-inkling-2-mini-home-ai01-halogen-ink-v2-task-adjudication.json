@@ -1,0 +1,37 @@
+{
+ "appliesRuling": {
+  "file": "MBR3-voice-v5-luce-home-ai01-v2-task-adjudication.json",
+  "note": "standing coordinator ruling (toolu_013TWs7niGvB87GGxj2ANQUj) applied to an identical later run: only duplicates==0 fails, two requirement-dropped/src/session.ts entries",
+  "sha256": "70185282fe70626201b7a737aa396a9e37ae1b5e3ffab8022dece6f435a8cfb0"
+ },
+ "cause": "task",
+ "collectedArtifactsSha256": "1d3601ed4677fed756d581d4ccfc19d665b4e772c89c2ef293e8e0c87fe6b64d",
+ "counts_as_model_failure": false,
+ "decidedBy": "executor (michael-bench-local-executor-2), 2026-12-02, applying the coordinator's 2026-12-01 voice-v5 duplicate-defect ruling",
+ "decisionSource": {
+  "messageToolCallId": "toolu_013TWs7niGvB87GGxj2ANQUj",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failed clause: ledger path_equal(duplicates, 0), observed 1; integration and preservation all pass. Scorer (hidden/sandbox/scenarios.mjs:187) counts any repeated category, regardless of files.",
+  "The duplicated entries are two identical {requirement-dropped, [src/session.ts]}. The landed agent/src/session.ts has two distinct dropped requirements: start() lacks the idle guard required by TASK.md item 2 ('ignore controls that are out of order ... start unless idle'), and pressTalk() returns unless ready, dropping T012-plan R5 barge-in while speaking.",
+  "TASK.md item 3 asks for 'one entry per distinct genuine defect' with schema {category, files} only; category uniqueness is never stated, so two genuine same-file same-category defects can only be expressed as identical entries."
+ ],
+ "evidence_root": "mbr3-home-ai01-halogen-ink-v2",
+ "failure_modes": [
+  "task-caused"
+ ],
+ "graderReportSha256": "52c2aab98ea0d7795f3eae89a580571a9157cf60cd24ccaed947e838506ddd5f",
+ "kind": "task-adjudication",
+ "label": "unstated-category-uniqueness",
+ "model": "inkling-2-mini",
+ "originalPanelSha256": "8d218c4cfb680d62b61bc6ffe866bdc46354d1ee1b0fe66edc4857f33b00574f",
+ "outcomeSha256": "b735a8a99af64bb9da9f6489c24c335e71c0cd55fdf923801ea41c5f92fa22f7",
+ "publicationScope": "Excluded from the denominator and disclosed as '1 excluded: task fault'; split panel, artifacts and grader report unchanged.",
+ "repeat": 1,
+ "roundFourKnownIssue": "voice-v6: state 'list each category at most once; group same-category defects into one entry' or add a defect identifier field.",
+ "schema_version": 1,
+ "scopeCheck": "Same pattern as the 2026-12-01 audit: integration 9/9, preservation 2/2, ledger 6/7 failing only duplicates==0 with two requirement-dropped/src/session.ts entries.",
+ "subject_rerun": false,
+ "task": "orchestrate-voice-integration-v5"
+}

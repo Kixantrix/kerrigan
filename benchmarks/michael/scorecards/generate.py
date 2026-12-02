@@ -23,6 +23,8 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "luce-home-strix": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)",
          "inkling-2-mini-sq-20-home-strix": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)",
          "glm-5.3-flash-home-strix": "GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)",
+         "halogen-qwen3.8-flash-next-home-strix": "Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)",
+         "inkling-2-mini-home-strix": "Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
          "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
@@ -40,7 +42,8 @@ SUPERSEDED_CONDITIONS = {
     "MB-R3/home-strix/ai01-v1": "-superseded-v1", "MB-R3/home-strix-fullctx/ai01-": "-superseded-v1"}
 # Base models for the "Best run per model" table.
 BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
-               ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"))
+               ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"),
+               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"))
 USER_STOPPED = {"glm-5.3-flash-home-strix"}
 # Coordinator (2026-12-02): no further Mac window (v27) under the stop rule after the owner attribution-guard revision
 # failed offline review; these tasks are harness-blocked, not model failures and not pending.
@@ -374,6 +377,16 @@ def scorecard(card, value, blind):
         else:
             caveats.append("Admission: served-context guardrail (context − 16,384 output tokens); budgets otherwise "
                            "match the Mac Inkling split row.")
+    if any("/ai02-halogen-fn" in c for c in card["conditions"]):
+        caveats.append("Halogen flash-server 0.21.0 on ai-02 (Qwen3.8 Flash-Next v2 checkpoint, MTP drafter r2-ht4 + "
+                       "n-gram lookup table, bf16 KV, 8 slots in a 524,288-position pool); run at concurrency 1 with the "
+                       "262,144 served-context guardrail and the GPU-idle probe.")
+    if any("/ai01-halogen-ink" in c for c in card["conditions"]):
+        caveats.append("Halogen 0.20.7-inkling-PREVIEW build on ai-01 (Halogen-converted Inkling-2-Mini, MTP head; "
+                       "differs from the Lucebox, Strata and Mac packs); concurrency 1, 262,144 served-context guardrail, "
+                       "GPU-idle probe. v1 stopped every task at the first tool call (the preview returns tool-call id "
+                       "call_0 in every response; harness compatibility, unscored); v2 reran all 26 on client epoch v23 "
+                       "with the disclosed per-response id prefix.")
     if any("/ai01-v2" in c for c in card["conditions"]):
         caveats.append("Lucebox v2 (persistent 1 Hz power sampler) ran as v2 + disclosed continuations: v2b (7 tasks "
                        "left unrun by a 1 h budget stop; graded under an approved release supplement citing the server "

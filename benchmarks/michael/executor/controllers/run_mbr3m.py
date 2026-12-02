@@ -47,7 +47,10 @@ PHASES = {"screen": ("mbr3-models-screen-v11", (1,)), "screen12": ("mbr3-models-
           # harness-interrupted sl-possession-v3 r3 gemini-4-neon slot; fresh proof on a7bea12 sources.
           "round4c-cont": ("mbr4-round4c-cont-v21", None),
           # Round 5 (parent 820dddc): admission, then 3 order-balanced repeats x 7 models for admitted packages.
-          "round5": ("mbr5-round5-v22", (1, 2, 3))}
+          "round5": ("mbr5-round5-v22", (1, 2, 3)),
+          # element-web + tutanota anchors, unblocked by the Rosetta mbench grading host (proof mbr5-grader-mbench-rosetta).
+          "anchors-ewtt": ("mbr5-anchors-ewtt-v22", (1, 2, 3))}
+ANCHORS_EWTT = ("anchor-swepro-element-web", "anchor-swepro-tutanota")
 ROUND5 = ("research-serverless-cost-v4", "sl-possession-model-v4", "ga2-palette-conformance-v4",
           "orchestrate-voice-integration-v6")
 ROUND4C = ("sl-possession-model-v3", "ga2-palette-conformance-v3", "research-cs-speech-stack-v4")
@@ -90,15 +93,16 @@ def anchors(phase="anchors"):
     assert proof["passed"] and proof["source"] == native.sources()
     persist(root / "safety.json", proof)
     containment = read(source_root / "harbor-containment-proof.json")
-    assert containment["passed"] and containment["source"] == proof["source"] and set(containment["tasks"]) == set(ANCHORS)
+    wanted = ANCHORS_EWTT if phase == "anchors-ewtt" else ANCHORS
+    assert containment["passed"] and containment["source"] == proof["source"] and set(containment["tasks"]) == set(wanted)
     persist(root / "harbor-containment-proof.json", containment)
     log = (root / "progress.log").open("a")
     admitted = []
-    for task in (ANCHORS if phase == "anchors" else ("anchor-swepro-ansible",) if phase == "anchors-exception-rerun"
+    for task in (ANCHORS_EWTT if phase == "anchors-ewtt" else ANCHORS if phase == "anchors" else ("anchor-swepro-ansible",) if phase == "anchors-exception-rerun"
                  else ("anchor-swepro-qutebrowser",) if phase == "anchors-exception-rerun2"
                  else ("anchor-swepro-ansible", "anchor-swepro-qutebrowser")):
         exception = REPO / "benchmarks/michael/curriculum" / f"MBR3-{task}-admission-exception.json"
-        if phase != "anchors":
+        if phase not in ("anchors", "anchors-ewtt"):
             # Coordinator exception: reuse the original admission receipt, never re-admit.
             original = OWNED / PHASES["anchors"][0] / "admission" / task / "admission.json"
             value = read(exception)
@@ -349,7 +353,7 @@ def run_schedule(root, schedule, proof, log, tool_shape=None):
 
 
 def main(phase):
-    if phase in ("anchors", "anchors-exception", "anchors-exception-rerun", "anchors-exception-rerun2"):
+    if phase in ("anchors", "anchors-exception", "anchors-exception-rerun", "anchors-exception-rerun2", "anchors-ewtt"):
         return anchors(phase)
     if phase == "round4":
         return round4()

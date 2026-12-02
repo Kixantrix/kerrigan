@@ -89,6 +89,18 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix-fullctx/ai02-fullctx-v1b:inkling-2-mini-sq-20 | self-hosted infrastructure | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 1529.36 | 1,383,412 / 44,174 | 0.0; unknown; 143015.469 | none observed |
 | MB-R3/home-strix-fullctx/ai02-fullctx-v1c:inkling-2-mini-sq-20 | self-hosted infrastructure | Orchestrate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 2,308,990 / 56,666 | 0.0; unknown; 202729.045 | unsupported-defect-claim ×1; wrong-domain-rule ×1 |
 | MB-R3/home-strix-fullctx/ai02-fullctx-v1d:inkling-2-mini-sq-20 | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 2703.99 | 2,455,169 / 67,889 | 0.0; unknown; 258062.624 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Design × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 332,808 / 14,155 | 0.0; unknown; 20857.776 | stale-derived-document ×1 |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 359.79 | 504,562 / 20,327 | 0.0; unknown; 30059.679 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 278.12 | 301,804 / 15,818 | 0.0; unknown; 23474.701 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 156.66 | 225,229 / 9,083 | 0.0; unknown; 12013.872 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 360.47 | 3,045,158 / 148,913 | 0.0; unknown; 228695.897 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 179.60 | 299,397 / 28,924 | 0.0; unknown; 40282.786 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 40.01 | 41,714 / 2,041 | 0.0; unknown; 2913.177 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Orchestrate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 2,393,063 / 36,948 | 0.0; unknown; 64965.769 | wrong-domain-rule ×1 |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 159.33 | 143,240 / 8,663 | 0.0; unknown; 13156.714 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 147.05 | 268,118 / 16,587 | 0.0; unknown; 24546.648 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Review and repair × medium | 2 | 2/2 (34.2%–100.0%) | 863.80 | 3,641,866 / 77,431 | 0.0; unknown; 146422.03 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Understand and plan × small | 2 | 1/2 (9.5%–90.5%) | 310.10 | 1,004,654 / 32,921 | 0.0; unknown; 55096.228 | ignored-existing-state ×1 |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 519.42 | 395,330 / 20,645 | 0.0; unknown; 43716.291 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 462.53 | 370,521 / 18,546 | 0.0; unknown; 39155.158 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 1,164,461 / 36,939 | 0.0; unknown; 94415.643 | spec-misread ×1 |
@@ -119,6 +131,20 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 704.47 | 52,153 / 7,385 | 0.0; unknown; 64821.328 | none observed |
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 2226.80 | 377,231 / 20,218 | 0.0; unknown; 204656.463 | none observed |
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 2708.36 | 525,646 / 24,890 | 0.0; unknown; 247874.478 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 176.59 | 98,180 / 15,047 | 0.0; unknown; 16793.908 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 195.92 | 202,113 / 16,766 | 0.0; unknown; 18419.498 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 209.41 | 150,629 / 16,607 | 0.0; unknown; 19780.037 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 91.77 | 57,716 / 6,702 | 0.0; unknown; 8036.957 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 279.85 | 3,073,105 / 182,225 | 0.0; unknown; 186820.428 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 166.50 | 593,450 / 37,584 | 0.0; unknown; 42684.206000000006 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 876.71 | 828,144 / 64,731 | 0.0; unknown; 85424.653 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 30.70 | 19,994 / 1,988 | 0.0; unknown; 2397.496 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 529.00 | 1,386,656 / 41,358 | 0.0; unknown; 50155.818 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 215.40 | 123,979 / 16,479 | 0.0; unknown; 20420.823 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 83.56 | 112,552 / 6,242 | 0.0; unknown; 7269.971 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 123.39 | 249,941 / 18,631 | 0.0; unknown; 22491.001 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Review and repair × medium | 2 | 2/2 (34.2%–100.0%) | 132.57 | 267,291 / 19,917 | 0.0; unknown; 24543.864 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 176.14 | 724,245 / 24,418 | 0.0; unknown; 31787.445 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 454.34 | 250,902 / 14,692 | 0.0; unknown; 39478.139 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 382.98 | 256,954 / 12,856 | 0.0; unknown; 33237.944 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 528,474 / 20,753 | 0.0; unknown; 56927.817 | model-failure-unclassified ×1 |
@@ -572,6 +598,29 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | sl-possession-model-v3 | unscored | does not fit: served-context input guardrail reached (65536 context - 16,384 output tokens) |
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | status | unscored | output-cap policy: 16,384-token per-request output cap reached |
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | validator | unscored | output-cap policy: 16,384-token per-request output cap reached |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | design-alethiometer-gear-mesh | unscored | output-cap policy: 16,384-token per-request output cap reached |
+| MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | foal-meadow-regression-review-v3 | unscored | output-cap policy: 16,384-token per-request output cap reached |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | cs-mismatch-stage-authority-v2 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | design-alethiometer-case-v4 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | emv-thumbnails-gallery-v3 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | foal-meadow-regression-review-v3 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | grouping | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | orchestrate-voice-integration-v5 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | plan-dashboard-waves-v2 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | plan-pa-wave2-ownership | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | research-admin-auth-choice | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | research-cs-speech-stack-v4 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | research-serverless-cost-v3 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | review-conflict-predictor-v4 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | selfhost-redeploy-state | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | sl-possession-model-v3 | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | sr-temporal-assay | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | status | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | validator | unscored | broker:duplicate_or_invalid_action |
+| MB-R3/home-strix/ai01-halogen-ink-v1:inkling-2-mini | yv-relevance-instrument-v5 | environment-abort | external-stop-file |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | design-alethiometer-gear-mesh | unscored | output-cap policy: 16,384-token per-request output cap reached |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | review-conflict-predictor-v4 | unscored | output-cap policy: 16,384-token per-request output cap reached |
+| MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | vhs-room-registry-sync-v2 | unscored | output-cap policy: 16,384-token per-request output cap reached |
 
 ## Provenance and prior attempts
 
@@ -611,6 +660,7 @@ The following deterministically attributed prior attempts are excluded from prim
 | research-serverless-cost-v2 | mtplx-bonsai-2-27b-optimized-speed | mbr3-local-v17b | task-caused | task-caused ×1 |
 | orchestrate-voice-integration-v5 | luce | mbr3-home-ai01-v1 | task-caused | task-caused ×1 |
 | orchestrate-voice-integration-v5 | luce | mbr3-home-ai01-v2 | task-caused | task-caused ×1 |
+| orchestrate-voice-integration-v5 | inkling-2-mini | mbr3-home-ai01-halogen-ink-v2 | task-caused | task-caused ×1 |
 
 ## Pooled routing view
 
