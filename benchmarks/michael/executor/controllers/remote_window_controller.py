@@ -134,7 +134,11 @@ def validate(condition):
         raise api.TrialError("acknowledged home-strix split-v1 condition with runtime/quant disclosure required")
     # Thinking/reasoning must match the Mac Inkling split row exactly (coordinator); whether the runtime honours
     # them is evidence from the smoke (reasoningObserved), disclosed as a condition difference when not.
-    if (condition.get("sampling") != MAC_SPLIT_SAMPLING or condition.get("thinkingHonored") not in (True, False, "unverified")
+    sampling = dict(condition.get("sampling") or {})
+    # A disclosed explicit temperature (e.g. T=0 to engage Lucebox DeepSeek DSpark) may be added; nothing else changes.
+    if "temperature" in sampling and isinstance(condition.get("samplingDisclosure"), str) and condition["samplingDisclosure"]:
+        sampling.pop("temperature")
+    if (sampling != MAC_SPLIT_SAMPLING or condition.get("thinkingHonored") not in (True, False, "unverified")
             or (condition["thinkingHonored"] is False and not condition.get("thinkingDisclosure"))
             or not isinstance(condition.get("sshIdentity"), str)):
         raise api.TrialError("Mac-identical thinking settings and an explicit honoured/disclosed state required")

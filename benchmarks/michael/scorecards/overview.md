@@ -15,9 +15,9 @@ One row per base model: its best usable configuration. Selection: highest **full
 | GPT 6.2 Astra | [GPT 6.2 Astra](gpt-6.2-astra.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 69s | n/a / n/a | 93% | $0.441 | none |
 | Gemini 4 Neon | [Gemini 4 Neon](gemini-4-neon.md) | 100% | 100%; raw 78/78 (95%–100%) | 26/26 | 155s | n/a / n/a | 75% | $0.423 | none |
 | GPT 5.6 Sol | [GPT 5.6 Sol](gpt-5.6-sol.md) | 97% | 97%; raw 76/78 (91%–99%) | 26/26 | 95s | n/a / n/a | 92% | $0.462 | `unsupported-defect-claim` ×2 |
-| Inkling-2-mini | [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | 77% | 91%; raw 20/22 (72%–97%) | 22/26 | 470s | 416 / 56 | 98% | 96 kJ/pass | `budget-noncompletion` ×1 |
+| Inkling-2-mini | [Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)](inkling-2-mini-home-strix.md) | 77% | 77%; raw 20/26 (58%–89%) | 26/26 | 297s | n/a / n/a | 95% | 53 kJ/pass | `stale-derived-document` ×1 |
 | GLM-5.3-Flash | [GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)](glm-5.3-flash-home-strix.md) | 19% | 100%; raw 5/5 (57%–100%) | 5/26 | 2441s | n/a / n/a | 98% | 207 kJ/pass | none |
-| Qwen3.8-Flash-Next | [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | 85% | 100%; raw 22/22 (85%–100%) | 22/26 | 186s | 901 / 89 | n/a | 29 kJ/pass | none |
+| Qwen3.8-Flash-Next | [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | 100% | 100%; raw 26/26 (87%–100%) | 26/26 | 186s | 902 / 89 | n/a | 28 kJ/pass | none |
 
 ## How to choose
 
@@ -67,14 +67,14 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | [Inkling-2-mini (local, native config, split tools)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split.md) | local laptop | 85% | tasks fitted: 20/26, repeats: 1 | 1 excluded: task fault, 2 harness-blocked: Mac attribution guard | 243s | 464,573 / 19,701 (20/26 tasks) | 999 [282–1695] | 73 [56–108] | 96% | 0.36s | $0.000 (20/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 17/20 (64%–95%) | $0.000/run | `wrong-domain-rule` ×1 | — |
 | [Inkling-2-mini (local, native/tokenizer config)](mtplx-inkling-2-mini-optimized-quality-native-tokenizer.md) | local laptop | 50% | tasks fitted: 14/26, repeats: 1 | 3 pending rerun, 1 excluded: task fault | 270s | 349,900 / 14,845 (14/26 tasks) | 1017 [244–1759] | 82 [54–114] | 97% | 0.41s | $0.000 (14/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 7/14 (27%–73%) | $0.000/run | `model-failure-unclassified` ×3 | — |
 | [Inkling-2-mini (local, earlier hybrid config)](mtplx-inkling-2-mini-optimized-quality.md) | local laptop | 65% | tasks fitted: 10/26, repeats: 1–2 | 7 pending rerun, 1 excluded: task fault | 135s | 108,782 / 7,791 (10/26 tasks) | 1186 [424–1926] | 93 [61–126] | 93% | 0.36s | $0.000 (10/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 11/17 (41%–83%) | $0.000/run | `premature-stop-without-edit` ×4 | — |
-| ★ [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | self-hosted infrastructure | 91% | tasks fitted: 22/26, repeats: 1 | 1 excluded: task fault | 470s | 1,055,603 / 32,967 (22/26 tasks) | 416 [174–696] | 56 [32–89] | 98% | n/a | $0.000 (22/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 20/22 (72%–97%) | $0.000/run | `budget-noncompletion` ×1 | — |
+| [Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)](luce-home-strix.md) | self-hosted infrastructure | 91% | tasks fitted: 22/26, repeats: 1 | 1 excluded: task fault | 470s | 1,055,603 / 32,967 (22/26 tasks) | 416 [174–696] | 56 [32–89] | 98% | n/a | $0.000 (22/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 20/22 (72%–97%) | $0.000/run | `budget-noncompletion` ×1 | — |
 | [Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)](inkling-2-mini-sq-20-home-strix.md) | self-hosted infrastructure | 76% | tasks fitted: 17/26, repeats: 1 | — | 383s | 716,442 / 25,466 (17/26 tasks) | 487 [88–1214] | 39 [25–54] | 98% | n/a | $0.000 (17/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 13/17 (53%–90%) | $0.000/run | `unsupported-defect-claim` ×2 | — |
-| [Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)](inkling-2-mini-home-strix.md) | self-hosted infrastructure | 77% | tasks fitted: 22/26, repeats: 1 | 1 excluded: task fault | 287s | 732,749 / 24,447 (22/26 tasks) | n/a | n/a | 96% | n/a | $0.000 (22/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 17/22 (57%–90%) | $0.000/run | `stale-derived-document` ×1 | — |
+| ★ [Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)](inkling-2-mini-home-strix.md) | self-hosted infrastructure | 77% | tasks fitted: 26/26, repeats: 1 | 1 excluded: task fault | 297s | 707,409 / 24,157 | n/a | n/a | 95% | n/a | $0.000 (26/26 tasks) | $0.00 | $0.000 | 20/26 (58%–89%) | $0.000/run | `stale-derived-document` ×1 | — |
 | [luce-home-strix-superseded-v1](luce-home-strix-superseded-v1.md) *(superseded)* | self-hosted infrastructure | 88% | tasks fitted: 16/26, repeats: 1 | 1 pending rerun, 1 excluded: task fault | 457s | 1,034,528 / 34,257 (16/26 tasks) | 401 [170–705] | 57 [34–89] | 98% | n/a | $0.000 (16/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 14/16 (64%–97%) | $0.000/run | `ignored-existing-state` ×1 | — |
 | [Qwen 3.8 27B (local, native config, split tools)](mtplx-qwen38-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 100% | tasks fitted: 5/26, repeats: 1–2 | 3 pending rerun | 367s | 132,070 / 15,266 (5/26 tasks) | 484 [231–660] | 44 [37–71] | 95% | 0.99s | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 6/6 (61%–100%) | $0.000/run | none | — |
 | [Bonsai 2 27B (local, native config, split tools)](mtplx-bonsai-2-27b-optimized-speed-split.md) *(partial (deprioritized by user))* | local laptop | 80% | tasks fitted: 5/26, repeats: 1 | 5 pending rerun, 1 excluded: task fault | 742s | 477,898 / 35,783 (5/26 tasks) | 386 [199–644] | 48 [35–70] | 98% | 0.62s | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 4/5 (38%–96%) | $0.000/run | `model-failure-unclassified` ×1 | — |
 | ★ [GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)](glm-5.3-flash-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 5/26, repeats: 1 | 8 unscored (stopped early by user) | 2441s | 299,771 / 21,368 (5/26 tasks) | n/a | n/a | 98% | n/a | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 5/5 (57%–100%) | $0.000/run | none | — |
-| ★ [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 22/26, repeats: 1 | — | 186s | 499,498 / 23,419 (22/26 tasks) | 901 [276–1554] | 89 [73–112] | n/a | n/a | $0.000 (22/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 22/22 (85%–100%) | $0.000/run | none | — |
+| ★ [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 26/26, repeats: 1 | — | 186s | 481,931 / 22,574 | 902 [275–1549] | 89 [73–112] | n/a | n/a | $0.000 (26/26 tasks) | $0.00 | $0.000 | 26/26 (87%–100%) | $0.000/run | none | — |
 
 ## Cost reconciliation
 
@@ -100,14 +100,14 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 | Experiment × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 |
 | Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | — | — | 1/1 | — | 1/1 | — | — | — | — | 1/1 |
 | Experiment × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 |
-| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 4/4 | 2/3 | 0/1 | 4/4 | 3/3 | 4/4 | 3/3 | — | — | 1/1 | 4/4 |
+| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 4/4 | 2/3 | 0/1 | 4/4 | 3/3 | 6/6 | 3/3 | — | — | 1/1 | 6/6 |
 | Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 3/3 | 3/3 | 2/2 | 1/2 | 1/1 | 3/3 |
 | Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 |
 | Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 1/1 |
 | Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | 0/1 | 1/1 | — | — | — | 1/1 |
-| Orchestrate × medium | 3/3 | — | 1/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | — | — | — | — | — | — |
+| Orchestrate × medium | 3/3 | — | 1/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | 1/1 | — | — | — | — | 1/1 |
 | Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 |
-| Research × small | 4/6 | — | 3/6 | — | 6/6 | 5/6 | 6/6 | 6/6 | 6/6 | 1/1 | — | — | 1/1 | — | 1/1 | — | — | — | 1/1 | 1/1 |
+| Research × small | 4/6 | — | 3/6 | — | 6/6 | 5/6 | 6/6 | 6/6 | 6/6 | 1/1 | — | — | 1/1 | — | 1/2 | — | — | — | 1/1 | 2/2 |
 | Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 3/3 | 1/2 | 2/3 | 1/1 | — | 1/1 | 1/1 | 3/3 |
 | Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 0/1 | 1/2 | 1/2 | 0/1 | 1/2 | 0/1 | 1/1 | — | — | 2/2 |
 
@@ -140,21 +140,32 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 
 **Inkling-2-mini, Halogen 0.20.7-inkling PREVIEW (1,048,576-position pool shared by 8 slots; drafting OFF whenever >1 request generates; sampled T=1.0 default)**
 
-| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s | Median prefill tok/s | Median decode tok/s | Median TTFT | Cached % | Min free memory |
-|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 7/8 | — | 1,048,576 | 2912s | 50.4 | n/a | n/a | n/a | n/a | 63.1 GiB |
-| 2 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 524,288 | 3156s | 42.8 | n/a | n/a | n/a | 96.2% | 63.4 GiB |
-| 4 | 8/8 | — | 262,144 | 3472s | 52.3 | n/a | n/a | n/a | 96.8% | 63.6 GiB |
-| 8 | 5/6 | cs-mismatch-stage-authority-v2: per-request deadline (600 s) under contention; vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 2119s | 52.5 | n/a | n/a | n/a | 95.8% | 64.1 GiB |
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 7/8 | — | 1,048,576 | 2912s | 50.4 | n/a | n/a | in request 97% (split n/a) / tool-idle 3% | n/a | n/a | 63.1 GiB |
+| 2 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 524,288 | 3156s | 42.8 | n/a | n/a | in request 74% (split n/a) / tool-idle 26% | n/a | 96.2% | 63.4 GiB |
+| 4 | 8/8 | — | 262,144 | 3472s | 52.3 | n/a | n/a | in request 72% (split n/a) / tool-idle 28% | n/a | 96.8% | 63.6 GiB |
+| 8 | 5/6 | cs-mismatch-stage-authority-v2: per-request deadline (600 s) under contention; vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 2119s | 52.5 | n/a | n/a | in request 48% (split n/a) / tool-idle 52% | n/a | 95.8% | 64.1 GiB |
 
 **Qwen3.8-Flash-Next, Halogen 0.21.0, 1M configuration (YaRN x4; 1,048,576-position pool shared by 8 slots; drafting on up to 8 requests; greedy default)**
 
-| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s | Median prefill tok/s | Median decode tok/s | Median TTFT | Cached % | Min free memory |
-|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 7/7 | cs-mismatch-stage-authority-v2: agent action budget | 1,048,576 | 3703s | 81.5 | 747 | 86.7 | n/a | n/a | 80.3 GiB |
-| 2 | 8/8 | — | 524,288 | 2389s | 88.8 | 1005 | 56.5 | n/a | n/a | 80.3 GiB |
-| 4 | 7/8 | — | 262,144 | 1780s | 102.1 | 1036 | 33.6 | n/a | n/a | 79.6 GiB |
-| 8 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 1087s | 100.6 | 992 | 15.7 | n/a | n/a | 79.9 GiB |
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 7/7 | cs-mismatch-stage-authority-v2: agent action budget | 1,048,576 | 3703s | 81.5 | 86.7 | 0.93 | 4% / 93% / 1% / 3% | 747 | n/a | 80.3 GiB |
+| 2 | 8/8 | — | 524,288 | 2389s | 88.8 | 56.5 | 1.47 | 2% / 73% / 1% / 24% | 1005 | n/a | 80.3 GiB |
+| 4 | 7/8 | — | 262,144 | 1780s | 102.1 | 33.6 | 2.51 | 1% / 63% / 0% / 36% | 1036 | n/a | 79.6 GiB |
+| 8 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 1087s | 100.6 | 15.7 | 5.01 | 1% / 63% / 1% / 36% | 992 | n/a | 79.9 GiB |
+
+¹ Aggregate = total completion tokens of all agents ÷ level wall time (includes prefill, tool runs and idle streams). ² Per-agent decode = median per-request decode rate while that request is decoding. ³ Mean decoding streams = Σ request decode-seconds ÷ level wall: how many requests were decoding at once on average; aggregate ≈ decoding streams × per-agent decode, which is why 4 × per-agent decode ≠ aggregate. ⁴ Share of N × wall: prefill and decode from server timings, other = rest of the request, tool-idle = between requests (tool runs, plus streams idle once the 8-task queue drains, which grows with N). n/a where the runtime reports no per-request timings.
+
+**Decode-only microbench** (synthetic, hardware ceiling): N identical streamed requests started together (~2K-token seeded prompt, max_tokens 1,024, thinking off), per N in 1, 2, 4, 8; aggregate decode tok/s = all completion tokens / (last finish - first first-token); per-request decode = completion / (finish - its first token). Synthetic hardware ceiling, not agent workload. Source: [MBR5-decode-microbench.json](../curriculum/MBR5-decode-microbench.json).
+
+| Server | N | Aggregate decode tok/s | Per-request decode tok/s | Median TTFT |
+|---|---:|---:|---:|---:|
+| Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 1 | 48.6 | 48.6 | 1.29s |
+| Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 2 | 59.6 | 29.9 | 0.18s |
+| Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 4 | 80.6 | 20.4 | 0.19s |
+| Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 8 | 114.1 | 14.3 | 0.27s |
 
 ## Context depth
 

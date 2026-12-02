@@ -1,0 +1,183 @@
+{
+ "kind": "decode-microbench",
+ "method": "N identical streamed requests started together (~2K-token seeded prompt, max_tokens 1,024, thinking off), per N in 1, 2, 4, 8; aggregate decode tok/s = all completion tokens / (last finish - first first-token); per-request decode = completion / (finish - its first token). Synthetic hardware ceiling, not agent workload.",
+ "schema_version": 1,
+ "servers": {
+  "ai01-halogen-ink": {
+   "label": "Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2)",
+   "levels": [
+    {
+     "aggregateDecodeTokPerSec": 48.596839540726386,
+     "aggregateEndToEndTokPerSec": 45.80294301986254,
+     "completed": 1,
+     "levelSha256": "a21e49fe0e037f2ad990b66dbf926eb0cfca682f8d683b09c736754bfe1b71b7",
+     "medianPerRequestDecodeTokPerSec": 48.596839540726386,
+     "medianTtftSeconds": 1.2853128910064697,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 48.596839540726386,
+       "promptTokens": 2687,
+       "ttftSeconds": 1.2853128910064697,
+       "wallSeconds": 22.35664200782776
+      }
+     ],
+     "streams": 1,
+     "totalCompletionTokens": 1024
+    },
+    {
+     "aggregateDecodeTokPerSec": 59.589087533102806,
+     "aggregateEndToEndTokPerSec": 59.406909897835725,
+     "completed": 2,
+     "levelSha256": "91652c89191574b08dd5e04b9b30c35d220f3a463b0199c47563a906a772bf23",
+     "medianPerRequestDecodeTokPerSec": 29.85737143933188,
+     "medianTtftSeconds": 0.17771601676940918,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 29.85579178513754,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.10520505905151367,
+       "wallSeconds": 34.40340781211853
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 29.85737143933188,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.17771601676940918,
+       "wallSeconds": 34.474104166030884
+      }
+     ],
+     "streams": 2,
+     "totalCompletionTokens": 2048
+    },
+    {
+     "aggregateDecodeTokPerSec": 80.63791849473938,
+     "aggregateEndToEndTokPerSec": 80.46768052125992,
+     "completed": 4,
+     "levelSha256": "43889ca6104a57d3a662f0811c1ed771fc90ea6a12f198aadf8905d5927930cd",
+     "medianPerRequestDecodeTokPerSec": 20.40822266143924,
+     "medianTtftSeconds": 0.18704676628112793,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 20.390671704177347,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.18704676628112793,
+       "wallSeconds": 50.40608882904053
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 20.34622853798809,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.15480709075927734,
+       "wallSeconds": 50.48354482650757
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 20.40822266143924,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.1070089340209961,
+       "wallSeconds": 50.28286290168762
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 20.561523620597544,
+       "promptTokens": 2687,
+       "ttftSeconds": 1.1006672382354736,
+       "wallSeconds": 50.90242409706116
+      }
+     ],
+     "streams": 4,
+     "totalCompletionTokens": 4096
+    },
+    {
+     "aggregateDecodeTokPerSec": 114.12169123084473,
+     "aggregateEndToEndTokPerSec": 113.9570238390888,
+     "completed": 8,
+     "levelSha256": "72551c793de714c8fe11b78f09940f36dce5249a599b8afa43636c6f0ee285e3",
+     "medianPerRequestDecodeTokPerSec": 14.348747873458448,
+     "medianTtftSeconds": 0.2686161994934082,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.357352395139676,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.15247607231140137,
+       "wallSeconds": 71.4748182296753
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.345212310558422,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.2686161994934082,
+       "wallSeconds": 71.65131711959839
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.348747873458448,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.2010200023651123,
+       "wallSeconds": 71.56613206863403
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.346129138043862,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.34903502464294434,
+       "wallSeconds": 71.7271740436554
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.34598121298122,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.5075490474700928,
+       "wallSeconds": 71.88642406463623
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.345070776713376,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.4256110191345215,
+       "wallSeconds": 71.80901622772217
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.38439749263206,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.18751096725463867,
+       "wallSeconds": 71.37575507164001
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.402557049784443,
+       "promptTokens": 2687,
+       "ttftSeconds": 0.10372614860534668,
+       "wallSeconds": 71.20221209526062
+      }
+     ],
+     "streams": 8,
+     "totalCompletionTokens": 8192
+    }
+   ],
+   "meta": {
+    "endpoint": "http://100.78.2.50:8731/v1",
+    "energy": "unknown (not measured)",
+    "maxTokens": 1024,
+    "model": "inkling-2-mini",
+    "scriptSha256": "3a5c3403902cf94d3b2819c96820ddb6d166a0b73a4bf873f4981a0a1b8db21b",
+    "startedAt": "2026-12-02T19:08:05Z",
+    "temperature": 1.0
+   },
+   "root": "mbr5-microbench-ai01-halogen-ink"
+  }
+ }
+}

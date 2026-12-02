@@ -92,6 +92,9 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai01-halogen-ink-32k-b:inkling-2-mini | self-hosted infrastructure | Design × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 93,908 / 33,310 | 0.0; unknown; 61510.685 | runaway-generation ×1 |
 | MB-R3/home-strix/ai01-halogen-ink-32k-b:inkling-2-mini | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 2314.32 | 4,153,662 / 101,557 | 0.0; unknown; 197164.245 | none observed |
 | MB-R3/home-strix/ai01-halogen-ink-32k:inkling-2-mini | self-hosted infrastructure | Review and repair × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 758,679 / 44,192 | 0.0; unknown; 71372.842 | unsupported-defect-claim ×1 |
+| MB-R3/home-strix/ai01-halogen-ink-r5:inkling-2-mini | self-hosted infrastructure | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 545.99 | 1,671,099 / 55,212 | 0.0; unknown; 91672.363 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-r5:inkling-2-mini | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 528.08 | 525,247 / 28,226 | 0.0; unknown; 43909.748 | none observed |
+| MB-R3/home-strix/ai01-halogen-ink-r5:inkling-2-mini | self-hosted infrastructure | Research × small | 1 | 0/1 (0.0%–79.3%) | unknown | 75,811 / 6,801 | 0.0; unknown; 9578.631 | model-failure-unclassified ×1 |
 | MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Design × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 332,808 / 14,155 | 0.0; unknown; 20857.776 | stale-derived-document ×1 |
 | MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 359.79 | 504,562 / 20,327 | 0.0; unknown; 30059.679 | none observed |
 | MB-R3/home-strix/ai01-halogen-ink-v2:inkling-2-mini | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 278.12 | 301,804 / 15,818 | 0.0; unknown; 23474.701 | none observed |
@@ -136,6 +139,9 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 2708.36 | 525,646 / 24,890 | 0.0; unknown; 247874.478 | none observed |
 | MB-R3/home-strix/ai02-halogen-fn-32k:halogen-qwen3.8-flash-next | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 1539.71 | 4,509,026 / 111,574 | 0.0; unknown; 150889.266 | none observed |
 | MB-R3/home-strix/ai02-halogen-fn-32k:halogen-qwen3.8-flash-next | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 641.78 | 697,335 / 48,543 | 0.0; unknown; 61651.558 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-r5:halogen-qwen3.8-flash-next | self-hosted infrastructure | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 329.65 | 1,289,951 / 50,068 | 0.0; unknown; 61851.83 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-r5:halogen-qwen3.8-flash-next | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 216.21 | 198,969 / 16,398 | 0.0; unknown; 20272.608 | none observed |
+| MB-R3/home-strix/ai02-halogen-fn-r5:halogen-qwen3.8-flash-next | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 71.23 | 52,333 / 5,237 | 0.0; unknown; 5903.156 | none observed |
 | MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 176.59 | 98,180 / 15,047 | 0.0; unknown; 16793.908 | none observed |
 | MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 195.92 | 202,113 / 16,766 | 0.0; unknown; 18419.498 | none observed |
 | MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 209.41 | 150,629 / 16,607 | 0.0; unknown; 19780.037 | none observed |

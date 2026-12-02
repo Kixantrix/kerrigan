@@ -722,16 +722,40 @@ def concurrency_section(root):
              f" Source: [{path.name}](../curriculum/{path.name}).", ""]
     for key, server in data["servers"].items():
         lines += [f"**{server['label']}**", "",
-                  "| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s | "
-                  "Median prefill tok/s | Median decode tok/s | Median TTFT | Cached % | Min free memory |",
-                  "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                  "| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | "
+                  "Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | "
+                  "Median prefill tok/s | Cached % | Min free memory |",
+                  "|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|"]
         for l in server["levels"]:
             reasons = "; ".join(f"{r['task']}: {r['stop']}" for r in l["unscoredReasons"]) or "—"
+            split = l.get("pctStreamTime") or {}
+            split_text = (f"{split['prefill']:.0f}% / {split['decode']:.0f}% / {split['otherInRequest']:.0f}% / "
+                          f"{split['toolOrIdle']:.0f}%" if "decode" in split else
+                          f"in request {split['inRequest']:.0f}% (split n/a) / tool-idle {split['toolOrIdle']:.0f}%"
+                          if split else "n/a")
             lines.append(f"| {l['streams']} | {l['pass']}/{l['pass'] + l['fail']} | {reasons} | "
                          f"{l['perAgentContextCeiling']:,} | {l['wallSeconds']:.0f}s | {fmt(l['aggregateOutputTokPerSec'], '{:.1f}')} | "
-                         f"{fmt(l['medianPrefillTokPerSec'])} | {fmt(l['medianDecodeTokPerSec'], '{:.1f}')} | "
-                         f"{fmt(l['medianTtftSeconds'], '{:.2f}s')} | {fmt(l['cachedPercent'], '{:.1f}%')} | "
+                         f"{fmt(l['medianDecodeTokPerSec'], '{:.1f}')} | {fmt(l.get('meanDecodingStreams'), '{:.2f}')} | "
+                         f"{split_text} | {fmt(l['medianPrefillTokPerSec'])} | {fmt(l['cachedPercent'], '{:.1f}%')} | "
                          f"{l['minMemAvailableBytes'] / 2**30:.1f} GiB |")
+        lines.append("")
+    lines += ["¹ Aggregate = total completion tokens of all agents ÷ level wall time (includes prefill, tool runs and "
+              "idle streams). ² Per-agent decode = median per-request decode rate while that request is decoding. "
+              "³ Mean decoding streams = Σ request decode-seconds ÷ level wall: how many requests were decoding at "
+              "once on average; aggregate ≈ decoding streams × per-agent decode, which is why 4 × per-agent decode "
+              "≠ aggregate. ⁴ Share of N × wall: prefill and decode from server timings, other = rest of the request, "
+              "tool-idle = between requests (tool runs, plus streams idle once the 8-task queue drains, which grows "
+              "with N). n/a where the runtime reports no per-request timings.", ""]
+    micro = root / "MBR5-decode-microbench.json"
+    if micro.is_file():
+        data = json.loads(micro.read_bytes())
+        lines += ["**Decode-only microbench** (synthetic, hardware ceiling): " + data["method"] +
+                  f" Source: [{micro.name}](../curriculum/{micro.name}).", "",
+                  "| Server | N | Aggregate decode tok/s | Per-request decode tok/s | Median TTFT |", "|---|---:|---:|---:|---:|"]
+        for key, server in data["servers"].items():
+            for l in server["levels"]:
+                lines.append(f"| {server['label']} | {l['streams']} | {fmt(l.get('aggregateDecodeTokPerSec'), '{:.1f}')} | "
+                             f"{fmt(l.get('medianPerRequestDecodeTokPerSec'), '{:.1f}')} | {fmt(l.get('medianTtftSeconds'), '{:.2f}s')} |")
         lines.append("")
     return "\n".join(lines)
 
