@@ -35,10 +35,13 @@ LOCAL_CONFIG_SUFFIX = {"MB-R3/local-laptop/v15": "-native-tokenizer",
                        # v22c: disclosed 32,768-output supplement for the output-capped tasks (global live cap, restored).
                        "MB-R3/local-laptop/v22c": "-native-tokenizer-split"}
 # Conditions whose measurements were redone under a corrected condition; kept as separate, marked-superseded rows.
-SUPERSEDED_CONDITIONS = {}
+SUPERSEDED_CONDITIONS = {
+    # Lucebox v1 (blocking ssh meter, 192 KiB cap) and its full-context supplement were redone as ai01-v2/v2b/v2c.
+    "MB-R3/home-strix/ai01-v1": "-superseded-v1", "MB-R3/home-strix-fullctx/ai01-": "-superseded-v1"}
 # Base models for the "Best run per model" table.
 BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
                ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"))
+USER_STOPPED = {"glm-5.3-flash-home-strix"}
 DEPRIORITIZED = {"mtplx-qwen38-27b-optimized-speed-split", "mtplx-qwen38-27b-optimized-speed",
                  "mtplx-bonsai-2-27b-optimized-speed-split"}
 
@@ -354,9 +357,23 @@ def scorecard(card, value, blind):
         elif any("/ai02-glm" in c for c in card["conditions"]):
             caveats.append("ds4 serves 65,536 context, so admission uses the served-context guardrail "
                            "(65,536 − 16,384 output = 49,152 input tokens); tasks beyond it are unscored (do not fit).")
+            caveats.append("Stopped early by user: ~10 tok/s judged impractical (00:31Z, task 16/26; the in-flight "
+                           "voice-v5 task is user-stopped and unscored; 10 tasks unrun). Partial row: excluded from "
+                           "best-run selection unless its coverage wins.")
+            caveats.append("Background activity on ai-02 by its operator during this window: throttled weight download "
+                           "17:20:55–19:18:40Z (40 MB/s in) and checksum verification 23:22:46Z–00:15:19Z (80 MB/s "
+                           "reads, idle I/O priority); timings in those spans may be affected.")
+            caveats.append("5 tasks stopped on local_tool_contract_denied (a tool call outside the declared split "
+                           "schema). Response content is not retained, so model vs ds4 tool-parser cause is "
+                           "unattributed; these are unscored, not model failures.")
         else:
             caveats.append("Admission: served-context guardrail (context − 16,384 output tokens); budgets otherwise "
                            "match the Mac Inkling split row.")
+    if any("/ai01-v2" in c for c in card["conditions"]):
+        caveats.append("Lucebox v2 (persistent 1 Hz power sampler) ran as v2 + disclosed continuations: v2b (7 tasks "
+                       "left unrun by a 1 h budget stop; graded under an approved release supplement citing the server "
+                       "journal after a /props timeout during a long decode) and v2c (vhs-v2 rerun with the GPU-idle "
+                       "probe). Lucebox Inkling is single-stream (max concurrency 1: no paged decode path).")
     if any(c.endswith("/v22c") for c in card["conditions"]):
         caveats.append("Includes the v22c supplement: tasks capped at 16,384 output tokens were rerun with a disclosed "
                        "32,768-token output budget (native cap raised by a global live setting and restored; input "
@@ -580,7 +597,9 @@ def overview(cards, value):
         pending += len({u["task"] for u in c["unscored"] if u["task"] in task_list and u["task"] not in per_task})
         task_faults = sum(1 for task, status in c.get("excluded", []) if status == "task-caused" and
                           not task.startswith("anchor-"))
-        not_scored = ", ".join(part for part in (f"{pending} pending rerun" if pending else "",
+        # A user-stopped row is not rerun: its unscored slots are disclosed as such, not as pending work.
+        pending_label = ("unscored (stopped early by user)" if c["model"] in USER_STOPPED else "pending rerun")
+        not_scored = ", ".join(part for part in (f"{pending} {pending_label}" if pending else "",
             f"{task_faults} excluded: task fault" if task_faults else "") if part) or "—"
         m = matched_metrics(c["rows"], task_list)
         tp = throughput(c["rows"])

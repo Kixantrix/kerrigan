@@ -318,6 +318,18 @@ def resolved_attribution(root, task, repeat, model, run):
     return resolved, hashlib.sha256(candidate.read_bytes()).hexdigest()
 
 
+def supplemented_drain(root, task, ungraded):
+    """An ungraded slot whose client-side drain was unproven may rely on the window's approved, disclosed
+    release-supplement.json, which must name the unchanged release.json hash and mark that slot drained."""
+    path = Path(root) / "release-supplement.json"
+    if not ungraded or not path.exists():
+        return False
+    supplement = json.loads(path.read_bytes())
+    release = hashlib.sha256((Path(root) / "release.json").read_bytes()).hexdigest()
+    return (supplement.get("released") is True and release in str(supplement.get("supplements")) and
+            any(row.get("task") == task and row.get("quiescent") is True for row in supplement.get("slots", [])))
+
+
 def ledger_records(root, *, selected=None, exclude=frozenset()):
     """Read completed round-three slots directly; never accept hand-authored outcome rows."""
     records = []
@@ -368,7 +380,8 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                     raise ValueError("non-model matrix failure requires corrected primary attempt")
                 failures = failure_modes(attribution)
             if local and ((native.get("localInference", {}).get("release") or {}).get(
-                    "ownedRequestsDrained") is not True or native["nativePrompts"] != 0 or
+                    "ownedRequestsDrained") is not True and not supplemented_drain(root, name, ungraded) or
+                    native["nativePrompts"] != 0 or
                     native.get("localInference", {}).get("synthetic") is True or
                     (ungraded and native.get("localInference", {}).get("synthetic") is not False)):
                 raise ValueError("matrix local backend drain/prompt mismatch")

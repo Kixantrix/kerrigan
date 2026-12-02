@@ -100,6 +100,25 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 234.79 | 257,006 / 15,475 | 0.0; unknown; 35441.475 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 869.73 | 934,378 / 31,299 | 0.0; unknown; 76539.674 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 256,696 / 23,598 | 0.0; unknown; 56211.359 | ignored-existing-state ×1 |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Design × medium | 2 | 1/2 (9.5%–90.5%) | 341.32 | 3,899,241 / 133,795 | 0.0; unknown; 380270.882 | budget-noncompletion ×1 |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 432.32 | 456,305 / 16,263 | 0.0; unknown; 41707.517 | none observed |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 203.23 | 136,577 / 8,866 | 0.0; unknown; 19462.944 | none observed |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Implement × medium | 2 | 2/2 (34.2%–100.0%) | 499.70 | 1,619,785 / 37,614 | 0.0; unknown; 96065.696 | none observed |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 272.02 | 658,337 / 41,175 | 0.0; unknown; 81130.971 | none observed |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 78.94 | 54,791 / 2,585 | 0.0; unknown; 7149.034 | none observed |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 173.45 | 101,917 / 6,844 | 0.0; unknown; 16457.598 | none observed |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 195.45 | 302,471 / 14,038 | 0.0; unknown; 36453.536 | none observed |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 1436.68 | 5,148,910 / 147,136 | 0.0; unknown; 411844.908 | none observed |
+| MB-R3/home-strix/ai01-v2:luce | self-hosted infrastructure | Understand and plan × small | 2 | 1/2 (9.5%–90.5%) | 508.60 | 1,145,888 / 33,748 | 0.0; unknown; 89948.178 | ignored-existing-state ×1 |
+| MB-R3/home-strix/ai01-v2b:luce | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 513.50 | 601,537 / 22,462 | 0.0; unknown; 49254.641 | none observed |
+| MB-R3/home-strix/ai01-v2b:luce | self-hosted infrastructure | Implement × medium | 4 | 4/4 (51.0%–100.0%) | 708.01 | 2,830,433 / 116,796 | 0.0; unknown; 270057.987 | none observed |
+| MB-R3/home-strix/ai01-v2b:luce | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 1708.52 | 3,227,789 / 58,391 | 0.0; unknown; 162253.141 | none observed |
+| MB-R3/home-strix/ai01-v2c:luce | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 3494.70 | 4,582,013 / 120,510 | 0.0; unknown; 344293.572 | none observed |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 2975.13 | 324,787 / 29,317 | 0.0; unknown; 293666.664 | none observed |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 2440.88 | 219,039 / 25,028 | 0.0; unknown; 224706.515 | none observed |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 704.47 | 52,153 / 7,385 | 0.0; unknown; 64821.328 | none observed |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 2226.80 | 377,231 / 20,218 | 0.0; unknown; 204656.463 | none observed |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 2708.36 | 525,646 / 24,890 | 0.0; unknown; 247874.478 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 454.34 | 250,902 / 14,692 | 0.0; unknown; 39478.139 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 382.98 | 256,954 / 12,856 | 0.0; unknown; 33237.944 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 528,474 / 20,753 | 0.0; unknown; 56927.817 | model-failure-unclassified ×1 |
@@ -541,6 +560,18 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | orchestrate-sl-sim-phase-one | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | vhs-room-registry-sync-v2 | unscored | harness-cap: input-admission unavailable (192 KiB input-JSON cap frozen from the Mac split row), not a model budget |
 | MB-R3/home-strix-fullctx/ai01-fullctx-v1:luce | review-conflict-predictor-v4 | unscored | runtime:The operation was aborted due to timeout |
+| MB-R3/home-strix/ai01-v2b:luce | vhs-room-registry-sync-v2 | environment-abort | remote-observation-failed:<urlopen error timed out> |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | design-alethiometer-case-v4 | unscored | runtime:local_tool_contract_denied |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | foal-meadow-regression-review-v3 | unscored | output-cap policy: 16,384-token per-request output cap reached |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | orchestrate-voice-integration-v5 | environment-abort | external-stop-file |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | plan-dashboard-waves-v2 | unscored | output-cap policy: 16,384-token per-request output cap reached |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | plan-pa-wave2-ownership | unscored | runtime:local_tool_contract_denied |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | research-serverless-cost-v3 | unscored | runtime:local_tool_contract_denied |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | review-conflict-predictor-v4 | unscored | runtime:local_tool_contract_denied |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | selfhost-redeploy-state | unscored | runtime:local_tool_contract_denied |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | sl-possession-model-v3 | unscored | does not fit: served-context input guardrail reached (65536 context - 16,384 output tokens) |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | status | unscored | output-cap policy: 16,384-token per-request output cap reached |
+| MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | validator | unscored | output-cap policy: 16,384-token per-request output cap reached |
 
 ## Provenance and prior attempts
 
@@ -579,6 +610,7 @@ The following deterministically attributed prior attempts are excluded from prim
 | foal-meadow-regression-review-v2 | mtplx-inkling-2-mini-optimized-quality | mbr3-local-v16 | task-caused | task-caused ×1 |
 | research-serverless-cost-v2 | mtplx-bonsai-2-27b-optimized-speed | mbr3-local-v17b | task-caused | task-caused ×1 |
 | orchestrate-voice-integration-v5 | luce | mbr3-home-ai01-v1 | task-caused | task-caused ×1 |
+| orchestrate-voice-integration-v5 | luce | mbr3-home-ai01-v2 | task-caused | task-caused ×1 |
 
 ## Pooled routing view
 

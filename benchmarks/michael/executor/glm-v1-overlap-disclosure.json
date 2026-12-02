@@ -1,0 +1,22 @@
+{
+ "row": "mbr3-home-ai02-glm-v1",
+ "source": "Home server OS setup (4a95c7a3), 2026-12-01T23:24Z",
+ "overlaps": [
+  {
+   "what": "throttled weight download (Flash-Next)",
+   "from": "2026-12-01T17:20:55Z",
+   "to": "2026-12-01T19:18:40Z",
+   "detail": "40 MB/s cap, 8 streams, page cache dropped per chunk; MemAvailable ~27-28 GiB throughout; nothing aborted"
+  },
+  {
+   "what": "checksum verification of downloaded files + tokenizer fetch (tens of MB)",
+   "from": "2026-12-01T23:22:46Z",
+   "to": "2026-12-02T00:15:19Z",
+   "detail": "niced idle I/O, read capped at 80 MB/s, page cache dropped as read; no NIC"
+  }
+ ],
+ "corrections": [
+  "2026-12-01T23:5xZ Home server OS setup: verification began 23:22:46Z, not 19:19Z; no background activity 19:18:40Z-23:22:46Z",
+  "2026-12-02T00:15Z Home server OS setup: verification ended 00:15:19Z; all 11 files match HF sha256; ai-02 quiet afterwards"
+ ]
+}
