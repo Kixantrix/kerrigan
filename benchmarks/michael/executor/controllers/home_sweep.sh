@@ -9,7 +9,7 @@ export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock DOCKER_CONFIG=$S/doc
 P=$S/validation-venv/bin/python
 for N in ${MB_LEVELS:-1 2 4 8}; do
   NOW=$(python3 -c "import time;print(int(time.time()*1000))"); START=$((NOW+240000)); END=$((START+${MB_LEVEL_HOURS:-4}*3600000))
-  MB_SWEEP_STREAMS=$N python3 $C/make_condition_home.py $START $END /tmp/$A-n$N.json $HOST 8000 $MODEL $PROBE "$RT" "$Q" $A-n$N || exit 1
+  MB_SWEEP_STREAMS=$N python3 $C/make_condition_home.py $START $END /tmp/$A-n$N.json $HOST ${MB_PORT:-8000} $MODEL $PROBE "$RT" "$Q" $A-n$N || exit 1
   $P $C/remote_window_controller.py prepare --root $S/$A-n$N --owned $S --condition /tmp/$A-n$N.json --safety $S/$SAFE/safety.json || { echo "prepare n$N failed"; exit 1; }
   $P $C/remote_window_controller.py run-parallel --root $S/$A-n$N --streams $N; echo "level n$N exit $?"
   [ -e $S/$A-n$N/stopped.json ] && { echo "stopped at n$N"; break; }

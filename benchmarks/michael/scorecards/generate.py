@@ -42,6 +42,10 @@ SUPERSEDED_CONDITIONS = {
 BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
                ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"))
 USER_STOPPED = {"glm-5.3-flash-home-strix"}
+# Coordinator (2026-12-02): no further Mac window (v27) under the stop rule after the owner attribution-guard revision
+# failed offline review; these tasks are harness-blocked, not model failures and not pending.
+HARNESS_BLOCKED = {"mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split": (
+    ("design-alethiometer-gear-mesh", "vhs-room-registry-sync-v2"), "harness-blocked: Mac attribution guard")}
 DEPRIORITIZED = {"mtplx-qwen38-27b-optimized-speed-split", "mtplx-qwen38-27b-optimized-speed",
                  "mtplx-bonsai-2-27b-optimized-speed-split"}
 
@@ -374,6 +378,12 @@ def scorecard(card, value, blind):
                        "left unrun by a 1 h budget stop; graded under an approved release supplement citing the server "
                        "journal after a /props timeout during a long decode) and v2c (vhs-v2 rerun with the GPU-idle "
                        "probe). Lucebox Inkling is single-stream (max concurrency 1: no paged decode path).")
+    if card["model"] in HARNESS_BLOCKED:
+        tasks, label = HARNESS_BLOCKED[card["model"]]
+        caveats.append(f"{label}: {', '.join(tasks)}. Their 32,768-output reruns (v22c, v24, v26) were stopped by the Local "
+                       "AI setup owner guard before or during the first task, and the guard's revision failed offline "
+                       "review (no live attempt), so no further Mac window runs. Harness-blocked, not model failures; "
+                       "gear-mesh v26 ran 18.7 s and is unscored, vhs-v2 never ran.")
     if any(c.endswith("/v22c") for c in card["conditions"]):
         caveats.append("Includes the v22c supplement: tasks capped at 16,384 output tokens were rerun with a disclosed "
                        "32,768-token output budget (native cap raised by a global live setting and restored; input "
@@ -595,12 +605,16 @@ def overview(cards, value):
         pending = sum(1 for task, status in c.get("excluded", []) if status != "task-caused" and
                       not task.startswith("anchor-") and len(per_task.get(task, [])) < max(full, 1))
         pending += len({u["task"] for u in c["unscored"] if u["task"] in task_list and u["task"] not in per_task})
+        blocked_tasks, blocked_label = HARNESS_BLOCKED.get(c["model"], ((), ""))
+        blocked = len([t for t in blocked_tasks if t in task_list and t not in per_task])
+        pending -= len({u["task"] for u in c["unscored"] if u["task"] in blocked_tasks and u["task"] not in per_task})
         task_faults = sum(1 for task, status in c.get("excluded", []) if status == "task-caused" and
                           not task.startswith("anchor-"))
         # A user-stopped row is not rerun: its unscored slots are disclosed as such, not as pending work.
         pending_label = ("unscored (stopped early by user)" if c["model"] in USER_STOPPED else "pending rerun")
         not_scored = ", ".join(part for part in (f"{pending} {pending_label}" if pending else "",
-            f"{task_faults} excluded: task fault" if task_faults else "") if part) or "—"
+            f"{task_faults} excluded: task fault" if task_faults else "",
+            f"{blocked} {blocked_label}" if blocked else "") if part) or "—"
         m = matched_metrics(c["rows"], task_list)
         tp = throughput(c["rows"])
         mark = ("★ " if best.get(base_model(c["model"])) == c["model"] else "") + (
