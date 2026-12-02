@@ -140,21 +140,23 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 
 **Inkling-2-mini, Halogen 0.20.7-inkling PREVIEW (1,048,576-position pool shared by 8 slots; drafting OFF whenever >1 request generates; sampled T=1.0 default)**
 
-| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s | Median prefill tok/s | Median decode tok/s | Median TTFT | Cached % | Min free memory |
-|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 7/8 | — | 1,048,576 | 2912s | 50.4 | n/a | n/a | n/a | n/a | 63.1 GiB |
-| 2 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 524,288 | 3156s | 42.8 | n/a | n/a | n/a | 96.2% | 63.4 GiB |
-| 4 | 8/8 | — | 262,144 | 3472s | 52.3 | n/a | n/a | n/a | 96.8% | 63.6 GiB |
-| 8 | 5/6 | cs-mismatch-stage-authority-v2: per-request deadline (600 s) under contention; vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 2119s | 52.5 | n/a | n/a | n/a | 95.8% | 64.1 GiB |
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 7/8 | — | 1,048,576 | 2912s | 50.4 | n/a | n/a | in request 97% (split n/a) / tool-idle 3% | n/a | n/a | 63.1 GiB |
+| 2 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 524,288 | 3156s | 42.8 | n/a | n/a | in request 74% (split n/a) / tool-idle 26% | n/a | 96.2% | 63.4 GiB |
+| 4 | 8/8 | — | 262,144 | 3472s | 52.3 | n/a | n/a | in request 72% (split n/a) / tool-idle 28% | n/a | 96.8% | 63.6 GiB |
+| 8 | 5/6 | cs-mismatch-stage-authority-v2: per-request deadline (600 s) under contention; vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 2119s | 52.5 | n/a | n/a | in request 48% (split n/a) / tool-idle 52% | n/a | 95.8% | 64.1 GiB |
 
 **Qwen3.8-Flash-Next, Halogen 0.21.0, 1M configuration (YaRN x4; 1,048,576-position pool shared by 8 slots; drafting on up to 8 requests; greedy default)**
 
-| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s | Median prefill tok/s | Median decode tok/s | Median TTFT | Cached % | Min free memory |
-|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 7/7 | cs-mismatch-stage-authority-v2: agent action budget | 1,048,576 | 3703s | 81.5 | 747 | 86.7 | n/a | n/a | 80.3 GiB |
-| 2 | 8/8 | — | 524,288 | 2389s | 88.8 | 1005 | 56.5 | n/a | n/a | 80.3 GiB |
-| 4 | 7/8 | — | 262,144 | 1780s | 102.1 | 1036 | 33.6 | n/a | n/a | 79.6 GiB |
-| 8 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 1087s | 100.6 | 992 | 15.7 | n/a | n/a | 79.9 GiB |
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 7/7 | cs-mismatch-stage-authority-v2: agent action budget | 1,048,576 | 3703s | 81.5 | 86.7 | 0.93 | 4% / 93% / 1% / 3% | 747 | n/a | 80.3 GiB |
+| 2 | 8/8 | — | 524,288 | 2389s | 88.8 | 56.5 | 1.47 | 2% / 73% / 1% / 24% | 1005 | n/a | 80.3 GiB |
+| 4 | 7/8 | — | 262,144 | 1780s | 102.1 | 33.6 | 2.51 | 1% / 63% / 0% / 36% | 1036 | n/a | 79.6 GiB |
+| 8 | 7/7 | vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 1087s | 100.6 | 15.7 | 5.01 | 1% / 63% / 1% / 36% | 992 | n/a | 79.9 GiB |
+
+¹ Aggregate = total completion tokens of all agents ÷ level wall time (includes prefill, tool runs and idle streams). ² Per-agent decode = median per-request decode rate while that request is decoding. ³ Mean decoding streams = Σ request decode-seconds ÷ level wall: how many requests were decoding at once on average; aggregate ≈ decoding streams × per-agent decode, which is why 4 × per-agent decode ≠ aggregate. ⁴ Share of N × wall: prefill and decode from server timings, other = rest of the request, tool-idle = between requests (tool runs, plus streams idle once the 8-task queue drains, which grows with N). n/a where the runtime reports no per-request timings.
 
 ## Context depth
 

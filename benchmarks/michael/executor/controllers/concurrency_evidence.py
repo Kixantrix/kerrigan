@@ -35,12 +35,21 @@ for key, meta in SERVERS.items():
                 reasons.append({"task": o["task"], "stop": "per-request deadline (600 s) under contention"
                                 if "timeout" in str(stop) else "agent action budget" if "action_budget" in str(stop) else stop})
         pre, dec, ttft, outtok, prompt, cached, cache_ok = [], [], [], 0, 0, 0, True
+        req_s, prefill_s, decode_s, split_ok = 0.0, 0.0, 0.0, True
         for t in glob.glob(str(R / "trials/*/repeat-1/*/receipt/terminal.json")):
             native = json.loads(Path(t).read_bytes())
             m = g.request_metrics(native, True)
             pre += m["input_tps"]; dec += m["output_tps"]; ttft += m["ttft_s"]
-            outtok += sum((e.get("usage") or {}).get("outputTokens") or 0 for e in native["localInference"]["events"]
-                          if e["type"] == "local_request_finished")
+            finished = [e for e in native["localInference"]["events"] if e["type"] == "local_request_finished"]
+            outtok += sum((e.get("usage") or {}).get("outputTokens") or 0 for e in finished)
+            for e in finished:
+                req_s += (e.get("wallMs") or 0) / 1000
+                rt = e.get("responseTimings") or {}
+                if isinstance(rt.get("prompt_ms"), (int, float)) and isinstance(rt.get("predicted_ms"), (int, float)):
+                    prefill_s += rt["prompt_ms"] / 1000
+                    decode_s += rt["predicted_ms"] / 1000
+                else:
+                    split_ok = False
             if m["prompt_tokens"] is None:
                 cache_ok = False
             else:
@@ -52,6 +61,14 @@ for key, meta in SERVERS.items():
                        "aggregateOutputTokPerSec": round(outtok / le["wallSeconds"], 1),
                        "medianPrefillTokPerSec": med(pre), "medianDecodeTokPerSec": med(dec), "medianTtftSeconds": med(ttft),
                        "cachedPercent": round(100 * cached / prompt, 1) if cache_ok and prompt else None,
+                       "meanInFlightRequests": round(req_s / le["wallSeconds"], 2),
+                       "meanDecodingStreams": round(decode_s / le["wallSeconds"], 2) if split_ok else None,
+                       "pctStreamTime": ({"prefill": round(100 * prefill_s / (n * le["wallSeconds"]), 1),
+                                          "decode": round(100 * decode_s / (n * le["wallSeconds"]), 1),
+                                          "otherInRequest": round(100 * (req_s - prefill_s - decode_s) / (n * le["wallSeconds"]), 1),
+                                          "toolOrIdle": round(100 * (1 - req_s / (n * le["wallSeconds"])), 1)} if split_ok else
+                                         {"inRequest": round(100 * req_s / (n * le["wallSeconds"]), 1),
+                                          "toolOrIdle": round(100 * (1 - req_s / (n * le["wallSeconds"])), 1)}),
                        "energyJoules": round(le["energyJoules"]), "released": rel["released"],
                        "finalizedSha256": h(R / "finalized.json"), "releaseSha256": h(R / "release.json"),
                        "levelEnergySha256": h(R / "level-energy.json")})
