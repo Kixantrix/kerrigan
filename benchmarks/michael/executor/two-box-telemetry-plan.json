@@ -1,0 +1,8 @@
+{"source":"Home server OS setup, 2026-12-02T18:4xZ",
+ "interface":"thunderbolt0 on both (thunderbolt_net, MTU 65520, 40 Gb/s)","peers":{"ai-01":"10.44.0.1","ai-02":"10.44.0.2"},
+ "counters":"/sys/class/net/thunderbolt0/statistics/{rx_bytes,tx_bytes,rx_packets,tx_packets,rx_errors,rx_dropped} world-readable; diff ai-01 rx_errors (83 old) before/after each run",
+ "rtt":"ping -c1 -W1 <peer> at 1 Hz (idle-path latency, not decode stalls); measured 0.45-0.55 ms",
+ "power":"/sys/class/hwmon/hwmon*/power1_average where name=amdgpu, both boxes; sum",
+ "serving":{"coordinator":"ai-02 (HTTP 100.102.141.104:8000, ds4-server; listens 10.44.0.2:9911)","worker":"ai-01 (ds4 --role worker, no HTTP)",
+   "pipeline":"coordinator --layers 0:21, worker --layers 22:output; ROCm; Q4 file DeepSeek-V4-Flash-Q4KExperts-...-imatrix-0731.gguf 153.33 GiB (~76 GiB per box)",
+   "tensorParallel":"ROCm TP only in kyuz0 fork (V4.1 Q2) / unmerged PRs; fallback V4.1 Flash Q2 TP disclosed as a different model"}}

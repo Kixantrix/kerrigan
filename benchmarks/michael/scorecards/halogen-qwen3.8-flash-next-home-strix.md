@@ -6,16 +6,16 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `halogen-qwen3.8-flash-next-home-strix`
 - **Deployment:** self-hosted infrastructure
-- **Conditions/epochs:** MB-R3/home-strix/ai02-halogen-fn-32k, MB-R3/home-strix/ai02-halogen-fn-v1
-- **Overall:** 22/22 (85%–100%) across 22 tasks; pass@1 100%
-- **Outcomes:** 22 pass, 0 model fail, 0 budget noncompletion, 2 unscored
+- **Conditions/epochs:** MB-R3/home-strix/ai02-halogen-fn-32k, MB-R3/home-strix/ai02-halogen-fn-r5, MB-R3/home-strix/ai02-halogen-fn-v1
+- **Overall:** 26/26 (87%–100%) across 26 tasks; pass@1 100%
+- **Outcomes:** 26 pass, 0 model fail, 0 budget noncompletion, 2 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 22/22 tasks
+- **Pass-any:** 26/26 tasks
 - **Verified time:** median [IQR] 186s [111–293]
-- **Tokens per run (in / out):** 499,498 / 23,419
-- **Throughput per request (median [p10–p90]):** input 901 [276–1554] tok/s, output 89 [73–112] tok/s; cached n/a of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
+- **Tokens per run (in / out):** 481,931 / 22,574
+- **Throughput per request (median [p10–p90]):** input 902 [275–1549] tok/s, output 89 [73–112] tok/s; cached n/a of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
 - **Cost:** $0.000/run ($0.00 total)
-- **Peak memory / energy:** unknown / 28.7 kJ per run (remote GPU package power, amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)
+- **Peak memory / energy:** unknown / 27.7 kJ per run (remote GPU package power, amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)
 - **Use it for:** Implement × medium, Implement × small, Review and repair × medium
 - **Avoid it for:** no work type with ≥2 runs below 67%
 
@@ -27,13 +27,14 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Experiment × large | 1 | 1/1 (21%–100%) | 196s | 202,113 / 16,766 |
 | Experiment × medium | 1 | 1/1 (21%–100%) | 209s | 150,629 / 16,607 |
 | Experiment × small | 1 | 1/1 (21%–100%) | 92s | 57,716 / 6,702 |
-| Implement × medium | 4 | 4/4 (51%–100%) | 280s | 309,370 / 24,098 |
+| Implement × medium | 6 | 6/6 (61%–100%) | 280s | 421,238 / 24,410 |
 | Implement × small | 3 | 3/3 (44%–100%) | 166s | 197,817 / 12,528 |
 | Operate × large | 1 | 1/1 (21%–100%) | 877s | 828,144 / 64,731 |
 | Operate × small | 1 | 1/1 (21%–100%) | 31s | 19,994 / 1,988 |
 | Orchestrate × large | 1 | 1/1 (21%–100%) | 529s | 1,386,656 / 41,358 |
+| Orchestrate × medium | 1 | 1/1 (21%–100%) | 216s | 198,969 / 16,398 |
 | Research × medium | 1 | 1/1 (21%–100%) | 84s | 112,552 / 6,242 |
-| Research × small | 1 | 1/1 (21%–100%) | 99s | 104,144 / 7,353 |
+| Research × small | 2 | 2/2 (34%–100%) | 85s | 78,238 / 6,295 |
 | Review and repair × medium | 3 | 3/3 (44%–100%) | 152s | 321,542 / 22,820 |
 | Understand and plan × small | 2 | 2/2 (34%–100%) | 176s | 362,122 / 12,209 |
 

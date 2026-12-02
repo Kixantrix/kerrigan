@@ -6,18 +6,18 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `inkling-2-mini-home-strix`
 - **Deployment:** self-hosted infrastructure
-- **Conditions/epochs:** MB-R3/home-strix/ai01-halogen-ink-32k, MB-R3/home-strix/ai01-halogen-ink-32k-b, MB-R3/home-strix/ai01-halogen-ink-v1, MB-R3/home-strix/ai01-halogen-ink-v2
-- **Overall:** 17/22 (57%–90%) across 22 tasks; pass@1 77%
-- **Outcomes:** 17 pass, 5 model fail, 0 budget noncompletion, 22 unscored
+- **Conditions/epochs:** MB-R3/home-strix/ai01-halogen-ink-32k, MB-R3/home-strix/ai01-halogen-ink-32k-b, MB-R3/home-strix/ai01-halogen-ink-r5, MB-R3/home-strix/ai01-halogen-ink-v1, MB-R3/home-strix/ai01-halogen-ink-v2
+- **Overall:** 20/26 (58%–89%) across 26 tasks; pass@1 77%
+- **Outcomes:** 20 pass, 6 model fail, 0 budget noncompletion, 22 unscored
 - **pass^3:** not yet (fewer than 3 runs per task)
-- **Pass-any:** 17/22 tasks
-- **Verified time:** median [IQR] 287s [159–360]
-- **Tokens per run (in / out):** 732,749 / 24,447
-- **Throughput per request (median [p10–p90]):** input n/a tok/s, output n/a tok/s; cached 96% of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
+- **Pass-any:** 20/26 tasks
+- **Verified time:** median [IQR] 297s [159–442]
+- **Tokens per run (in / out):** 707,409 / 24,157
+- **Throughput per request (median [p10–p90]):** input n/a tok/s, output n/a tok/s; cached 95% of prompt tokens; TTFT n/a (n/a where the runtime does not report it)
 - **Cost:** $0.000/run ($0.00 total)
-- **Peak memory / energy:** unknown / 41.4 kJ per run (remote GPU package power, amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)
+- **Peak memory / energy:** unknown / 40.6 kJ per run (remote GPU package power, amdgpu hwmon at 1 Hz × request wall time; excludes the client Mac)
 - **Use it for:** Implement × medium, Implement × small
-- **Avoid it for:** Design × medium, Review and repair × medium, Understand and plan × small
+- **Avoid it for:** Design × medium, Research × small, Review and repair × medium, Understand and plan × small
 
 ## By work type
 
@@ -27,13 +27,14 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | Experiment × large | 1 | 1/1 (21%–100%) | 360s | 504,562 / 20,327 |
 | Experiment × medium | 1 | 1/1 (21%–100%) | 278s | 301,804 / 15,818 |
 | Experiment × small | 1 | 1/1 (21%–100%) | 157s | 225,229 / 9,083 |
-| Implement × medium | 4 | 4/4 (51%–100%) | 360s | 517,267 / 26,104 |
+| Implement × medium | 6 | 6/6 (61%–100%) | 360s | 623,361 / 26,604 |
 | Implement × small | 3 | 3/3 (44%–100%) | 180s | 99,799 / 9,641 |
 | Operate × large | 1 | 1/1 (21%–100%) | 2314s | 4,153,662 / 101,557 |
 | Operate × small | 1 | 1/1 (21%–100%) | 40s | 41,714 / 2,041 |
 | Orchestrate × large | 1 | 0/1 (0%–79%) | — | 2,393,063 / 36,948 |
+| Orchestrate × medium | 1 | 1/1 (21%–100%) | 528s | 525,247 / 28,226 |
 | Research × medium | 1 | 1/1 (21%–100%) | 159s | 143,240 / 8,663 |
-| Research × small | 1 | 1/1 (21%–100%) | 147s | 156,818 / 8,058 |
+| Research × small | 2 | 1/2 (9%–91%) | 147s | 116,314 / 7,430 |
 | Review and repair × medium | 3 | 2/3 (21%–94%) | 864s | 1,466,848 / 40,541 |
 | Understand and plan × small | 2 | 1/2 (9%–91%) | 310s | 502,327 / 16,460 |
 
@@ -46,10 +47,11 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 | `ignored-existing-state` | 1 | plan-dashboard-waves-v2 repeat 1 (MB-R3/home-strix/ai01-halogen-ink-v2) |
 | `unsupported-defect-claim` | 1 | review-conflict-predictor-v4 repeat 1 (MB-R3/home-strix/ai01-halogen-ink-32k) |
 | `runaway-generation` | 1 | design-alethiometer-gear-mesh repeat 1 (MB-R3/home-strix/ai01-halogen-ink-32k-b) |
+| `model-failure-unclassified` | 1 | research-serverless-cost-v4 repeat 1 (MB-R3/home-strix/ai01-halogen-ink-r5) |
 
 ## Quality panel
 
-5 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
+6 scored failure(s); each was attributed by two independent auditors from other model families, deterministic evidence first. Only model-attributed failures are scored; harness/environment faults are listed under caveats and rerun as disclosed attempts.
 
 ## Routing picks
 
