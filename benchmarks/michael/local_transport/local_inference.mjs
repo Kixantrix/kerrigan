@@ -63,6 +63,9 @@ export function isRemote(condition) { return REMOTE_DEPLOYMENTS.includes(conditi
 export function validateLocalCondition(condition) {
     const endpoint = new URL(condition.endpoint);
     const remote = isRemote(condition);
+    if (condition.historyReasoning !== undefined && (!(isRemote(condition) || condition.synthetic) ||
+        condition.historyReasoning !== "drop-reasoning"))
+        throw new Error("local_condition_denied");
     if (condition.toolCallIdRewrite !== undefined && (!(remote || condition.synthetic) || condition.toolCallIdRewrite !== "per-response-prefix"))
         throw new Error("local_condition_denied");
     if (condition.deployment !== undefined && !remote) throw new Error("local_condition_denied");
@@ -502,7 +505,9 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                     return [key, value === undefined ? null : { type: Array.isArray(value) ? "array" : typeof value,
                         bytes: typeof value === "string" ? Buffer.byteLength(value) : null }];
                 })),
-                historyPolicy: "resend content, tool_calls and string reasoning_content verbatim",
+                historyPolicy: condition.historyReasoning === "drop-reasoning" ?
+                    "resend content and tool_calls verbatim; prior reasoning_content dropped (disclosed per-model policy)" :
+                    "resend content, tool_calls and string reasoning_content verbatim",
                 // Whether the runtime actually produced reasoning (thinking requested): channel text or native count.
                 reasoningObserved: ["reasoning_content", "reasoning", "thinking"].some(key => {
                     const value = response.choices[0].message?.[key];
@@ -558,7 +563,10 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 /^[A-Za-z0-9_-]{1,96}$/.test(call.id) ? { ...call, id: `r${calls}-${call.id}` } : call);
         messages.push({ role: "assistant", content: message.content ?? null,
             ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
-            ...(typeof message.reasoning_content === "string" ? { reasoning_content: message.reasoning_content } : {}) });
+            // Disclosed per-model history policy: "drop-reasoning" omits prior reasoning_content from the resent history
+            // (DeepSeek vendor guidance for multi-turn); the default resends it verbatim.
+            ...(typeof message.reasoning_content === "string" && condition.historyReasoning !== "drop-reasoning" ?
+                { reasoning_content: message.reasoning_content } : {}) });
         if (!toolCalls.length) {
             const content = typeof message.content === "string" ? message.content : "";
             const recovered = condition.toolCallRecovery === true ? recoverToolCalls(content) : [];

@@ -1383,3 +1383,31 @@ assert.deepEqual(history.filter(m=>m.role==='tool').map(m=>m.tool_call_id),ids);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
                    check=True, timeout=10)
+
+
+def test_history_reasoning_drop_policy_omits_prior_reasoning_only_when_disclosed():
+    script = """
+import assert from 'node:assert/strict';
+import {localLoop,LOCAL_LIMITS,validateLocalCondition} from './benchmarks/michael/local_transport/local_inference.mjs';
+const base={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synthetic-only',
+ limits:LOCAL_LIMITS,requestSeconds:2,windowStartMs:0,windowEndMs:3600000,
+ concurrency:1,grading:'after-window-release'};
+assert.throws(()=>validateLocalCondition({...base,historyReasoning:'keep'}),/local_condition_denied/);
+const run=async condition=>{
+ let turn=0;const bodies=[];
+ await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
+  boundary:async()=>{},record:()=>{},clock:()=>1000,execute:async()=>({ok:true}),
+  fetcher:async(url,options)=>{bodies.push(JSON.parse(options.body));turn++;
+   const message=turn===1?{role:'assistant',content:null,reasoning_content:'think',tool_calls:[{id:'c1',type:'function',
+    function:{name:'mb_action',arguments:JSON.stringify({op:'read',path:'f'})}}]}:{role:'assistant',content:'done'};
+   return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
+    usage:{prompt_tokens:10,completion_tokens:1,total_tokens:11},choices:[{message,finish_reason:'stop'}]}));}});
+ return bodies[1].messages.find(m=>m.role==='assistant');
+};
+assert.equal((await run(base)).reasoning_content,'think');
+const dropped=await run({...base,historyReasoning:'drop-reasoning'});
+assert.equal('reasoning_content' in dropped,false);
+assert.equal(dropped.tool_calls[0].id,'c1');
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
+                   check=True, timeout=10)
