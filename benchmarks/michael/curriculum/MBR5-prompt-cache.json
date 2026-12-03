@@ -1,0 +1,567 @@
+{
+ "diskOverall": {
+  "cacheBytesEnd": 41235446109,
+  "cacheBytesStart": 1597,
+  "cacheGrowthBytes": 41235444512,
+  "deviceBytesWritten": 43081801728,
+  "maxDirtyBytes": 42328064,
+  "meanWriteMBps": 5.51,
+  "peak5sWriteMBps": 1326.1,
+  "samples": 1561,
+  "seconds": 7813.2
+ },
+ "diskSamplesErrors": 0,
+ "diskSamplesSha256": "6e710c9dbeea96a8fc783cd4dc48054e14e5e60160e3b4669409966c194a0ea1",
+ "flagNote": "Only the per-request median prefill rate at N=1 moved past 10%; aggregate output, per-agent decode and pass counts are within about 6% at both levels, and N=4 prefill is -4.5%. Single run per level, so run-to-run variance is unknown. Plausible cause, not proven: the cache's write-behind (peak ~208 MB/s at N=1) shares the NVMe with lookup-table reads during prefill (the 47.7 GiB table has ~19 GiB of page cache in this config). Both sweeps started after a clean restart with drop_caches.",
+ "kind": "prompt-cache",
+ "method": "(1) Same deterministic retrieval prompts (seed mb-cache-1; no shared prefix across depths) at 32K/128K/~240K, T=0, thinking medium, max_tokens 8,192, concurrency 1, run in four phases: cold, warm repeat, after a plain restart, after a cold restart; /cache counters snapshotted around every request; writes allowed to settle before each restart. (2) The frozen 8-task sweep at N=1 and N=4 with the cache on, same client epoch (v24) and settings as the cache-off default rows. (3) Cache-dir size (du) and nvme0n1 sectors written sampled every 5 s over ssh (read-only); device writes include anything else on the root disk. Energy for the probe phases unknown (not measured).",
+ "phases": [
+  {
+   "diskSettled": {
+    "bytes": 10868947488,
+    "hits": 0,
+    "misses": 4,
+    "persisted": 3,
+    "records": 3,
+    "restore_ms_total": 0.0,
+    "restored_bytes": 0
+   },
+   "label": "cold: first request after a clean restart (sync + drop_caches + compact), empty disk cache",
+   "phase": "1-cold",
+   "requests": [
+    {
+     "attemptSha256": "d0e720e7a0348193e657f0a08317cc302f617ff30ea913c60a90f7c8e740c7c6",
+     "decodeTokPerSec": 112.37573231141712,
+     "diskAfter": {
+      "bytes": 881376096,
+      "hits": 0,
+      "misses": 2,
+      "persisted": 1,
+      "records": 1,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "diskBefore": {
+      "bytes": 0,
+      "hits": 0,
+      "misses": 1,
+      "persisted": 0,
+      "records": 0,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "prefillTokPerSec": 2039.0251330471845,
+     "promptSha256": "6f0fc29079ed620dd4d12c4c0eb97125dc8fa523b1f5f4dcf2f6480bd96fc07c",
+     "promptTokens": 29954,
+     "ramCacheHitDelta": 0,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 32768,
+     "ttftSeconds": 14.690353500074707
+    },
+    {
+     "attemptSha256": "429e69e3fe9c6cde4bb0bd1f193f93e45d17b143f22b15e952dcc69fac40cca6",
+     "decodeTokPerSec": 104.90003621084551,
+     "diskAfter": {
+      "bytes": 4233712832,
+      "hits": 0,
+      "misses": 3,
+      "persisted": 2,
+      "records": 2,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "diskBefore": {
+      "bytes": 881376096,
+      "hits": 0,
+      "misses": 2,
+      "persisted": 1,
+      "records": 1,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "prefillTokPerSec": 1836.8208951155527,
+     "promptSha256": "347130067d473c8f74e952d4826c5195c1017562553ce5dbbc9bcbb804eb88fd",
+     "promptTokens": 119880,
+     "ramCacheHitDelta": 0,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 131072,
+     "ttftSeconds": 65.26493699999992
+    },
+    {
+     "attemptSha256": "71dfd3be4d7366ad70de51eb88938b6fdcfeca206e47bf45378cba147617db19",
+     "decodeTokPerSec": 107.00429593572963,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 0,
+      "misses": 4,
+      "persisted": 3,
+      "records": 3,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "diskBefore": {
+      "bytes": 4233712832,
+      "hits": 0,
+      "misses": 3,
+      "persisted": 2,
+      "records": 2,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "prefillTokPerSec": 1684.8201055623954,
+     "promptSha256": "1ea1d62aa7a7d4d5697606b66013c3901eec6fc8a3a0ac61537685eb45365739",
+     "promptTokens": 239467,
+     "ramCacheHitDelta": 0,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 262144,
+     "ttftSeconds": 142.13208829204086
+    }
+   ]
+  },
+  {
+   "diskSettled": {
+    "bytes": 10868947488,
+    "hits": 0,
+    "misses": 4,
+    "persisted": 3,
+    "records": 3,
+    "restore_ms_total": 0.0,
+    "restored_bytes": 0
+   },
+   "label": "warm: identical repeat, same server process (served from the in-RAM prompt cache)",
+   "phase": "2-warm",
+   "requests": [
+    {
+     "attemptSha256": "4a229447dcb15966570cd2913e32ffaf1882a0e77ff3659283b1ef68fd14a81a",
+     "decodeTokPerSec": 113.0245468225931,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 0,
+      "misses": 4,
+      "persisted": 3,
+      "records": 3,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "diskBefore": {
+      "bytes": 10868947488,
+      "hits": 0,
+      "misses": 4,
+      "persisted": 3,
+      "records": 3,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "prefillTokPerSec": 200448.244094516,
+     "promptSha256": "6f0fc29079ed620dd4d12c4c0eb97125dc8fa523b1f5f4dcf2f6480bd96fc07c",
+     "promptTokens": 29954,
+     "ramCacheHitDelta": 1,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 32768,
+     "ttftSeconds": 0.14943508303258568
+    },
+    {
+     "attemptSha256": "962fd4dcac42ae95bc09eccc57a9b59775507aad88e51d972b043ee0ee0aa9dc",
+     "decodeTokPerSec": 105.90943336217225,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 0,
+      "misses": 4,
+      "persisted": 3,
+      "records": 3,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "diskBefore": {
+      "bytes": 10868947488,
+      "hits": 0,
+      "misses": 4,
+      "persisted": 3,
+      "records": 3,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "prefillTokPerSec": 231692.916065277,
+     "promptSha256": "347130067d473c8f74e952d4826c5195c1017562553ce5dbbc9bcbb804eb88fd",
+     "promptTokens": 119880,
+     "ramCacheHitDelta": 1,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 131072,
+     "ttftSeconds": 0.5174089999636635
+    },
+    {
+     "attemptSha256": "dc78024a8eca7fff02d42e694e06e9840e96b25573fd0e4c12040b0b5efd5453",
+     "decodeTokPerSec": 109.2584901643118,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 0,
+      "misses": 4,
+      "persisted": 3,
+      "records": 3,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "diskBefore": {
+      "bytes": 10868947488,
+      "hits": 0,
+      "misses": 4,
+      "persisted": 3,
+      "records": 3,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "prefillTokPerSec": 237224.71240958376,
+     "promptSha256": "1ea1d62aa7a7d4d5697606b66013c3901eec6fc8a3a0ac61537685eb45365739",
+     "promptTokens": 239467,
+     "ramCacheHitDelta": 1,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 262144,
+     "ttftSeconds": 1.009452166967094
+    }
+   ]
+  },
+  {
+   "diskSettled": {
+    "bytes": 10868947488,
+    "hits": 3,
+    "misses": 1,
+    "persisted": 0,
+    "records": 3,
+    "restore_ms_total": 1945.0,
+    "restored_bytes": 10867382844
+   },
+   "label": "restore after a plain restart (no drop_caches; cache files may sit in page cache)",
+   "phase": "3-restore-plain",
+   "requests": [
+    {
+     "attemptSha256": "fba5afd9d414ef069826bb64dab3f9c4725834a853b3123c6f0b3fe7d91092ad",
+     "decodeTokPerSec": 112.40618189192745,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 1,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 192.5,
+      "restored_bytes": 881253908
+     },
+     "diskBefore": {
+      "bytes": 10868947488,
+      "hits": 0,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "prefillTokPerSec": 53360.2563232837,
+     "promptSha256": "6f0fc29079ed620dd4d12c4c0eb97125dc8fa523b1f5f4dcf2f6480bd96fc07c",
+     "promptTokens": 29954,
+     "ramCacheHitDelta": 1,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 32768,
+     "ttftSeconds": 0.5613541250349954
+    },
+    {
+     "attemptSha256": "27f225a4ea003278eb586baa08ca97da5376438e236eedea04dadffb0d179512",
+     "decodeTokPerSec": 106.40940199174108,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 2,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 789.1,
+      "restored_bytes": 4233108520
+     },
+     "diskBefore": {
+      "bytes": 10868947488,
+      "hits": 1,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 192.5,
+      "restored_bytes": 881253908
+     },
+     "prefillTokPerSec": 96797.03660731847,
+     "promptSha256": "347130067d473c8f74e952d4826c5195c1017562553ce5dbbc9bcbb804eb88fd",
+     "promptTokens": 119880,
+     "ramCacheHitDelta": 1,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 131072,
+     "ttftSeconds": 1.2384676659712568
+    },
+    {
+     "attemptSha256": "4f52ec5b6c84f0e1d2572779d98fb114f7713040b6b9942eeb25bf8d400b3335",
+     "decodeTokPerSec": 108.29464618458144,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 3,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 1945.0,
+      "restored_bytes": 10867382844
+     },
+     "diskBefore": {
+      "bytes": 10868947488,
+      "hits": 2,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 789.1,
+      "restored_bytes": 4233108520
+     },
+     "prefillTokPerSec": 97901.40338884933,
+     "promptSha256": "1ea1d62aa7a7d4d5697606b66013c3901eec6fc8a3a0ac61537685eb45365739",
+     "promptTokens": 239467,
+     "ramCacheHitDelta": 1,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 262144,
+     "ttftSeconds": 2.446001708973199
+    }
+   ]
+  },
+  {
+   "diskSettled": {
+    "bytes": 10868947488,
+    "hits": 3,
+    "misses": 1,
+    "persisted": 0,
+    "records": 3,
+    "restore_ms_total": 1933.9,
+    "restored_bytes": 10867382844
+   },
+   "label": "restore after a cold restart (sync + drop_caches + compact; cache files and the 47.7 GiB lookup table evicted from page cache)",
+   "phase": "4-restore-cold",
+   "requests": [
+    {
+     "attemptSha256": "7115acc547346a12dba2d93dcf418a218abbac83ce5c7827181cd169d8047212",
+     "decodeTokPerSec": 112.27170597671245,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 1,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 181.8,
+      "restored_bytes": 881253908
+     },
+     "diskBefore": {
+      "bytes": 10868947488,
+      "hits": 0,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 0.0,
+      "restored_bytes": 0
+     },
+     "prefillTokPerSec": 53234.327316976865,
+     "promptSha256": "6f0fc29079ed620dd4d12c4c0eb97125dc8fa523b1f5f4dcf2f6480bd96fc07c",
+     "promptTokens": 29954,
+     "ramCacheHitDelta": 1,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 32768,
+     "ttftSeconds": 0.5626820420147851
+    },
+    {
+     "attemptSha256": "ed37efe31cbcb7690111f9f0ab91217bb9d0a10d6c27ca4ebfce05f9483e5850",
+     "decodeTokPerSec": 106.60472710517304,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 2,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 777.5,
+      "restored_bytes": 4233108520
+     },
+     "diskBefore": {
+      "bytes": 10868947488,
+      "hits": 1,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 181.8,
+      "restored_bytes": 881253908
+     },
+     "prefillTokPerSec": 96445.42532405195,
+     "promptSha256": "347130067d473c8f74e952d4826c5195c1017562553ce5dbbc9bcbb804eb88fd",
+     "promptTokens": 119880,
+     "ramCacheHitDelta": 1,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 131072,
+     "ttftSeconds": 1.2429827500600368
+    },
+    {
+     "attemptSha256": "e9ff107b14d52a0c656e24d537cf7ad180a86901d69e722674569f58ec1936a5",
+     "decodeTokPerSec": 108.37188444592545,
+     "diskAfter": {
+      "bytes": 10868947488,
+      "hits": 3,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 1933.9,
+      "restored_bytes": 10867382844
+     },
+     "diskBefore": {
+      "bytes": 10868947488,
+      "hits": 2,
+      "misses": 1,
+      "persisted": 0,
+      "records": 3,
+      "restore_ms_total": 777.5,
+      "restored_bytes": 4233108520
+     },
+     "prefillTokPerSec": 97894.2794454749,
+     "promptSha256": "1ea1d62aa7a7d4d5697606b66013c3901eec6fc8a3a0ac61537685eb45365739",
+     "promptTokens": 239467,
+     "ramCacheHitDelta": 1,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "targetTokens": 262144,
+     "ttftSeconds": 2.446179708931595
+    }
+   ]
+  }
+ ],
+ "schema_version": 1,
+ "server": "Halogen flash-server 0.21.0 on ai-01, Flash-Next default config 4 x 256K (CTX 262144, KV pool 1048576, 4 slots, MAX_TOK 32768), SSD prompt cache ON: HALOGEN_CACHE_DIR=/cache -> /srv/cache/halogen-prompt-cache on nvme0n1 (1.8 TB SN7100, ext4), HALOGEN_CACHE_DISK_GIB=200, writes behind the request; in-RAM prompt cache unchanged (28 entries). Enabled 20:52:50Z after a clean restart; nothing else changed.",
+ "sweepComparison": [
+  {
+   "cacheOff": {
+    "aggregateOutputTokPerSec": 76.6,
+    "energyJoules": 216832,
+    "fail": 0,
+    "medianDecodeTokPerSec": 90.1,
+    "medianPrefillTokPerSec": 1120.7,
+    "pass": 8,
+    "root": "mbr5-sweep-ai01-halogen-fn-4x256k-n1",
+    "unscored": 0,
+    "wallSeconds": 2389.8
+   },
+   "cacheOn": {
+    "aggregateOutputTokPerSec": 77.3,
+    "energyJoules": 225206,
+    "fail": 0,
+    "medianDecodeTokPerSec": 91.1,
+    "medianPrefillTokPerSec": 994.8,
+    "pass": 8,
+    "root": "mbr5-sweep-ai01-hfn-ssd-n1",
+    "unscored": 0,
+    "wallSeconds": 2495.0
+   },
+   "deltaPercent": {
+    "aggregateOutputTokPerSec": 0.9,
+    "medianDecodeTokPerSec": 1.1,
+    "medianPrefillTokPerSec": -11.2,
+    "wallSeconds": 4.4
+   },
+   "disk": {
+    "cacheBytesEnd": 27261109569,
+    "cacheBytesStart": 10868949085,
+    "cacheGrowthBytes": 16392160484,
+    "deviceBytesWritten": 16962220032,
+    "maxDirtyBytes": 5922816,
+    "meanWriteMBps": 6.81,
+    "peak5sWriteMBps": 207.7,
+    "samples": 498,
+    "seconds": 2489.4
+   },
+   "streams": 1
+  },
+  {
+   "cacheOff": {
+    "aggregateOutputTokPerSec": 94.8,
+    "energyJoules": 164028,
+    "fail": 0,
+    "medianDecodeTokPerSec": 35.9,
+    "medianPrefillTokPerSec": 882.9,
+    "pass": 8,
+    "root": "mbr5-sweep-ai01-halogen-fn-4x256k-n4",
+    "unscored": 0,
+    "wallSeconds": 1755.6
+   },
+   "cacheOn": {
+    "aggregateOutputTokPerSec": 100.5,
+    "energyJoules": 160091,
+    "fail": 0,
+    "medianDecodeTokPerSec": 34.8,
+    "medianPrefillTokPerSec": 843.3,
+    "pass": 8,
+    "root": "mbr5-sweep-ai01-hfn-ssd-n4",
+    "unscored": 0,
+    "wallSeconds": 1700.4
+   },
+   "deltaPercent": {
+    "aggregateOutputTokPerSec": 6.0,
+    "medianDecodeTokPerSec": -3.1,
+    "medianPrefillTokPerSec": -4.5,
+    "wallSeconds": -3.1
+   },
+   "disk": {
+    "cacheBytesEnd": 41235446109,
+    "cacheBytesStart": 27261109569,
+    "cacheGrowthBytes": 13974336540,
+    "deviceBytesWritten": 14442143744,
+    "maxDirtyBytes": 7438336,
+    "meanWriteMBps": 8.53,
+    "peak5sWriteMBps": 162.0,
+    "samples": 339,
+    "seconds": 1692.9
+   },
+   "streams": 4
+  }
+ ],
+ "throughputFlags": [
+  "N=1: medianPrefillTokPerSec -11.2%"
+ ]
+}

@@ -738,6 +738,7 @@ def build(records, value, blind=(0, 0)):
             + "".join("\n" + part for part in (
                 concurrency_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 prefill_decode_section(generate.ROOT / "benchmarks/michael/curriculum"),
+                prompt_cache_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 context_depth_section(generate.ROOT / "benchmarks/michael/curriculum")) if part))
 
 
@@ -807,6 +808,47 @@ def concurrency_section(root):
                 lines.append(f"| {server['label']} | {l['streams']} | {fmt(l.get('aggregateDecodeTokPerSec'), '{:.1f}')} | "
                              f"{fmt(l.get('medianPerRequestDecodeTokPerSec'), '{:.1f}')} | {fmt(l.get('medianTtftSeconds'), '{:.2f}s')} |")
         lines.append("")
+    return "\n".join(lines)
+
+
+def prompt_cache_section(root):
+    """Render the SSD prompt-cache test (probe phases, cache-on vs cache-off sweep, disk usage)."""
+    path = root / "MBR5-prompt-cache.json"
+    if not path.is_file():
+        return ""
+    data = json.loads(path.read_bytes())
+    gb = lambda b: f"{b / 1e9:.1f} GB" if isinstance(b, (int, float)) else "n/a"
+    pct = lambda v: f"{v:+.1f}%" if isinstance(v, (int, float)) else "n/a"
+    lines = ["## Prompt cache", "", f"Server: {data['server']} {data['method']} Source: [{path.name}](../curriculum/{path.name}).", "",
+             "**Cold, warm and restored prompts** (TTFT; prefill tok/s = prompt tokens / TTFT)", "",
+             "| Phase | Prompt tokens | Retrieval | TTFT | Prefill tok/s | Decode tok/s | Served from |", "|---|---:|---|---:|---:|---:|---|"]
+    for ph in data["phases"]:
+        for r in ph["requests"]:
+            disk_hit = (r["diskAfter"]["hits"] or 0) - (r["diskBefore"]["hits"] or 0)
+            src = (f"disk restore ({gb((r['diskAfter']['restored_bytes'] or 0) - (r['diskBefore']['restored_bytes'] or 0))})"
+                   if disk_hit else "RAM prompt cache" if r["ramCacheHitDelta"] else "full prefill")
+            lines.append(f"| {ph['phase']} | {r['promptTokens']:,} | {r['score']['correct']}/{r['score']['total']} | "
+                         f"{r['ttftSeconds']:.2f}s | {r['prefillTokPerSec']:,.0f} | {r['decodeTokPerSec']:.0f} | {src} |")
+    lines += ["", "Phases: " + "; ".join(f"{p['phase']} = {p['label']}" for p in data["phases"]) + ".", "",
+              "**Throughput with the cache on vs the cache-off default rows** (frozen 8-task subset)", "",
+              "| N | Pass on / off | Level wall on / off | Aggregate out tok/s on / off (Δ) | Per-agent decode on / off (Δ) | "
+              "Median prefill on / off (Δ) | Cache growth | Device writes (mean / peak 5 s) |",
+              "|---:|---|---|---|---|---|---:|---|"]
+    for c in data["sweepComparison"]:
+        on, off, d, disk = c["cacheOn"], c["cacheOff"], c["deltaPercent"], c["disk"] or {}
+        lines.append(f"| {c['streams']} | {on['pass']}/{on['pass'] + on['fail']} / {off['pass']}/{off['pass'] + off['fail']} | "
+                     f"{on['wallSeconds']:.0f}s / {off['wallSeconds']:.0f}s ({pct(d['wallSeconds'])}) | "
+                     f"{on['aggregateOutputTokPerSec']:.1f} / {off['aggregateOutputTokPerSec']:.1f} ({pct(d['aggregateOutputTokPerSec'])}) | "
+                     f"{on['medianDecodeTokPerSec']:.1f} / {off['medianDecodeTokPerSec']:.1f} ({pct(d['medianDecodeTokPerSec'])}) | "
+                     f"{on['medianPrefillTokPerSec']:.0f} / {off['medianPrefillTokPerSec']:.0f} ({pct(d['medianPrefillTokPerSec'])}) | "
+                     f"{gb(disk.get('cacheGrowthBytes'))} | {disk.get('meanWriteMBps', 'n/a')} / {disk.get('peak5sWriteMBps', 'n/a')} MB/s |")
+    overall = data.get("diskOverall") or {}
+    lines += ["", f"Cache disk usage at the end: {gb(overall.get('cacheBytesEnd'))} of the 200 GiB budget after "
+              f"{overall.get('seconds', 0) / 3600:.1f} h (device writes {gb(overall.get('deviceBytesWritten'))}, mean "
+              f"{overall.get('meanWriteMBps')} MB/s, peak 5 s {overall.get('peak5sWriteMBps')} MB/s; {data['diskSamplesErrors']} "
+              "failed samples).",
+              "", ("**Flag (>10% throughput change):** " + "; ".join(data["throughputFlags"]) + ". " + data.get("flagNote", ""))
+              if data["throughputFlags"] else "No throughput metric moved by more than 10%.", ""]
     return "\n".join(lines)
 
 
