@@ -21,7 +21,11 @@ SERVERS = {
                                      "MTP draft depth k=7 with 1 live request, k=3 in the batched path; runtime "
                                      "comparison vs Halogen)",
                            "pool": 524288, "slotContext": 131072, "levels": (1, 2, 4),
-                           "model": "qwen3.8-flash-next-luce"}}
+                           "model": "qwen3.8-flash-next-luce"},
+    "ai01-hfn-ssd": {"label": "Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K with the SSD prompt cache ON "
+                               "(HALOGEN_CACHE_DIR on nvme0n1, 200 GiB budget; otherwise identical to the default-config rows)",
+                     "pool": 1048576, "slotContext": 262144, "levels": (1, 4),
+                     "model": "halogen-qwen3.8-flash-next"}}
 h = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 med = lambda v: round(statistics.median(v), 1) if v else None
 out = {"kind": "concurrency-sweep", "schema_version": 1,

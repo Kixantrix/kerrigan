@@ -158,6 +158,13 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 | 4 | 8/8 | — | 262,144 | 3472s | 52.3 | n/a | n/a | in request 72% (split n/a) / tool-idle 28% | n/a | 96.8% | 63.6 GiB |
 | 8 | 5/6 | cs-mismatch-stage-authority-v2: per-request deadline (600 s) under contention; vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 2119s | 52.5 | n/a | n/a | in request 48% (split n/a) / tool-idle 52% | n/a | 95.8% | 64.1 GiB |
 
+**Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K with the SSD prompt cache ON (HALOGEN_CACHE_DIR on nvme0n1, 200 GiB budget; otherwise identical to the default-config rows)**
+
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 8/8 | — | 262,144 | 2495s | 77.3 | 91.1 | 0.92 | 4% / 92% / 1% / 3% | 995 | n/a | 78.0 GiB |
+| 4 | 8/8 | — | 262,144 | 1700s | 100.5 | 34.8 | 2.49 | 1% / 62% / 1% / 36% | 843 | 97.4% | 77.9 GiB |
+
 **Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL GGUF + MTP, 4-slot variant on ai-01 (--max-concurrency 4; 4 x 131,072 KV, 131,072 per request; T=0 sent explicitly; MTP draft depth k=7 with 1 live request, k=3 in the batched path; runtime comparison vs Halogen)**
 
 | Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
@@ -206,6 +213,40 @@ Same deterministic seeded retrieval prompts (seed mb-pfdec-1; 8 vault codes in f
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 7,507 | 8/8 | 6.7s | 1125 | 55 |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 29,997 | 8/8 | 24.2s | 1237 | 54 |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 59,821 | 8/8 | 50.8s | 1178 | 56 |
+
+## Prompt cache
+
+Server: Halogen flash-server 0.21.0 on ai-01, Flash-Next default config 4 x 256K (CTX 262144, KV pool 1048576, 4 slots, MAX_TOK 32768), SSD prompt cache ON: HALOGEN_CACHE_DIR=/cache -> /srv/cache/halogen-prompt-cache on nvme0n1 (1.8 TB SN7100, ext4), HALOGEN_CACHE_DISK_GIB=200, writes behind the request; in-RAM prompt cache unchanged (28 entries). Enabled 20:52:50Z after a clean restart; nothing else changed. (1) Same deterministic retrieval prompts (seed mb-cache-1; no shared prefix across depths) at 32K/128K/~240K, T=0, thinking medium, max_tokens 8,192, concurrency 1, run in four phases: cold, warm repeat, after a plain restart, after a cold restart; /cache counters snapshotted around every request; writes allowed to settle before each restart. (2) The frozen 8-task sweep at N=1 and N=4 with the cache on, same client epoch (v24) and settings as the cache-off default rows. (3) Cache-dir size (du) and nvme0n1 sectors written sampled every 5 s over ssh (read-only); device writes include anything else on the root disk. Energy for the probe phases unknown (not measured). Source: [MBR5-prompt-cache.json](../curriculum/MBR5-prompt-cache.json).
+
+**Cold, warm and restored prompts** (TTFT; prefill tok/s = prompt tokens / TTFT)
+
+| Phase | Prompt tokens | Retrieval | TTFT | Prefill tok/s | Decode tok/s | Served from |
+|---|---:|---|---:|---:|---:|---|
+| 1-cold | 29,954 | 8/8 | 14.69s | 2,039 | 112 | full prefill |
+| 1-cold | 119,880 | 8/8 | 65.26s | 1,837 | 105 | full prefill |
+| 1-cold | 239,467 | 8/8 | 142.13s | 1,685 | 107 | full prefill |
+| 2-warm | 29,954 | 8/8 | 0.15s | 200,448 | 113 | RAM prompt cache |
+| 2-warm | 119,880 | 8/8 | 0.52s | 231,693 | 106 | RAM prompt cache |
+| 2-warm | 239,467 | 8/8 | 1.01s | 237,225 | 109 | RAM prompt cache |
+| 3-restore-plain | 29,954 | 8/8 | 0.56s | 53,360 | 112 | disk restore (0.9 GB) |
+| 3-restore-plain | 119,880 | 8/8 | 1.24s | 96,797 | 106 | disk restore (3.4 GB) |
+| 3-restore-plain | 239,467 | 8/8 | 2.45s | 97,901 | 108 | disk restore (6.6 GB) |
+| 4-restore-cold | 29,954 | 8/8 | 0.56s | 53,234 | 112 | disk restore (0.9 GB) |
+| 4-restore-cold | 119,880 | 8/8 | 1.24s | 96,445 | 107 | disk restore (3.4 GB) |
+| 4-restore-cold | 239,467 | 8/8 | 2.45s | 97,894 | 108 | disk restore (6.6 GB) |
+
+Phases: 1-cold = cold: first request after a clean restart (sync + drop_caches + compact), empty disk cache; 2-warm = warm: identical repeat, same server process (served from the in-RAM prompt cache); 3-restore-plain = restore after a plain restart (no drop_caches; cache files may sit in page cache); 4-restore-cold = restore after a cold restart (sync + drop_caches + compact; cache files and the 47.7 GiB lookup table evicted from page cache).
+
+**Throughput with the cache on vs the cache-off default rows** (frozen 8-task subset)
+
+| N | Pass on / off | Level wall on / off | Aggregate out tok/s on / off (Δ) | Per-agent decode on / off (Δ) | Median prefill on / off (Δ) | Cache growth | Device writes (mean / peak 5 s) |
+|---:|---|---|---|---|---|---:|---|
+| 1 | 8/8 / 8/8 | 2495s / 2390s (+4.4%) | 77.3 / 76.6 (+0.9%) | 91.1 / 90.1 (+1.1%) | 995 / 1121 (-11.2%) | 16.4 GB | 6.81 / 207.7 MB/s |
+| 4 | 8/8 / 8/8 | 1700s / 1756s (-3.1%) | 100.5 / 94.8 (+6.0%) | 34.8 / 35.9 (-3.1%) | 843 / 883 (-4.5%) | 14.0 GB | 8.53 / 162.0 MB/s |
+
+Cache disk usage at the end: 41.2 GB of the 200 GiB budget after 2.2 h (device writes 43.1 GB, mean 5.51 MB/s, peak 5 s 1326.1 MB/s; 0 failed samples).
+
+**Flag (>10% throughput change):** N=1: medianPrefillTokPerSec -11.2%. Only the per-request median prefill rate at N=1 moved past 10%; aggregate output, per-agent decode and pass counts are within about 6% at both levels, and N=4 prefill is -4.5%. Single run per level, so run-to-run variance is unknown. Plausible cause, not proven: the cache's write-behind (peak ~208 MB/s at N=1) shares the NVMe with lookup-table reads during prefill (the 47.7 GiB table has ~19 GiB of page cache in this config). Both sweeps started after a clean restart with drop_caches.
 
 ## Context depth
 
