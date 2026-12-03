@@ -6,6 +6,7 @@ S = Path("/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672
 SERVERS = {
     "ai01-halogen-fn-4x256k": "Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (ai-01; v2 checkpoint + MTP drafter r2-ht4 + n-gram table; T=0)",
     "ai01-luce-fn-4slot": "Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0)",
+    "ai02-ds4-q2": "DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ)",
 }
 KEEP = ("n", "kind", "targetTokens", "promptChars", "promptSha256", "score", "ttftSeconds", "wallSeconds", "usage",
         "serverTimings", "finishReason", "reasoningChars", "replySha256", "prefillTokPerSec", "decodeTokPerSec",

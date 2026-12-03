@@ -493,6 +493,74 @@
     "temperature": 0.0
    },
    "root": "mbr5-microbench-ai01-luce-fn-4slot"
+  },
+  "ai02-ds4-q2": {
+   "label": "DeepSeek V4 Flash, ds4-server Q2 + DSpark support, one box (thinking disabled so T=0 is honoured; 1 session, so N=1 only; 2 repeats)",
+   "levels": [
+    {
+     "aggregateDecodeTokPerSec": 14.275161303405072,
+     "aggregateEndToEndTokPerSec": 12.426116974656372,
+     "completed": 1,
+     "levelSha256": "f47b531f5bdb0dac52b8bade9fc32f5dfcef86535bdfa893c5345a77d33d18b7",
+     "medianPerRequestDecodeTokPerSec": 14.275161303405072,
+     "medianTtftSeconds": 10.674088954925537,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.275161303405072,
+       "endEpoch": 1796340056.694742,
+       "firstTokenEpoch": 1796339984.9617522,
+       "promptTokens": 2117,
+       "startEpoch": 1796339974.2876632,
+       "ttftSeconds": 10.674088954925537,
+       "wallSeconds": 82.40707874298096
+      }
+     ],
+     "streams": 1,
+     "totalCompletionTokens": 1024
+    },
+    {
+     "aggregateDecodeTokPerSec": 14.259239171734349,
+     "aggregateEndToEndTokPerSec": 12.825024490608394,
+     "completed": 1,
+     "levelSha256": "80f6d0bb88b4cdef0a362ae64de0f814279280d9778789ecd55f65052383f638",
+     "medianPerRequestDecodeTokPerSec": 14.259239171734349,
+     "medianTtftSeconds": 8.030813932418823,
+     "promptSha256": "a4c5ee98f137fa56c301de5144fe2715563703e131847317b8f7e6f436b578b4",
+     "repeat": 2,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 14.259239171734349,
+       "endEpoch": 1796340146.592402,
+       "firstTokenEpoch": 1796340074.7793138,
+       "promptTokens": 2109,
+       "startEpoch": 1796340066.7484999,
+       "ttftSeconds": 8.030813932418823,
+       "wallSeconds": 79.84390211105347
+      }
+     ],
+     "streams": 1,
+     "totalCompletionTokens": 1024
+    }
+   ],
+   "meta": {
+    "endpoint": "http://100.102.141.104:8000/v1",
+    "energy": "unknown (not measured)",
+    "extraBody": {
+     "thinking": {
+      "type": "disabled"
+     }
+    },
+    "maxTokens": 1024,
+    "model": "deepseek-v4-flash",
+    "scriptSha256": "f081c8f595fe7de1e34d2444ec3ff99f274dbf060783b8eaafc7e02900ecf78b",
+    "startedAt": "2026-12-03T23:19:34Z",
+    "temperature": 0.0
+   },
+   "root": "mbr5-microbench-ai02-ds4-q2"
   }
  }
 }

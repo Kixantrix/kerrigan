@@ -201,6 +201,8 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 2 | 46.6 | 23.3 | 2.16s |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 3 | 55.9 | 18.6 | 0.55s |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 4 | 67.9 | 17.0 | 0.61s |
+| DeepSeek V4 Flash, ds4-server Q2 + DSpark support, one box (thinking disabled so T=0 is honoured; 1 session, so N=1 only; 2 repeats) | 1 | 14.3 | 14.3 | 10.67s |
+| DeepSeek V4 Flash, ds4-server Q2 + DSpark support, one box (thinking disabled so T=0 is honoured; 1 session, so N=1 only; 2 repeats) | 1 | 14.3 | 14.3 | 8.03s |
 
 ## Prefill and decode at fixed depths
 
@@ -214,6 +216,9 @@ Same deterministic seeded retrieval prompts (seed mb-pfdec-1; 8 vault codes in f
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 7,507 | 8/8 | 6.7s | 1125 | 55 |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 29,997 | 8/8 | 24.2s | 1237 | 54 |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 59,821 | 8/8 | 50.8s | 1178 | 56 |
+| DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ) | 7,122 | 8/8 | 24.5s | 291 | 14 |
+| DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ) | 28,533 | 8/8 | 79.8s | 357 | 13 |
+| DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ) | 57,205 | 8/8 | 165.7s | 345 | 13 |
 
 ## Prompt cache
 

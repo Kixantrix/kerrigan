@@ -373,6 +373,132 @@
     "timeoutSeconds": 1200.0
    },
    "root": "mbr5-pfdec-ai01-luce-fn-4slot-n1"
+  },
+  "ai02-ds4-q2": {
+   "attempts": [
+    {
+     "attemptSha256": "8d5068c7ad0c0d85b86d6ce70b9b45a58167f8adda4c162a44c03514e654b370",
+     "decodeTokPerSec": 14.257127761537756,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": null,
+      "in_flight": null,
+      "queued": null,
+      "slots": null
+     },
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 290.6550642329316,
+     "promptChars": 32228,
+     "promptSha256": "d43b176477e5ca62c7352d1918b8080b8a0e2b87a1bbd2df9a34acb146c0eea2",
+     "reasoningChars": 1708,
+     "replySha256": "ace2d6a15921712f9cbe4944188e0fc936c5de25ad60be9524ad0842373890a1",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 8192,
+     "ttftSeconds": 24.503271666006185,
+     "usage": {
+      "completion_tokens": 663,
+      "prompt_tokens": 7122,
+      "prompt_tokens_details": {
+       "cache_write_tokens": 7122,
+       "cached_tokens": 0
+      },
+      "total_tokens": 7785
+     },
+     "wallSeconds": 71.0063269159291
+    },
+    {
+     "attemptSha256": "3e84377f65b13d9522eee0a030baf75d6aa7dce63e06863230302375a0b70580",
+     "decodeTokPerSec": 13.488653658884093,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": null,
+      "in_flight": null,
+      "queued": null,
+      "slots": null
+     },
+     "kind": "retrieval",
+     "n": 2,
+     "prefillTokPerSec": 357.36096106921997,
+     "promptChars": 130539,
+     "promptSha256": "269504fd31f3bbe3a7a7ae6b071c409019e002a88accfe99fe71acab2570675c",
+     "reasoningChars": 3030,
+     "replySha256": "7c4f8db5fc3cefc8701a55e4dcf980a8ef082c2f3e2cc8a828ec416ac72e40fe",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 32768,
+     "ttftSeconds": 79.8436402080115,
+     "usage": {
+      "completion_tokens": 1059,
+      "prompt_tokens": 28533,
+      "prompt_tokens_details": {
+       "cache_write_tokens": 28533,
+       "cached_tokens": 0
+      },
+      "total_tokens": 29592
+     },
+     "wallSeconds": 158.35407029103953
+    },
+    {
+     "attemptSha256": "affa765340087270b0010f76265ef61941673a815cca9a753a2cea0b2eca096a",
+     "decodeTokPerSec": 12.610706939384743,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": null,
+      "in_flight": null,
+      "queued": null,
+      "slots": null
+     },
+     "kind": "retrieval",
+     "n": 3,
+     "prefillTokPerSec": 345.2337538823007,
+     "promptChars": 261598,
+     "promptSha256": "9b98e3edc8443e788a5678bbd3cca553a77c17ed785a39f7b3e39a9f8d8e46a1",
+     "reasoningChars": 1515,
+     "replySha256": "619cedb6d4bb1eef807e0d087c0b6ee71262a58c05b8fdd277dd79fc1f29d14f",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 65536,
+     "ttftSeconds": 165.69932504196186,
+     "usage": {
+      "completion_tokens": 572,
+      "prompt_tokens": 57205,
+      "prompt_tokens_details": {
+       "cache_write_tokens": 57205,
+       "cached_tokens": 0
+      },
+      "total_tokens": 57777
+     },
+     "wallSeconds": 211.05760691699106
+    }
+   ],
+   "label": "DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ)",
+   "probe": {
+    "codeCharsPerToken": 4.0,
+    "concurrency": 1,
+    "endpoint": "http://100.102.141.104:8000/v1",
+    "energy": "unknown (not measured)",
+    "kinds": "retrieval",
+    "model": "deepseek-v4-flash",
+    "probeSha256": "577f8b9871c61093e559ff8b513578710998d531095bab3696f171d14964d7be",
+    "seed": "mb-pfdec-1",
+    "startedAt": "2026-12-03T23:22:36Z",
+    "timeoutSeconds": 1500.0
+   },
+   "root": "mbr5-pfdec-ai02-ds4-q2-n1"
   }
  }
 }
