@@ -1,0 +1,378 @@
+{
+ "kind": "prefill-decode-probe",
+ "method": "Same deterministic seeded retrieval prompts (seed mb-pfdec-1; 8 vault codes in filler, exact JSON match) at 8K/32K/64K target tokens, concurrency 1, cold, streamed, temperature 0, thinking on (medium), max_tokens 8,192, on an idle server. Prefill tok/s = server prompt tokens / TTFT; decode tok/s = completion tokens (incl. reasoning) / (wall - TTFT). Synthetic speed reference for the runtime comparison, not the task matrix. Energy unknown (not measured).",
+ "schema_version": 1,
+ "servers": {
+  "ai01-halogen-fn-4x256k": {
+   "attempts": [
+    {
+     "attemptSha256": "9f69382a8786cb6a7755c5685740f98ef861b89bed022200d1557b9d1ac9bbd4",
+     "decodeTokPerSec": 108.14034512472986,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": false,
+      "in_flight": 0,
+      "queued": 0,
+      "slots": 4
+     },
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1905.4509540863407,
+     "promptChars": 32228,
+     "promptSha256": "d43b176477e5ca62c7352d1918b8080b8a0e2b87a1bbd2df9a34acb146c0eea2",
+     "reasoningChars": 656,
+     "replySha256": "caac88987168e919f22a7aa33d791debd426631496a691e0f7ec3388ff6db17e",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": {
+      "cache_n": 0,
+      "disk_restore_ms": 0.0,
+      "disk_restore_n": 0,
+      "draft_n": 314,
+      "draft_n_accepted": 293,
+      "predicted_ms": 3254.5,
+      "predicted_n": 352,
+      "predicted_per_second": 108.158,
+      "prompt_ms": 3846.4,
+      "prompt_n": 7507,
+      "prompt_per_second": 1951.695,
+      "speculation": {
+       "drafter": "mtp",
+       "grammar": {
+        "accepted": 0,
+        "drafted": 0,
+        "rounds": 0
+       },
+       "head": {
+        "accepted": 293,
+        "drafted": 314,
+        "rounds": 59
+       },
+       "lookup": {
+        "accepted": 0,
+        "drafted": 0,
+        "rounds": 0
+       },
+       "rounds": 59
+      }
+     },
+     "targetTokens": 8192,
+     "ttftSeconds": 3.9397497919853777,
+     "usage": {
+      "completion_tokens": 352,
+      "completion_tokens_details": {
+       "reasoning_tokens": 241
+      },
+      "prompt_tokens": 7507,
+      "total_tokens": 7859
+     },
+     "wallSeconds": 7.1947791669517756
+    },
+    {
+     "attemptSha256": "c3dccc70985ec4454065fb24a19b3599e7b0ec938e40732c4bc85450fcfc0706",
+     "decodeTokPerSec": 110.02813039327404,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": false,
+      "in_flight": 0,
+      "queued": 0,
+      "slots": 4
+     },
+     "kind": "retrieval",
+     "n": 2,
+     "prefillTokPerSec": 2008.9843229564135,
+     "promptChars": 130539,
+     "promptSha256": "269504fd31f3bbe3a7a7ae6b071c409019e002a88accfe99fe71acab2570675c",
+     "reasoningChars": 702,
+     "replySha256": "af6723cb1200ec6f4f8754e2a42bc67ad31e0a7b5e29d62b3ee7556b19cb1321",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": {
+      "cache_n": 0,
+      "disk_restore_ms": 0.0,
+      "disk_restore_n": 0,
+      "draft_n": 313,
+      "draft_n_accepted": 298,
+      "predicted_ms": 3226.5,
+      "predicted_n": 355,
+      "predicted_per_second": 110.026,
+      "prefix_n": 3,
+      "prompt_ms": 14759.5,
+      "prompt_n": 29997,
+      "prompt_per_second": 2032.386,
+      "speculation": {
+       "drafter": "mtp",
+       "grammar": {
+        "accepted": 0,
+        "drafted": 0,
+        "rounds": 0
+       },
+       "head": {
+        "accepted": 298,
+        "drafted": 313,
+        "rounds": 57
+       },
+       "lookup": {
+        "accepted": 0,
+        "drafted": 0,
+        "rounds": 0
+       },
+       "rounds": 57
+      }
+     },
+     "targetTokens": 32768,
+     "ttftSeconds": 14.931425624992698,
+     "usage": {
+      "completion_tokens": 355,
+      "completion_tokens_details": {
+       "reasoning_tokens": 247
+      },
+      "prompt_tokens": 29997,
+      "total_tokens": 30352
+     },
+     "wallSeconds": 18.15787325007841
+    },
+    {
+     "attemptSha256": "9f8a48b8b66c1ad9cbbeed8dbc303e0d4acd896642f400820db6131fd7331b45",
+     "decodeTokPerSec": 108.05019214655059,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": false,
+      "in_flight": 0,
+      "queued": 0,
+      "slots": 4
+     },
+     "kind": "retrieval",
+     "n": 3,
+     "prefillTokPerSec": 1946.1814878640396,
+     "promptChars": 261598,
+     "promptSha256": "9b98e3edc8443e788a5678bbd3cca553a77c17ed785a39f7b3e39a9f8d8e46a1",
+     "reasoningChars": 661,
+     "replySha256": "8e00964bff15d452e728914269db61d651f1300f2893ce6cf485f67e3411c872",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": {
+      "cache_n": 0,
+      "disk_restore_ms": 0.0,
+      "disk_restore_n": 0,
+      "draft_n": 297,
+      "draft_n_accepted": 286,
+      "predicted_ms": 3166.7,
+      "predicted_n": 343,
+      "predicted_per_second": 108.315,
+      "prefix_n": 3,
+      "prompt_ms": 30423.2,
+      "prompt_n": 59821,
+      "prompt_per_second": 1966.295,
+      "speculation": {
+       "drafter": "mtp",
+       "grammar": {
+        "accepted": 0,
+        "drafted": 0,
+        "rounds": 0
+       },
+       "head": {
+        "accepted": 286,
+        "drafted": 297,
+        "rounds": 57
+       },
+       "lookup": {
+        "accepted": 0,
+        "drafted": 0,
+        "rounds": 0
+       },
+       "rounds": 57
+      }
+     },
+     "targetTokens": 65536,
+     "ttftSeconds": 30.737626666901633,
+     "usage": {
+      "completion_tokens": 343,
+      "completion_tokens_details": {
+       "reasoning_tokens": 237
+      },
+      "prompt_tokens": 59821,
+      "total_tokens": 60164
+     },
+     "wallSeconds": 33.91207729198504
+    }
+   ],
+   "label": "Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (ai-01; v2 checkpoint + MTP drafter r2-ht4 + n-gram table; T=0)",
+   "probe": {
+    "codeCharsPerToken": 4.0,
+    "concurrency": 1,
+    "endpoint": "http://100.78.2.50:8731/v1",
+    "energy": "unknown (not measured)",
+    "kinds": "retrieval",
+    "model": "halogen-qwen3.8-flash-next",
+    "probeSha256": "72d6a91b9963efe7486ede2b8735f68eb9145928d299147184fe1ec35a5cba97",
+    "seed": "mb-pfdec-1",
+    "startedAt": "2026-12-03T20:47:20Z",
+    "timeoutSeconds": 1200.0
+   },
+   "root": "mbr5-pfdec-ai01-halogen-fn-4x256k-n1"
+  },
+  "ai01-luce-fn-4slot": {
+   "attempts": [
+    {
+     "attemptSha256": "09a2f394558d1cf2479621d874b4c331213394d8c5aeae4a2d2ba810636ae639",
+     "decodeTokPerSec": 55.30506540275396,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": false,
+      "in_flight": 0,
+      "queued": 0,
+      "slots": 4
+     },
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1125.1449967132526,
+     "promptChars": 32228,
+     "promptSha256": "d43b176477e5ca62c7352d1918b8080b8a0e2b87a1bbd2df9a34acb146c0eea2",
+     "reasoningChars": 415,
+     "replySha256": "caac88987168e919f22a7aa33d791debd426631496a691e0f7ec3388ff6db17e",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 8192,
+     "ttftSeconds": 6.672028957982548,
+     "usage": {
+      "completion_tokens": 292,
+      "prompt_tokens": 7507,
+      "prompt_tokens_details": {
+       "cached_tokens": 0
+      },
+      "timings": {
+       "agent_turn_cache_hit": false,
+       "cache_hit": false,
+       "cached_prefix_tokens": 0,
+       "decode_ms": 5411.9,
+       "decode_tokens_per_sec": 54.0,
+       "effective_prompt_tokens": 7507,
+       "prefill_ms": 6487.0,
+       "prefilled_tokens": 7507
+      },
+      "total_tokens": 7799
+     },
+     "wallSeconds": 11.951834666077048
+    },
+    {
+     "attemptSha256": "0561d5db1978b60b5755b49170ff80a9130fe13e6cfaf846fa60392671254027",
+     "decodeTokPerSec": 53.85185758271882,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": false,
+      "in_flight": 0,
+      "queued": 0,
+      "slots": 4
+     },
+     "kind": "retrieval",
+     "n": 2,
+     "prefillTokPerSec": 1237.2518244326934,
+     "promptChars": 130539,
+     "promptSha256": "269504fd31f3bbe3a7a7ae6b071c409019e002a88accfe99fe71acab2570675c",
+     "reasoningChars": 404,
+     "replySha256": "af6723cb1200ec6f4f8754e2a42bc67ad31e0a7b5e29d62b3ee7556b19cb1321",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 32768,
+     "ttftSeconds": 24.24486220802646,
+     "usage": {
+      "completion_tokens": 283,
+      "prompt_tokens": 29997,
+      "prompt_tokens_details": {
+       "cached_tokens": 0
+      },
+      "timings": {
+       "agent_turn_cache_hit": false,
+       "cache_hit": false,
+       "cached_prefix_tokens": 0,
+       "decode_ms": 5386.3,
+       "decode_tokens_per_sec": 52.5,
+       "effective_prompt_tokens": 29997,
+       "prefill_ms": 23969.2,
+       "prefilled_tokens": 29997
+      },
+      "total_tokens": 30280
+     },
+     "wallSeconds": 29.500019833096303
+    },
+    {
+     "attemptSha256": "547f833d7a2c349028386c8e124d9a9e2526bf5a01f2c4f77028eeb34c52b7a9",
+     "decodeTokPerSec": 55.542881333256275,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": false,
+      "in_flight": 0,
+      "queued": 0,
+      "slots": 4
+     },
+     "kind": "retrieval",
+     "n": 3,
+     "prefillTokPerSec": 1178.417130988459,
+     "promptChars": 261598,
+     "promptSha256": "9b98e3edc8443e788a5678bbd3cca553a77c17ed785a39f7b3e39a9f8d8e46a1",
+     "reasoningChars": 662,
+     "replySha256": "8e00964bff15d452e728914269db61d651f1300f2893ce6cf485f67e3411c872",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 65536,
+     "ttftSeconds": 50.76385808293708,
+     "usage": {
+      "completion_tokens": 343,
+      "prompt_tokens": 59821,
+      "prompt_tokens_details": {
+       "cached_tokens": 0
+      },
+      "timings": {
+       "agent_turn_cache_hit": false,
+       "cache_hit": false,
+       "cached_prefix_tokens": 0,
+       "decode_ms": 6308.9,
+       "decode_tokens_per_sec": 54.4,
+       "effective_prompt_tokens": 59821,
+       "prefill_ms": 50342.7,
+       "prefilled_tokens": 59821
+      },
+      "total_tokens": 60164
+     },
+     "wallSeconds": 56.939266916015185
+    }
+   ],
+   "label": "Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0)",
+   "probe": {
+    "codeCharsPerToken": 4.0,
+    "concurrency": 1,
+    "endpoint": "http://100.78.2.50:8000/v1",
+    "energy": "unknown (not measured)",
+    "kinds": "retrieval",
+    "model": "luce",
+    "probeSha256": "72d6a91b9963efe7486ede2b8735f68eb9145928d299147184fe1ec35a5cba97",
+    "seed": "mb-pfdec-1",
+    "startedAt": "2026-12-03T20:31:35Z",
+    "timeoutSeconds": 1200.0
+   },
+   "root": "mbr5-pfdec-ai01-luce-fn-4slot-n1"
+  }
+ }
+}

@@ -158,6 +158,14 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 | 4 | 8/8 | — | 262,144 | 3472s | 52.3 | n/a | n/a | in request 72% (split n/a) / tool-idle 28% | n/a | 96.8% | 63.6 GiB |
 | 8 | 5/6 | cs-mismatch-stage-authority-v2: per-request deadline (600 s) under contention; vhs-room-registry-sync-v2: per-request deadline (600 s) under contention | 131,072 | 2119s | 52.5 | n/a | n/a | in request 48% (split n/a) / tool-idle 52% | n/a | 95.8% | 64.1 GiB |
 
+**Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL GGUF + MTP, 4-slot variant on ai-01 (--max-concurrency 4; 4 x 131,072 KV, 131,072 per request; T=0 sent explicitly; MTP draft depth k=7 with 1 live request, k=3 in the batched path; runtime comparison vs Halogen)**
+
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 7/7 | vhs-room-registry-sync-v2: broker denied an agent-requested action outside the task bounds (runtime stop; MB-010r precedent) | 131,072 | 3284s | 43.1 | 52.1 | n/a | in request 98% (split n/a) / tool-idle 2% | 837 | 91.6% | 14.7 GiB |
+| 2 | 8/8 | — | 131,072 | 2774s | 46.4 | 29.5 | n/a | in request 94% (split n/a) / tool-idle 6% | 760 | 90.5% | 15.6 GiB |
+| 4 | 8/8 | — | 131,072 | 3101s | 50.4 | 15.6 | n/a | in request 69% (split n/a) / tool-idle 31% | 756 | 91.7% | 13.8 GiB |
+
 **Qwen3.8-Flash-Next, Halogen 0.21.0, 1M configuration (YaRN x4; 1,048,576-position pool shared by 8 slots; drafting on up to 8 requests; greedy default)**
 
 | Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
@@ -181,6 +189,23 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 | Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 2 | 59.6 | 29.9 | 0.18s |
 | Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 4 | 80.6 | 20.4 | 0.19s |
 | Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 8 | 114.1 | 14.3 | 0.27s |
+| Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 1 | 35.8 | 35.8 | 2.10s |
+| Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 2 | 46.6 | 23.3 | 2.16s |
+| Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 3 | 55.9 | 18.6 | 0.55s |
+| Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 4 | 67.9 | 17.0 | 0.61s |
+
+## Prefill and decode at fixed depths
+
+Same deterministic seeded retrieval prompts (seed mb-pfdec-1; 8 vault codes in filler, exact JSON match) at 8K/32K/64K target tokens, concurrency 1, cold, streamed, temperature 0, thinking on (medium), max_tokens 8,192, on an idle server. Prefill tok/s = server prompt tokens / TTFT; decode tok/s = completion tokens (incl. reasoning) / (wall - TTFT). Synthetic speed reference for the runtime comparison, not the task matrix. Energy unknown (not measured). Source: [MBR5-prefill-decode-probe.json](../curriculum/MBR5-prefill-decode-probe.json).
+
+| Server | Prompt tokens (server) | Retrieval | TTFT | Prefill tok/s | Decode tok/s |
+|---|---:|---|---:|---:|---:|
+| Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (ai-01; v2 checkpoint + MTP drafter r2-ht4 + n-gram table; T=0) | 7,507 | 8/8 | 3.9s | 1905 | 108 |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (ai-01; v2 checkpoint + MTP drafter r2-ht4 + n-gram table; T=0) | 29,997 | 8/8 | 14.9s | 2009 | 110 |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (ai-01; v2 checkpoint + MTP drafter r2-ht4 + n-gram table; T=0) | 59,821 | 8/8 | 30.7s | 1946 | 108 |
+| Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 7,507 | 8/8 | 6.7s | 1125 | 55 |
+| Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 29,997 | 8/8 | 24.2s | 1237 | 54 |
+| Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 59,821 | 8/8 | 50.8s | 1178 | 56 |
 
 ## Context depth
 

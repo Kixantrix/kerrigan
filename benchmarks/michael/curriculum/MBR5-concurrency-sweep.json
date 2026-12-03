@@ -227,6 +227,100 @@
    "model": "inkling-2-mini",
    "pool": 1048576
   },
+  "ai01-luce-fn-4slot": {
+   "label": "Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL GGUF + MTP, 4-slot variant on ai-01 (--max-concurrency 4; 4 x 131,072 KV, 131,072 per request; T=0 sent explicitly; MTP draft depth k=7 with 1 live request, k=3 in the batched path; runtime comparison vs Halogen)",
+   "levels": [
+    {
+     "aggregateOutputTokPerSec": 43.1,
+     "cachedPercent": 91.6,
+     "energyJoules": 322810,
+     "fail": 0,
+     "finalizedSha256": "4d964a258d725affe8f481ca859d9671b14ae53853e3c40170130bf0f0b302fc",
+     "levelEnergySha256": "e3ecd31a6d1ec0360764869ed248bf55ec831ead64accfc87876d71fc875833b",
+     "meanDecodingStreams": null,
+     "meanInFlightRequests": 0.98,
+     "medianDecodeTokPerSec": 52.1,
+     "medianPrefillTokPerSec": 836.8,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 15832424448,
+     "pass": 7,
+     "pctStreamTime": {
+      "inRequest": 97.7,
+      "toolOrIdle": 2.3
+     },
+     "perAgentContextCeiling": 131072,
+     "releaseSha256": "e1b54a92655f894e7718f350b57cf3e9568d745e8924797930332ce3c25e0711",
+     "released": true,
+     "root": "mbr5-sweep-ai01-luce-fn-4slot-n1",
+     "streams": 1,
+     "unscored": 1,
+     "unscoredReasons": [
+      {
+       "stop": "broker denied an agent-requested action outside the task bounds (runtime stop; MB-010r precedent)",
+       "task": "vhs-room-registry-sync-v2"
+      }
+     ],
+     "wallSeconds": 3283.9
+    },
+    {
+     "aggregateOutputTokPerSec": 46.4,
+     "cachedPercent": 90.5,
+     "energyJoules": 276760,
+     "fail": 0,
+     "finalizedSha256": "5548b4b791b1a5873e2d583e77d32a2416be84d5110f0c26f1280ffe0c2a9e17",
+     "levelEnergySha256": "8c2c2e74b2e6dae27f79a729ac67136fae22c712bb25fdcac767f5f79ea016c6",
+     "meanDecodingStreams": null,
+     "meanInFlightRequests": 1.87,
+     "medianDecodeTokPerSec": 29.5,
+     "medianPrefillTokPerSec": 760.1,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 16801415168,
+     "pass": 8,
+     "pctStreamTime": {
+      "inRequest": 93.6,
+      "toolOrIdle": 6.4
+     },
+     "perAgentContextCeiling": 131072,
+     "releaseSha256": "5de8cbd9dd6c2bb4db1ab25a36577974956bb9b118d9d2dc921bcdca28337343",
+     "released": true,
+     "root": "mbr5-sweep-ai01-luce-fn-4slot-n2",
+     "streams": 2,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 2774.3
+    },
+    {
+     "aggregateOutputTokPerSec": 50.4,
+     "cachedPercent": 91.7,
+     "energyJoules": 309096,
+     "fail": 0,
+     "finalizedSha256": "9ef601cd32fc3cc04326043fe2cdf7998fae10f781cdc6e31b34a8b6df969a6d",
+     "levelEnergySha256": "c62f0ca78cc372b4cdb10cf958ba0c6814efba5ca8d05b380b96b5340189f30f",
+     "meanDecodingStreams": null,
+     "meanInFlightRequests": 2.78,
+     "medianDecodeTokPerSec": 15.6,
+     "medianPrefillTokPerSec": 755.5,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 14847156224,
+     "pass": 8,
+     "pctStreamTime": {
+      "inRequest": 69.4,
+      "toolOrIdle": 30.6
+     },
+     "perAgentContextCeiling": 131072,
+     "releaseSha256": "763f2b6494c26c2232ecb8dee4dbb718d363f321009fc039acf04429fa9e5b04",
+     "released": true,
+     "root": "mbr5-sweep-ai01-luce-fn-4slot-n4",
+     "streams": 4,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 3100.9
+    }
+   ],
+   "model": "qwen3.8-flash-next-luce",
+   "pool": 524288,
+   "slotContext": 131072
+  },
   "ai02-halogen-fn-1m": {
    "label": "Qwen3.8-Flash-Next, Halogen 0.21.0, 1M configuration (YaRN x4; 1,048,576-position pool shared by 8 slots; drafting on up to 8 requests; greedy default)",
    "levels": [

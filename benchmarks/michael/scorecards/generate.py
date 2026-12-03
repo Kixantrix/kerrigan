@@ -737,7 +737,28 @@ def build(records, value, blind=(0, 0)):
              for c in cards}, overview(cards, value).replace(COST_NOTE, COST_NOTE + " " + note, 1)
             + "".join("\n" + part for part in (
                 concurrency_section(generate.ROOT / "benchmarks/michael/curriculum"),
+                prefill_decode_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 context_depth_section(generate.ROOT / "benchmarks/michael/curriculum")) if part))
+
+
+def prefill_decode_section(root):
+    """Render the fixed-depth (8K/32K/64K) prefill/decode probe used for runtime comparisons."""
+    path = root / "MBR5-prefill-decode-probe.json"
+    if not path.is_file():
+        return ""
+    data = json.loads(path.read_bytes())
+    lines = ["## Prefill and decode at fixed depths", "", data["method"] + f" Source: [{path.name}](../curriculum/{path.name}).", "",
+             "| Server | Prompt tokens (server) | Retrieval | TTFT | Prefill tok/s | Decode tok/s |", "|---|---:|---|---:|---:|---:|"]
+    for server in data["servers"].values():
+        for a in server["attempts"]:
+            if not a.get("score"):
+                lines.append(f"| {server['label']} | target {a['targetTokens']:,} | not scored: {a.get('error') or a.get('skipped')} | n/a | n/a | n/a |")
+                continue
+            s = a["score"]
+            lines.append(f"| {server['label']} | {(a.get('usage') or {}).get('prompt_tokens', 0):,} | {s['correct']}/{s['total']} | "
+                         f"{a['ttftSeconds']:.1f}s | {a['prefillTokPerSec']:.0f} | {a['decodeTokPerSec']:.0f} |")
+    lines.append("")
+    return "\n".join(lines)
 
 
 def concurrency_section(root):
