@@ -28,7 +28,15 @@ def prompt(seed):
 
 
 def health(endpoint):
-    with urllib.request.urlopen(endpoint.rsplit("/v1", 1)[0] + "/health", timeout=10) as r:
+    base = endpoint.rsplit("/v1", 1)[0]
+    try:  # llama.cpp-style servers (Lucebox) expose load on /props; /health may be a bare ok
+        with urllib.request.urlopen(base + "/props", timeout=10) as r:
+            load = json.loads(r.read(1 << 20)).get("load")
+        if isinstance(load, dict):
+            return {"busy": bool(load.get("slots_busy")) or bool(load.get("waiting")), "in_flight": load.get("slots_busy")}
+    except Exception:
+        pass
+    with urllib.request.urlopen(base + "/health", timeout=10) as r:
         return json.loads(r.read(1 << 20))
 
 

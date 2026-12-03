@@ -322,6 +322,177 @@
     "temperature": 1.0
    },
    "root": "mbr5-microbench-ai01-halogen-ink"
+  },
+  "ai01-luce-fn-4slot": {
+   "label": "Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched)",
+   "levels": [
+    {
+     "aggregateDecodeTokPerSec": 35.78413651404601,
+     "aggregateEndToEndTokPerSec": 33.3361611409806,
+     "completed": 1,
+     "levelSha256": "8e7006cfe31aa130d34e93fcddb07077e5e06f211a2464405bb2a259ae3f718e",
+     "medianPerRequestDecodeTokPerSec": 35.78413651404601,
+     "medianTtftSeconds": 2.1013619899749756,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 35.78413651404601,
+       "endEpoch": 1796329693.233403,
+       "firstTokenEpoch": 1796329664.6173708,
+       "promptTokens": 2181,
+       "startEpoch": 1796329662.5160089,
+       "ttftSeconds": 2.1013619899749756,
+       "wallSeconds": 30.71739411354065
+      }
+     ],
+     "streams": 1,
+     "totalCompletionTokens": 1024
+    },
+    {
+     "aggregateDecodeTokPerSec": 46.59279278100634,
+     "aggregateEndToEndTokPerSec": 44.412913923948,
+     "completed": 2,
+     "levelSha256": "dea9d580f01bd604d6b485bedb491061aa8cdf91594a6593b39e74bd68145a2c",
+     "medianPerRequestDecodeTokPerSec": 23.29752536628925,
+     "medianTtftSeconds": 2.1574180126190186,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 23.29641332306801,
+       "endEpoch": 1796329749.376151,
+       "firstTokenEpoch": 1796329705.420887,
+       "promptTokens": 2181,
+       "startEpoch": 1796329703.263489,
+       "ttftSeconds": 2.157397985458374,
+       "wallSeconds": 46.11266207695007
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 23.29752536628925,
+       "endEpoch": 1796329749.374021,
+       "firstTokenEpoch": 1796329705.420855,
+       "promptTokens": 2181,
+       "startEpoch": 1796329703.263437,
+       "ttftSeconds": 2.1574180126190186,
+       "wallSeconds": 46.110584020614624
+      }
+     ],
+     "streams": 2,
+     "totalCompletionTokens": 2048
+    },
+    {
+     "aggregateDecodeTokPerSec": 55.907827687873244,
+     "aggregateEndToEndTokPerSec": 55.35405409090711,
+     "completed": 3,
+     "levelSha256": "175671427e14530e34f72af18133cb59ca81a420ce74cb9cacc009163bed7aca",
+     "medianPerRequestDecodeTokPerSec": 18.636839281157012,
+     "medianTtftSeconds": 0.5497071743011475,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 18.636839281157012,
+       "endEpoch": 1796329814.904788,
+       "firstTokenEpoch": 1796329759.9598489,
+       "promptTokens": 2181,
+       "startEpoch": 1796329759.407556,
+       "ttftSeconds": 0.5522928237915039,
+       "wallSeconds": 55.49723196029663
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 18.63596293979499,
+       "endEpoch": 1796329814.904753,
+       "firstTokenEpoch": 1796329759.95723,
+       "promptTokens": 2181,
+       "startEpoch": 1796329759.407611,
+       "ttftSeconds": 0.549619197845459,
+       "wallSeconds": 55.49714207649231
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 18.81416171790944,
+       "endEpoch": 1796329814.3842912,
+       "firstTokenEpoch": 1796329759.957205,
+       "promptTokens": 2181,
+       "startEpoch": 1796329759.407498,
+       "ttftSeconds": 0.5497071743011475,
+       "wallSeconds": 54.97679328918457
+      }
+     ],
+     "streams": 3,
+     "totalCompletionTokens": 3072
+    },
+    {
+     "aggregateDecodeTokPerSec": 67.93588010964207,
+     "aggregateEndToEndTokPerSec": 67.25405710252721,
+     "completed": 4,
+     "levelSha256": "a9e09063f02c3c504ffa6f6f73acd417096d4324236f3852639ad3b83bbe2a92",
+     "medianPerRequestDecodeTokPerSec": 16.984297981974013,
+     "medianTtftSeconds": 0.6122293472290039,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 16.98428978799285,
+       "endEpoch": 1796329885.828358,
+       "firstTokenEpoch": 1796329825.537347,
+       "promptTokens": 2181,
+       "startEpoch": 1796329824.92502,
+       "ttftSeconds": 0.6123270988464355,
+       "wallSeconds": 60.90333795547485
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 16.98498334917174,
+       "endEpoch": 1796329885.824781,
+       "firstTokenEpoch": 1796329825.536232,
+       "promptTokens": 2181,
+       "startEpoch": 1796329824.925057,
+       "ttftSeconds": 0.6111750602722168,
+       "wallSeconds": 60.89972400665283
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 16.984297981974013,
+       "endEpoch": 1796329885.82831,
+       "firstTokenEpoch": 1796329825.5373282,
+       "promptTokens": 2181,
+       "startEpoch": 1796329824.925099,
+       "ttftSeconds": 0.6122293472290039,
+       "wallSeconds": 60.90321111679077
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 16.98398916837942,
+       "endEpoch": 1796329885.82829,
+       "firstTokenEpoch": 1796329825.536212,
+       "promptTokens": 2181,
+       "startEpoch": 1796329824.924969,
+       "ttftSeconds": 0.6112430095672607,
+       "wallSeconds": 60.90332102775574
+      }
+     ],
+     "streams": 4,
+     "totalCompletionTokens": 4096
+    }
+   ],
+   "meta": {
+    "endpoint": "http://100.78.2.50:8000/v1",
+    "energy": "unknown (not measured)",
+    "maxTokens": 1024,
+    "model": "luce",
+    "scriptSha256": "ff5e4df35fec067f6dac99b2d49307e28f58c9fff1dd3aa5ed9e29c269fbaf80",
+    "startedAt": "2026-12-03T20:27:42Z",
+    "temperature": 0.0
+   },
+   "root": "mbr5-microbench-ai01-luce-fn-4slot"
   }
  }
 }

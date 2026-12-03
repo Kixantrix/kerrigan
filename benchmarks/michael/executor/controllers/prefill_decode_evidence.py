@@ -1,0 +1,31 @@
+"""Build benchmarks/michael/curriculum/MBR5-prefill-decode-probe.json from fixed-depth probe roots (8K/32K/64K)."""
+import hashlib, json, sys
+from pathlib import Path
+
+S = Path("/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc")
+SERVERS = {
+    "ai01-halogen-fn-4x256k": "Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (ai-01; v2 checkpoint + MTP drafter r2-ht4 + n-gram table; T=0)",
+    "ai01-luce-fn-4slot": "Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0)",
+}
+KEEP = ("n", "kind", "targetTokens", "promptChars", "promptSha256", "score", "ttftSeconds", "wallSeconds", "usage",
+        "serverTimings", "finishReason", "reasoningChars", "replySha256", "prefillTokPerSec", "decodeTokPerSec",
+        "healthBefore", "error", "skipped")
+out = {"kind": "prefill-decode-probe", "schema_version": 1,
+       "method": ("Same deterministic seeded retrieval prompts (seed mb-pfdec-1; 8 vault codes in filler, exact JSON match) "
+                  "at 8K/32K/64K target tokens, concurrency 1, cold, streamed, temperature 0, thinking on (medium), "
+                  "max_tokens 8,192, on an idle server. Prefill tok/s = server prompt tokens / TTFT; decode tok/s = "
+                  "completion tokens (incl. reasoning) / (wall - TTFT). Synthetic speed reference for the runtime "
+                  "comparison, not the task matrix. Energy unknown (not measured)."),
+       "servers": {}}
+for key, label in SERVERS.items():
+    R = S / f"mbr5-pfdec-{key}-n1"
+    attempts = []
+    for p in sorted(R.glob("attempt-*.json")):
+        a = json.loads(p.read_bytes())
+        attempts.append({**{k: a.get(k) for k in KEEP if k in a}, "attemptSha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+    probe = json.loads((R / "probe.json").read_bytes())
+    out["servers"][key] = {"label": label, "root": R.name, "probe": probe, "attempts": attempts}
+Path(sys.argv[1]).write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+for key, s in out["servers"].items():
+    for a in s["attempts"]:
+        print(key, a["targetTokens"], (a.get("usage") or {}).get("prompt_tokens"), a["score"], round(a["prefillTokPerSec"]), round(a["decodeTokPerSec"]))

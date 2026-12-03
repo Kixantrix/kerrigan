@@ -15,7 +15,13 @@ SERVERS = {
                                          "request, one 1,048,576-position pool over 4 slots, no YaRN; drafting on; greedy "
                                          "default; lookup-table page cache ~19 GiB)",
                                "pool": 1048576, "slotContext": 262144, "levels": (1, 2, 4),
-                               "model": "halogen-qwen3.8-flash-next"}}
+                               "model": "halogen-qwen3.8-flash-next"},
+    "ai01-luce-fn-4slot": {"label": "Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL GGUF + MTP, 4-slot variant on ai-01 "
+                                     "(--max-concurrency 4; 4 x 131,072 KV, 131,072 per request; T=0 sent explicitly; "
+                                     "MTP draft depth k=7 with 1 live request, k=3 in the batched path; runtime "
+                                     "comparison vs Halogen)",
+                           "pool": 524288, "slotContext": 131072, "levels": (1, 2, 4),
+                           "model": "qwen3.8-flash-next-luce"}}
 h = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 med = lambda v: round(statistics.median(v), 1) if v else None
 out = {"kind": "concurrency-sweep", "schema_version": 1,
@@ -38,7 +44,7 @@ for key, meta in SERVERS.items():
             if o["status"] not in ("pass", "fail"):
                 stop = json.loads(Path(glob.glob(str(R / f"trials/{o['task']}/repeat-1/*/receipt/terminal.json"))[0]).read_bytes()).get("stopReason")
                 reasons.append({"task": o["task"], "stop": "per-request deadline (600 s) under contention"
-                                if "timeout" in str(stop) else "agent action budget" if "action_budget" in str(stop) else stop})
+                                if "timeout" in str(stop) else "agent action budget" if "action_budget" in str(stop) else "broker denied an agent-requested action outside the task bounds (runtime stop; MB-010r precedent)" if "action_denied" in str(stop) else stop})
         pre, dec, ttft, outtok, prompt, cached, cache_ok = [], [], [], 0, 0, 0, True
         req_s, prefill_s, decode_s, split_ok = 0.0, 0.0, 0.0, True
         for t in glob.glob(str(R / "trials/*/repeat-1/*/receipt/terminal.json")):
