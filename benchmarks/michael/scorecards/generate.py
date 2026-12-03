@@ -25,6 +25,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "glm-5.3-flash-home-strix": "GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)",
          "halogen-qwen3.8-flash-next-home-strix": "Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)",
          "inkling-2-mini-home-strix": "Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)",
+         "deepseek-v4-flash-luce-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
          "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
@@ -43,7 +44,7 @@ SUPERSEDED_CONDITIONS = {
 # Base models for the "Best run per model" table.
 BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
                ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"),
-               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"))
+               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("deepseek-v4-flash", "DeepSeek V4 Flash"))
 USER_STOPPED = {"glm-5.3-flash-home-strix"}
 # Coordinator (2026-12-02): no further Mac window (v27) under the stop rule after the owner attribution-guard revision
 # failed offline review; these tasks are harness-blocked, not model failures and not pending.
@@ -81,7 +82,14 @@ def throughput(rows):
             "ttft": f"{median(ttft):.2f}s" if ttft else "n/a"}
 
 
+# Runtimes that serve different models under one id (Lucebox serves every model as "luce"): rename by condition.
+MODEL_BY_CONDITION = {"MB-R3/home-strix/ai02-dsv4-luce": "deepseek-v4-flash-luce"}
+
+
 def config_row(record):
+    for prefix, model in MODEL_BY_CONDITION.items():
+        if str(record.get("condition", "")).startswith(prefix):
+            record = {**record, "model": model}
     if record.get("deployment_class") == "cloud":
         suffix = "-split" if "/split-v1" in str(record.get("condition", "")) else ""
     else:

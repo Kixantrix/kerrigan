@@ -3,6 +3,101 @@
  "method": "Frozen 8-task subset; N streams each run one agent session at a time from a shared queue on one server, at concurrency levels 1, 2, 4 and 8; outcomes graded independently on the Mac after release. Per-agent context ceiling = shared pool / N (each live request reserves prompt + max_tokens). Memory headroom = minimum MemAvailable over the level (1 Hz ssh sampler). Prefill/decode tok/s and TTFT are per-request medians from server timings where reported (n/a otherwise, never zero). Aggregate output tok/s = total completion tokens / level wall time. Energy = GPU package power over the level wall.",
  "schema_version": 1,
  "servers": {
+  "ai01-halogen-fn-4x256k": {
+   "label": "Qwen3.8-Flash-Next, Halogen 0.21.0, user's DEFAULT config on ai-01 (262,144 per request, one 1,048,576-position pool over 4 slots, no YaRN; drafting on; greedy default; lookup-table page cache ~19 GiB)",
+   "levels": [
+    {
+     "aggregateOutputTokPerSec": 76.6,
+     "cachedPercent": null,
+     "energyJoules": 216832,
+     "fail": 0,
+     "finalizedSha256": "a7cb9e7bb79e675013b45d48f341468d5fa7113a1615db47f40879189f0bd170",
+     "levelEnergySha256": "5ffa3fee676112affb9245bf1b41617244e82b6591f15d811964e49198d6c23e",
+     "meanDecodingStreams": 0.92,
+     "meanInFlightRequests": 0.97,
+     "medianDecodeTokPerSec": 90.1,
+     "medianPrefillTokPerSec": 1120.7,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 84155781120,
+     "pass": 8,
+     "pctStreamTime": {
+      "decode": 92.4,
+      "otherInRequest": 1.0,
+      "prefill": 3.5,
+      "toolOrIdle": 3.2
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "e032abb8670fb6995c1f84ce56633adbdb25978113b7b182b31f7836783aa190",
+     "released": true,
+     "root": "mbr5-sweep-ai01-halogen-fn-4x256k-n1",
+     "streams": 1,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 2389.8
+    },
+    {
+     "aggregateOutputTokPerSec": 90.7,
+     "cachedPercent": null,
+     "energyJoules": 135842,
+     "fail": 0,
+     "finalizedSha256": "3d8ce3b601594e4f386e48e0822c9a82f52293cdccc84576ac52e98cd709109f",
+     "levelEnergySha256": "fd66491bdf442400fdf891a366d4492a95985958f6fcab4ffab9bf7c7b4a95e3",
+     "meanDecodingStreams": 1.67,
+     "meanInFlightRequests": 1.74,
+     "medianDecodeTokPerSec": 56.0,
+     "medianPrefillTokPerSec": 873.0,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 84137775104,
+     "pass": 8,
+     "pctStreamTime": {
+      "decode": 83.5,
+      "otherInRequest": 1.0,
+      "prefill": 2.7,
+      "toolOrIdle": 12.8
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "4b566bb840550af4dd07493352ddb6057c81ba57e2e8ac21062609f57d37e7aa",
+     "released": true,
+     "root": "mbr5-sweep-ai01-halogen-fn-4x256k-n2",
+     "streams": 2,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 1442.5
+    },
+    {
+     "aggregateOutputTokPerSec": 94.8,
+     "cachedPercent": null,
+     "energyJoules": 164028,
+     "fail": 0,
+     "finalizedSha256": "bdc0c945b792f7031daaee9ef10c9f0bd56d8852b6bbcb3a4973b8cdeec5e96c",
+     "levelEnergySha256": "8c41f6512af19b3659a2543decfeb1c53d41a6ca5f30d94ce4e5da9d7bfd819c",
+     "meanDecodingStreams": 2.28,
+     "meanInFlightRequests": 2.37,
+     "medianDecodeTokPerSec": 35.9,
+     "medianPrefillTokPerSec": 882.9,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 84090085376,
+     "pass": 8,
+     "pctStreamTime": {
+      "decode": 57.0,
+      "otherInRequest": 0.7,
+      "prefill": 1.5,
+      "toolOrIdle": 40.8
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "01164d5a7e61313d62b680313feaff4587fd6508917462176fee81781e21b794",
+     "released": true,
+     "root": "mbr5-sweep-ai01-halogen-fn-4x256k-n4",
+     "streams": 4,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 1755.6
+    }
+   ],
+   "model": "halogen-qwen3.8-flash-next",
+   "pool": 1048576,
+   "slotContext": 262144
+  },
   "ai01-halogen-ink": {
    "label": "Inkling-2-mini, Halogen 0.20.7-inkling PREVIEW (1,048,576-position pool shared by 8 slots; drafting OFF whenever >1 request generates; sampled T=1.0 default)",
    "levels": [

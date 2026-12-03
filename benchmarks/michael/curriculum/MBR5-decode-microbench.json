@@ -1,8 +1,152 @@
 {
+ "failedAttempts": [
+  "mbr5-microbench-ai01-halogen-fn-4x256k-failed-1: script read /health slots as a dict (this server reports an int); no requests sent; fixed and rerun"
+ ],
  "kind": "decode-microbench",
- "method": "N identical streamed requests started together (~2K-token seeded prompt, max_tokens 1,024, thinking off), per N in 1, 2, 4, 8; aggregate decode tok/s = all completion tokens / (last finish - first first-token); per-request decode = completion / (finish - its first token). Synthetic hardware ceiling, not agent workload.",
+ "method": "N identical streamed requests started together (~2K-token seeded prompt, max_tokens 1,024, thinking off), per N in 1, 2, 4, 8 (1-4 on the 4-slot default config); aggregate decode tok/s = all completion tokens / (last finish - first first-token); per-request decode = completion / (finish - its first token). Synthetic hardware ceiling, not agent workload.",
  "schema_version": 1,
  "servers": {
+  "ai01-halogen-fn-4x256k": {
+   "label": "Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (T=0; drafting on)",
+   "levels": [
+    {
+     "aggregateDecodeTokPerSec": 63.238669296315955,
+     "aggregateEndToEndTokPerSec": 58.958319445306024,
+     "completed": 1,
+     "levelSha256": "4bb35f2bc8119e38057af5dfc6b2c37fe486c13a7e99bfc83f060f1f20c7742f",
+     "medianPerRequestDecodeTokPerSec": 63.238669296315955,
+     "medianTtftSeconds": 1.1755778789520264,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 63.238669296315955,
+       "promptTokens": 2141,
+       "ttftSeconds": 1.1755778789520264,
+       "wallSeconds": 17.368201971054077
+      }
+     ],
+     "streams": 1,
+     "totalCompletionTokens": 1024
+    },
+    {
+     "aggregateDecodeTokPerSec": 92.36180042110205,
+     "aggregateEndToEndTokPerSec": 92.21708888208354,
+     "completed": 2,
+     "levelSha256": "c21eb0c1dce5fcc482fd5e0633d49a6e5aff95a91a0e1074bacb8444c01ed25b",
+     "medianPerRequestDecodeTokPerSec": 46.351855089291675,
+     "medianTtftSeconds": 0.1165158748626709,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 46.351855089291675,
+       "promptTokens": 2141,
+       "ttftSeconds": 0.1165158748626709,
+       "wallSeconds": 22.208404064178467
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 46.26659950507827,
+       "promptTokens": 2141,
+       "ttftSeconds": 0.03479599952697754,
+       "wallSeconds": 22.16739296913147
+      }
+     ],
+     "streams": 2,
+     "totalCompletionTokens": 2048
+    },
+    {
+     "aggregateDecodeTokPerSec": 106.54353173634733,
+     "aggregateEndToEndTokPerSec": 106.3790665142304,
+     "completed": 3,
+     "levelSha256": "7fc1ce89172fbe36e73687481ab5ea2c53fa06ba90aedf9434914c5773fb8248",
+     "medianPerRequestDecodeTokPerSec": 35.67016580507957,
+     "medianTtftSeconds": 0.1203761100769043,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 35.93066558505198,
+       "promptTokens": 2141,
+       "ttftSeconds": 0.044525146484375,
+       "wallSeconds": 28.54385805130005
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 35.659910397545104,
+       "promptTokens": 2141,
+       "ttftSeconds": 0.1203761100769043,
+       "wallSeconds": 28.836096048355103
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 35.67016580507957,
+       "promptTokens": 2141,
+       "ttftSeconds": 0.17039799690246582,
+       "wallSeconds": 28.877861976623535
+      }
+     ],
+     "streams": 3,
+     "totalCompletionTokens": 3072
+    },
+    {
+     "aggregateDecodeTokPerSec": 121.69882988163403,
+     "aggregateEndToEndTokPerSec": 121.50182021438205,
+     "completed": 4,
+     "levelSha256": "9eead2fd35fd36c5c05f72d55562f2e488c67d8310383eba0cbe029f8fe849ca",
+     "medianPerRequestDecodeTokPerSec": 30.8604462033444,
+     "medianTtftSeconds": 0.17131590843200684,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 30.59488307333789,
+       "promptTokens": 2141,
+       "ttftSeconds": 0.24171805381774902,
+       "wallSeconds": 33.71136713027954
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 30.86695698356744,
+       "promptTokens": 2141,
+       "ttftSeconds": 0.17131590843200684,
+       "wallSeconds": 33.34594988822937
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 30.725710729373976,
+       "promptTokens": 2141,
+       "ttftSeconds": 0.11468911170959473,
+       "wallSeconds": 33.441827058792114
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 30.8604462033444,
+       "promptTokens": 2141,
+       "ttftSeconds": 0.05457305908203125,
+       "wallSeconds": 33.2362060546875
+      }
+     ],
+     "streams": 4,
+     "totalCompletionTokens": 4096
+    }
+   ],
+   "meta": {
+    "endpoint": "http://100.78.2.50:8731/v1",
+    "energy": "unknown (not measured)",
+    "maxTokens": 1024,
+    "model": "halogen-qwen3.8-flash-next",
+    "scriptSha256": "3b4be2499219d637817e40520ff46a61df6a1e8e33a4433dcd68b8dd1746622d",
+    "startedAt": "2026-12-03T03:14:17Z",
+    "temperature": 0.0
+   },
+   "root": "mbr5-microbench-ai01-halogen-fn-4x256k"
+  },
   "ai01-halogen-ink": {
    "label": "Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2)",
    "levels": [

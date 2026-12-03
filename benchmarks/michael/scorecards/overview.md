@@ -138,6 +138,14 @@ Public anchors are scored only here, never in work-type routing. Raw is upstream
 
 How the same server behaves when several agents share it. Frozen 8-task subset; N streams each run one agent session at a time from a shared queue on one server, at concurrency levels 1, 2, 4 and 8; outcomes graded independently on the Mac after release. Per-agent context ceiling = shared pool / N (each live request reserves prompt + max_tokens). Memory headroom = minimum MemAvailable over the level (1 Hz ssh sampler). Prefill/decode tok/s and TTFT are per-request medians from server timings where reported (n/a otherwise, never zero). Aggregate output tok/s = total completion tokens / level wall time. Energy = GPU package power over the level wall. Source: [MBR5-concurrency-sweep.json](../curriculum/MBR5-concurrency-sweep.json).
 
+**Qwen3.8-Flash-Next, Halogen 0.21.0, user's DEFAULT config on ai-01 (262,144 per request, one 1,048,576-position pool over 4 slots, no YaRN; drafting on; greedy default; lookup-table page cache ~19 GiB)**
+
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 8/8 | — | 262,144 | 2390s | 76.6 | 90.1 | 0.92 | 4% / 92% / 1% / 3% | 1121 | n/a | 78.4 GiB |
+| 2 | 8/8 | — | 262,144 | 1442s | 90.7 | 56.0 | 1.67 | 3% / 84% / 1% / 13% | 873 | n/a | 78.4 GiB |
+| 4 | 8/8 | — | 262,144 | 1756s | 94.8 | 35.9 | 2.28 | 2% / 57% / 1% / 41% | 883 | n/a | 78.3 GiB |
+
 **Inkling-2-mini, Halogen 0.20.7-inkling PREVIEW (1,048,576-position pool shared by 8 slots; drafting OFF whenever >1 request generates; sampled T=1.0 default)**
 
 | Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
@@ -158,10 +166,14 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 
 ¹ Aggregate = total completion tokens of all agents ÷ level wall time (includes prefill, tool runs and idle streams). ² Per-agent decode = median per-request decode rate while that request is decoding. ³ Mean decoding streams = Σ request decode-seconds ÷ level wall: how many requests were decoding at once on average; aggregate ≈ decoding streams × per-agent decode, which is why 4 × per-agent decode ≠ aggregate. ⁴ Share of N × wall: prefill and decode from server timings, other = rest of the request, tool-idle = between requests (tool runs, plus streams idle once the 8-task queue drains, which grows with N). n/a where the runtime reports no per-request timings.
 
-**Decode-only microbench** (synthetic, hardware ceiling): N identical streamed requests started together (~2K-token seeded prompt, max_tokens 1,024, thinking off), per N in 1, 2, 4, 8; aggregate decode tok/s = all completion tokens / (last finish - first first-token); per-request decode = completion / (finish - its first token). Synthetic hardware ceiling, not agent workload. Source: [MBR5-decode-microbench.json](../curriculum/MBR5-decode-microbench.json).
+**Decode-only microbench** (synthetic, hardware ceiling): N identical streamed requests started together (~2K-token seeded prompt, max_tokens 1,024, thinking off), per N in 1, 2, 4, 8 (1-4 on the 4-slot default config); aggregate decode tok/s = all completion tokens / (last finish - first first-token); per-request decode = completion / (finish - its first token). Synthetic hardware ceiling, not agent workload. Source: [MBR5-decode-microbench.json](../curriculum/MBR5-decode-microbench.json).
 
 | Server | N | Aggregate decode tok/s | Per-request decode tok/s | Median TTFT |
 |---|---:|---:|---:|---:|
+| Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (T=0; drafting on) | 1 | 63.2 | 63.2 | 1.18s |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (T=0; drafting on) | 2 | 92.4 | 46.4 | 0.12s |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (T=0; drafting on) | 3 | 106.5 | 35.7 | 0.12s |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K (T=0; drafting on) | 4 | 121.7 | 30.9 | 0.17s |
 | Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 1 | 48.6 | 48.6 | 1.29s |
 | Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 2 | 59.6 | 29.9 | 0.18s |
 | Inkling-2-mini, Halogen 0.20.7 preview (T=1.0, server default; drafting off at N>=2) | 4 | 80.6 | 20.4 | 0.19s |
