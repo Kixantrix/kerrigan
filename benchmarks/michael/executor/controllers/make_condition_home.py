@@ -42,6 +42,8 @@ if os.environ.get("MB_OUTPUT_CAP") == "32768":
     condition["outputCap"] = 32768
     condition["limits"] = {**condition["limits"], "outputTokens": 32768,
                            "inputTokens": condition["limits"]["inputTokens"] - 16384}
+if os.environ.get("MB_HISTORY_REASONING"):
+    condition["historyReasoning"] = os.environ["MB_HISTORY_REASONING"]  # e.g. drop-reasoning (DeepSeek guidance)
 if os.environ.get("MB_TOOL_ID_REWRITE"):
     condition["toolCallIdRewrite"] = os.environ["MB_TOOL_ID_REWRITE"]
 if os.environ.get("MB_PROBE_DISCLOSURE"):

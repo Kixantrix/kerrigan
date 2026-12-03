@@ -25,6 +25,8 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "glm-5.3-flash-home-strix": "GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)",
          "halogen-qwen3.8-flash-next-home-strix": "Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)",
          "inkling-2-mini-home-strix": "Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)",
+         "qwen3.8-flash-next-luce-home-strix": "Qwen3.8-Flash-Next (home Strix, Lucebox UD-Q4_K_XL + MTP, T=0, split tools)",
+         "deepseek-v4-flash-luce-resent-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)",
          "deepseek-v4-flash-luce-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
          "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
@@ -44,7 +46,7 @@ SUPERSEDED_CONDITIONS = {
 # Base models for the "Best run per model" table.
 BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
                ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"),
-               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("deepseek-v4-flash", "DeepSeek V4 Flash"))
+               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("deepseek-v4-flash", "DeepSeek V4 Flash"))
 USER_STOPPED = {"glm-5.3-flash-home-strix"}
 # Coordinator (2026-12-02): no further Mac window (v27) under the stop rule after the owner attribution-guard revision
 # failed offline review; these tasks are harness-blocked, not model failures and not pending.
@@ -83,13 +85,16 @@ def throughput(rows):
 
 
 # Runtimes that serve different models under one id (Lucebox serves every model as "luce"): rename by condition.
-MODEL_BY_CONDITION = {"MB-R3/home-strix/ai02-dsv4-luce": "deepseek-v4-flash-luce"}
+MODEL_BY_CONDITION = {"MB-R3/home-strix/ai02-dsv4-luce-v1": "deepseek-v4-flash-luce-resent",
+                      "MB-R3/home-strix/ai02-dsv4-luce": "deepseek-v4-flash-luce",
+                      "MB-R3/home-strix/ai01-luce-fn": "qwen3.8-flash-next-luce"}
 
 
 def config_row(record):
     for prefix, model in MODEL_BY_CONDITION.items():
         if str(record.get("condition", "")).startswith(prefix):
             record = {**record, "model": model}
+            break
     if record.get("deployment_class") == "cloud":
         suffix = "-split" if "/split-v1" in str(record.get("condition", "")) else ""
     else:
@@ -395,6 +400,22 @@ def scorecard(card, value, blind):
                        "GPU-idle probe. v1 stopped every task at the first tool call (the preview returns tool-call id "
                        "call_0 in every response; harness compatibility, unscored); v2 reran all 26 on client epoch v23 "
                        "with the disclosed per-response id prefix.")
+    if any("/ai02-dsv4-luce" in c for c in card["conditions"]):
+        caveats.append("DeepSeek V4 Flash on Lucebox ds4-strix + DSpark (one box, ai-02): context 131,072 (input guardrail "
+                       "114,688), temperature 0 sent explicitly to engage DSpark (greedy-intent; not bitwise reproducible on "
+                       "this build), approximate sparse prefill, Lucebox force-closes thinking at max_tokens - 4,096, "
+                       "2,400 s per-request deadline. Served id 'luce' (row separated by condition).")
+        if any("/ai02-dsv4-luce-v1" in c for c in card["conditions"]):
+            caveats.append("Disclosed variant: prior reasoning_content was resent in history (frozen default policy), which "
+                           "grows the prompt ~13.6K tokens per turn and drove 6 'does not fit' stops; the 12 h window ended "
+                           "after 18 of 26 tasks. The primary DeepSeek row drops prior reasoning per vendor guidance. "
+                           "Operator copies/download overlapped 19:12:37-19:38:23Z and 03:47:16-03:48:51Z. A first attempt "
+                           "(v1) failed in the harness before any request (temperature serialisation); not scored.")
+    if any("/ai01-luce-fn" in c for c in card["conditions"]):
+        caveats.append("Qwen3.8-Flash-Next on Lucebox (runtime comparison vs Halogen; ai-01): UD-Q4_K_XL GGUF (different "
+                       "quantisation from Halogen's checkpoint) + MTP drafter, 1 slot, context 131,072 auto-sized by Lucebox "
+                       "(input guardrail 114,688), temperature 0 sent explicitly (MTP engaged), Lucebox force-closes thinking "
+                       "at max_tokens - 8,192, 2,400 s per-request deadline. Served id 'luce' (row separated by condition).")
     if any("/ai01-v2" in c for c in card["conditions"]):
         caveats.append("Lucebox v2 (persistent 1 Hz power sampler) ran as v2 + disclosed continuations: v2b (7 tasks "
                        "left unrun by a 1 h budget stop; graded under an approved release supplement citing the server "
