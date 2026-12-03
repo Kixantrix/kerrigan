@@ -83,7 +83,7 @@ def main():
             for _ in range(60):
                 state = health(a.endpoint)
                 if not state.get("busy") and state.get("in_flight", 0) in (0, None) and \
-                        (state.get("slots") or {}).get("in_use", 0) in (0, None):
+                        (state.get("slots") if isinstance(state.get("slots"), dict) else {}).get("in_use", 0) in (0, None):
                     break
                 time.sleep(5)
             else:

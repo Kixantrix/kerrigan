@@ -1,0 +1,4 @@
+{"row":"mbr3-home-ai02-dsv4-luce-v1b","source":"Home server OS setup (4a95c7a3), 2026-12-02T19:4xZ",
+ "overlaps":[{"what":"niced idle-I/O 150 MB/s USB4 copy from ai-02 disk to ai-01 (Lucebox Flash-Next files, ~106 GiB)","from":"2026-12-02T19:12:37Z","to":"2026-12-02T19:24:41Z"},
+  {"what":"same, Halogen Flash-Next files + image tar (~112 GiB + 3.8 GiB) and a podman save writing 3.8 GB to ai-02 disk at ~19:25Z","from":"2026-12-02T19:25:21Z","to":"2026-12-02T19:38:23Z"}],
+ "note":"ai-02 MemAvailable ~18 GiB before (DeepSeek holds 93 GB GPU buffer); nothing else on ai-02 after 19:38:23Z; V4 download stopped"}

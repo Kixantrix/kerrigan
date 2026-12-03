@@ -10,7 +10,12 @@ SERVERS = {
                            "pool": 1048576, "model": "halogen-qwen3.8-flash-next"},
     "ai01-halogen-ink": {"label": "Inkling-2-mini, Halogen 0.20.7-inkling PREVIEW (1,048,576-position pool shared by 8 "
                                   "slots; drafting OFF whenever >1 request generates; sampled T=1.0 default)",
-                         "pool": 1048576, "model": "inkling-2-mini"}}
+                         "pool": 1048576, "model": "inkling-2-mini"},
+    "ai01-halogen-fn-4x256k": {"label": "Qwen3.8-Flash-Next, Halogen 0.21.0, user's DEFAULT config on ai-01 (262,144 per "
+                                         "request, one 1,048,576-position pool over 4 slots, no YaRN; drafting on; greedy "
+                                         "default; lookup-table page cache ~19 GiB)",
+                               "pool": 1048576, "slotContext": 262144, "levels": (1, 2, 4),
+                               "model": "halogen-qwen3.8-flash-next"}}
 h = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 med = lambda v: round(statistics.median(v), 1) if v else None
 out = {"kind": "concurrency-sweep", "schema_version": 1,
@@ -24,7 +29,7 @@ out = {"kind": "concurrency-sweep", "schema_version": 1,
        "servers": {}}
 for key, meta in SERVERS.items():
     levels = []
-    for n in (1, 2, 4, 8):
+    for n in meta.get("levels", (1, 2, 4, 8)):
         R = S / f"mbr5-sweep-{key}-n{n}"
         fin, le, rel = (json.loads((R / f).read_bytes()) for f in ("finalized.json", "level-energy.json", "release.json"))
         status = [o["status"] for o in fin["outcomes"]]
@@ -56,7 +61,7 @@ for key, meta in SERVERS.items():
                 prompt += m["prompt_tokens"]; cached += m["cached_tokens"]
         levels.append({"streams": n, "root": R.name, "pass": status.count("pass"), "fail": status.count("fail"),
                        "unscored": len(status) - status.count("pass") - status.count("fail"), "unscoredReasons": reasons,
-                       "perAgentContextCeiling": meta["pool"] // n, "minMemAvailableBytes": le.get("minMemAvailableBytes"),
+                       "perAgentContextCeiling": min(meta.get("slotContext", meta["pool"]), meta["pool"] // n), "minMemAvailableBytes": le.get("minMemAvailableBytes"),
                        "wallSeconds": round(le["wallSeconds"], 1),
                        "aggregateOutputTokPerSec": round(outtok / le["wallSeconds"], 1),
                        "medianPrefillTokPerSec": med(pre), "medianDecodeTokPerSec": med(dec), "medianTtftSeconds": med(ttft),
