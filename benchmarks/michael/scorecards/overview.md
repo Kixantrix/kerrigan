@@ -247,7 +247,7 @@ Phases: 1-cold = cold: first request after a clean restart (sync + drop_caches +
 
 Cache disk usage at the end: 41.2 GB of the 200 GiB budget after 2.2 h (device writes 43.1 GB, mean 5.51 MB/s, peak 5 s 1326.1 MB/s; 0 failed samples).
 
-**Flag (>10% throughput change):** N=1: medianPrefillTokPerSec -11.2%. Only the per-request median prefill rate at N=1 moved past 10%; aggregate output, per-agent decode and pass counts are within about 6% at both levels, and N=4 prefill is -4.5%. Single run per level, so run-to-run variance is unknown. Plausible cause, not proven: the cache's write-behind (peak ~208 MB/s at N=1) shares the NVMe with lookup-table reads during prefill (the 47.7 GiB table has ~19 GiB of page cache in this config). Both sweeps started after a clean restart with drop_caches.
+**Flag (>10% throughput change):** N=1: medianPrefillTokPerSec -11.2%. UNCONFIRMED (coordinator: throughput within noise; SSD cache kept ON in the ai-01 standing config). Only the per-request median prefill rate at N=1 moved past 10%; aggregate output, per-agent decode and pass counts are within about 6% at both levels, and N=4 prefill is -4.5%. Single run per level, so run-to-run variance is unknown. Plausible cause, not proven: the cache's write-behind (peak ~208 MB/s at N=1) shares the NVMe with lookup-table reads during prefill (the 47.7 GiB table has ~19 GiB of page cache in this config). Both sweeps started after a clean restart with drop_caches.
 
 ## Context depth
 
