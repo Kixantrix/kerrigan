@@ -411,6 +411,14 @@ def scorecard(card, value, blind):
                            "after 18 of 26 tasks. The primary DeepSeek row drops prior reasoning per vendor guidance. "
                            "Operator copies/download overlapped 19:12:37-19:38:23Z and 03:47:16-03:48:51Z. A first attempt "
                            "(v1) failed in the harness before any request (temperature serialisation); not scored.")
+        else:
+            caveats.append("Primary row, DISCLOSED PARTIAL: drop prior reasoning_content (DeepSeek API guidance, client v25) "
+                           "and a 32,768 output cap (input guardrail 98,304; a 32K hit counts as runaway); Lucebox narrows "
+                           "thinking to 28,672. Window v2 (26 tasks) was stopped after 3 tasks by an infra replan "
+                           "(user-delegated) and continued as v2s8 on the frozen 8-task subset; the coordinator stopped v2s8 "
+                           "after 3 tasks (no pass in its first 2, so it could no longer tie Halogen's 8/8). Tasks cut by those "
+                           "stops are unscored (external stop); untried tasks were never run. A first 30 h v2 prepare was "
+                           "refused by the 12 h remote-window cap before any request.")
     if any("/ai01-luce-fn" in c for c in card["conditions"]):
         caveats.append("Qwen3.8-Flash-Next on Lucebox (runtime comparison vs Halogen; ai-01): UD-Q4_K_XL GGUF (different "
                        "quantisation from Halogen's checkpoint) + MTP drafter, 1 slot, context 131,072 auto-sized by Lucebox "

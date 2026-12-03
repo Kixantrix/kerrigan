@@ -76,7 +76,7 @@ out = {"kind": "prompt-cache", "schema_version": 1,
                   "every 5 s over ssh (read-only); device writes include anything else on the root disk. Energy for the "
                   "probe phases unknown (not measured)."),
        "phases": phases, "sweepComparison": comparison, "throughputFlags": flags,
-       "flagNote": ("Only the per-request median prefill rate at N=1 moved past 10%; aggregate output, per-agent decode and "
+       "flagNote": ("UNCONFIRMED (coordinator: throughput within noise; SSD cache kept ON in the ai-01 standing config). Only the per-request median prefill rate at N=1 moved past 10%; aggregate output, per-agent decode and "
                     "pass counts are within about 6% at both levels, and N=4 prefill is -4.5%. Single run per level, so "
                     "run-to-run variance is unknown. Plausible cause, not proven: the cache's write-behind (peak ~208 MB/s "
                     "at N=1) shares the NVMe with lookup-table reads during prefill (the 47.7 GiB table has ~19 GiB of page "

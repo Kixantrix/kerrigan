@@ -149,6 +149,9 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai02-dsv4-luce-v1b:luce | self-hosted infrastructure | Implement × small | 1 | 0/1 (0.0%–79.3%) | unknown | 475,244 / 95,876 | 0.0; unknown; 357794.819 | budget-noncompletion ×1 |
 | MB-R3/home-strix/ai02-dsv4-luce-v1b:luce | self-hosted infrastructure | Operate × small | 1 | 0/1 (0.0%–79.3%) | unknown | 436,301 / 95,693 | 0.0; unknown; 315348.718 | budget-noncompletion ×1 |
 | MB-R3/home-strix/ai02-dsv4-luce-v1b:luce | self-hosted infrastructure | Research × small | 2 | 1/2 (9.5%–90.5%) | 1117.53 | 675,972 / 122,857 | 0.0; unknown; 418092.414 | budget-noncompletion ×1 |
+| MB-R3/home-strix/ai02-dsv4-luce-v2:luce | self-hosted infrastructure | Experiment × small | 1 | 0/1 (0.0%–79.3%) | unknown | 302,410 / 54,399 | 0.0; unknown; 344969.815 | budget-noncompletion ×1 |
+| MB-R3/home-strix/ai02-dsv4-luce-v2:luce | self-hosted infrastructure | Implement × small | 1 | 0/1 (0.0%–79.3%) | unknown | 267,123 / 69,824 | 0.0; unknown; 220479.113 | budget-noncompletion ×1 |
+| MB-R3/home-strix/ai02-dsv4-luce-v2s8:luce | self-hosted infrastructure | Implement × small | 1 | 0/1 (0.0%–79.3%) | unknown | 782,044 / 73,469 | 0.0; unknown; 250862.507 | budget-noncompletion ×1 |
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 2975.13 | 324,787 / 29,317 | 0.0; unknown; 293666.664 | none observed |
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 2440.88 | 219,039 / 25,028 | 0.0; unknown; 224706.515 | none observed |
 | MB-R3/home-strix/ai02-glm-v1:glm-5.3-flash | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 704.47 | 52,153 / 7,385 | 0.0; unknown; 64821.328 | none observed |
@@ -703,6 +706,9 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/home-strix/ai02-dsv4-luce-v1b:luce | status | unscored | output-cap policy: 16,384-token per-request output cap reached |
 | MB-R3/home-strix/ai02-dsv4-luce-v1b:luce | validator | unscored | output-cap policy: 16,384-token per-request output cap reached |
 | MB-R3/home-strix/ai02-dsv4-luce-v1b:luce | yv-relevance-instrument-v5 | unscored | runtime:The operation was aborted due to timeout |
+| MB-R3/home-strix/ai02-dsv4-luce-v2:luce | selfhost-redeploy-state | environment-abort | external-stop-file |
+| MB-R3/home-strix/ai02-dsv4-luce-v2s8:luce | research-cs-speech-stack-v4 | environment-abort | external-stop-file |
+| MB-R3/home-strix/ai02-dsv4-luce-v2s8:luce | sr-temporal-assay | unscored | does not fit: served-context input guardrail reached (131072 context - 16,384 output tokens) |
 
 ## Provenance and prior attempts
 
