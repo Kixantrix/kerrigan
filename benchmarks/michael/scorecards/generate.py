@@ -28,6 +28,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "qwen3.8-flash-next-luce-home-strix": "Qwen3.8-Flash-Next (home Strix, Lucebox UD-Q4_K_XL + MTP, T=0, split tools)",
          "deepseek-v4-flash-luce-resent-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)",
          "deepseek-v4-flash-luce-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)",
+         "deepseek-v4-flash-ds4-twobox-home-strix": "DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
          "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
 # Local server configurations are separate rows: a server template/tool-mode change is a different condition.
@@ -85,7 +86,8 @@ def throughput(rows):
 
 
 # Runtimes that serve different models under one id (Lucebox serves every model as "luce"): rename by condition.
-MODEL_BY_CONDITION = {"MB-R3/home-strix/ai02-dsv4-luce-v1": "deepseek-v4-flash-luce-resent",
+MODEL_BY_CONDITION = {"MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
+                      "MB-R3/home-strix/ai02-dsv4-luce-v1": "deepseek-v4-flash-luce-resent",
                       "MB-R3/home-strix/ai02-dsv4-luce": "deepseek-v4-flash-luce",
                       "MB-R3/home-strix/ai01-luce-fn": "qwen3.8-flash-next-luce"}
 
@@ -419,6 +421,14 @@ def scorecard(card, value, blind):
                            "after 3 tasks (no pass in its first 2, so it could no longer tie Halogen's 8/8). Tasks cut by those "
                            "stops are unscored (external stop); untried tasks were never run. A first 30 h v2 prepare was "
                            "refused by the 12 h remote-window cap before any request.")
+    if any("/twobox-dsv4" in c for c in card["conditions"]):
+        caveats.append("DeepSeek V4 Flash TWO-BOX ds4 pipeline (Q4KExperts...Q8Out-chat-v2-imatrix-0731, 153.33 GiB): coordinator "
+                       "ai-02 layers 0:21 serves HTTP, worker ai-01 layers 22:output, 32-bit activations over USB4 "
+                       "thunderbolt0; ctx 131,072, one session, no DSpark. Frozen 8-task subset only (infra replan, "
+                       "~6 h DeepSeek time-box): window capped at 3 h, so 5 of 8 tasks ran and 3 stayed unrun. Client v25 "
+                       "drop-reasoning, 32,768 output cap (a 32K hit counts as runaway); temperature not sent (ds4 ignores "
+                       "client sampling in thinking mode). Energy here is the coordinator box only; both boxes' power, link "
+                       "bytes/errors and RTT are in MBR5-twobox-telemetry.json. Halogen on ai-01 was stopped for the window.")
     if any("/ai01-luce-fn" in c for c in card["conditions"]):
         caveats.append("Qwen3.8-Flash-Next on Lucebox (runtime comparison vs Halogen; ai-01): UD-Q4_K_XL GGUF (different "
                        "quantisation from Halogen's checkpoint) + MTP drafter, 1 slot, context 131,072 auto-sized by Lucebox "
@@ -747,6 +757,7 @@ def build(records, value, blind=(0, 0)):
                 concurrency_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 prefill_decode_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 prompt_cache_section(generate.ROOT / "benchmarks/michael/curriculum"),
+                twobox_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 context_depth_section(generate.ROOT / "benchmarks/michael/curriculum")) if part))
 
 
@@ -857,6 +868,32 @@ def prompt_cache_section(root):
               "failed samples).",
               "", ("**Flag (>10% throughput change):** " + "; ".join(data["throughputFlags"]) + ". " + data.get("flagNote", ""))
               if data["throughputFlags"] else "No throughput metric moved by more than 10%.", ""]
+    return "\n".join(lines)
+
+
+def twobox_section(root):
+    """Render the two-box (pipeline over USB4) telemetry next to the one-box ds4 speed baseline."""
+    path = root / "MBR5-twobox-telemetry.json"
+    if not path.is_file():
+        return ""
+    data = json.loads(path.read_bytes())
+    lines = ["## Two-box split", "", f"{data['setup']} {data['method']} Speed rows for the split and the one-box ds4 Q2 "
+             "baseline are in the microbench and fixed-depth tables above; task outcomes are in the DeepSeek two-box row. "
+             f"Source: [{path.name}](../curriculum/{path.name}).", "",
+             "| Phase | Box | Wall | Mean / max GPU W | GPU energy | Link rx mean / peak | Link tx peak | RTT p50 / p95 / max | rx errors Δ | Min free memory |",
+             "|---|---|---:|---|---:|---|---:|---|---:|---:|"]
+    for name, ph in data["phases"].items():
+        for box, b in ph["boxes"].items():
+            if not b:
+                lines.append(f"| {name} | {box} | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |")
+                continue
+            r = b["rttMs"]
+            lines.append(f"| {name} | {box} | {b['seconds']:.0f}s | {b['meanWatts']:.0f} / {b['maxWatts']:.0f} | "
+                         f"{b['energyJoules'] / 1000:.0f} kJ | {b['linkRxMeanMBps']:.1f} / {b['linkRxPeakMBps']:.0f} MB/s | "
+                         f"{b['linkTxPeakMBps']:.0f} MB/s | {r['p50']} / {r['p95']} / {r['max']} ms | {b['rxErrorsDelta']} | "
+                         f"{b['minMemAvailableGiB']:.0f} GiB |")
+        lines.append(f"| {name} | both | | | {ph['bothBoxesEnergyJoules'] / 1000:.0f} kJ | | | | | |")
+    lines.append("")
     return "\n".join(lines)
 
 

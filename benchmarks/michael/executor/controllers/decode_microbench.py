@@ -36,14 +36,22 @@ def health(endpoint):
             return {"busy": bool(load.get("slots_busy")) or bool(load.get("waiting")), "in_flight": load.get("slots_busy")}
     except Exception:
         pass
-    with urllib.request.urlopen(base + "/health", timeout=10) as r:
-        return json.loads(r.read(1 << 20))
+    try:
+        with urllib.request.urlopen(base + "/health", timeout=10) as r:
+            return json.loads(r.read(1 << 20))
+    except Exception:  # ds4-server: no load probe (only /v1/models); idleness unobservable on a dedicated, released box
+        with urllib.request.urlopen(endpoint + "/models", timeout=10) as r:
+            r.read(1 << 20)
+        return {"idle": "unobservable (no load probe; dedicated box released to the executor)"}
+
+
+EXTRA = {}
 
 
 def one(endpoint, model, text, temperature, start_barrier, result):
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": text}], "stream": True,
                        "stream_options": {"include_usage": True}, "max_tokens": 1024, "temperature": temperature,
-                       "enable_thinking": False}).encode()
+                       "enable_thinking": False, **EXTRA}).encode()
     req = urllib.request.Request(endpoint + "/chat/completions", data=body, method="POST",
                                  headers={"content-type": "application/json"})
     start_barrier.wait()
@@ -80,11 +88,14 @@ def main():
     p.add_argument("--levels", default="1,2,4,8")
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--repeats", type=int, default=1)
+    p.add_argument("--extra-body", default="{}", help="JSON merged into each request (e.g. ds4 thinking disabled)")
     a = p.parse_args()
+    EXTRA.update(json.loads(a.extra_body))
     a.root.mkdir(parents=True, exist_ok=False)
     meta = {"endpoint": a.endpoint, "model": a.model, "temperature": a.temperature, "maxTokens": 1024,
             "scriptSha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            "startedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "energy": "unknown (not measured)"}
+            "startedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "energy": "unknown (not measured)",
+            "extraBody": EXTRA}
     (a.root / "microbench.json").write_text(json.dumps(meta, indent=1))
     for rep in range(1, a.repeats + 1):
         for n in [int(x) for x in a.levels.split(",")]:

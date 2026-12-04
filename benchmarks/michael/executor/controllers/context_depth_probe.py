@@ -110,8 +110,11 @@ def score_code(reply):
 
 def health(endpoint):
     base = endpoint.rsplit("/v1", 1)[0]
-    with urllib.request.urlopen(base + "/health", timeout=10) as r:
-        raw = r.read(1 << 20)
+    try:
+        with urllib.request.urlopen(base + "/health", timeout=10) as r:
+            raw = r.read(1 << 20)
+    except Exception:
+        raw = b""
     try:
         state = json.loads(raw)
     except ValueError:
@@ -119,8 +122,11 @@ def health(endpoint):
     if isinstance(state, dict) and ("in_flight" in state or "busy" in state):
         return state
     # Lucebox: /health is a bare ok; idleness comes from /props load
-    with urllib.request.urlopen(base + "/props", timeout=10) as r:
-        load = (json.loads(r.read(1 << 22)) or {}).get("load") or {}
+    try:
+        with urllib.request.urlopen(base + "/props", timeout=10) as r:
+            load = (json.loads(r.read(1 << 22)) or {}).get("load") or {}
+    except Exception:  # ds4-server: no load probe; idleness unobservable on a dedicated, released box
+        return {"busy": None, "in_flight": None, "queued": None, "slots": None}
     return {"busy": bool(load.get("slots_busy") or load.get("waiting")), "in_flight": load.get("slots_busy"),
             "queued": load.get("waiting"), "slots": load.get("slots")}
 

@@ -18,7 +18,7 @@ One row per base model: its best usable configuration. Selection: highest **full
 | Inkling-2-mini | [Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools)](inkling-2-mini-home-strix.md) | 77% | 77%; raw 20/26 (58%–89%) | 26/26 | 297s | n/a / n/a | 95% | 53 kJ/pass | `stale-derived-document` ×1 |
 | GLM-5.3-Flash | [GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)](glm-5.3-flash-home-strix.md) | 19% | 100%; raw 5/5 (57%–100%) | 5/26 | 2441s | n/a / n/a | 98% | 207 kJ/pass | none |
 | Qwen3.8-Flash-Next | [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | 100% | 100%; raw 26/26 (87%–100%) | 26/26 | 186s | 902 / 89 | n/a | 28 kJ/pass | none |
-| DeepSeek V4 Flash | [DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)](deepseek-v4-flash-luce-resent-home-strix.md) | 4% | 25%; raw 1/4 (5%–70%) | 4/26 | 1118s | 198 / 35 | 97% | 1091 kJ/pass | `budget-noncompletion` ×3 |
+| DeepSeek V4 Flash | [DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)](deepseek-v4-flash-ds4-twobox-home-strix.md) | 8% | 50%; raw 2/4 (15%–85%) | 4/26 | 2317s | n/a / n/a | 34% | 249 kJ/pass | `budget-noncompletion` ×1 |
 
 ## How to choose
 
@@ -77,8 +77,9 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | ★ [GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools)](glm-5.3-flash-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 5/26, repeats: 1 | 8 unscored (stopped early by user) | 2441s | 299,771 / 21,368 (5/26 tasks) | n/a | n/a | 98% | n/a | $0.000 (5/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 5/5 (57%–100%) | $0.000/run | none | — |
 | ★ [Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools)](halogen-qwen3.8-flash-next-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 26/26, repeats: 1 | — | 186s | 481,931 / 22,574 | 902 [275–1549] | 89 [73–112] | n/a | n/a | $0.000 (26/26 tasks) | $0.00 | $0.000 | 26/26 (87%–100%) | $0.000/run | none | — |
 | [Qwen3.8-Flash-Next (home Strix, Lucebox UD-Q4_K_XL + MTP, T=0, split tools)](qwen3.8-flash-next-luce-home-strix.md) | self-hosted infrastructure | 100% | tasks fitted: 24/26, repeats: 1 | 2 pending rerun | 336s | 339,150 / 19,830 (24/26 tasks) | 574 [105–982] | 50 [42–65] | 97% | n/a | $0.000 (24/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 24/24 (86%–100%) | $0.000/run | none | — |
-| ★ [DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)](deepseek-v4-flash-luce-resent-home-strix.md) | self-hosted infrastructure | 25% | tasks fitted: 4/26, repeats: 1 | 14 pending rerun | 1118s | 396,879 / 78,606 (4/26 tasks) | 198 [30–357] | 35 [30–42] | 97% | n/a | $0.000 (4/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 1/4 (5%–70%) | $0.000/run | `budget-noncompletion` ×3 | — |
+| [DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)](deepseek-v4-flash-luce-resent-home-strix.md) | self-hosted infrastructure | 25% | tasks fitted: 4/26, repeats: 1 | 14 pending rerun | 1118s | 396,879 / 78,606 (4/26 tasks) | 198 [30–357] | 35 [30–42] | 97% | n/a | $0.000 (4/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 1/4 (5%–70%) | $0.000/run | `budget-noncompletion` ×3 | — |
 | [DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)](deepseek-v4-flash-luce-home-strix.md) | self-hosted infrastructure | 0% | tasks fitted: 3/26, repeats: 1 | 2 pending rerun | — | 450,526 / 65,897 (3/26 tasks) | 244 [27–385] | 34 [30–41] | 97% | n/a | $0.000 (3/26 tasks, incomplete) | $0.00 (incomplete) | — | 0/3 (0%–56%) | $0.000/run | `budget-noncompletion` ×3 | — |
+| ★ [DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)](deepseek-v4-flash-ds4-twobox-home-strix.md) | self-hosted infrastructure | 50% | tasks fitted: 4/26, repeats: 1 | 1 pending rerun | 2317s | 168,754 / 11,067 (4/26 tasks) | n/a | n/a | 34% | n/a | $0.000 (4/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 2/4 (15%–85%) | $0.000/run | `budget-noncompletion` ×1 | — |
 
 ## Cost reconciliation
 
@@ -98,22 +99,22 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 ## Pass rate by work type
 
-| Work type | Claude Sonnet 5.5 | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 | MAI Code 2 (split tools control, single repeat, not pooled) | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools) | Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools) | Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools) | luce-home-strix-superseded-v1 | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools) | Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools) | Qwen3.8-Flash-Next (home Strix, Lucebox UD-Q4_K_XL + MTP, T=0, split tools) | DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant) | DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/1 | 1/1 | 1/1 | 1/2 | 1/2 | 0/2 | 1/2 | — | — | — | 2/2 | 1/1 | — | — |
-| Experiment × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — |
-| Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | — | — | 1/1 | — | 1/1 | — | — | — | — | 1/1 | 1/1 | — | — |
-| Experiment × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 | 1/1 | — | 0/1 |
-| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 4/4 | 2/3 | 0/1 | 4/4 | 3/3 | 6/6 | 3/3 | — | — | 1/1 | 6/6 | 6/6 | — | — |
-| Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 3/3 | 3/3 | 2/2 | 1/2 | 1/1 | 3/3 | 3/3 | 0/1 | 0/2 |
-| Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — |
-| Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 1/1 | 1/1 | 0/1 | — |
-| Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | 0/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — |
-| Orchestrate × medium | 3/3 | — | 1/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | 1/1 | — | — | — | — | 1/1 | 1/1 | — | — |
-| Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — |
-| Research × small | 4/6 | — | 3/6 | — | 6/6 | 5/6 | 6/6 | 6/6 | 6/6 | 1/1 | — | — | 1/1 | — | 1/2 | — | — | — | 1/1 | 2/2 | 2/2 | 1/2 | — |
-| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 3/3 | 1/2 | 2/3 | 1/1 | — | 1/1 | 1/1 | 3/3 | 2/2 | — | — |
-| Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 0/1 | 1/2 | 1/2 | 0/1 | 1/2 | 0/1 | 1/1 | — | — | 2/2 | 2/2 | — | — |
+| Work type | Claude Sonnet 5.5 | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 | MAI Code 2 (split tools control, single repeat, not pooled) | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools) | Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools) | Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools) | luce-home-strix-superseded-v1 | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools) | Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools) | Qwen3.8-Flash-Next (home Strix, Lucebox UD-Q4_K_XL + MTP, T=0, split tools) | DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant) | DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools) | DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/1 | 1/1 | 1/1 | 1/2 | 1/2 | 0/2 | 1/2 | — | — | — | 2/2 | 1/1 | — | — | — |
+| Experiment × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — | — |
+| Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | — | — | 1/1 | — | 1/1 | — | — | — | — | 1/1 | 1/1 | — | — | — |
+| Experiment × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 | 1/1 | — | 0/1 | 1/1 |
+| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 4/4 | 2/3 | 0/1 | 4/4 | 3/3 | 6/6 | 3/3 | — | — | 1/1 | 6/6 | 6/6 | — | — | — |
+| Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 3/3 | 3/3 | 2/2 | 1/2 | 1/1 | 3/3 | 3/3 | 0/1 | 0/2 | 1/1 |
+| Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — | — |
+| Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 1/1 | 1/1 | 0/1 | — | — |
+| Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | 0/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — | — |
+| Orchestrate × medium | 3/3 | — | 1/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | 1/1 | — | — | — | — | 1/1 | 1/1 | — | — | — |
+| Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — | — |
+| Research × small | 4/6 | — | 3/6 | — | 6/6 | 5/6 | 6/6 | 6/6 | 6/6 | 1/1 | — | — | 1/1 | — | 1/2 | — | — | — | 1/1 | 2/2 | 2/2 | 1/2 | — | 0/1 |
+| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 3/3 | 1/2 | 2/3 | 1/1 | — | 1/1 | 1/1 | 3/3 | 2/2 | — | — | — |
+| Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 0/1 | 1/2 | 1/2 | 0/1 | 1/2 | 0/1 | 1/1 | — | — | 2/2 | 2/2 | — | — | 0/1 |
 
 ## Routing picks (cloud, pooled across conditions)
 
@@ -201,6 +202,10 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 2 | 46.6 | 23.3 | 2.16s |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 3 | 55.9 | 18.6 | 0.55s |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 4 | 67.9 | 17.0 | 0.61s |
+| DeepSeek V4 Flash, ds4-server Q2 + DSpark support, one box (thinking disabled so T=0 is honoured; 1 session, so N=1 only; 2 repeats) | 1 | 14.3 | 14.3 | 10.67s |
+| DeepSeek V4 Flash, ds4-server Q2 + DSpark support, one box (thinking disabled so T=0 is honoured; 1 session, so N=1 only; 2 repeats) | 1 | 14.3 | 14.3 | 8.03s |
+| DeepSeek V4 Flash, ds4 pipeline Q4 over two boxes (USB4; thinking disabled so T=0 is honoured; 1 session, N=1 only; 2 repeats) | 1 | 11.9 | 11.9 | 32.99s |
+| DeepSeek V4 Flash, ds4 pipeline Q4 over two boxes (USB4; thinking disabled so T=0 is honoured; 1 session, N=1 only; 2 repeats) | 1 | 12.0 | 12.0 | 32.68s |
 
 ## Prefill and decode at fixed depths
 
@@ -214,6 +219,12 @@ Same deterministic seeded retrieval prompts (seed mb-pfdec-1; 8 vault codes in f
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 7,507 | 8/8 | 6.7s | 1125 | 55 |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 29,997 | 8/8 | 24.2s | 1237 | 54 |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant at N=1 (ai-01; MTP k=7 with 1 live request, as at c=1; T=0) | 59,821 | 8/8 | 50.8s | 1178 | 56 |
+| DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ) | 7,122 | 8/8 | 24.5s | 291 | 14 |
+| DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ) | 28,533 | 8/8 | 79.8s | 357 | 13 |
+| DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ) | 57,205 | 8/8 | 165.7s | 345 | 13 |
+| DeepSeek V4 Flash, ds4 pipeline Q4 over TWO boxes (coordinator ai-02 layers 0:21 + worker ai-01 layers 22:output over USB4; ctx 131,072, 1 session, no DSpark; thinking on, T not honoured) | 7,122 | 8/8 | 82.9s | 86 | 12 |
+| DeepSeek V4 Flash, ds4 pipeline Q4 over TWO boxes (coordinator ai-02 layers 0:21 + worker ai-01 layers 22:output over USB4; ctx 131,072, 1 session, no DSpark; thinking on, T not honoured) | 28,533 | 8/8 | 249.8s | 114 | 11 |
+| DeepSeek V4 Flash, ds4 pipeline Q4 over TWO boxes (coordinator ai-02 layers 0:21 + worker ai-01 layers 22:output over USB4; ctx 131,072, 1 session, no DSpark; thinking on, T not honoured) | 57,205 | 8/8 | 479.3s | 119 | 10 |
 
 ## Prompt cache
 
@@ -248,6 +259,22 @@ Phases: 1-cold = cold: first request after a clean restart (sync + drop_caches +
 Cache disk usage at the end: 41.2 GB of the 200 GiB budget after 2.2 h (device writes 43.1 GB, mean 5.51 MB/s, peak 5 s 1326.1 MB/s; 0 failed samples).
 
 **Flag (>10% throughput change):** N=1: medianPrefillTokPerSec -11.2%. UNCONFIRMED (coordinator: throughput within noise; SSD cache kept ON in the ai-01 standing config). Only the per-request median prefill rate at N=1 moved past 10%; aggregate output, per-agent decode and pass counts are within about 6% at both levels, and N=4 prefill is -4.5%. Single run per level, so run-to-run variance is unknown. Plausible cause, not proven: the cache's write-behind (peak ~208 MB/s at N=1) shares the NVMe with lookup-table reads during prefill (the 47.7 GiB table has ~19 GiB of page cache in this config). Both sweeps started after a clean restart with drop_caches.
+
+## Two-box split
+
+ds4 pipeline: coordinator ai-02 (layers 0:21, HTTP) + worker ai-01 (layers 22:output), 32-bit activations over USB4 thunderbolt0 (ai-01 10.44.0.1 <-> ai-02 10.44.0.2, MTU 65520, 40 Gb/s negotiated). Out-of-band, read-only: one streaming ssh per box, 1 Hz: thunderbolt0 rx/tx bytes, rx_errors, rx_dropped; amdgpu power1_average and temp1_input; MemAvailable; one ping to the peer over the link (measures the idle path, not stalls inside sync-heavy decode). Energy = sum of power x sample interval per box (GPU package only; host CPU/DRAM/NIC not included). Phase bounds from the run's own start/end records. Speed rows for the split and the one-box ds4 Q2 baseline are in the microbench and fixed-depth tables above; task outcomes are in the DeepSeek two-box row. Source: [MBR5-twobox-telemetry.json](../curriculum/MBR5-twobox-telemetry.json).
+
+| Phase | Box | Wall | Mean / max GPU W | GPU energy | Link rx mean / peak | Link tx peak | RTT p50 / p95 / max | rx errors Δ | Min free memory |
+|---|---|---:|---|---:|---|---:|---|---:|---:|
+| decode-microbench | ai01 | 257s | 37 / 96 | 9 kJ | 1.6 / 136 MB/s | 7 MB/s | 0.182 / 0.645 / 0.92 ms | 0 | 34 GiB |
+| decode-microbench | ai02 | 257s | 37 / 102 | 10 kJ | 4.1 / 7 MB/s | 135 MB/s | 0.247 / 0.787 / 1.38 ms | 0 | 34 GiB |
+| decode-microbench | both | | | 19 kJ | | | | | |
+| prefill-decode-probe | ai01 | 1288s | 56 / 100 | 72 kJ | 4.8 / 264 MB/s | 7 MB/s | 0.557 / 0.899 / 1.63 ms | 0 | 33 GiB |
+| prefill-decode-probe | ai02 | 1288s | 62 / 104 | 80 kJ | 0.8 / 6 MB/s | 261 MB/s | 0.542 / 0.888 / 1.6 ms | 0 | 33 GiB |
+| prefill-decode-probe | both | | | 152 kJ | | | | | |
+| task-window | ai01 | 10785s | 54 / 102 | 583 kJ | 3.8 / 263 MB/s | 7 MB/s | 0.501 / 0.862 / 2.26 ms | 0 | 33 GiB |
+| task-window | ai02 | 10784s | 59 / 108 | 632 kJ | 2.7 / 7 MB/s | 261 MB/s | 0.508 / 0.882 / 1.96 ms | 0 | 33 GiB |
+| task-window | both | | | 1215 kJ | | | | | |
 
 ## Context depth
 

@@ -188,6 +188,10 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 181.72 | 197,651 / 11,944 | 0.0; unknown; 28078.061 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 622.32 | 1,450,429 / 59,454 | 0.0; unknown; 179302.73500000002 | unsupported-defect-claim ×1 |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 122,871 / 12,227 | 0.0; unknown; 31756.292 | ignored-existing-state ×1 |
+| MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 2794.67 | 233,044 / 15,664 | 0.0; unknown; 155341.978 | none observed |
+| MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 1839.39 | 127,831 / 11,815 | 0.0; unknown; 96488.219 | none observed |
+| MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Research × small | 1 | 0/1 (0.0%–79.3%) | unknown | 40,544 / 5,814 | 0.0; unknown; 37950.932 | model-failure-unclassified ×1 |
+| MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 273,595 / 10,975 | 0.0; unknown; 207409.08 | budget-noncompletion ×1 |
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 192,344 / 12,792 | 0.0; unknown; unknown | spec-misread ×1 |
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 14,406 / 4,899 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
 | MB-R3/local-laptop/v12b:mtplx-inkling-2-mini-optimized-quality | local laptop | Implement × small | 1 | 1/1 (20.7%–100.0%) | 204.31 | 295,944 / 17,645 | 0.0; unknown; unknown | none observed |
@@ -709,6 +713,7 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/home-strix/ai02-dsv4-luce-v2:luce | selfhost-redeploy-state | environment-abort | external-stop-file |
 | MB-R3/home-strix/ai02-dsv4-luce-v2s8:luce | research-cs-speech-stack-v4 | environment-abort | external-stop-file |
 | MB-R3/home-strix/ai02-dsv4-luce-v2s8:luce | sr-temporal-assay | unscored | does not fit: served-context input guardrail reached (131072 context - 16,384 output tokens) |
+| MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | cs-mismatch-stage-authority-v2 | unscored | runtime:The operation was aborted due to timeout |
 
 ## Provenance and prior attempts
 
