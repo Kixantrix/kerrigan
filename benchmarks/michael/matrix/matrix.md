@@ -176,6 +176,14 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 123.39 | 249,941 / 18,631 | 0.0; unknown; 22491.001 | none observed |
 | MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Review and repair × medium | 2 | 2/2 (34.2%–100.0%) | 132.57 | 267,291 / 19,917 | 0.0; unknown; 24543.864 | none observed |
 | MB-R3/home-strix/ai02-halogen-fn-v1:halogen-qwen3.8-flash-next | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 176.14 | 724,245 / 24,418 | 0.0; unknown; 31787.445 | none observed |
+| MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 173.18 | 54,737 / 6,438 | 0.0; unknown; 15674.736 | none observed |
+| MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 533.25 | 598,649 / 24,407 | 0.0; unknown; 51683.047 | none observed |
+| MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 310.06 | 101,267 / 14,317 | 0.0; unknown; 30333.04 | none observed |
+| MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 937.74 | 1,436,081 / 39,182 | 0.0; unknown; 91475.584 | none observed |
+| MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 177.18 | 77,905 / 6,315 | 0.0; unknown; 17017.814 | none observed |
+| MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 354.50 | 141,726 / 15,351 | 0.0; unknown; 34608.919 | none observed |
+| MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 179.42 | 106,423 / 6,387 | 0.0; unknown; 17164.125 | none observed |
+| MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Understand and plan × small | 1 | 1/1 (20.7%–100.0%) | 756.92 | 1,054,247 / 29,329 | 0.0; unknown; 73500.056 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 454.34 | 250,902 / 14,692 | 0.0; unknown; 39478.139 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 382.98 | 256,954 / 12,856 | 0.0; unknown; 33237.944 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 528,474 / 20,753 | 0.0; unknown; 56927.817 | model-failure-unclassified ×1 |

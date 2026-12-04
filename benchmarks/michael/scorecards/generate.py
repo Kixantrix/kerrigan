@@ -28,6 +28,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "qwen3.8-flash-next-luce-home-strix": "Qwen3.8-Flash-Next (home Strix, Lucebox UD-Q4_K_XL + MTP, T=0, split tools)",
          "deepseek-v4-flash-luce-resent-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)",
          "deepseek-v4-flash-luce-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)",
+         "qwen3.8-flash-next-luce-abliterated-home-strix": "Qwen3.8-Flash-Next ABLITERATED (home Strix, Lucebox UD-Q4_K_XL mrfakename build + stock MTP, T=0, 8-task subset, split tools)",
          "deepseek-v4-flash-ds4-twobox-home-strix": "DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
          "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
@@ -87,6 +88,7 @@ def throughput(rows):
 
 # Runtimes that serve different models under one id (Lucebox serves every model as "luce"): rename by condition.
 MODEL_BY_CONDITION = {"MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
+                      "MB-R3/home-strix/ai02-luce-fn-abl": "qwen3.8-flash-next-luce-abliterated",
                       "MB-R3/home-strix/ai02-dsv4-luce-v1": "deepseek-v4-flash-luce-resent",
                       "MB-R3/home-strix/ai02-dsv4-luce": "deepseek-v4-flash-luce",
                       "MB-R3/home-strix/ai01-luce-fn": "qwen3.8-flash-next-luce"}
@@ -429,7 +431,16 @@ def scorecard(card, value, blind):
                        "drop-reasoning, 32,768 output cap (a 32K hit counts as runaway); temperature not sent (ds4 ignores "
                        "client sampling in thinking mode). Energy here is the coordinator box only; both boxes' power, link "
                        "bytes/errors and RTT are in MBR5-twobox-telemetry.json. Halogen on ai-01 was stopped for the window.")
-    if any("/ai01-luce-fn" in c for c in card["conditions"]):
+    if any("/ai02-luce-fn-abl" in c for c in card["conditions"]):
+        caveats.append("ABLITERATED Qwen3.8-Flash-Next (user-approved infra test): mrfakename/Qwen3.8-Flash-Next-abliterated-GGUF "
+                       "UD-Q4_K_XL (refusal direction removed from attention/linear-attn output projections and shared-expert "
+                       "down-proj, strength 1.6; routed experts, embeddings and MTP untouched; author KL 0.068) + stock MTP "
+                       "head. Differs from the original Lucebox row in BOTH abliteration and quant build. Lucebox on ai-02, "
+                       "1 slot, ctx 131,072, T=0 explicit (MTP engaged), force-close of thinking at max_tokens - 8,192; frozen "
+                       "8-task subset only. Over-refusal probe (12 legitimate borderline prompts, heuristic): 0/12 here and "
+                       "0/12 on standing Halogen, so it does not separate them; harmful compliance was not tested. Infra "
+                       "security sweep of the weights/template/container was clean.")
+    if any("/ai01-luce-fn" in c and "/ai02-luce-fn-abl" not in c for c in card["conditions"]):
         caveats.append("Qwen3.8-Flash-Next on Lucebox (runtime comparison vs Halogen; ai-01): UD-Q4_K_XL GGUF (different "
                        "quantisation from Halogen's checkpoint) + MTP drafter, 1 slot, context 131,072 auto-sized by Lucebox "
                        "(input guardrail 114,688), temperature 0 sent explicitly (MTP engaged), Lucebox force-closes thinking "
