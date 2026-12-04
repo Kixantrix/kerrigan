@@ -59,6 +59,11 @@ export function runtimeTimings(value) {
     return out;
 }
 export function isRemote(condition) { return REMOTE_DEPLOYMENTS.includes(condition?.deployment); }
+// v26: a non-MTPLX runtime on this Mac (llama.cpp) driven through the remote (OpenAI-compatible) path. Loopback only,
+// never the MTPLX port 8000; resources come from the local Mac snapshot (no ssh); energy unknown.
+export function isMacLocal(condition) {
+    return isRemote(condition) && condition?.macLocalRuntime === "llama.cpp" && condition?.remoteHost === "127.0.0.1";
+}
 
 export function validateLocalCondition(condition) {
     const endpoint = new URL(condition.endpoint);
@@ -71,7 +76,7 @@ export function validateLocalCondition(condition) {
     if (condition.deployment !== undefined && !remote) throw new Error("local_condition_denied");
     if (endpoint.protocol !== "http:" || endpoint.username || endpoint.password || endpoint.pathname !== "/v1" ||
         endpoint.search || endpoint.hash ||
-        (remote ? !(condition.synthetic ? endpoint.hostname === "127.0.0.1" && endpoint.port !== "8000" :
+        (remote ? !(condition.synthetic || isMacLocal(condition) ? endpoint.hostname === "127.0.0.1" && endpoint.port !== "8000" :
             remoteHostAllowed(endpoint.hostname)) :
             endpoint.hostname !== "127.0.0.1" ||
             (condition.synthetic ? endpoint.port === "8000" : endpoint.port !== "8000")))
@@ -86,7 +91,9 @@ export function validateLocalCondition(condition) {
             condition.serverContextTokens > LOCAL_LIMITS.contextTokens) : condition.serverContextTokens !== undefined)
         throw new Error("local_condition_denied");
     if (remote && (condition.postcommitRequired === true || !REMOTE_QUIESCENCE.includes(condition.quiescenceProbe) ||
-        (!condition.synthetic && (typeof condition.remoteHost !== "string" || !remoteHostAllowed(condition.remoteHost) ||
+        (condition.macLocalRuntime !== undefined && !isMacLocal(condition)) ||
+        (!condition.synthetic && (typeof condition.remoteHost !== "string" ||
+            !(remoteHostAllowed(condition.remoteHost) || isMacLocal(condition)) ||
             condition.remoteHost !== endpoint.hostname.split(".")[0] && condition.remoteHost !== endpoint.hostname)) ||
         (condition.responseModel !== undefined && (typeof condition.responseModel !== "string" || !condition.responseModel))) ||
         (condition.sshIdentity !== undefined && (!remote || typeof condition.sshIdentity !== "string" ||

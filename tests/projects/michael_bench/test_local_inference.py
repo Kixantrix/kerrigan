@@ -1152,6 +1152,13 @@ assert.equal(nativeTokenEstimate({inputTokens:100000,inputBytes:400000,messages:
 // Without the exact validated host the loopback client refuses a remote URL.
 await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models'),/local_endpoint_denied/);
 await assert.rejects(()=>localFetch('http://ai-01:8080/v1/models',{allowHost:'ai-02'}),/local_endpoint_denied/);
+// v26 Mac-local llama.cpp: loopback only, never the MTPLX port, and only with the explicit runtime flag.
+const macLocal={...base,endpoint:'http://127.0.0.1:8090/v1',remoteHost:'127.0.0.1',macLocalRuntime:'llama.cpp'};
+validateLocalCondition(macLocal);
+assert.throws(()=>validateLocalCondition({...macLocal,endpoint:'http://127.0.0.1:8000/v1'}),/local_endpoint_denied/);
+assert.throws(()=>validateLocalCondition({...macLocal,macLocalRuntime:undefined}),/local_endpoint_denied|local_condition_denied/);
+assert.throws(()=>validateLocalCondition({...base,macLocalRuntime:'llama.cpp'}),/local_condition_denied/);
+assert.throws(()=>validateLocalCondition({...macLocal,macLocalRuntime:'mtplx'}),/local_condition_denied|local_endpoint_denied/);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
 

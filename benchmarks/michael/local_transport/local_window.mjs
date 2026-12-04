@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { performance } from "node:perf_hooks";
 import { loadavg } from "node:os";
 import { basename } from "node:path";
-import { localLoop, validateLocalCondition, LOCAL_LIMITS, localFetch, PC_ACKNOWLEDGED, isRemote,
+import { localLoop, validateLocalCondition, LOCAL_LIMITS, localFetch, PC_ACKNOWLEDGED, isRemote, isMacLocal,
     remoteHostAllowed } from "./local_inference.mjs";
 
 // MTPLX /health carries growing diagnostic counters (~76 KB observed 2026-11-27); stay bounded.
@@ -188,7 +188,12 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
     validateLocalCondition(condition);
     const remote = isRemote(condition);
     const remoteHost = remote ? (condition.remoteHost ?? new URL(condition.endpoint).hostname) : null;
-    const identity = remote && !condition.synthetic ? sshIdentity(condition) : null;
+    const macLocal = isMacLocal(condition);
+    const identity = remote && !condition.synthetic && !macLocal ? sshIdentity(condition) : null;
+    if (macLocal && !remoteMetadata) remoteMetadata = () => {
+        const s = snapshot();
+        return { ...s, memAvailablePercent: s.memoryPressureFreePercent, powerWatts: null, metadataSource: "mac-local" };
+    };
     // Persistent sampler unless a test injects metadata/meter; a stale stream falls back to one synchronous probe.
     const sampler = identity && !remoteMetadata && !meter ? remoteSampler(remoteHost, identity) : null;
     let fallbacks = 0;
@@ -277,13 +282,15 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             server.swapUsedChangeBytes = previousSwap === null ? null : server.swapUsedBytes - previousSwap;
             growingSwap = server.swapUsedChangeBytes > 0 ? growingSwap + 1 : 0;
             previousSwap = server.swapUsedBytes;
-            const resources = { condition: `${condition.deployment}: dedicated remote box over Tailscale`,
+            const resources = { condition: macLocal ? "mac-local llama.cpp on this Mac (shared with the client; not isolated)" :
+                    `${condition.deployment}: dedicated remote box over Tailscale`,
                 server, client, energyJoules: null };
             retain({ type: "local_boundary", atMs: clock(), model: condition.model, ...state, resources });
             // Sweep: up to N-1 other active requests are our own sibling streams; anything beyond is foreign.
             if (state.activeRequests !== null && state.activeRequests > (condition.sweepStreams ?? 1) - 1)
                 throw new Error("local_endpoint_contention");
-            if (!Number.isFinite(server.memAvailablePercent) || server.memAvailablePercent <= 5 || growingSwap >= 2)
+            if (!Number.isFinite(server.memAvailablePercent) || server.memAvailablePercent <= 5 || growingSwap >= 2 ||
+                server.memoryPressureState === "critical")
                 throw new Error("local_resource_pressure");
             return;
         }
