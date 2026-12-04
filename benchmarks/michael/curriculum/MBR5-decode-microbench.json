@@ -562,6 +562,138 @@
    },
    "root": "mbr5-microbench-ai02-ds4-q2"
   },
+  "ai02-qwen4-vllm": {
+   "label": "Qwen4-35B-A3B FP8, vLLM main @98c7ff9 on ai-02 (gfx1151, fp8 KV, max-num-seqs 4, no MTP; thinking disabled via chat_template_kwargs)",
+   "levels": [
+    {
+     "aggregateDecodeTokPerSec": 11.43667602598636,
+     "aggregateEndToEndTokPerSec": 10.25062967508049,
+     "completed": 1,
+     "levelSha256": "2ddfa6ccd5e3b5b79c3cf8d0c9914bb8740cfc1666cbf5a093c3d4c5b9d65d8a",
+     "medianPerRequestDecodeTokPerSec": 11.43667602598636,
+     "medianTtftSeconds": 10.359797239303589,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 11.43667602598636,
+       "endEpoch": 1796422867.451369,
+       "firstTokenEpoch": 1796422777.914864,
+       "promptTokens": 2152,
+       "startEpoch": 1796422767.5550668,
+       "ttftSeconds": 10.359797239303589,
+       "wallSeconds": 99.89630222320557
+      }
+     ],
+     "streams": 1,
+     "totalCompletionTokens": 1024
+    },
+    {
+     "aggregateDecodeTokPerSec": 14.318054820735664,
+     "aggregateEndToEndTokPerSec": 13.906103052885738,
+     "completed": 2,
+     "levelSha256": "628e8118892740f3ed4c2146cacd2fd02e625c46b501ef19a722d0be251eaddf",
+     "medianPerRequestDecodeTokPerSec": 7.183656758379458,
+     "medianTtftSeconds": 4.727638006210327,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 7.183656758379458,
+       "endEpoch": 1796423024.7745962,
+       "firstTokenEpoch": 1796422882.22881,
+       "promptTokens": 2152,
+       "startEpoch": 1796422877.501172,
+       "ttftSeconds": 4.727638006210327,
+       "wallSeconds": 147.27342414855957
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 7.163352091701812,
+       "endEpoch": 1796423024.688242,
+       "firstTokenEpoch": 1796422881.738407,
+       "promptTokens": 2152,
+       "startEpoch": 1796422877.5011299,
+       "ttftSeconds": 4.237277030944824,
+       "wallSeconds": 147.1871120929718
+      }
+     ],
+     "streams": 2,
+     "totalCompletionTokens": 2048
+    },
+    {
+     "aggregateDecodeTokPerSec": 18.168498375637686,
+     "aggregateEndToEndTokPerSec": 18.120880224219142,
+     "completed": 4,
+     "levelSha256": "e53384fe8dc8067b7f0b6d902596861e16c8818d5dc935fc1828ad87063c3ca7",
+     "medianPerRequestDecodeTokPerSec": 4.557690627676466,
+     "medianTtftSeconds": 1.3621149063110352,
+     "promptSha256": "2832abc01ac9038a820f46ae7c01cbbe256eaaedfa353296585da5418ea4b804",
+     "repeat": 1,
+     "requests": [
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 4.545637743988249,
+       "endEpoch": 1796423260.681655,
+       "firstTokenEpoch": 1796423035.4107342,
+       "promptTokens": 2152,
+       "startEpoch": 1796423034.818439,
+       "ttftSeconds": 0.5922951698303223,
+       "wallSeconds": 225.86321592330933
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 4.557689882857936,
+       "endEpoch": 1796423260.855893,
+       "firstTokenEpoch": 1796423036.1806679,
+       "promptTokens": 2152,
+       "startEpoch": 1796423034.818553,
+       "ttftSeconds": 1.3621149063110352,
+       "wallSeconds": 226.037339925766
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 4.557690627676466,
+       "endEpoch": 1796423260.8557591,
+       "firstTokenEpoch": 1796423036.1805708,
+       "promptTokens": 2152,
+       "startEpoch": 1796423034.818675,
+       "ttftSeconds": 1.3618957996368408,
+       "wallSeconds": 226.03708410263062
+      },
+      {
+       "completionTokens": 1024,
+       "decodeTokPerSec": 4.557692238226459,
+       "endEpoch": 1796423260.855834,
+       "firstTokenEpoch": 1796423036.180725,
+       "promptTokens": 2152,
+       "startEpoch": 1796423034.818308,
+       "ttftSeconds": 1.3624169826507568,
+       "wallSeconds": 226.0375258922577
+      }
+     ],
+     "streams": 4,
+     "totalCompletionTokens": 4096
+    }
+   ],
+   "meta": {
+    "endpoint": "http://100.102.141.104:8000/v1",
+    "energy": "unknown (not measured)",
+    "extraBody": {
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "maxTokens": 1024,
+    "model": "qwen4-35b-a3b",
+    "scriptSha256": "f081c8f595fe7de1e34d2444ec3ff99f274dbf060783b8eaafc7e02900ecf78b",
+    "startedAt": "2026-12-04T22:19:27Z",
+    "temperature": 0.0
+   },
+   "root": "mbr5-microbench-ai02-qwen4-vllm"
+  },
   "twobox-ds4-q4": {
    "label": "DeepSeek V4 Flash, ds4 pipeline Q4 over two boxes (USB4; thinking disabled so T=0 is honoured; 1 session, N=1 only; 2 repeats)",
    "levels": [
