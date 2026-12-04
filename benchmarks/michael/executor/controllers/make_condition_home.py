@@ -69,6 +69,12 @@ if os.environ.get("MB_SWEEP_STREAMS"):
 if os.environ.get("MB_FULLCTX") == "1":
     # Disclosed separate condition: input-JSON byte cap removed; native 229,376-token guardrail governs.
     condition.update(deployment="home-strix-fullctx", inputBound="native-token-v19")
+if os.environ.get("MB_MAC_LOCAL_RUNTIME") == "llama.cpp":
+    # v26: llama.cpp on this Mac (loopback, not the MTPLX port); resources from the local snapshot; energy unknown.
+    condition["macLocalRuntime"] = "llama.cpp"
+    condition["deployment"] = "home-strix"
+    condition["energy"] = "unknown (no privileged power sampling on the Mac)"
+    condition["runtime"] = {**condition["runtime"], "hardware": "Apple M5 Max, 64 GB unified memory (this Mac, shared with the bench client; not isolated)"}
 if len(sys.argv) > 11:
     condition["responseModel"] = sys.argv[11]
 open(out, "w").write(json.dumps(condition, indent=2) + "\n")

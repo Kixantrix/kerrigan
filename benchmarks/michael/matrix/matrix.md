@@ -202,6 +202,13 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 181.72 | 197,651 / 11,944 | 0.0; unknown; 28078.061 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 622.32 | 1,450,429 / 59,454 | 0.0; unknown; 179302.73500000002 | unsupported-defect-claim ×1 |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 122,871 / 12,227 | 0.0; unknown; 31756.292 | ignored-existing-state ×1 |
+| MB-R3/home-strix/mac-qwen4-iq4xs:qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 104.75 | 81,884 / 9,549 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-qwen4-iq4xs:qwen4-35b-a3b | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 144.46 | 115,483 / 12,653 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-qwen4-iq4xs:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 139.69 | 56,990 / 10,671 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-qwen4-q4kxl-131k:qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 128.52 | 141,963 / 11,268 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-qwen4-q4kxl-131k:qwen4-35b-a3b | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 107.09 | 82,431 / 9,375 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-qwen4-q4kxl-131k:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 70.69 | 88,265 / 4,861 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-qwen4-q4kxl:qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 122.15 | 139,540 / 10,692 | 0.0; unknown; unknown | none observed |
 | MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 2794.67 | 233,044 / 15,664 | 0.0; unknown; 155341.978 | none observed |
 | MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 1839.39 | 127,831 / 11,815 | 0.0; unknown; 96488.219 | none observed |
 | MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Research × small | 1 | 0/1 (0.0%–79.3%) | unknown | 40,544 / 5,814 | 0.0; unknown; 37950.932 | model-failure-unclassified ×1 |
@@ -730,6 +737,10 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | cs-mismatch-stage-authority-v2 | unscored | runtime:The operation was aborted due to timeout |
 | MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | kirkland-compose-adoption | unscored | does not fit: served-context input guardrail reached (65536 context - 16,384 output tokens) |
 | MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | vhs-room-registry-sync-v2 | unscored | does not fit: served-context input guardrail reached (65536 context - 16,384 output tokens) |
+| MB-R3/home-strix/mac-qwen4-q4kxl:qwen4-35b-a3b | validator | unscored | runtime:local_resource_pressure |
+| MB-R3/home-strix/mac-qwen4-q4kxl-b:qwen4-35b-a3b | sr-temporal-assay | unscored | runtime:local_resource_pressure |
+| MB-R3/home-strix/mac-qwen4-iq4xs:qwen4-35b-a3b | plan-pa-wave2-ownership | unscored | runtime:local_resource_pressure |
+| MB-R3/home-strix/mac-qwen4-q4kxl-131k:qwen4-35b-a3b | plan-pa-wave2-ownership | unscored | runtime:local_resource_pressure |
 
 ## Provenance and prior attempts
 

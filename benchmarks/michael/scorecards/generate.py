@@ -29,6 +29,9 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "deepseek-v4-flash-luce-resent-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)",
          "deepseek-v4-flash-luce-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)",
          "qwen3.8-flash-next-luce-abliterated-home-strix": "Qwen3.8-Flash-Next ABLITERATED (home Strix, Lucebox UD-Q4_K_XL mrfakename build + stock MTP, T=0, 8-task subset, split tools)",
+         "qwen4-35b-a3b-mac-q4kxl-262k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 262K, MTP, T=0, 8-task subset)",
+         "qwen4-35b-a3b-mac-iq4xs-262k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-IQ4_XS, ctx 262K, MTP, T=0, 8-task subset)",
+         "qwen4-35b-a3b-mac-q4kxl-131k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 131K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-lcpp-home-strix": "Qwen4-35B-A3B (home Strix, llama.cpp Vulkan UD-Q4_K_XL, ctx 65K, T=0, 8-task subset, split tools)",
          "deepseek-v4-flash-ds4-twobox-home-strix": "DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
@@ -89,7 +92,10 @@ def throughput(rows):
 
 
 # Runtimes that serve different models under one id (Lucebox serves every model as "luce"): rename by condition.
-MODEL_BY_CONDITION = {"MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
+MODEL_BY_CONDITION = {"MB-R3/home-strix/mac-qwen4-q4kxl-131k": "qwen4-35b-a3b-mac-q4kxl-131k",
+                      "MB-R3/home-strix/mac-qwen4-iq4xs": "qwen4-35b-a3b-mac-iq4xs-262k",
+                      "MB-R3/home-strix/mac-qwen4-q4kxl": "qwen4-35b-a3b-mac-q4kxl-262k",
+                      "MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
                       "MB-R3/home-strix/ai02-qwen4-lcpp": "qwen4-35b-a3b-lcpp",
                       "MB-R3/home-strix/ai02-luce-fn-abl": "qwen3.8-flash-next-luce-abliterated",
                       "MB-R3/home-strix/ai02-dsv4-luce-v1": "deepseek-v4-flash-luce-resent",
@@ -372,7 +378,23 @@ def scorecard(card, value, blind):
         caveats.append("Overall combines local adapter epochs (v9b, v9d, v12b) that share the 64 KiB input cap; "
                        "v12b also passes multiple tool calls and raised the protocol event-count cap. "
                        "Per-epoch cells are in the matrix; later epochs run concurrently with cloud cohorts.")
-    if card["deployment"] == "self-hosted infrastructure":
+    mac_local = any("/mac-qwen4" in c for c in card["conditions"])
+    if mac_local:
+        caveats.append("User's Mac (Apple M5 Max, 64 GB unified memory, shared with the bench client; not isolated), "
+                       "llama.cpp 0570c97 built from source (Metal) driven through client v26 Mac-local mode (loopback "
+                       "only, never the MTPLX port; resources from the Mac memory_pressure/swap snapshot; energy unknown). "
+                       "Qwen4-35B-A3B (Apache-2.0, MoE ~3.8B active) + MTP draft n-max 3, one slot, T=0 explicit, "
+                       "reasoning_effort not sent (template rejects 'medium'; template default), frozen 8-task subset. "
+                       "The frozen Mac resource guard stops a window on critical pressure or on swap growth at 2 "
+                       "consecutive request boundaries (any size, even ~30 MB). Inkling 2 Mini comparison uses its earlier "
+                       "Mac split-row results (7 of 8 subset tasks; vhs harness-blocked) from earlier days/conditions: "
+                       "pass/fail at T=0 is comparable; wall time and memory are not.")
+    if any(c.endswith("/mac-qwen4-q4kxl") or c.endswith("/mac-qwen4-q4kxl-b") for c in card["conditions"]):
+        caveats.append("Two windows: attempt 1 stopped after 2 tasks on the swap guard while an operator 20.5 GB download "
+                       "(20:41:43-20:50:19Z) and a user DockDoor perl helper (100% CPU) overlapped it (contended; its "
+                       "sr-temporal pass stands); attempt 2 on a quiet Mac stopped during its first task on the same guard "
+                       "(16-20% free, pressure warning, swap +0.15/+0.18/+0.37 GB).")
+    if card["deployment"] == "self-hosted infrastructure" and not mac_local:
         caveats.append("Home-lab Strix Halo box (Ryzen AI Max+ 395, 112 GiB GTT) over Tailscale; the bench drove an "
                        "already-running server and never managed it. Weights/quant and drafter differ from the Mac "
                        "MTPLX pack (see name), so this row is never pooled with Mac or cloud rows. Thinking on / "
