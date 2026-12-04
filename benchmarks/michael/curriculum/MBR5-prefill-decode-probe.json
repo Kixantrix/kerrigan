@@ -500,6 +500,130 @@
    },
    "root": "mbr5-pfdec-ai02-ds4-q2-n1"
   },
+  "ai02-qwen4-vllm": {
+   "attempts": [
+    {
+     "attemptSha256": "26fe2d7e6f97a9fc7949403bd4ef576945be1b10d00c3ca6fe7645bdc924c50e",
+     "decodeTokPerSec": 20.894040442552644,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": null,
+      "in_flight": null,
+      "queued": null,
+      "slots": null
+     },
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 230.6669917144898,
+     "promptChars": 32228,
+     "promptSha256": "d43b176477e5ca62c7352d1918b8080b8a0e2b87a1bbd2df9a34acb146c0eea2",
+     "reasoningChars": 0,
+     "replySha256": "ab3f403f8794b3271fda9ad608b41ec249b8eae87faa91674582b069abe0e6c8",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 8192,
+     "ttftSeconds": 32.59677487495355,
+     "usage": {
+      "completion_tokens": 271,
+      "completion_tokens_details": {
+       "reasoning_tokens": 121
+      },
+      "prompt_tokens": 7519,
+      "total_tokens": 7790
+     },
+     "wallSeconds": 45.56698045798112
+    },
+    {
+     "attemptSha256": "3c2a9a3bcdd3085d9b6539839603d761e11e7df15d388a3d6074498636324fd4",
+     "decodeTokPerSec": 22.61929039653325,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": null,
+      "in_flight": null,
+      "queued": null,
+      "slots": null
+     },
+     "kind": "retrieval",
+     "n": 2,
+     "prefillTokPerSec": 299.0215661672697,
+     "promptChars": 130539,
+     "promptSha256": "269504fd31f3bbe3a7a7ae6b071c409019e002a88accfe99fe71acab2570675c",
+     "reasoningChars": 0,
+     "replySha256": "bd18481f7e743ba1d6f3e4a8fccf6d959baeb35d56014ac4d469a0d1308a062c",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 32768,
+     "ttftSeconds": 100.35730995808262,
+     "usage": {
+      "completion_tokens": 288,
+      "completion_tokens_details": {
+       "reasoning_tokens": 141
+      },
+      "prompt_tokens": 30009,
+      "total_tokens": 30297
+     },
+     "wallSeconds": 113.08980487508234
+    },
+    {
+     "attemptSha256": "6925da221c62ee3b918c79d2cec740f3cb90e501385cd76fde166ac8974c3c73",
+     "decodeTokPerSec": 22.025008868728563,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": null,
+      "in_flight": null,
+      "queued": null,
+      "slots": null
+     },
+     "kind": "retrieval",
+     "n": 3,
+     "prefillTokPerSec": 319.9701087422053,
+     "promptChars": 261598,
+     "promptSha256": "9b98e3edc8443e788a5678bbd3cca553a77c17ed785a39f7b3e39a9f8d8e46a1",
+     "reasoningChars": 0,
+     "replySha256": "0539a5a57b1d7f788392ec945997653e5931a50a675baa00430b6e5edc566953",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 65536,
+     "ttftSeconds": 186.99559229204897,
+     "usage": {
+      "completion_tokens": 277,
+      "completion_tokens_details": {
+       "reasoning_tokens": 132
+      },
+      "prompt_tokens": 59833,
+      "total_tokens": 60110
+     },
+     "wallSeconds": 199.5722047080053
+    }
+   ],
+   "label": "Qwen4-35B-A3B FP8, vLLM main @98c7ff9 (gfx1151 build, AITER off, fp8 KV, prefix caching, ctx 262,144, max-num-seqs 4, no MTP) on ai-02; reasoning_effort omitted (template rejects medium); first probe run got HTTP 400 at every depth for that reason (preserved), this is the disclosed rerun",
+   "probe": {
+    "codeCharsPerToken": 4.0,
+    "concurrency": 1,
+    "endpoint": "http://100.102.141.104:8000/v1",
+    "energy": "unknown (not measured)",
+    "kinds": "retrieval",
+    "model": "qwen4-35b-a3b",
+    "omitReasoningEffort": true,
+    "probeSha256": "2dece7207bab33bb111917b13dc76ca8eedcd2c836c79909c28fd944d7a9a61e",
+    "seed": "mb-pfdec-1",
+    "startedAt": "2026-12-04T23:07:09Z",
+    "timeoutSeconds": 2400.0
+   },
+   "root": "mbr5-pfdec-ai02-qwen4-vllm-n1-b"
+  },
   "twobox-ds4-q4": {
    "attempts": [
     {

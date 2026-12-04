@@ -131,10 +131,13 @@ def health(endpoint):
             "queued": load.get("waiting"), "slots": load.get("slots")}
 
 
+OMIT_EFFORT = False
+
+
 def stream_request(endpoint, model, prompt, timeout, request_id):
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "stream": True,
                        "stream_options": {"include_usage": True}, "max_tokens": 8192, "temperature": 0,
-                       "enable_thinking": True, "reasoning_effort": "medium"}).encode()
+                       "enable_thinking": True, **({} if OMIT_EFFORT else {"reasoning_effort": "medium"})}).encode()
     req = urllib.request.Request(endpoint + "/chat/completions", data=body, method="POST",
                                  headers={"content-type": "application/json", "x-request-id": request_id})
     start = time.monotonic()
@@ -169,13 +172,15 @@ def main():
     p.add_argument("--seed", default="mb-ctx-1")
     p.add_argument("--kinds", default="retrieval,code-edit")
     p.add_argument("--code-chars-per-token", type=float, default=CHARS_PER_TOKEN)
+    p.add_argument("--omit-effort", action="store_true", help="do not send reasoning_effort (template rejects medium)")
     a = p.parse_args()
-    global CODE_CHARS_PER_TOKEN
+    global CODE_CHARS_PER_TOKEN, OMIT_EFFORT
+    OMIT_EFFORT = a.omit_effort
     CODE_CHARS_PER_TOKEN = a.code_chars_per_token
     a.root.mkdir(parents=True, exist_ok=False)
     meta = {"endpoint": a.endpoint, "model": a.model, "seed": a.seed, "timeoutSeconds": a.timeout,
             "probeSha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "concurrency": 1,
-            "energy": "unknown (not measured)", "kinds": a.kinds, "codeCharsPerToken": a.code_chars_per_token, "startedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            "energy": "unknown (not measured)", "kinds": a.kinds, "omitReasoningEffort": a.omit_effort, "codeCharsPerToken": a.code_chars_per_token, "startedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     (a.root / "probe.json").write_text(json.dumps(meta, indent=1))
     n = 0
     for depth in [int(d) for d in a.depths.split(",")]:
