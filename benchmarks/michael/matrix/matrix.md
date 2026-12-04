@@ -184,6 +184,12 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 354.50 | 141,726 / 15,351 | 0.0; unknown; 34608.919 | none observed |
 | MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 179.42 | 106,423 / 6,387 | 0.0; unknown; 17164.125 | none observed |
 | MB-R3/home-strix/ai02-luce-fn-abl:luce | self-hosted infrastructure | Understand and plan × small | 1 | 1/1 (20.7%–100.0%) | 756.92 | 1,054,247 / 29,329 | 0.0; unknown; 73500.056 | none observed |
+| MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 536.32 | 157,937 / 23,857 | 0.0; unknown; 47253.712 | none observed |
+| MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 259.26 | 87,475 / 11,543 | 0.0; unknown; 24575.352 | none observed |
+| MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 117.13 | 87,408 / 4,715 | 0.0; unknown; 8980.518 | none observed |
+| MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 124.18 | 74,395 / 5,078 | 0.0; unknown; 10901.212 | none observed |
+| MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | self-hosted infrastructure | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 285.77 | 162,944 / 12,033 | 0.0; unknown; 22891.378 | none observed |
+| MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | self-hosted infrastructure | Understand and plan × small | 1 | 0/1 (0.0%–79.3%) | unknown | 441,017 / 13,228 | 0.0; unknown; 27346.321 | model-failure-unclassified ×1 |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 454.34 | 250,902 / 14,692 | 0.0; unknown; 39478.139 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 382.98 | 256,954 / 12,856 | 0.0; unknown; 33237.944 | none observed |
 | MB-R3/home-strix/ai02-v1:inkling-2-mini-sq-20 | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 528,474 / 20,753 | 0.0; unknown; 56927.817 | model-failure-unclassified ×1 |
@@ -722,6 +728,8 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/home-strix/ai02-dsv4-luce-v2s8:luce | research-cs-speech-stack-v4 | environment-abort | external-stop-file |
 | MB-R3/home-strix/ai02-dsv4-luce-v2s8:luce | sr-temporal-assay | unscored | does not fit: served-context input guardrail reached (131072 context - 16,384 output tokens) |
 | MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | cs-mismatch-stage-authority-v2 | unscored | runtime:The operation was aborted due to timeout |
+| MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | kirkland-compose-adoption | unscored | does not fit: served-context input guardrail reached (65536 context - 16,384 output tokens) |
+| MB-R3/home-strix/ai02-qwen4-lcpp-c:qwen4-35b-a3b | vhs-room-registry-sync-v2 | unscored | does not fit: served-context input guardrail reached (65536 context - 16,384 output tokens) |
 
 ## Provenance and prior attempts
 

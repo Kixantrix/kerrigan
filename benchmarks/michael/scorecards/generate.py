@@ -29,6 +29,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "deepseek-v4-flash-luce-resent-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)",
          "deepseek-v4-flash-luce-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)",
          "qwen3.8-flash-next-luce-abliterated-home-strix": "Qwen3.8-Flash-Next ABLITERATED (home Strix, Lucebox UD-Q4_K_XL mrfakename build + stock MTP, T=0, 8-task subset, split tools)",
+         "qwen4-35b-a3b-lcpp-home-strix": "Qwen4-35B-A3B (home Strix, llama.cpp Vulkan UD-Q4_K_XL, ctx 65K, T=0, 8-task subset, split tools)",
          "deepseek-v4-flash-ds4-twobox-home-strix": "DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
          "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
@@ -48,7 +49,8 @@ SUPERSEDED_CONDITIONS = {
 # Base models for the "Best run per model" table.
 BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
                ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"),
-               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("deepseek-v4-flash", "DeepSeek V4 Flash"))
+               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("deepseek-v4-flash", "DeepSeek V4 Flash"),
+               ("qwen4-35b-a3b", "Qwen4-35B-A3B"))
 USER_STOPPED = {"glm-5.3-flash-home-strix"}
 # Coordinator (2026-12-02): no further Mac window (v27) under the stop rule after the owner attribution-guard revision
 # failed offline review; these tasks are harness-blocked, not model failures and not pending.
@@ -88,6 +90,7 @@ def throughput(rows):
 
 # Runtimes that serve different models under one id (Lucebox serves every model as "luce"): rename by condition.
 MODEL_BY_CONDITION = {"MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
+                      "MB-R3/home-strix/ai02-qwen4-lcpp": "qwen4-35b-a3b-lcpp",
                       "MB-R3/home-strix/ai02-luce-fn-abl": "qwen3.8-flash-next-luce-abliterated",
                       "MB-R3/home-strix/ai02-dsv4-luce-v1": "deepseek-v4-flash-luce-resent",
                       "MB-R3/home-strix/ai02-dsv4-luce": "deepseek-v4-flash-luce",
@@ -431,6 +434,16 @@ def scorecard(card, value, blind):
                        "drop-reasoning, 32,768 output cap (a 32K hit counts as runaway); temperature not sent (ds4 ignores "
                        "client sampling in thinking mode). Energy here is the coordinator box only; both boxes' power, link "
                        "bytes/errors and RTT are in MBR5-twobox-telemetry.json. Halogen on ai-01 was stopped for the window.")
+    if any("/ai02-qwen4-lcpp" in c for c in card["conditions"]):
+        caveats.append("Qwen4-35B-A3B (released 2026-12-04, Apache-2.0; MoE 256 experts / ~3.8B active, hybrid GatedDeltaNet + "
+                       "sparse attention, 1M native context) unsloth UD-Q4_K_XL GGUF on llama.cpp server-vulkan (b12977), ai-02, "
+                       "ONE slot at a served context of 65,536 (input guardrail 49,152), no MTP, T=0 explicit; frozen 8-task "
+                       "subset only (llama.cpp baseline for quality vs Flash-Next; infra moved the AI boxes to vLLM next). "
+                       "reasoning_effort NOT sent: the Qwen4 template rejects 'medium' (low/high/xhigh only), so the template "
+                       "default applies (user: thinking at model default); llama.cpp does not report reasoning tokens. Two "
+                       "earlier attempts scored nothing and are disclosed: -a (served id was the GGUF path; zero requests), "
+                       "-b (HTTP 400 on reasoning_effort). Operator FP8 download overlapped 18:28:42Z to before 19:00Z "
+                       "(network/disk only, MemAvailable 89-95 GiB).")
     if any("/ai02-luce-fn-abl" in c for c in card["conditions"]):
         caveats.append("ABLITERATED Qwen3.8-Flash-Next (user-approved infra test): mrfakename/Qwen3.8-Flash-Next-abliterated-GGUF "
                        "UD-Q4_K_XL (refusal direction removed from attention/linear-attn output projections and shared-expert "
