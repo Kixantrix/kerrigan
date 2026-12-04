@@ -138,6 +138,9 @@ def validate(condition):
     # A disclosed explicit temperature (e.g. T=0 to engage Lucebox DeepSeek DSpark) may be added; nothing else changes.
     if "temperature" in sampling and isinstance(condition.get("samplingDisclosure"), str) and condition["samplingDisclosure"]:
         sampling.pop("temperature")
+    # A disclosed omission of reasoning_effort (template rejects the frozen value) leaves the template default.
+    if "reasoning_effort" not in sampling and isinstance(condition.get("reasoningEffortOmittedDisclosure"), str)             and condition["reasoningEffortOmittedDisclosure"] and "reasoning_effort" in MAC_SPLIT_SAMPLING:
+        sampling["reasoning_effort"] = MAC_SPLIT_SAMPLING["reasoning_effort"]
     if (sampling != MAC_SPLIT_SAMPLING or condition.get("thinkingHonored") not in (True, False, "unverified")
             or (condition["thinkingHonored"] is False and not condition.get("thinkingDisclosure"))
             or not isinstance(condition.get("sshIdentity"), str)):

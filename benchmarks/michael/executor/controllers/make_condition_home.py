@@ -36,6 +36,11 @@ if os.environ.get("MB_TEMPERATURE") is not None:
     # Disclosed explicit sampler: e.g. Lucebox DeepSeek DSpark verifies greedily only, so T=0 must be sent to engage it.
     condition["sampling"] = {**condition["sampling"], "temperature": (lambda t: int(t) if t.is_integer() else t)(float(os.environ["MB_TEMPERATURE"]))}  # int when integral: JS canonical JSON writes 0, not 0.0
     condition["samplingDisclosure"] = os.environ.get("MB_TEMPERATURE_DISCLOSURE", "explicit temperature sent")
+if os.environ.get("MB_REASONING_EFFORT_OMIT") == "1":
+    # Disclosed: the model's chat template rejects the frozen reasoning_effort value (Qwen4: low/high/xhigh only), so
+    # reasoning_effort is not sent and the template default applies; enable_thinking stays as frozen.
+    condition["sampling"] = {k: v for k, v in condition["sampling"].items() if k != "reasoning_effort"}
+    condition["reasoningEffortOmittedDisclosure"] = os.environ["MB_REASONING_EFFORT_DISCLOSURE"]
 if os.environ.get("MB_OUTPUT_CAP") == "32768":
     # Disclosed 32K-output rerun of output-capped tasks: per-request max_tokens 32,768 (remote: no MTPLX cap fields);
     # input guardrail shrinks by the same 16,384; a 32,768 cap hit counts as runaway generation (model failure).
