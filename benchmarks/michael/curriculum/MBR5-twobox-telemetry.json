@@ -1,0 +1,165 @@
+{
+ "kind": "twobox-telemetry",
+ "method": "Out-of-band, read-only: one streaming ssh per box, 1 Hz: thunderbolt0 rx/tx bytes, rx_errors, rx_dropped; amdgpu power1_average and temp1_input; MemAvailable; one ping to the peer over the link (measures the idle path, not stalls inside sync-heavy decode). Energy = sum of power x sample interval per box (GPU package only; host CPU/DRAM/NIC not included). Phase bounds from the run's own start/end records.",
+ "phases": {
+  "decode-microbench": {
+   "bothBoxesEnergyJoules": 18997,
+   "boxes": {
+    "ai01": {
+     "energyJoules": 9404,
+     "linkRxBytes": 414272448,
+     "linkRxMeanMBps": 1.61,
+     "linkRxPeakMBps": 136.1,
+     "linkTxBytes": 1062698224,
+     "linkTxPeakMBps": 6.7,
+     "maxTempC": 58.0,
+     "maxWatts": 96.5,
+     "meanWatts": 36.6,
+     "minMemAvailableGiB": 33.9,
+     "rttMs": {
+      "max": 0.92,
+      "missing": 0,
+      "p50": 0.182,
+      "p95": 0.645
+     },
+     "rxDroppedDelta": 0,
+     "rxErrorsDelta": 0,
+     "samples": 251,
+     "seconds": 256.7
+    },
+    "ai02": {
+     "energyJoules": 9593,
+     "linkRxBytes": 1062698224,
+     "linkRxMeanMBps": 4.14,
+     "linkRxPeakMBps": 6.8,
+     "linkTxBytes": 414272448,
+     "linkTxPeakMBps": 135.3,
+     "maxTempC": 58.0,
+     "maxWatts": 102.3,
+     "meanWatts": 37.4,
+     "minMemAvailableGiB": 33.7,
+     "rttMs": {
+      "max": 1.38,
+      "missing": 0,
+      "p50": 0.247,
+      "p95": 0.787
+     },
+     "rxDroppedDelta": 0,
+     "rxErrorsDelta": 0,
+     "samples": 251,
+     "seconds": 256.7
+    }
+   },
+   "end": 1796344786.0,
+   "start": 1796344528.0
+  },
+  "prefill-decode-probe": {
+   "bothBoxesEnergyJoules": 151638,
+   "boxes": {
+    "ai01": {
+     "energyJoules": 71556,
+     "linkRxBytes": 6226701238,
+     "linkRxMeanMBps": 4.84,
+     "linkRxPeakMBps": 264.2,
+     "linkTxBytes": 1025337110,
+     "linkTxPeakMBps": 6.6,
+     "maxTempC": 72.0,
+     "maxWatts": 100.1,
+     "meanWatts": 55.6,
+     "minMemAvailableGiB": 33.4,
+     "rttMs": {
+      "max": 1.63,
+      "missing": 0,
+      "p50": 0.557,
+      "p95": 0.899
+     },
+     "rxDroppedDelta": 0,
+     "rxErrorsDelta": 0,
+     "samples": 1255,
+     "seconds": 1287.7
+    },
+    "ai02": {
+     "energyJoules": 80082,
+     "linkRxBytes": 1025337208,
+     "linkRxMeanMBps": 0.8,
+     "linkRxPeakMBps": 6.5,
+     "linkTxBytes": 6226701336,
+     "linkTxPeakMBps": 261.0,
+     "maxTempC": 75.0,
+     "maxWatts": 103.8,
+     "meanWatts": 62.2,
+     "minMemAvailableGiB": 33.2,
+     "rttMs": {
+      "max": 1.6,
+      "missing": 0,
+      "p50": 0.542,
+      "p95": 0.888
+     },
+     "rxDroppedDelta": 0,
+     "rxErrorsDelta": 0,
+     "samples": 1251,
+     "seconds": 1288.3
+    }
+   },
+   "end": 1796346075.284538,
+   "start": 1796344786.0
+  },
+  "task-window": {
+   "bothBoxesEnergyJoules": 1215314,
+   "boxes": {
+    "ai01": {
+     "energyJoules": 582896,
+     "linkRxBytes": 40942986986,
+     "linkRxMeanMBps": 3.8,
+     "linkRxPeakMBps": 263.1,
+     "linkTxBytes": 28997522702,
+     "linkTxPeakMBps": 6.6,
+     "maxTempC": 73.0,
+     "maxWatts": 101.8,
+     "meanWatts": 54.0,
+     "minMemAvailableGiB": 33.4,
+     "rttMs": {
+      "max": 2.26,
+      "missing": 0,
+      "p50": 0.501,
+      "p95": 0.862
+     },
+     "rxDroppedDelta": 0,
+     "rxErrorsDelta": 0,
+     "samples": 10502,
+     "seconds": 10785.0
+    },
+    "ai02": {
+     "energyJoules": 632418,
+     "linkRxBytes": 28997522506,
+     "linkRxMeanMBps": 2.69,
+     "linkRxPeakMBps": 6.6,
+     "linkTxBytes": 40942986790,
+     "linkTxPeakMBps": 261.0,
+     "maxTempC": 74.0,
+     "maxWatts": 107.5,
+     "meanWatts": 58.6,
+     "minMemAvailableGiB": 33.1,
+     "rttMs": {
+      "max": 1.96,
+      "missing": 0,
+      "p50": 0.508,
+      "p95": 0.882
+     },
+     "rxDroppedDelta": 0,
+     "rxErrorsDelta": 0,
+     "samples": 10483,
+     "seconds": 10783.8
+    }
+   },
+   "end": 1796356861.027624,
+   "start": 1796346075.284538
+  }
+ },
+ "samplesSha256": {
+  "ai01": "0b06f0d602aeab5f513892f2c9c7379c360a35120c8259faace9029cae90abc1",
+  "ai02": "cb9088a06e9d7fe8e0c9810d2193578757892423314fe929d16212e1bed47cad"
+ },
+ "schema_version": 1,
+ "setup": "ds4 pipeline: coordinator ai-02 (layers 0:21, HTTP) + worker ai-01 (layers 22:output), 32-bit activations over USB4 thunderbolt0 (ai-01 10.44.0.1 <-> ai-02 10.44.0.2, MTU 65520, 40 Gb/s negotiated)."
+}

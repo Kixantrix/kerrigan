@@ -499,6 +499,132 @@
     "timeoutSeconds": 1500.0
    },
    "root": "mbr5-pfdec-ai02-ds4-q2-n1"
+  },
+  "twobox-ds4-q4": {
+   "attempts": [
+    {
+     "attemptSha256": "4174230fa4de267c713a003f62142d23077c1d04d7c7c18760ee2214d8846a4d",
+     "decodeTokPerSec": 11.885319337275533,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": null,
+      "in_flight": null,
+      "queued": null,
+      "slots": null
+     },
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 85.95944406086402,
+     "promptChars": 32228,
+     "promptSha256": "d43b176477e5ca62c7352d1918b8080b8a0e2b87a1bbd2df9a34acb146c0eea2",
+     "reasoningChars": 985,
+     "replySha256": "ace2d6a15921712f9cbe4944188e0fc936c5de25ad60be9524ad0842373890a1",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 8192,
+     "ttftSeconds": 82.85302537505049,
+     "usage": {
+      "completion_tokens": 364,
+      "prompt_tokens": 7122,
+      "prompt_tokens_details": {
+       "cache_write_tokens": 7122,
+       "cached_tokens": 0
+      },
+      "total_tokens": 7486
+     },
+     "wallSeconds": 113.47904304193798
+    },
+    {
+     "attemptSha256": "19dd0b5bc5e142f5bcfb829e2bdbb6214ca6fafcd1f34c3cf8a8219266cc5714",
+     "decodeTokPerSec": 11.275267000861758,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": null,
+      "in_flight": null,
+      "queued": null,
+      "slots": null
+     },
+     "kind": "retrieval",
+     "n": 2,
+     "prefillTokPerSec": 114.23502308404285,
+     "promptChars": 130539,
+     "promptSha256": "269504fd31f3bbe3a7a7ae6b071c409019e002a88accfe99fe71acab2570675c",
+     "reasoningChars": 2945,
+     "replySha256": "7c4f8db5fc3cefc8701a55e4dcf980a8ef082c2f3e2cc8a828ec416ac72e40fe",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 32768,
+     "ttftSeconds": 249.77453699999023,
+     "usage": {
+      "completion_tokens": 945,
+      "prompt_tokens": 28533,
+      "prompt_tokens_details": {
+       "cache_write_tokens": 28533,
+       "cached_tokens": 0
+      },
+      "total_tokens": 29478
+     },
+     "wallSeconds": 333.5862994999625
+    },
+    {
+     "attemptSha256": "f2bfe6a0dafd3d9be3322b919ae625db90f45af42914e0c6c36262ead33d8867",
+     "decodeTokPerSec": 10.498923649214507,
+     "finishReason": "stop",
+     "healthBefore": {
+      "busy": null,
+      "in_flight": null,
+      "queued": null,
+      "slots": null
+     },
+     "kind": "retrieval",
+     "n": 3,
+     "prefillTokPerSec": 119.3611309963638,
+     "promptChars": 261598,
+     "promptSha256": "9b98e3edc8443e788a5678bbd3cca553a77c17ed785a39f7b3e39a9f8d8e46a1",
+     "reasoningChars": 2033,
+     "replySha256": "8e00964bff15d452e728914269db61d651f1300f2893ce6cf485f67e3411c872",
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "serverTimings": null,
+     "targetTokens": 65536,
+     "ttftSeconds": 479.2598689580336,
+     "usage": {
+      "completion_tokens": 656,
+      "prompt_tokens": 57205,
+      "prompt_tokens_details": {
+       "cache_write_tokens": 57205,
+       "cached_tokens": 0
+      },
+      "total_tokens": 57861
+     },
+     "wallSeconds": 541.7424645000137
+    }
+   ],
+   "label": "DeepSeek V4 Flash, ds4 pipeline Q4 over TWO boxes (coordinator ai-02 layers 0:21 + worker ai-01 layers 22:output over USB4; ctx 131,072, 1 session, no DSpark; thinking on, T not honoured)",
+   "probe": {
+    "codeCharsPerToken": 4.0,
+    "concurrency": 1,
+    "endpoint": "http://100.102.141.104:8000/v1",
+    "energy": "unknown (not measured)",
+    "kinds": "retrieval",
+    "model": "deepseek-v4-flash",
+    "probeSha256": "577f8b9871c61093e559ff8b513578710998d531095bab3696f171d14964d7be",
+    "seed": "mb-pfdec-1",
+    "startedAt": "2026-12-04T00:39:46Z",
+    "timeoutSeconds": 1500.0
+   },
+   "root": "mbr5-pfdec-twobox-ds4-q4-n1"
   }
  }
 }
