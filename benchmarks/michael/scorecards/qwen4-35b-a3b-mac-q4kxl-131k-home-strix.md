@@ -41,6 +41,7 @@ None observed in scored runs.
 
 ## Caveats
 
+- CO-RESIDENT Inkling, 20 GB: the native Inkling MTPLX server (~20 GB footprint) and the bench VM (Colima mbench, ~4.3 GB) were resident during these windows, so memory pressure, swap growth and guard stops partly reflect them, not Qwen4 alone. Superseded by the clean overnight runs (preflight: no other model server, bench VM stopped).
 - User's Mac (Apple M5 Max, 64 GB unified memory, shared with the bench client; not isolated), llama.cpp 0570c97 built from source (Metal) driven through client v26 Mac-local mode (loopback only, never the MTPLX port; resources from the Mac memory_pressure/swap snapshot; energy unknown). Qwen4-35B-A3B (Apache-2.0, MoE ~3.8B active) + MTP draft n-max 3, one slot, T=0 explicit, reasoning_effort not sent (template rejects 'medium'; template default), frozen 8-task subset. The frozen Mac resource guard stops a window on critical pressure or on swap growth at 2 consecutive request boundaries (any size, even ~30 MB). Inkling 2 Mini comparison uses its earlier Mac split-row results (7 of 8 subset tasks; vhs harness-blocked) from earlier days/conditions: pass/fail at T=0 is comparable; wall time and memory are not.
 - 1 unscored physical attempt(s) (harness/environment), excluded from rates: plan-pa-wave2-ownership (runtime:local_resource_pressure)
 - Every run is a fresh session; repeats share tasks, so intervals are descriptive.

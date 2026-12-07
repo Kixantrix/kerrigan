@@ -378,7 +378,15 @@ def scorecard(card, value, blind):
         caveats.append("Overall combines local adapter epochs (v9b, v9d, v12b) that share the 64 KiB input cap; "
                        "v12b also passes multiple tool calls and raised the protocol event-count cap. "
                        "Per-epoch cells are in the matrix; later epochs run concurrently with cloud cohorts.")
-    mac_local = any("/mac-qwen4" in c for c in card["conditions"])
+    mac_local = any("/mac-" in c for c in card["conditions"])
+    # Runs before the 2026-12-07 overnight chain had the native Inkling MTPLX server (~20 GB footprint) and the bench
+    # VM (Colima mbench, ~4.3 GB) co-resident; the preflight now refuses that, and the clean overnight runs supersede them.
+    CO_RESIDENT = ("/mac-qwen4", "/mac-q2kxl-131k-fit", "/mac-q2kxl-262k-fit", "/mac-q2kxl-131k-s8")
+    if any(any(c.endswith(x) or x + "-" in c for x in CO_RESIDENT) for c in card["conditions"]):
+        caveats.append("CO-RESIDENT Inkling, 20 GB: the native Inkling MTPLX server (~20 GB footprint) and the bench VM "
+                       "(Colima mbench, ~4.3 GB) were resident during these windows, so memory pressure, swap growth and "
+                       "guard stops partly reflect them, not Qwen4 alone. Superseded by the clean overnight runs "
+                       "(preflight: no other model server, bench VM stopped).")
     if mac_local:
         caveats.append("User's Mac (Apple M5 Max, 64 GB unified memory, shared with the bench client; not isolated), "
                        "llama.cpp 0570c97 built from source (Metal) driven through client v26 Mac-local mode (loopback "
