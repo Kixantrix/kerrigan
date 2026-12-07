@@ -13,8 +13,9 @@ BUILDS = {  # key: (dir, shard-1 file, label)
     "q3ks": ("S-Q3_K_S", "Qwen4-35B-A3B-Q3_K_S-00001-of-00002.gguf", "SolsticeAI Q3_K_S"),
     "iq3xxs": ("UD-IQ3_XXS", "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf", "unsloth UD-IQ3_XXS"),
     "iq2m": ("S-IQ2_M", "Qwen4-35B-A3B-IQ2_M-00001-of-00002.gguf", "SolsticeAI IQ2_M"),
+    "q2xl": ("UD-Q2_K_XL", "Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf", "unsloth UD-Q2_K_XL"),
 }
-ORDER = ["iq3xxs", "q3ks", "iq3m", "q3kxl", "iq2m"]  # fit-gate in download order
+ORDER = ["iq3xxs", "q3ks", "iq3m", "q3kxl", "iq2m", "q2xl"]  # q2xl: clean redo (earlier gates were co-resident)  # fit-gate in download order
 
 
 def log(msg):
@@ -64,9 +65,12 @@ def window(alias, tasks, ctx, key, hours, extra=""):
 
 def fit(key, ctx):
     alias = f"mbr3-home-mac-{key}-{ctx // 1024}k-fit"
-    if not serve(key, ctx):
-        return None
-    window(alias, C / "local_tasks_fit1.json", ctx, key, 2, ", fit gate on kirkland-compose")
+    if (S / alias / "release.json").exists() and (S / f"{alias}-fit" / "samples.jsonl").exists():
+        log(f"fit {alias} already ran; reusing its evidence")
+    else:
+        if not serve(key, ctx):
+            return None
+        window(alias, C / "local_tasks_fit1.json", ctx, key, 2, ", fit gate on kirkland-compose")
     rc, out = sh(f"python3 {C}/mac_fit_report.py {alias}", 120)
     try:
         mem = json.loads(out)["memory"]
@@ -79,6 +83,10 @@ def fit(key, ctx):
 
 def main():
     log("chain start")
+    # resume: never start a server swap while an earlier chain's window is still running
+    busy = lambda: "mac_fit2.sh" in subprocess.run(["/bin/ps", "-axo", "command"], capture_output=True, text=True).stdout
+    if not wait_until(lambda: not busy(), 4 * 3600, 30):
+        log("abort: a previous window is still running"); return
     # 1. the running Q2_K_XL subset window (old wrapper) grades itself at its end; wait for it.
     wait_until(lambda: "mac_fit done" in (F / "mac-q2kxl-131k-s8.log").read_text(), 6 * 3600, 60)
     log("q2 subset done (graded by its own wrapper)")
@@ -113,14 +121,6 @@ def main():
         if serve(key, ctx):
             window(f"mbr3-home-mac-{key}-{ctx // 1024}k-full", C / "local_tasks_current26_r5.json", ctx, key, 6,
                    f", full 26 at its largest passing fit-gate context ({ctx})")
-    # Q2_K_XL: remaining 18 tasks at 131K (its subset already ran)
-    done8 = {o["task"] for o in json.loads((S / "mbr3-home-mac-q2kxl-131k-s8" / "finalized.json").read_text())["outcomes"]
-             if o["status"] in ("pass", "fail")}
-    rest = [t for t in json.loads((C / "local_tasks_current26_r5.json").read_text()) if t not in done8]
-    (C / "local_tasks_rest18.json").write_text(json.dumps(rest))
-    if serve("q2xl", 131072):
-        window("mbr3-home-mac-q2kxl-131k-r18", C / "local_tasks_rest18.json", 131072, "q2xl", 6,
-               ", remaining tasks of the 26 (its subset ran as mbr3-home-mac-q2kxl-131k-s8: 6 scored; kirkland stopped by the swap guard during an operator download, vhs unrun; both rerun here)")
     sh(f"{M}/serve.sh stop", 120)
     rc, out = sh("/opt/homebrew/bin/colima start -p mbench", 900)
     sh("/opt/homebrew/bin/docker context use colima", 60)  # colima start switches the context; restore the default

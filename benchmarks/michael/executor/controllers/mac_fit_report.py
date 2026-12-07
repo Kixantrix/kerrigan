@@ -5,7 +5,12 @@ from pathlib import Path
 S = Path("/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc")
 A = sys.argv[1]; R = S / A; BASE = float(sys.argv[2]) if len(sys.argv) > 2 else 3.6e9
 out = {"root": A, "outcomes": {}}
-for o in json.loads((R / "finalized.json").read_bytes())["outcomes"]:
+if (R / "finalized.json").exists():
+    outcomes = json.loads((R / "finalized.json").read_bytes())["outcomes"]
+else:  # grading deferred: executed records only (status awaiting-post-window-verification / ungraded)
+    outcomes = [json.loads(p.read_bytes())["outcome"] for p in sorted(R.glob("executed-*.json"))]
+    out["grading"] = "deferred"
+for o in outcomes:
     t = glob.glob(str(R / "trials" / o["task"] / "repeat-1/*/receipt/terminal.json"))
     n = json.loads(Path(t[0]).read_bytes()) if t else {}
     ev = [e for e in n.get("localInference", {}).get("events", []) if e["type"] == "local_request_finished"]
