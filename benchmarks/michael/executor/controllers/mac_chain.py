@@ -63,21 +63,46 @@ def window(alias, tasks, ctx, key, hours, extra=""):
     log(f"window {alias} rc={rc}")
 
 
+def memory_summary(samples_path, base=3.6e9):
+    s = [json.loads(l) for l in open(samples_path) if '"err"' not in l]
+    g = lambda k: [x[k] for x in s if x.get(k) is not None]
+    sw = g("swapUsedBytes") or [0]
+    fp = max([x["systemWiredBytes"] - base + (x.get("physFootprint") or 0) for x in s if x.get("systemWiredBytes")] or [0])
+    m = {"samples": len(s), "peakRssGB": round(max(g("rssBytes") or [0]) / 1e9, 2),
+         "peakPhysFootprintGB": round(max(g("physFootprintPeak") or [0]) / 1e9, 2),
+         "peakWiredGB": round(max(g("systemWiredBytes") or [0]) / 1e9, 2),
+         "wiredDeltaPlusPhysGB": round(fp / 1e9, 2), "minFreePercent": min(g("freePercent") or [None]),
+         "pressures": sorted(set(g("pressure"))), "swapFirstGB": round(sw[0] / 1e9, 2), "swapMaxGB": round(max(sw) / 1e9, 2)}
+    m["footprintGB"] = max(m["peakRssGB"], m["wiredDeltaPlusPhysGB"])
+    m["fitPass"] = m["footprintGB"] <= 32 and m["swapMaxGB"] - m["swapFirstGB"] < 0.05 and "critical" not in m["pressures"]
+    return m
+
+
 def fit(key, ctx):
-    alias = f"mbr3-home-mac-{key}-{ctx // 1024}k-fit"
-    if (S / alias / "release.json").exists() and (S / f"{alias}-fit" / "samples.jsonl").exists():
-        log(f"fit {alias} already ran; reusing its evidence")
-    else:
-        if not serve(key, ctx):
-            return None
-        window(alias, C / "local_tasks_fit1.json", ctx, key, 2, ", fit gate on kirkland-compose")
-    rc, out = sh(f"python3 {C}/mac_fit_report.py {alias}", 120)
-    try:
-        mem = json.loads(out)["memory"]
-    except Exception:
-        log(f"fit report failed {alias}: {out[-300:]}")
+    """Synthetic fit gate (coordinator 2026-12-07): one long retrieval prompt (~0.91 x ctx tokens) forces the peak
+    prefill compute buffer on top of the up-front KV allocation; 2 s memory sampler alongside; preflight first."""
+    import mac_preflight
+    root = S / f"mbr5-macfit-{key}-{ctx // 1024}k"
+    if (root / "summary.json").exists():
+        log(f"fit {root.name} reused"); return json.loads((root / "summary.json").read_text())["memory"]
+    if not serve(key, ctx):
         return None
-    log(f"fit {alias} footprint={mem['footprintGB']} pass={mem['fitPass']} swap={mem['swapFirstGB']}->{mem['swapMaxGB']} minFree={mem['minFreePercent']} {mem['pressures']}")
+    pre = mac_preflight.preflight(8090)
+    if pre["refusals"]:
+        log(f"fit {root.name} refused by preflight: {pre['refusals']}"); return None
+    root.mkdir(parents=True, exist_ok=True)
+    stop = root / "STOP"; stop.unlink(missing_ok=True)
+    sampler = subprocess.Popen(["python3", str(C / "mac_fit_sampler.py"), str(root / "samples.jsonl"), str(stop), "2400", "2"])
+    time.sleep(6)
+    rc, out = sh(f"/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc/validation-venv/bin/python "
+                 f"{C}/context_depth_probe.py {root}/probe http://127.0.0.1:8090/v1 qwen4-35b-a3b --depths {ctx} "
+                 f"--kinds retrieval --timeout 1800 --seed mb-macfit-1 --omit-effort", 2100)
+    time.sleep(6); stop.touch(); sampler.wait(timeout=60)
+    probe = [json.loads(l) for l in out.splitlines() if l.startswith("{")]
+    mem = memory_summary(root / "samples.jsonl")
+    (root / "summary.json").write_text(json.dumps({"build": key, "ctx": ctx, "preflight": pre, "probe": probe, "memory": mem}, indent=1))
+    log(f"fit {root.name} footprint={mem['footprintGB']} physPeak={mem['peakPhysFootprintGB']} pass={mem['fitPass']} "
+        f"swap={mem['swapFirstGB']}->{mem['swapMaxGB']} minFree={mem['minFreePercent']} {mem['pressures']} probe={probe[-1:] }")
     return mem
 
 
@@ -104,18 +129,28 @@ def main():
     rc, out = sh("/opt/homebrew/bin/colima stop -p mbench", 300)
     log(f"bench VM stopped rc={rc}")
     log("clean baseline " + json.dumps(mac_preflight.baseline()))
-    results = {}
-    for key in ORDER:
-        if not wait_until(lambda: sha_state(key) != "wait", 4 * 3600, 30):
-            log(f"skip {key}: download not verified in time"); continue
-        if sha_state(key) != "ok":
-            log(f"skip {key}: {sha_state(key)}"); continue
-        results[key] = {ctx: fit(key, ctx) for ctx in (131072, 262144)}
-    (F / "chain-fit.json").write_text(json.dumps(results, indent=1))
     size = lambda k: (M / BUILDS[k][0] / BUILDS[k][1]).stat().st_size
-    passing = [(k, max(c for c, m in r.items() if m and m["fitPass"])) for k, r in results.items()
-               if any(m and m["fitPass"] for m in r.values())]
-    passing.sort(key=lambda kc: -size(kc[0]))
+    keys = [k for k in sorted(BUILDS, key=size, reverse=True) if sha_state(k) == "ok" or k == "q2xl"]
+    log(f"fit order (largest shard-1 first) {keys}")
+    results, best, passed262 = {}, {}, False
+    for key in keys:
+        if passed262:  # same arch/flags, smaller resident core: implied pass; confirm with the startup footprint only
+            ok = serve(key, 262144)
+            results[key] = {"262144": "implied-pass (startup footprint logged by serve.sh)" if ok else "server failed"}
+            if ok:
+                best[key] = 262144
+            continue
+        m = fit(key, 262144)
+        results[key] = {"262144": m}
+        if m and m["fitPass"]:
+            passed262, best[key] = True, 262144
+            continue
+        m = fit(key, 131072)
+        results[key]["131072"] = m
+        if m and m["fitPass"]:
+            best[key] = 131072
+    (F / "chain-fit.json").write_text(json.dumps(results, indent=1))
+    passing = sorted(best.items(), key=lambda kc: -size(kc[0]))
     log(f"bench order {passing}")
     for key, ctx in passing:
         if serve(key, ctx):
