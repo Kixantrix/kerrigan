@@ -15,6 +15,7 @@ Status: contracts, bounded engine proof, ledger/report, and three calibrated rep
 - Actual time to verified completion is a primary comparison output, not only completion before a deadline. Separate queue/provisioning/setup, agent work, verification, and end-to-end elapsed time.
 - December 1 (user direction): the bench answers "can this model do the hard work I already do", not "which model is best on contrived difficulty". New tasks come only from real work; don't build artificially harder evals or duplicate public benchmarks. Saturated tasks stay in the suite. Among models that clear the fit bar, choose on time, cost/energy and context/concurrency.
 - December 2 (user direction): Qwen3.8-Flash-Next on Halogen is the current home default. Target config: up to 4 concurrent agents × 256K native context each (1M KV pool, no YaRN), with SSD prompt cache to follow.
+- December 7 (user direction): always stop any other local model server (and bench VMs on the Mac) before running a local model window. Windows must refuse to start if another model server is resident. Earlier Qwen4 Mac rows ran with native Inkling co-resident (20 GB) and are superseded.
 
 ## First cloud pilot
 
