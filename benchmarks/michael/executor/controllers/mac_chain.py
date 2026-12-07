@@ -14,7 +14,12 @@ BUILDS = {  # key: (dir, shard-1 file, label)
     "iq3xxs": ("UD-IQ3_XXS", "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf", "unsloth UD-IQ3_XXS"),
     "iq2m": ("S-IQ2_M", "Qwen4-35B-A3B-IQ2_M-00001-of-00002.gguf", "SolsticeAI IQ2_M"),
     "q2xl": ("UD-Q2_K_XL", "Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf", "unsloth UD-Q2_K_XL"),
+    # 4-bit (user asked "what about the q4?"): Dec 4 files (verified vs HF then) + unsloth UD-Q4_K_M (downloaded 19:31Z)
+    "q4kxl": ("../qwen4-35b", "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf", "unsloth UD-Q4_K_XL"),
+    "iq4xs": ("../qwen4-35b-xs", "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf", "unsloth UD-IQ4_XS"),
+    "q4km": ("UD-Q4_K_M", "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf", "unsloth UD-Q4_K_M"),
 }
+VERIFIED_EARLIER = {"q4kxl", "iq4xs", "q2xl"}
 ORDER = ["iq3xxs", "q3ks", "iq3m", "q3kxl", "iq2m", "q2xl"]  # q2xl: clean redo (earlier gates were co-resident)  # fit-gate in download order
 
 
@@ -130,7 +135,10 @@ def main():
     log(f"bench VM stopped rc={rc}")
     log("clean baseline " + json.dumps(mac_preflight.baseline()))
     size = lambda k: (M / BUILDS[k][0] / BUILDS[k][1]).stat().st_size
-    keys = [k for k in sorted(BUILDS, key=size, reverse=True) if sha_state(k) == "ok" or k == "q2xl"]
+    wait_until(lambda: "Q4KM_DONE" in ((M / "sha.log").read_text() if (M / "sha.log").exists() else ""), 1800, 20)
+    log("Q4_K_M download done (or 30 min wait expired)")
+    keys = sorted([k for k in BUILDS if (sha_state(k) == "ok" or k in VERIFIED_EARLIER) and (M / BUILDS[k][0] / BUILDS[k][1]).exists()],
+                  key=size, reverse=True)
     log(f"fit order (largest shard-1 first) {keys}")
     results, best, passed262 = {}, {}, False
     for key in keys:
