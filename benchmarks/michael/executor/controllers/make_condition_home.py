@@ -30,12 +30,22 @@ condition = {
     "adapterEpoch": "home-strix (dev, remote endpoint condition on top of v18 2dc3429)",
 }
 import os
+import subprocess
 condition["thinkingTransport"] = os.environ.get("MB_THINKING_TRANSPORT", "top-level")
 condition["thinkingHonored"] = {"true": True, "false": False}.get(os.environ.get("MB_THINKING_HONORED", "unverified"), "unverified")
 if os.environ.get("MB_TEMPERATURE") is not None:
     # Disclosed explicit sampler: e.g. Lucebox DeepSeek DSpark verifies greedily only, so T=0 must be sent to engage it.
     condition["sampling"] = {**condition["sampling"], "temperature": (lambda t: int(t) if t.is_integer() else t)(float(os.environ["MB_TEMPERATURE"]))}  # int when integral: JS canonical JSON writes 0, not 0.0
     condition["samplingDisclosure"] = os.environ.get("MB_TEMPERATURE_DISCLOSURE", "explicit temperature sent")
+if os.environ.get("MB_SAMPLING_PROFILE") == "qwen-recommended":
+    # Disclosed condition variant (prepared 2026-12-07, run only on the user's decision): Qwen model-card sampling for
+    # thinking mode instead of T=0 greedy, which the card warns can cause endless repetition / non-terminating thinking.
+    condition["sampling"] = {**condition["sampling"], "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0,
+                             "presence_penalty": 1.5}
+    condition["samplingProfile"] = "qwen-recommended"
+    condition["samplingDisclosure"] = ("Qwen model-card thinking-mode sampling: temperature 0.6, top_p 0.95, top_k 20, "
+                                       "min_p 0, presence_penalty 1.5 (card: 0-2 to curb endless repetition, higher for "
+                                       "quantized models); stochastic, so single-run results vary.")
 if os.environ.get("MB_REASONING_EFFORT_OMIT") == "1":
     # Disclosed: the model's chat template rejects the frozen reasoning_effort value (Qwen4: low/high/xhigh only), so
     # reasoning_effort is not sent and the template default applies; enable_thinking stays as frozen.
@@ -75,6 +85,25 @@ if os.environ.get("MB_MAC_LOCAL_RUNTIME") == "llama.cpp":
     condition["deployment"] = "home-strix"
     condition["energy"] = "unknown (no privileged power sampling on the Mac)"
     condition["runtime"] = {**condition["runtime"], "hardware": "Apple M5 Max, 64 GB unified memory (this Mac, shared with the bench client; not isolated)"}
+# Preflight (user direction 2026-12-07): never run beside another resident model server or (Mac) the bench VM.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mac_preflight
+if condition.get("macLocalRuntime") == "llama.cpp":
+    pre = mac_preflight.preflight(int(port))
+    if pre["refusals"]:
+        sys.exit("mac preflight refused: " + "; ".join(pre["refusals"]))
+    condition["macPreflight"] = pre
+elif os.environ.get("MB_SKIP_REMOTE_PREFLIGHT") != "1":
+    ps = subprocess.run(["/usr/bin/ssh", "-i", os.path.expanduser("~/.ssh/homelab_ed25519"), "-o", "BatchMode=yes",
+                         "-o", "ConnectTimeout=5", f"ops@{host}", "ps -eww -o pid=,args="],
+                        capture_output=True, text=True, timeout=30)
+    if ps.returncode != 0:
+        sys.exit("remote preflight failed: ssh ps unavailable")
+    labels = sorted({r.split(": ", 1)[1].split(" (")[0] for r in mac_preflight.violations(ps.stdout, None)
+                     if r.startswith("other model server resident: ")})
+    if len(labels) > 1:
+        sys.exit("remote preflight refused: more than one model-server kind resident: " + ", ".join(labels))
+    condition["remotePreflight"] = {"serverKinds": labels}
 if len(sys.argv) > 11:
     condition["responseModel"] = sys.argv[11]
 open(out, "w").write(json.dumps(condition, indent=2) + "\n")
