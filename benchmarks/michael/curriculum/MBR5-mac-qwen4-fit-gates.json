@@ -1,0 +1,378 @@
+{
+ "gates": [
+  {
+   "build": "unsloth UD-Q4_K_XL",
+   "coreGB": 24.72,
+   "ctx": 262144,
+   "memory": {
+    "fitPass": false,
+    "footprintGB": 39.12,
+    "minFreePercent": 31,
+    "peakPhysFootprintGB": 5.63,
+    "peakRssGB": 36.47,
+    "peakWiredGB": 37.29,
+    "pressures": [
+     "normal"
+    ],
+    "samples": 117,
+    "swapFirstGB": 12.62,
+    "swapMaxGB": 12.62,
+    "wiredDeltaPlusPhysGB": 39.12
+   },
+   "probe": [
+    {
+     "decodeTokPerSec": 75.2561943289938,
+     "error": null,
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1102.186250147368,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "skipped": null,
+     "targetTokens": 262144,
+     "ttftSeconds": 217.2409608339658
+    }
+   ],
+   "summarySha256": "7d53e47c7bdce442cb64c91a1dac976612d836f807bc579f7e44bd957d64c9da"
+  },
+  {
+   "build": "unsloth UD-Q4_K_XL",
+   "coreGB": 24.72,
+   "ctx": 131072,
+   "memory": {
+    "fitPass": false,
+    "footprintGB": 33.83,
+    "minFreePercent": 37,
+    "peakPhysFootprintGB": 3.29,
+    "peakRssGB": 33.83,
+    "peakWiredGB": 34.05,
+    "pressures": [
+     "normal"
+    ],
+    "samples": 106,
+    "swapFirstGB": 12.62,
+    "swapMaxGB": 12.62,
+    "wiredDeltaPlusPhysGB": 33.44
+   },
+   "probe": [
+    {
+     "decodeTokPerSec": 81.50067005333251,
+     "error": null,
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1199.6449137977138,
+     "score": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 8
+     },
+     "skipped": null,
+     "targetTokens": 131072,
+     "ttftSeconds": 99.80703341704793
+    }
+   ],
+   "summarySha256": "4c1d66f4823167da87a47d370337ff2196e334af1247d3635bb023ff158f4e02"
+  },
+  {
+   "build": "unsloth UD-Q4_K_M",
+   "coreGB": 23.66,
+   "ctx": 262144,
+   "memory": {
+    "fitPass": false,
+    "footprintGB": 37.04,
+    "minFreePercent": 33,
+    "peakPhysFootprintGB": 5.68,
+    "peakRssGB": 28.3,
+    "peakWiredGB": 35.37,
+    "pressures": [
+     "normal"
+    ],
+    "samples": 115,
+    "swapFirstGB": 12.62,
+    "swapMaxGB": 12.62,
+    "wiredDeltaPlusPhysGB": 37.04
+   },
+   "probe": [
+    {
+     "decodeTokPerSec": 72.69544572809114,
+     "error": null,
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1118.6683788451262,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "skipped": null,
+     "targetTokens": 262144,
+     "ttftSeconds": 214.04019683401566
+    }
+   ],
+   "summarySha256": "e5b29d1e7246b4e6a648ea6cd3f85df0b2ca5b321355dc5f17ac59b6c9e17065"
+  },
+  {
+   "build": "unsloth UD-Q4_K_M",
+   "coreGB": 23.66,
+   "ctx": 131072,
+   "memory": {
+    "fitPass": false,
+    "footprintGB": 32.52,
+    "minFreePercent": 38,
+    "peakPhysFootprintGB": 3.29,
+    "peakRssGB": 32.52,
+    "peakWiredGB": 32.4,
+    "pressures": [
+     "normal"
+    ],
+    "samples": 58,
+    "swapFirstGB": 12.62,
+    "swapMaxGB": 12.62,
+    "wiredDeltaPlusPhysGB": 32.09
+   },
+   "probe": [
+    {
+     "decodeTokPerSec": 83.7957725558774,
+     "error": null,
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1203.2483575336512,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "skipped": null,
+     "targetTokens": 131072,
+     "ttftSeconds": 99.50813500001095
+    }
+   ],
+   "summarySha256": "cfd9bb4887de087064f6098d023596b9d0fd16914daea13b54660928d1822d22"
+  },
+  {
+   "build": "unsloth UD-IQ4_XS",
+   "coreGB": 20.52,
+   "ctx": 262144,
+   "memory": {
+    "fitPass": false,
+    "footprintGB": 34.09,
+    "minFreePercent": 37,
+    "peakPhysFootprintGB": 5.68,
+    "peakRssGB": 24.02,
+    "peakWiredGB": 32.26,
+    "pressures": [
+     "normal"
+    ],
+    "samples": 116,
+    "swapFirstGB": 12.62,
+    "swapMaxGB": 12.62,
+    "wiredDeltaPlusPhysGB": 34.09
+   },
+   "probe": [
+    {
+     "decodeTokPerSec": 72.83058104383142,
+     "error": null,
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1105.0933418206575,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "skipped": null,
+     "targetTokens": 262144,
+     "ttftSeconds": 216.6694802499842
+    }
+   ],
+   "summarySha256": "e004b9dab095f67dcb5b6e52a977d32f6f8dbe2cdd97444c7cdd46cda9b96946"
+  },
+  {
+   "build": "unsloth UD-IQ4_XS",
+   "coreGB": 20.52,
+   "ctx": 131072,
+   "memory": {
+    "fitPass": true,
+    "footprintGB": 29.37,
+    "minFreePercent": 43,
+    "peakPhysFootprintGB": 3.29,
+    "peakRssGB": 29.37,
+    "peakWiredGB": 28.98,
+    "pressures": [
+     "normal"
+    ],
+    "samples": 58,
+    "swapFirstGB": 12.62,
+    "swapMaxGB": 12.62,
+    "wiredDeltaPlusPhysGB": 28.52
+   },
+   "probe": [
+    {
+     "decodeTokPerSec": 81.86911262983145,
+     "error": null,
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1207.5019876882318,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "skipped": null,
+     "targetTokens": 131072,
+     "ttftSeconds": 99.15760074998252
+    }
+   ],
+   "summarySha256": "f5bde901d71aeca435dea941461ec0e56fbbdf7b479aa324b11bd3805e097587"
+  },
+  {
+   "build": "unsloth UD-Q3_K_XL",
+   "coreGB": 19.36,
+   "ctx": 262144,
+   "memory": {
+    "fitPass": false,
+    "footprintGB": 33.89,
+    "minFreePercent": 37,
+    "peakPhysFootprintGB": 5.68,
+    "peakRssGB": 30.63,
+    "peakWiredGB": 32.23,
+    "pressures": [
+     "normal"
+    ],
+    "samples": 119,
+    "swapFirstGB": 12.62,
+    "swapMaxGB": 12.62,
+    "wiredDeltaPlusPhysGB": 33.89
+   },
+   "probe": [
+    {
+     "decodeTokPerSec": 76.92022577211881,
+     "error": null,
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1086.3058085880803,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "skipped": null,
+     "targetTokens": 262144,
+     "ttftSeconds": 220.41675383399706
+    }
+   ],
+   "summarySha256": "28982fdd7fe07ac9c0a1d6b4e69eb82a1d5ac8f3b6f6d845fd319be16edbf659"
+  },
+  {
+   "build": "unsloth UD-Q3_K_XL",
+   "coreGB": 19.36,
+   "ctx": 131072,
+   "memory": {
+    "fitPass": true,
+    "footprintGB": 28.21,
+    "minFreePercent": 43,
+    "peakPhysFootprintGB": 3.33,
+    "peakRssGB": 28.19,
+    "peakWiredGB": 28.68,
+    "pressures": [
+     "normal"
+    ],
+    "samples": 58,
+    "swapFirstGB": 12.62,
+    "swapMaxGB": 12.62,
+    "wiredDeltaPlusPhysGB": 28.21
+   },
+   "probe": [
+    {
+     "decodeTokPerSec": 88.6595566167718,
+     "error": null,
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1198.0082209060652,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "skipped": null,
+     "targetTokens": 131072,
+     "ttftSeconds": 99.94338762504049
+    }
+   ],
+   "summarySha256": "01c39fdc204a16cbbf9732297e9e0c8e41dc93b6c013ece2fb54bb4507cc6583"
+  },
+  {
+   "build": "unsloth UD-IQ3_XXS",
+   "coreGB": 17.21,
+   "ctx": 262144,
+   "memory": {
+    "fitPass": true,
+    "footprintGB": 30.99,
+    "minFreePercent": 43,
+    "peakPhysFootprintGB": 5.63,
+    "peakRssGB": 29.04,
+    "peakWiredGB": 28.98,
+    "pressures": [
+     "normal"
+    ],
+    "samples": 113,
+    "swapFirstGB": 12.62,
+    "swapMaxGB": 12.62,
+    "wiredDeltaPlusPhysGB": 30.99
+   },
+   "probe": [
+    {
+     "decodeTokPerSec": 79.91583286339599,
+     "error": null,
+     "kind": "retrieval",
+     "n": 1,
+     "prefillTokPerSec": 1138.4603004711437,
+     "score": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+     },
+     "skipped": null,
+     "targetTokens": 262144,
+     "ttftSeconds": 210.31914762500674
+    }
+   ],
+   "summarySha256": "978477e671b9112fd51a160d07efd4eaa1e3bad6004c698c47cd52ef56fb063b"
+  },
+  {
+   "build": "SolsticeAI IQ3_M",
+   "coreGB": 16.6,
+   "ctx": 262144,
+   "note": "startup only",
+   "result": "implied pass (smaller core than a 262K pass)"
+  },
+  {
+   "build": "SolsticeAI Q3_K_S",
+   "coreGB": 16.3,
+   "ctx": 262144,
+   "note": "startup only",
+   "result": "implied pass (smaller core than a 262K pass)"
+  },
+  {
+   "build": "unsloth UD-Q2_K_XL",
+   "coreGB": 16.16,
+   "ctx": 262144,
+   "note": "startup only",
+   "result": "implied pass (smaller core than a 262K pass)"
+  },
+  {
+   "build": "SolsticeAI IQ2_M",
+   "coreGB": 12.81,
+   "ctx": 262144,
+   "note": "startup only",
+   "result": "implied pass (smaller core than a 262K pass)"
+  }
+ ],
+ "kind": "mac-qwen4-fit-gates",
+ "method": "Quick precheck (user: the bench measures real memory). Clean Mac (preflight: no other model server, bench VM stopped), llama.cpp 0570c97 Metal, q8_0 KV, engram table on CPU/mmap, MTP n-max 3, one slot. One synthetic retrieval prompt of ~0.91 x context tokens forces the up-front KV plus the peak prefill buffer; 2 s sampler of llama-server phys_footprint, RSS, system wired, free %, pressure and swap. Gate footprint = max(peak RSS, wired above a 3.6 GB baseline + phys_footprint); pass = <=32 GB, no swap growth, pressure not critical (the user later relaxed the limit to ~34 GB for the two bench rows). Largest core first, 262K first; after the first 262K pass smaller builds are implied passes.",
+ "note": "Real multi-turn use exceeds the gate: the Q4_K_XL @131K and Q3_K_XL @262K full-26 rows peaked at ~44 GB combined (phys_footprint 14-17 GB), so add ~10 GB headroom to a gate figure. The Q4_K_M download (19:31:40-19:36:37Z) overlapped the Q3_K_XL gates; swap was unaffected. Earlier single-task kirkland-compose agent gates (mbr3-home-mac-q2kxl-131k-fit and -262k-fit with Inkling co-resident; mbr3-home-mac-iq3xxs-128k-fit clean) are preserved on disk but not published as rows: each kirkland fail came back 'unresolved' (one or both judges said task-caused, 0.62-0.85), which the matrix cannot score without an adjudication, and they are superseded partial gates (coordinator ruling).",
+ "schema_version": 1
+}

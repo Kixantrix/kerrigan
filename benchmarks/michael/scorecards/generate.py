@@ -29,6 +29,11 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "deepseek-v4-flash-luce-resent-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)",
          "deepseek-v4-flash-luce-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)",
          "qwen3.8-flash-next-luce-abliterated-home-strix": "Qwen3.8-Flash-Next ABLITERATED (home Strix, Lucebox UD-Q4_K_XL mrfakename build + stock MTP, T=0, 8-task subset, split tools)",
+         "qwen4-35b-a3b-mac-q4kxl-131k-clean-home-strix": "Qwen4-35B-A3B (user's Mac, CLEAN: llama.cpp Metal UD-Q4_K_XL, ctx 131K, q8_0 KV, engram on CPU/mmap, MTP, T=0, full 26)",
+         "qwen4-35b-a3b-mac-q3kxl-262k-clean-home-strix": "Qwen4-35B-A3B (user's Mac, CLEAN: llama.cpp Metal UD-Q3_K_XL, ctx 262K, q8_0 KV, engram on CPU/mmap, MTP, T=0, full 26)",
+         "qwen4-35b-a3b-mac-iq4xs-131k-partial-home-strix": "Qwen4-35B-A3B (user's Mac, CLEAN: UD-IQ4_XS, ctx 131K; partial, stopped by scope change)",
+         "qwen4-35b-a3b-mac-iq3xxs-131k-gate-home-strix": "Qwen4-35B-A3B (user's Mac, CLEAN: UD-IQ3_XXS, ctx 131K; single-task fit gate)",
+         "qwen4-35b-a3b-mac-q2kxl-coresident-home-strix": "Qwen4-35B-A3B (user's Mac, UD-Q2_K_XL, ctx 131K/262K gates + 8-task subset; co-resident Inkling)",
          "qwen4-35b-a3b-mac-q4kxl-262k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 262K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-mac-iq4xs-262k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-IQ4_XS, ctx 262K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-mac-q4kxl-131k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 131K, MTP, T=0, 8-task subset)",
@@ -92,7 +97,12 @@ def throughput(rows):
 
 
 # Runtimes that serve different models under one id (Lucebox serves every model as "luce"): rename by condition.
-MODEL_BY_CONDITION = {"MB-R3/home-strix/mac-qwen4-q4kxl-131k": "qwen4-35b-a3b-mac-q4kxl-131k",
+MODEL_BY_CONDITION = {"MB-R3/home-strix/mac-q4kxl-128k-full": "qwen4-35b-a3b-mac-q4kxl-131k-clean",
+                      "MB-R3/home-strix/mac-q3kxl-256k-full": "qwen4-35b-a3b-mac-q3kxl-262k-clean",
+                      "MB-R3/home-strix/mac-iq4xs-128k-full": "qwen4-35b-a3b-mac-iq4xs-131k-partial",
+                      "MB-R3/home-strix/mac-iq3xxs-128k-fit": "qwen4-35b-a3b-mac-iq3xxs-131k-gate",
+                      "MB-R3/home-strix/mac-q2kxl-": "qwen4-35b-a3b-mac-q2kxl-coresident",
+                      "MB-R3/home-strix/mac-qwen4-q4kxl-131k": "qwen4-35b-a3b-mac-q4kxl-131k",
                       "MB-R3/home-strix/mac-qwen4-iq4xs": "qwen4-35b-a3b-mac-iq4xs-262k",
                       "MB-R3/home-strix/mac-qwen4-q4kxl": "qwen4-35b-a3b-mac-q4kxl-262k",
                       "MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
@@ -397,6 +407,18 @@ def scorecard(card, value, blind):
                        "consecutive request boundaries (any size, even ~30 MB). Inkling 2 Mini comparison uses its earlier "
                        "Mac split-row results (7 of 8 subset tasks; vhs harness-blocked) from earlier days/conditions: "
                        "pass/fail at T=0 is comparable; wall time and memory are not.")
+    if any(x in c for c in card["conditions"] for x in ("/mac-q4kxl-128k-full", "/mac-q3kxl-256k-full", "/mac-iq4xs-128k-full", "/mac-iq3xxs-128k-fit")):
+        caveats.append("CLEAN Mac run (2026-12-07): preflight refused any other resident model server (Inkling MTPLX stopped "
+                       "and disabled by Local AI setup) and the bench VM was stopped during windows; q8_0 KV; the shard-2 "
+                       "n-gram engram table kept file-backed on CPU (-ot per_layer_token_embd.weight=CPU); 32,768 output "
+                       "cap (a 32K hit counts as runaway). Synthetic fit gates (MBR5-mac-qwen4-fit-gates.json) estimated "
+                       "~34 GB, but real multi-turn use peaked at ~44 GB combined (phys_footprint 14-17 GB, likely llama.cpp "
+                       "host-side prompt caching) with pressure 'warning' and min free 20-22%; swap grew <=0.2 GB. T=0 greedy "
+                       "decoding is not the Qwen model-card sampling; most non-passes are 32K runaway loops, which may "
+                       "partly reflect greedy decoding on low-bit quants. Grading batched after the last Mac window.")
+    if any("/mac-iq4xs-128k-full" in c for c in card["conditions"]):
+        caveats.append("Partial: the overnight chain started this full-26 row before the user narrowed the scope to Q4_K_XL "
+                       "@131K and Q3_K_XL @262K; stopped via stop.json after 6 tasks (the cut task is unscored).")
     if any(c.endswith("/mac-qwen4-q4kxl") or c.endswith("/mac-qwen4-q4kxl-b") for c in card["conditions"]):
         caveats.append("Two windows: attempt 1 stopped after 2 tasks on the swap guard while an operator 20.5 GB download "
                        "(20:41:43-20:50:19Z) and a user DockDoor perl helper (100% CPU) overlapped it (contended; its "
@@ -811,6 +833,7 @@ def build(records, value, blind=(0, 0)):
                 concurrency_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 prefill_decode_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 prompt_cache_section(generate.ROOT / "benchmarks/michael/curriculum"),
+                mac_fit_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 twobox_section(generate.ROOT / "benchmarks/michael/curriculum"),
                 context_depth_section(generate.ROOT / "benchmarks/michael/curriculum")) if part))
 
@@ -922,6 +945,27 @@ def prompt_cache_section(root):
               "failed samples).",
               "", ("**Flag (>10% throughput change):** " + "; ".join(data["throughputFlags"]) + ". " + data.get("flagNote", ""))
               if data["throughputFlags"] else "No throughput metric moved by more than 10%.", ""]
+    return "\n".join(lines)
+
+
+def mac_fit_section(root):
+    """Mac Qwen4 quant search: synthetic fit gates (quick precheck; the bench rows measure real memory)."""
+    path = root / "MBR5-mac-qwen4-fit-gates.json"
+    if not path.is_file():
+        return ""
+    data = json.loads(path.read_bytes())
+    lines = ["## Mac Qwen4 quant fit gates", "", data["method"] + f" Source: [{path.name}](../curriculum/{path.name}).", "",
+             "| Build | Resident core (shard 1) | Context | Gate footprint | phys_footprint peak | Min free | Swap Δ | Gate | Probe prefill / decode tok/s |",
+             "|---|---:|---:|---:|---:|---:|---:|---|---|"]
+    for g in data["gates"]:
+        m, pr = g.get("memory") or {}, (g.get("probe") or [{}])[-1]
+        if not m:
+            lines.append(f"| {g['build']} | {g['coreGB']:.1f} GB | {g['ctx']:,} | {g.get('note', 'n/a')} | | | | {g.get('result', 'n/a')} | |")
+            continue
+        lines.append(f"| {g['build']} | {g['coreGB']:.1f} GB | {g['ctx']:,} | {m['footprintGB']:.1f} GB | {m['peakPhysFootprintGB']:.1f} GB | "
+                     f"{m['minFreePercent']}% | {m['swapMaxGB'] - m['swapFirstGB']:+.2f} GB | {'pass' if m['fitPass'] else 'over 32 GB'} | "
+                     f"{pr.get('prefillTokPerSec') or 0:.0f} / {pr.get('decodeTokPerSec') or 0:.0f} |")
+    lines += ["", data["note"], ""]
     return "\n".join(lines)
 
 

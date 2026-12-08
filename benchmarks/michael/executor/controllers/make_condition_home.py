@@ -37,6 +37,15 @@ if os.environ.get("MB_TEMPERATURE") is not None:
     # Disclosed explicit sampler: e.g. Lucebox DeepSeek DSpark verifies greedily only, so T=0 must be sent to engage it.
     condition["sampling"] = {**condition["sampling"], "temperature": (lambda t: int(t) if t.is_integer() else t)(float(os.environ["MB_TEMPERATURE"]))}  # int when integral: JS canonical JSON writes 0, not 0.0
     condition["samplingDisclosure"] = os.environ.get("MB_TEMPERATURE_DISCLOSURE", "explicit temperature sent")
+if os.environ.get("MB_SAMPLING_PROFILE") == "qwen-recommended":
+    # Disclosed condition variant (prepared 2026-12-07, run only on the user's decision): Qwen model-card sampling for
+    # thinking mode instead of T=0 greedy, which the card warns can cause endless repetition / non-terminating thinking.
+    condition["sampling"] = {**condition["sampling"], "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0,
+                             "presence_penalty": 1.5}
+    condition["samplingProfile"] = "qwen-recommended"
+    condition["samplingDisclosure"] = ("Qwen model-card thinking-mode sampling: temperature 0.6, top_p 0.95, top_k 20, "
+                                       "min_p 0, presence_penalty 1.5 (card: 0-2 to curb endless repetition, higher for "
+                                       "quantized models); stochastic, so single-run results vary.")
 if os.environ.get("MB_REASONING_EFFORT_OMIT") == "1":
     # Disclosed: the model's chat template rejects the frozen reasoning_effort value (Qwen4: low/high/xhigh only), so
     # reasoning_effort is not sent and the template default applies; enable_thinking stays as frozen.
