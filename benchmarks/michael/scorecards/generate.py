@@ -29,6 +29,9 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "deepseek-v4-flash-luce-resent-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)",
          "deepseek-v4-flash-luce-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)",
          "qwen3.8-flash-next-luce-abliterated-home-strix": "Qwen3.8-Flash-Next ABLITERATED (home Strix, Lucebox UD-Q4_K_XL mrfakename build + stock MTP, T=0, 8-task subset, split tools)",
+         "qwen4-35b-a3b-mac-q4kxl-131k-qrec-home-strix": "Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_XL, ctx 131K, full 26)",
+         "qwen4-35b-a3b-mac-q3kxl-262k-qrec-home-strix": "Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q3_K_XL, ctx 262K, full 26)",
+         "qwen4-35b-a3b-mac-q4km-131k-qrec-home-strix": "Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_M, ctx 131K, full 26)",
          "qwen4-35b-a3b-mac-q4kxl-131k-clean-home-strix": "Qwen4-35B-A3B (user's Mac, CLEAN: llama.cpp Metal UD-Q4_K_XL, ctx 131K, q8_0 KV, engram on CPU/mmap, MTP, T=0, full 26)",
          "qwen4-35b-a3b-mac-q3kxl-262k-clean-home-strix": "Qwen4-35B-A3B (user's Mac, CLEAN: llama.cpp Metal UD-Q3_K_XL, ctx 262K, q8_0 KV, engram on CPU/mmap, MTP, T=0, full 26)",
          "qwen4-35b-a3b-mac-iq4xs-131k-partial-home-strix": "Qwen4-35B-A3B (user's Mac, CLEAN: UD-IQ4_XS, ctx 131K; partial, stopped by scope change)",
@@ -97,7 +100,10 @@ def throughput(rows):
 
 
 # Runtimes that serve different models under one id (Lucebox serves every model as "luce"): rename by condition.
-MODEL_BY_CONDITION = {"MB-R3/home-strix/mac-q4kxl-128k-full": "qwen4-35b-a3b-mac-q4kxl-131k-clean",
+MODEL_BY_CONDITION = {"MB-R3/home-strix/mac-q4kxl-128k-qrec": "qwen4-35b-a3b-mac-q4kxl-131k-qrec",
+                      "MB-R3/home-strix/mac-q3kxl-256k-qrec": "qwen4-35b-a3b-mac-q3kxl-262k-qrec",
+                      "MB-R3/home-strix/mac-q4km-128k-qrec": "qwen4-35b-a3b-mac-q4km-131k-qrec",
+                      "MB-R3/home-strix/mac-q4kxl-128k-full": "qwen4-35b-a3b-mac-q4kxl-131k-clean",
                       "MB-R3/home-strix/mac-q3kxl-256k-full": "qwen4-35b-a3b-mac-q3kxl-262k-clean",
                       "MB-R3/home-strix/mac-iq4xs-128k-full": "qwen4-35b-a3b-mac-iq4xs-131k-partial",
                       "MB-R3/home-strix/mac-iq3xxs-128k-fit": "qwen4-35b-a3b-mac-iq3xxs-131k-gate",
@@ -416,6 +422,15 @@ def scorecard(card, value, blind):
                        "host-side prompt caching) with pressure 'warning' and min free 20-22%; swap grew <=0.2 GB. T=0 greedy "
                        "decoding is not the Qwen model-card sampling; most non-passes are 32K runaway loops, which may "
                        "partly reflect greedy decoding on low-bit quants. Grading batched after the last Mac window.")
+    if any("-qrec" in c and "/mac-" in c for c in card["conditions"]):
+        caveats.append("Qwen-recommended sampling RERUN (user-approved 2026-12-08, user AFK): Qwen model-card thinking-mode "
+                       "sampling (temperature 0.6, top_p 0.95, top_k 20, min_p 0, presence_penalty 1.5) instead of T=0 "
+                       "greedy, and llama-server --cache-ram 2048 (host prompt-cache cap); otherwise as the clean greedy rows "
+                       "(preflight: no other model server, bench VM stopped; q8_0 KV; engram table on CPU/mmap; 32,768 output "
+                       "cap, a 32K hit counts as runaway). Stochastic: one run per task, results vary run to run. Real-use "
+                       "memory: combined ~36-37 GB, phys_footprint 7-9 GB (vs 14-17 GB without the cache cap), pressure normal, "
+                       "no swap growth, min free 29-34%. The first launch (17:29:54Z) was refused with zero requests by a "
+                       "preflight false positive (wrapper args mentioned llama-server; fixed). Grading batched after the last window.")
     if any("/mac-iq4xs-128k-full" in c for c in card["conditions"]):
         caveats.append("Partial: the overnight chain started this full-26 row before the user narrowed the scope to Q4_K_XL "
                        "@131K and Q3_K_XL @262K; stopped via stop.json after 6 tasks (the cut task is unscored).")

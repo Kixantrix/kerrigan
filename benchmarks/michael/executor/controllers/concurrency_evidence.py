@@ -42,8 +42,18 @@ for key, meta in SERVERS.items():
     for n in meta.get("levels", (1, 2, 4, 8)):
         R = S / f"mbr5-sweep-{key}-n{n}"
         fin, le, rel = (json.loads((R / f).read_bytes()) for f in ("finalized.json", "level-energy.json", "release.json"))
-        status = [o["status"] for o in fin["outcomes"]]
-        reasons = []
+        # Coordinator task adjudications (MBR3-*-task-adjudication.json, evidence_root = this level root) turn a graded
+        # fail into a disclosed task fault (unscored), as in the matrix.
+        adjudicated = {}
+        for cand in sorted(Path("benchmarks/michael/curriculum").glob("MBR3-*-task-adjudication.json")):
+            rc = json.loads(cand.read_bytes())
+            if rc.get("evidence_root") == R.name and rc.get("cause") == "task":
+                run = R / "trials" / rc["task"] / f"repeat-{rc['repeat']}" / rc["model"]
+                if rc.get("outcomeSha256") != h(run / "outcome.json") or rc.get("graderReportSha256") != h(run / "independent-grader/report.json"):
+                    raise SystemExit(f"task adjudication mismatch {cand.name}")
+                adjudicated[rc["task"]] = f"task fault ({rc.get('label')}; {cand.name})"
+        status = [("task-caused" if o["task"] in adjudicated and o["status"] == "fail" else o["status"]) for o in fin["outcomes"]]
+        reasons = [{"task": t, "stop": r} for t, r in adjudicated.items()]
         for o in fin["outcomes"]:
             if o["status"] not in ("pass", "fail"):
                 stop = json.loads(Path(glob.glob(str(R / f"trials/{o['task']}/repeat-1/*/receipt/terminal.json"))[0]).read_bytes()).get("stopReason")

@@ -29,7 +29,9 @@ def violations(ps_text, target_pid):
         if not m:
             continue
         pid, args = int(m.group(1)), m.group(2)
-        if "mac_preflight" in args or re.search(r"\b(grep|pgrep|ps)\b", args.split()[0] if args.split() else ""):
+        exe = args.split()[0].rsplit("/", 1)[-1] if args.split() else ""
+        # shells/wrappers only mention servers in their arguments (e.g. a disclosure string); they are not servers
+        if "mac_preflight" in args or exe in ("grep", "pgrep", "ps", "bash", "sh", "zsh", "dash", "caffeinate", "timeout"):
             continue
         if BENCH_VM.search(args) and "hostagent" in args:
             found.append(f"bench VM running (colima mbench, pid {pid})")

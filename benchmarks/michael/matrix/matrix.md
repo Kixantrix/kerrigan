@@ -226,6 +226,34 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/mac-q3kxl-256k-full:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 2 | 1/2 (9.5%–90.5%) | 152.29 | 169,546 / 16,765 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
 | MB-R3/home-strix/mac-q3kxl-256k-full:qwen4-35b-a3b | self-hosted infrastructure | Review and repair × medium | 3 | 1/3 (6.1%–79.2%) | 308.01 | 421,509 / 82,480 | 0.0; unknown; unknown | model-failure-unclassified ×1; runaway-generation ×1 |
 | MB-R3/home-strix/mac-q3kxl-256k-full:qwen4-35b-a3b | self-hosted infrastructure | Understand and plan × small | 2 | 0/2 (0.0%–65.8%) | unknown | 126,371 / 66,426 | 0.0; unknown; unknown | runaway-generation ×2 |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Design × medium | 2 | 1/2 (9.5%–90.5%) | 444.62 | 252,661 / 66,833 | 0.0; unknown; unknown | runaway-generation ×1 |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 230.84 | 197,489 / 16,497 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 219,384 / 15,411 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 249.94 | 182,861 / 20,118 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Implement × medium | 5 | 5/5 (56.6%–100.0%) | 260.55 | 1,303,503 / 96,038 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 156.89 | 315,706 / 37,354 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Operate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 1,655,504 / 63,348 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 46.74 | 34,930 / 2,962 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 605.54 | 993,939 / 43,342 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 285.91 | 182,622 / 21,081 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 109.50 | 83,245 / 7,926 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 121.02 | 202,307 / 17,289 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 370.86 | 1,623,474 / 91,454 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q3kxl-256k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Understand and plan × small | 2 | 1/2 (9.5%–90.5%) | 210.13 | 501,974 / 22,488 | 0.0; unknown; unknown | ignored-existing-state ×1 |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Design × medium | 2 | 0/2 (0.0%–65.8%) | unknown | 200,544 / 55,550 | 0.0; unknown; unknown | runaway-generation ×1; stale-derived-document ×1 |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 207.02 | 240,292 / 14,060 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 179.56 | 86,033 / 12,645 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 205.91 | 259,860 / 15,751 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 301.13 | 1,694,630 / 117,914 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 169.49 | 457,422 / 34,827 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 820.84 | 806,701 / 56,553 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 39.14 | 30,242 / 2,256 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 544.48 | 1,289,465 / 38,412 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 275.85 | 368,000 / 19,593 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 87.02 | 76,814 / 5,661 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 449.82 | 519,008 / 64,873 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Review and repair × medium | 3 | 2/3 (20.8%–93.9%) | 265.63 | 758,778 / 74,504 | 0.0; unknown; unknown | premature-stop-without-edit ×1 |
+| MB-R3/home-strix/mac-q4km-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Understand and plan × small | 2 | 0/2 (0.0%–65.8%) | unknown | 795,285 / 21,900 | 0.0; unknown; unknown | ignored-existing-state ×1; model-failure-unclassified ×1 |
 | MB-R3/home-strix/mac-q4kxl-128k-full:qwen4-35b-a3b | self-hosted infrastructure | Design × medium | 2 | 1/2 (9.5%–90.5%) | 1084.79 | 817,366 / 118,014 | 0.0; unknown; unknown | runaway-generation ×1 |
 | MB-R3/home-strix/mac-q4kxl-128k-full:qwen4-35b-a3b | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 338.13 | 670,840 / 25,082 | 0.0; unknown; unknown | none observed |
 | MB-R3/home-strix/mac-q4kxl-128k-full:qwen4-35b-a3b | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 237.46 | 450,813 / 17,702 | 0.0; unknown; unknown | none observed |
@@ -239,6 +267,19 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/mac-q4kxl-128k-full:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 2 | 1/2 (9.5%–90.5%) | 81.22 | 138,848 / 10,814 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
 | MB-R3/home-strix/mac-q4kxl-128k-full:qwen4-35b-a3b | self-hosted infrastructure | Review and repair × medium | 2 | 1/2 (9.5%–90.5%) | 131.56 | 169,313 / 42,360 | 0.0; unknown; unknown | runaway-generation ×1 |
 | MB-R3/home-strix/mac-q4kxl-128k-full:qwen4-35b-a3b | self-hosted infrastructure | Understand and plan × small | 2 | 1/2 (9.5%–90.5%) | 143.12 | 297,019 / 54,847 | 0.0; unknown; unknown | runaway-generation ×1 |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Design × medium | 2 | 1/2 (9.5%–90.5%) | 667.06 | 533,860 / 80,864 | 0.0; unknown; unknown | runaway-generation ×1 |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 320.57 | 746,248 / 22,242 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 131.65 | 108,920 / 9,322 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 134.88 | 110,038 / 11,177 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 304.29 | 2,787,711 / 118,926 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 127.92 | 434,539 / 34,564 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 49.21 | 34,673 / 3,076 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Orchestrate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 853,265 / 36,868 | 0.0; unknown; unknown | wrong-domain-rule ×1 |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 280,781 / 15,806 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 73.95 | 71,226 / 4,845 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 109.88 | 176,092 / 14,933 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Review and repair × medium | 3 | 2/3 (20.8%–93.9%) | 202.34 | 740,679 / 96,143 | 0.0; unknown; unknown | runaway-generation ×1 |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | self-hosted infrastructure | Understand and plan × small | 2 | 0/2 (0.0%–65.8%) | unknown | 651,972 / 28,176 | 0.0; unknown; unknown | ignored-existing-state ×1; model-failure-unclassified ×1 |
 | MB-R3/home-strix/mac-qwen4-iq4xs:qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 104.75 | 81,884 / 9,549 | 0.0; unknown; unknown | none observed |
 | MB-R3/home-strix/mac-qwen4-iq4xs:qwen4-35b-a3b | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 144.46 | 115,483 / 12,653 | 0.0; unknown; unknown | none observed |
 | MB-R3/home-strix/mac-qwen4-iq4xs:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 139.69 | 56,990 / 10,671 | 0.0; unknown; unknown | none observed |
@@ -782,6 +823,7 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/home-strix/mac-q4kxl-128k-full:qwen4-35b-a3b | orchestrate-sl-sim-phase-one | unscored | does not fit: served-context input guardrail reached (131072 context - 16,384 output tokens) |
 | MB-R3/home-strix/mac-iq4xs-128k-full:qwen4-35b-a3b | grouping | environment-abort | external-stop-file |
 | MB-R3/home-strix/mac-q2kxl-131k-s8:qwen4-35b-a3b | kirkland-compose-adoption | unscored | runtime:local_resource_pressure |
+| MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | vhs-room-registry-sync-v2 | unscored | does not fit: served-context input guardrail reached (131072 context - 16,384 output tokens) |
 
 ## Provenance and prior attempts
 
@@ -824,6 +866,7 @@ The following deterministically attributed prior attempts are excluded from prim
 | orchestrate-voice-integration-v5 | luce | mbr3-home-ai01-v1 | task-caused | task-caused ×1 |
 | orchestrate-voice-integration-v5 | luce | mbr3-home-ai01-v2 | task-caused | task-caused ×1 |
 | orchestrate-voice-integration-v5 | inkling-2-mini | mbr3-home-ai01-halogen-ink-v2 | task-caused | task-caused ×1 |
+| kirkland-compose-adoption | qwen4-35b-a3b | mbr3-home-mac-q3kxl-256k-qrec | task-caused | task-caused ×1 |
 
 ## Pooled routing view
 

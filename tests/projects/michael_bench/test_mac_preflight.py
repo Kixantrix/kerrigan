@@ -28,3 +28,10 @@ def test_preflight_clean_when_only_target_is_resident():
     clean = "  202 /Users/x/src/llama.cpp/build/bin/llama-server -m q2.gguf --port 8090\n  404 limactl hostagent _lima/colima/ha.pid\n"
     assert preflight.violations(clean, target_pid=202) == []
     assert preflight.violations(clean, target_pid=999) == ["other model server resident: llama-server (pid 202)"]
+
+
+def test_preflight_ignores_wrapper_processes_that_only_mention_a_server():
+    ps = ("  202 /Users/x/src/llama.cpp/build/bin/llama-server -m q4.gguf --port 8090\n"
+          "  700 /bin/bash /Users/x/files/mac_fit2.sh alias tasks 131072 label 'rerun with llama-server --cache-ram 2048'\n"
+          "  701 /usr/bin/caffeinate -i python run --root x ollama\n")
+    assert preflight.violations(ps, target_pid=202) == []
