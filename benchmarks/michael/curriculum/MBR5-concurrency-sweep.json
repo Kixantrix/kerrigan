@@ -191,7 +191,7 @@
      "aggregateOutputTokPerSec": 52.5,
      "cachedPercent": 95.8,
      "energyJoules": 189076,
-     "fail": 1,
+     "fail": 0,
      "finalizedSha256": "53a8f8fafc4dac4be4904f65d0b65f42644c653f1533281d77a4625ef86d125b",
      "levelEnergySha256": "0fc5a14d95093c02e83c316d093271d8d9578c2d515d8af09580c3d8e682c405",
      "meanDecodingStreams": null,
@@ -210,8 +210,12 @@
      "released": true,
      "root": "mbr5-sweep-ai01-halogen-ink-n8",
      "streams": 8,
-     "unscored": 2,
+     "unscored": 3,
      "unscoredReasons": [
+      {
+       "stop": "task fault (untyped-adoption-result-project; MBR3-kirkland-halogen-ink-sweep-n8-task-adjudication.json)",
+       "task": "kirkland-compose-adoption"
+      },
       {
        "stop": "per-request deadline (600 s) under contention",
        "task": "cs-mismatch-stage-authority-v2"
