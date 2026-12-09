@@ -512,7 +512,8 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 # --- MB-010c: harder, broader curriculum ------------------------------------------------
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
-CURRENT = {"sl-possession-model": "sl-possession-model-v4",
+CURRENT = {"kirkland-compose-adoption": "kirkland-compose-adoption-v2",
+           "sl-possession-model": "sl-possession-model-v4",
            "ga2-palette-conformance": "ga2-palette-conformance-v4",
            "research-cs-speech-stack-v2": "research-cs-speech-stack-v4",
            "research-cs-speech-stack-v3": "research-cs-speech-stack-v4",
@@ -1846,3 +1847,27 @@ def test_voice_v6_accepts_grouped_same_category_files(tmp_path):
         entry = next(d for d in ledger["defects"] if d["category"] == "requirement-dropped")
         entry["files"] = ["src/session.ts", "src/server.ts"]
     assert _failed(_json_reference(VOICE_V6, "INTEGRATION.json", widen), VOICE_V6, tmp_path) == []
+
+
+# --- Round 5: kirkland-compose-adoption v2 types the importProject result ----------------------
+
+KIRKLAND_V2 = "kirkland-compose-adoption-v2"
+KIRKLAND_ADOPT = "apps/control-plane/src/adoption/index.ts"
+
+
+def test_kirkland_v2_keeps_oracle_and_types_the_result():
+    assert curriculum.verifier_files(KIRKLAND_V2)["reference"] == curriculum.verifier_files(
+        "kirkland-compose-adoption")["reference"]
+    info = curriculum.meta(KIRKLAND_V2)
+    assert info["round"] == 5 and info["supersedes"] == "kirkland-compose-adoption"
+    evidence = curriculum.retired()["kirkland-compose-adoption"]["evidence"]
+    assert len(evidence) == 5 and all(e["path"].endswith("-task-adjudication.json") for e in evidence)
+    text = curriculum.agent_files(KIRKLAND_V2)["TASK.md"].decode()
+    assert "project: DiscoveredProject;" in text and "project: discovered," in text
+    assert "repos.services.get(project)" not in text
+
+
+def test_kirkland_v2_fails_only_the_result_clause_when_project_is_a_name(tmp_path):
+    name_only = _edited_reference(KIRKLAND_V2, KIRKLAND_ADOPT, "      project,\n", "      project: project.project,\n")
+    assert _failed(name_only, KIRKLAND_V2, tmp_path) == [
+        "importProject records an observed-only service keyed by the compose project with a consistent desired hash"]
