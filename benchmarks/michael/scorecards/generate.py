@@ -29,6 +29,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "deepseek-v4-flash-luce-resent-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)",
          "deepseek-v4-flash-luce-home-strix": "DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)",
          "qwen3.8-flash-next-luce-abliterated-home-strix": "Qwen3.8-Flash-Next ABLITERATED (home Strix, Lucebox UD-Q4_K_XL mrfakename build + stock MTP, T=0, 8-task subset, split tools)",
+         "halogen-qwen4-35b-a3b-0232-home-strix": "Qwen4-35B-A3B (home Strix ai-01, Halogen 0.23.2 ht4 + drafter-v2, 16 slots / 1M pool, Qwen sampling + server think penalty, full 26)",
          "qwen4-35b-a3b-mac-q4kxl-131k-qrec-home-strix": "Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_XL, ctx 131K, full 26)",
          "qwen4-35b-a3b-mac-q3kxl-262k-qrec-home-strix": "Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q3_K_XL, ctx 262K, full 26)",
          "qwen4-35b-a3b-mac-q4km-131k-qrec-home-strix": "Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_M, ctx 131K, full 26)",
@@ -61,7 +62,7 @@ SUPERSEDED_CONDITIONS = {
 BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
                ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"),
                ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("deepseek-v4-flash", "DeepSeek V4 Flash"),
-               ("qwen4-35b-a3b", "Qwen4-35B-A3B"))
+               ("qwen4-35b-a3b", "Qwen4-35B-A3B"), ("halogen-qwen4-35b-a3b", "Qwen4-35B-A3B"))
 USER_STOPPED = {"glm-5.3-flash-home-strix"}
 # Coordinator (2026-12-02): no further Mac window (v27) under the stop rule after the owner attribution-guard revision
 # failed offline review; these tasks are harness-blocked, not model failures and not pending.
@@ -100,7 +101,8 @@ def throughput(rows):
 
 
 # Runtimes that serve different models under one id (Lucebox serves every model as "luce"): rename by condition.
-MODEL_BY_CONDITION = {"MB-R3/home-strix/mac-q4kxl-128k-qrec": "qwen4-35b-a3b-mac-q4kxl-131k-qrec",
+MODEL_BY_CONDITION = {"MB-R3/home-strix/ai01-qwen4-h0232-full": "halogen-qwen4-35b-a3b-0232",
+                      "MB-R3/home-strix/mac-q4kxl-128k-qrec": "qwen4-35b-a3b-mac-q4kxl-131k-qrec",
                       "MB-R3/home-strix/mac-q3kxl-256k-qrec": "qwen4-35b-a3b-mac-q3kxl-262k-qrec",
                       "MB-R3/home-strix/mac-q4km-128k-qrec": "qwen4-35b-a3b-mac-q4km-131k-qrec",
                       "MB-R3/home-strix/mac-q4kxl-128k-full": "qwen4-35b-a3b-mac-q4kxl-131k-clean",
@@ -422,6 +424,15 @@ def scorecard(card, value, blind):
                        "host-side prompt caching) with pressure 'warning' and min free 20-22%; swap grew <=0.2 GB. T=0 greedy "
                        "decoding is not the Qwen model-card sampling; most non-passes are 32K runaway loops, which may "
                        "partly reflect greedy decoding on low-bit quants. Grading batched after the last Mac window.")
+    if any("/ai01-qwen4-h0232" in c for c in card["conditions"]):
+        caveats.append("Qwen4-35B-A3B on Halogen flash-server 0.23.2 (registry digest sha256:fb9fdb7d4e5a…), ai-01: Halogen's own "
+                       "ht4 checkpoint (18.4 GB) + n-gram lookup table + drafter-v2 (MTP depth-2; drafting for up to 64 "
+                       "requests), CTX 262,144 per request, 16 slots over one 1,048,576-position KV pool, MAX_TOK 32,768. Client "
+                       "sampling T 0.6 / top_p 0.95 / top_k 20 / min_p 0 (the Qwen4 card lists T 1.0 for thinking mode); presence "
+                       "penalty 1.5 server-side inside thinking only (HALOGEN_THINK_PRESENCE_PENALTY); history keeps prior "
+                       "reasoning (Qwen4 card: preserve_thinking on by default); reasoning_effort medium accepted. 32,768 output "
+                       "cap (a 32K hit counts as runaway; none occurred). ai-01 Flash-Next was stopped for the trial. "
+                       "Stochastic, single run per task.")
     if any("-qrec" in c and "/mac-" in c for c in card["conditions"]):
         caveats.append("Qwen-recommended sampling RERUN (user-approved 2026-12-08, user AFK): Qwen model-card thinking-mode "
                        "sampling (temperature 0.6, top_p 0.95, top_k 20, min_p 0, presence_penalty 1.5) instead of T=0 "
@@ -1018,7 +1029,8 @@ def context_depth_section(root):
         rows = [a for a in data["attempts"] if a.get("score")]
         if not rows:
             continue
-        lines += ["## Context depth", "",
+        title = "## Qwen4 context capacity" if "qwen4" in path.name else "## Context depth"
+        lines += [title, "",
                   f"Synthetic long-context probe, separate from the task matrix (bench tasks peak near 140K input). "
                   f"Server: {data['server']}. {data['method']} Source: [{path.name}](../curriculum/{path.name}).", "",
                   "| Probe | Prompt tokens (server) | Result | TTFT | Prefill tok/s | Decode tok/s |",
@@ -1032,8 +1044,25 @@ def context_depth_section(root):
         failed = [a for a in data["attempts"] if not a.get("score")]
         if failed:
             lines += ["", "Not scored: " + "; ".join(f"{a['kind']} target {a['targetTokens']:,}: {a.get('error') or a.get('skipped')}"
-                                                     for a in failed) + " (prompt over the 1,048,576 context; rerun "
-                      "at 989,020 tokens above)."]
+                                                     for a in failed) + " (" + data.get("failedNote", "prompt over the 1,048,576 "
+                      "context; rerun at 989,020 tokens above") + ")."]
+        cap = data.get("capacity")
+        if cap:
+            lines += ["", f"**KV pool capacity** ({cap['perRequestContext']:,} per request; ~{cap['kvGiBPer1MPositions']} GiB per 1M "
+                      f"positions; largest pool that starts: {cap['largestPoolPositions']:,} positions). Source: {cap['source']}.", "",
+                      "| Pool requested | Result |", "|---:|---|"]
+            lines += [f"| {c['poolPositions']:,} | {c['result']} |" for c in cap["attempts"]]
+        conc = data.get("concurrentLong")
+        if conc:
+            lines += ["", f"**{conc['sessions']} concurrent sessions at ~{conc['targetTokens'] // 1024}K** (started together, sharing the "
+                      "pool; prefill is serialised, so TTFT grows with queue position):", "",
+                      "| Session | Prompt tokens | Retrieval | TTFT | Prefill tok/s | Decode tok/s |", "|---:|---:|---|---:|---:|---:|"]
+            for r in sorted(conc["rows"], key=lambda r: r.get("ttftSeconds") or 0):
+                lines.append(f"| {r['session']} | {r['promptTokens']:,} | {r['score']['correct']}/{r['score']['total']} | "
+                             f"{r['ttftSeconds']:.0f}s | {r['prefillTokPerSec']:.0f} | {r['decodeTokPerSec']:.0f} |")
+            lines += ["", "Decode tok/s is per session from first token to the end. Each earlier session decoded while the next "
+                      "session's prefill held the GPU, so its rate is low; only the last session decoded alone. Prefill tok/s "
+                      "is prompt tokens over TTFT, including the time spent queued."]
         lines.append("")
     return "\n".join(lines)
 

@@ -121,6 +121,20 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/ai01-luce-fn-v1:luce | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 200.21 | 177,528 / 17,541 | 0.0; unknown; 38425.878 | none observed |
 | MB-R3/home-strix/ai01-luce-fn-v1:luce | self-hosted infrastructure | Review and repair × medium | 2 | 2/2 (34.2%–100.0%) | 419.02 | 506,689 / 35,884 | 0.0; unknown; 81838.025 | none observed |
 | MB-R3/home-strix/ai01-luce-fn-v1:luce | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 287.08 | 559,558 / 21,914 | 0.0; unknown; 54921.952000000005 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Design × medium | 2 | 2/2 (34.2%–100.0%) | 822.51 | 3,720,870 / 177,420 | 0.0; unknown; 132194.847 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 113.37 | 220,201 / 15,056 | 0.0; unknown; 9169.274 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 90.03 | 152,938 / 12,417 | 0.0; unknown; 7213.22 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 69.11 | 62,538 / 7,827 | 0.0; unknown; 5334.425 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Implement × medium | 5 | 4/5 (37.6%–96.4%) | 113.16 | 1,159,330 / 80,126 | 0.0; unknown; 44534.53 | model-failure-unclassified ×1 |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 73.27 | 510,633 / 36,629 | 0.0; unknown; 20988.604 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Operate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 708,512 / 36,429 | 0.0; unknown; 20952.689 | model-failure-unclassified ×1 |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 24.22 | 33,340 / 2,352 | 0.0; unknown; 1464.472 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Orchestrate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 1,550,233 / 50,663 | 0.0; unknown; 29034.685 | unsupported-defect-claim ×1; wrong-domain-rule ×1 |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 286,217 / 14,873 | 0.0; unknown; 8714.126 | model-failure-unclassified ×1 |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 35.36 | 68,727 / 3,850 | 0.0; unknown; 2396.19 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 98.06 | 207,983 / 24,847 | 0.0; unknown; 16170.764 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 164.61 | 974,461 / 70,640 | 0.0; unknown; 52604.583999999995 | none observed |
+| MB-R3/home-strix/ai01-qwen4-h0232-full:halogen-qwen4-35b-a3b | self-hosted infrastructure | Understand and plan × small | 2 | 1/2 (9.5%–90.5%) | 125.55 | 311,814 / 23,354 | 0.0; unknown; 17265.099000000002 | model-failure-unclassified ×1 |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Design × medium | 1 | 1/1 (20.7%–100.0%) | 519.42 | 395,330 / 20,645 | 0.0; unknown; 43716.291 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 462.53 | 370,521 / 18,546 | 0.0; unknown; 39155.158 | none observed |
 | MB-R3/home-strix/ai01-v1:luce | self-hosted infrastructure | Experiment × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 1,164,461 / 36,939 | 0.0; unknown; 94415.643 | spec-misread ×1 |
@@ -867,6 +881,7 @@ The following deterministically attributed prior attempts are excluded from prim
 | orchestrate-voice-integration-v5 | luce | mbr3-home-ai01-v2 | task-caused | task-caused ×1 |
 | orchestrate-voice-integration-v5 | inkling-2-mini | mbr3-home-ai01-halogen-ink-v2 | task-caused | task-caused ×1 |
 | kirkland-compose-adoption | qwen4-35b-a3b | mbr3-home-mac-q3kxl-256k-qrec | task-caused | task-caused ×1 |
+| kirkland-compose-adoption | halogen-qwen4-35b-a3b | mbr3-home-ai01-qwen4-h0232-full | task-caused | task-caused ×1 |
 
 ## Pooled routing view
 

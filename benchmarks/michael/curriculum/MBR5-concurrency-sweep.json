@@ -391,6 +391,369 @@
    "pool": 524288,
    "slotContext": 131072
   },
+  "ai01-qwen4-h0232": {
+   "label": "Qwen4-35B-A3B, Halogen 0.23.2 on ai-01 (16 slots over one 1,048,576-position pool, 262,144 per request; drafter-v2 drafting up to 64 requests; Qwen sampling T 0.6 + server think presence penalty 1.5)",
+   "levels": [
+    {
+     "aggregateOutputTokPerSec": 131.3,
+     "cachedPercent": 95.6,
+     "energyJoules": 88512,
+     "fail": 1,
+     "finalizedSha256": "3bb64ab56e982461c86d2ba0dfaae75fe22da3e42aeaf6b843f8e759bace9044",
+     "levelEnergySha256": "040237f0a4e4440a4539ba9efaa997005c34979aa9bece27286201ef9a6e0b51",
+     "meanDecodingStreams": 0.89,
+     "meanInFlightRequests": 0.94,
+     "medianDecodeTokPerSec": 176.7,
+     "medianPrefillTokPerSec": 1877.0,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 87701626880,
+     "pass": 6,
+     "pctStreamTime": {
+      "decode": 89.0,
+      "otherInRequest": 1.1,
+      "prefill": 3.6,
+      "toolOrIdle": 6.3
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "0dd12abb83178c63c8335f1ab0e9fadfdb84be0c246f5a40bb3ae0c5906295b9",
+     "released": true,
+     "root": "mbr5-sweep-ai01-qwen4-h0232-n1",
+     "streams": 1,
+     "unscored": 1,
+     "unscoredReasons": [
+      {
+       "stop": "task fault (untyped-adoption-result-project; MBR3-kirkland-qwen4-halogen-0232-sweep-n1-task-adjudication.json)",
+       "task": "kirkland-compose-adoption"
+      }
+     ],
+     "wallSeconds": 1040.4
+    },
+    {
+     "aggregateOutputTokPerSec": 164.1,
+     "cachedPercent": 96.9,
+     "energyJoules": 80011,
+     "fail": 1,
+     "finalizedSha256": "5e5950361030c75856fbd85b4c96d7cce41eb1d8269c55408066ca566e36252e",
+     "levelEnergySha256": "3a04824905e08d84b937398fb18c1209f0a992ac36e19be3e2e46767e10e0b3e",
+     "meanDecodingStreams": 1.57,
+     "meanInFlightRequests": 1.63,
+     "medianDecodeTokPerSec": 107.9,
+     "medianPrefillTokPerSec": 2057.7,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 87585157120,
+     "pass": 7,
+     "pctStreamTime": {
+      "decode": 78.3,
+      "otherInRequest": 0.9,
+      "prefill": 2.1,
+      "toolOrIdle": 18.7
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "8d0ca7f73250f06596b730c4d05f90b0484d7981610f499d1bbd5088401f1c24",
+     "released": true,
+     "root": "mbr5-sweep-ai01-qwen4-h0232-n2",
+     "streams": 2,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 875.6
+    },
+    {
+     "aggregateOutputTokPerSec": 182.1,
+     "cachedPercent": 96.1,
+     "energyJoules": 68829,
+     "fail": 1,
+     "finalizedSha256": "f9e2335609610449eea94cce15fc200380475acbb625cec720b8d48a8ed1fd2b",
+     "levelEnergySha256": "9cc6a44048c0f13fa7fba14210477f5cda598ab3f7540c54c7b23745c6845c1d",
+     "meanDecodingStreams": 2.39,
+     "meanInFlightRequests": 2.48,
+     "medianDecodeTokPerSec": 64.9,
+     "medianPrefillTokPerSec": 1339.2,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 87596171264,
+     "pass": 7,
+     "pctStreamTime": {
+      "decode": 59.7,
+      "otherInRequest": 0.7,
+      "prefill": 1.5,
+      "toolOrIdle": 38.1
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "173817a4291e1f41a837c480714ba0d6d3fcffaf96f4b95c9b5469e4aedfb947",
+     "released": true,
+     "root": "mbr5-sweep-ai01-qwen4-h0232-n4",
+     "streams": 4,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 717.1
+    },
+    {
+     "aggregateOutputTokPerSec": 192.3,
+     "cachedPercent": 97.2,
+     "energyJoules": 85686,
+     "fail": 1,
+     "finalizedSha256": "ffe41990b57b92e33663908dc192e1c8a814033dc0d01d9f3d54ec08e1473337",
+     "levelEnergySha256": "108c241296902530c412b2d4a78589562f3303cb7bbedadb47af1f6eb49d107a",
+     "meanDecodingStreams": 3.44,
+     "meanInFlightRequests": 3.55,
+     "medianDecodeTokPerSec": 49.7,
+     "medianPrefillTokPerSec": 1497.3,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 87462785024,
+     "pass": 6,
+     "pctStreamTime": {
+      "decode": 43.0,
+      "otherInRequest": 0.6,
+      "prefill": 0.8,
+      "toolOrIdle": 55.6
+     },
+     "perAgentContextCeiling": 131072,
+     "releaseSha256": "9c5d3189f4a57897212c6c4f0ebc2e052aeb07e9f9e7bad178ec28ce91579f52",
+     "released": true,
+     "root": "mbr5-sweep-ai01-qwen4-h0232-n8",
+     "streams": 8,
+     "unscored": 1,
+     "unscoredReasons": [
+      {
+       "stop": "task fault (untyped-adoption-result-project; MBR3-kirkland-qwen4-halogen-0232-sweep-n8-task-adjudication.json)",
+       "task": "kirkland-compose-adoption"
+      }
+     ],
+     "wallSeconds": 888.4
+    },
+    {
+     "aggregateOutputTokPerSec": 209.3,
+     "cachedPercent": 97.2,
+     "energyJoules": 68936,
+     "fail": 1,
+     "finalizedSha256": "db3cc12c30e3a0e1e3687bc63e2a5325469d0f5759d28e289c1c98cb4793bde2",
+     "levelEnergySha256": "983c1371200ae4c9f292e1a163a7892f001819f2d8b628b4b6f8691209cf4d21",
+     "meanDecodingStreams": 3.57,
+     "meanInFlightRequests": 3.67,
+     "medianDecodeTokPerSec": 48.9,
+     "medianPrefillTokPerSec": 911.8,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 87606337536,
+     "pass": 7,
+     "pctStreamTime": {
+      "decode": 22.3,
+      "otherInRequest": 0.2,
+      "prefill": 0.3,
+      "toolOrIdle": 77.1
+     },
+     "perAgentContextCeiling": 65536,
+     "releaseSha256": "37bc99ac7f7398501241f6d4bb2377ff7dd4b0e54d686e582f189c8e871f565e",
+     "released": true,
+     "root": "mbr5-sweep-ai01-qwen4-h0232-n16",
+     "streams": 16,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 721.5
+    }
+   ],
+   "model": "halogen-qwen4-35b-a3b",
+   "pool": 1048576,
+   "slotContext": 262144
+  },
+  "ai02-fn-v021": {
+   "label": "Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K on ai-02 (SSD prompt cache on; baseline before the 0.23.2 upgrade)",
+   "levels": [
+    {
+     "aggregateOutputTokPerSec": 77.5,
+     "cachedPercent": null,
+     "energyJoules": 215402,
+     "fail": 0,
+     "finalizedSha256": "d807004c4448c30382ebc3eee4212a4a33c5c419f9d44c906330609d924be219",
+     "levelEnergySha256": "4dd9c77907c1612349c2dddcf8ae4e71cf7f5d26d33905ac786aefd2198febf4",
+     "meanDecodingStreams": 0.93,
+     "meanInFlightRequests": 0.97,
+     "medianDecodeTokPerSec": 88.3,
+     "medianPrefillTokPerSec": 1071.6,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 83162705920,
+     "pass": 8,
+     "pctStreamTime": {
+      "decode": 92.6,
+      "otherInRequest": 0.5,
+      "prefill": 3.6,
+      "toolOrIdle": 3.2
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "020414dfcd9f873bf5e94bc0749b3c3f07365b5ac26be7dcf12e66f5472f3027",
+     "released": true,
+     "root": "mbr5-sweep-ai02-fn-v021-n1",
+     "streams": 1,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 2259.9
+    },
+    {
+     "aggregateOutputTokPerSec": 91.0,
+     "cachedPercent": 95.7,
+     "energyJoules": 158465,
+     "fail": 0,
+     "finalizedSha256": "6b0a9a81c8507a41f0354d7b5d370081f1bd154a7dc266b8fc80033dc8d92dab",
+     "levelEnergySha256": "50a8c2f44c7b39008c81571a5d09e95d8580bb2bf382cacd9d112bc5ce8874a2",
+     "meanDecodingStreams": 1.58,
+     "meanInFlightRequests": 1.66,
+     "medianDecodeTokPerSec": 53.5,
+     "medianPrefillTokPerSec": 1069.1,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 83104051200,
+     "pass": 8,
+     "pctStreamTime": {
+      "decode": 79.0,
+      "otherInRequest": 0.8,
+      "prefill": 3.0,
+      "toolOrIdle": 17.2
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "dd351bf2d5830dee86cca7fbb07bfc8ba5988ee44d88cee0bc4323a51142b5f4",
+     "released": true,
+     "root": "mbr5-sweep-ai02-fn-v021-n2",
+     "streams": 2,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 1610.1
+    },
+    {
+     "aggregateOutputTokPerSec": 102.5,
+     "cachedPercent": 96.2,
+     "energyJoules": 141029,
+     "fail": 0,
+     "finalizedSha256": "7bf5d9dd26c2ba5f57e484cbc2aa1f0d016c822cbf59c34529fb0ce13bfb4383",
+     "levelEnergySha256": "cc43aa38cb25db6b2f030ea8aba03da8d9bc33406d4a8601940504dcdeb0fdbf",
+     "meanDecodingStreams": 2.64,
+     "meanInFlightRequests": 2.72,
+     "medianDecodeTokPerSec": 33.5,
+     "medianPrefillTokPerSec": 874.7,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 82899832832,
+     "pass": 7,
+     "pctStreamTime": {
+      "decode": 65.9,
+      "otherInRequest": 0.6,
+      "prefill": 1.6,
+      "toolOrIdle": 32.0
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "d046a0ee8e2fc0266f27517629a40639d825e004f71bbda404298909e53a5481",
+     "released": true,
+     "root": "mbr5-sweep-ai02-fn-v021-n4",
+     "streams": 4,
+     "unscored": 1,
+     "unscoredReasons": [
+      {
+       "stop": "broker denied an agent-requested action outside the task bounds (runtime stop; MB-010r precedent)",
+       "task": "vhs-room-registry-sync-v2"
+      }
+     ],
+     "wallSeconds": 1427.1
+    }
+   ],
+   "model": "halogen-qwen3.8-flash-next",
+   "pool": 1048576,
+   "slotContext": 262144
+  },
+  "ai02-fn-v0232": {
+   "label": "Qwen3.8-Flash-Next, Halogen 0.23.2 default config 4 x 256K on ai-02 (same env, only the image changed; SSD prompt cache engine-keyed, so cold at start)",
+   "levels": [
+    {
+     "aggregateOutputTokPerSec": 81.9,
+     "cachedPercent": null,
+     "energyJoules": 171513,
+     "fail": 0,
+     "finalizedSha256": "d1c7e7e73bcf5b6f6c75ed78d258a2b1734d8b41b604d58bdabca49420e197a1",
+     "levelEnergySha256": "b146cb5d222fb2f110fe749184fbf82a763df1c65c1b67a3e0eb99f9c7658ff0",
+     "meanDecodingStreams": 0.91,
+     "meanInFlightRequests": 0.96,
+     "medianDecodeTokPerSec": 94.7,
+     "medianPrefillTokPerSec": 1027.5,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 83214323712,
+     "pass": 8,
+     "pctStreamTime": {
+      "decode": 90.7,
+      "otherInRequest": 0.7,
+      "prefill": 4.6,
+      "toolOrIdle": 3.9
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "e975a6141af71c40b151fecc8a96b53fcadf825c87a22be1067199275f9f688b",
+     "released": true,
+     "root": "mbr5-sweep-ai02-fn-v0232-n1",
+     "streams": 1,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 1826.4
+    },
+    {
+     "aggregateOutputTokPerSec": 93.2,
+     "cachedPercent": 97.5,
+     "energyJoules": 195147,
+     "fail": 0,
+     "finalizedSha256": "e3e301c68699a3aae85b1d738aad78dd512827da4cee80282e7b3d1644b41cd9",
+     "levelEnergySha256": "1d1983dd31a1facd3d080c5fb6734201e14844a2adf7b30a67898385f1aea177",
+     "meanDecodingStreams": 1.66,
+     "meanInFlightRequests": 1.73,
+     "medianDecodeTokPerSec": 56.7,
+     "medianPrefillTokPerSec": 931.6,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 83217989632,
+     "pass": 8,
+     "pctStreamTime": {
+      "decode": 83.2,
+      "otherInRequest": 0.7,
+      "prefill": 2.4,
+      "toolOrIdle": 13.7
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "f24e8999f42bd33b6a771225b79243cbb0e16d30772216fc5e860707d1b73fd1",
+     "released": true,
+     "root": "mbr5-sweep-ai02-fn-v0232-n2",
+     "streams": 2,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 2001.9
+    },
+    {
+     "aggregateOutputTokPerSec": 103.1,
+     "cachedPercent": 95.3,
+     "energyJoules": 156061,
+     "fail": 0,
+     "finalizedSha256": "aa52adc89ecfe2ffba1038d5178e218a234cc04e81edfe1b58cfa3a02d990fcb",
+     "levelEnergySha256": "897a75f9dc314d894e8681675e3d3639c6f7d2c52a2b62d28ff64d2db04fed80",
+     "meanDecodingStreams": 2.59,
+     "meanInFlightRequests": 2.67,
+     "medianDecodeTokPerSec": 34.7,
+     "medianPrefillTokPerSec": 956.8,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 83318489088,
+     "pass": 7,
+     "pctStreamTime": {
+      "decode": 64.7,
+      "otherInRequest": 0.5,
+      "prefill": 1.6,
+      "toolOrIdle": 33.2
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "78c0dfb751a7b703658af28bf9334a90397087b6ca1e907320455f8b2465c50e",
+     "released": true,
+     "root": "mbr5-sweep-ai02-fn-v0232-n4",
+     "streams": 4,
+     "unscored": 1,
+     "unscoredReasons": [
+      {
+       "stop": "broker:worker_failed",
+       "task": "vhs-room-registry-sync-v2"
+      }
+     ],
+     "wallSeconds": 1590.8
+    }
+   ],
+   "model": "halogen-qwen3.8-flash-next",
+   "pool": 1048576,
+   "slotContext": 262144
+  },
   "ai02-halogen-fn-1m": {
    "label": "Qwen3.8-Flash-Next, Halogen 0.21.0, 1M configuration (YaRN x4; 1,048,576-position pool shared by 8 slots; drafting on up to 8 requests; greedy default)",
    "levels": [

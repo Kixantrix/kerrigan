@@ -1,0 +1,31 @@
+{
+ "cause": "task",
+ "collectedArtifactsSha256": "5ac6b96835a1844daa61721faa485d4b16f78943d4abff5e84c86e484981ce50",
+ "counts_as_model_failure": false,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), ruling (a) 2026-12-08, applied to every run with this signature",
+ "decisionSource": {
+  "messageToolCallId": "toolu_01YKmy6QZonPrgQpApXUMhv6",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failed clause: import path_equal(projectName, 'photos'), observed null; all other checks pass (import 9/10, discover/parse/preservation all pass).",
+  "The agent's AdoptionResult declares project: string and returns project.project (the compose project name); the verifier expects a DiscoveredProject object (as in ReadoptionResult.project) and reads result.project.project.",
+  "TASK.md step 8 says only 'Return { service, deploymentId, mode: \"imported\", project, rehydrated, warnings }' without typing project, and steps 2 and 3 use the bare 'project' both as a string and as a DiscoveredProject, so a string is a defensible reading (coordinator ruling (a)); other runs passing shows the spec is satisfiable, not unambiguous."
+ ],
+ "evidence_root": "mbr3-home-ai01-qwen4-h0232-full",
+ "failure_modes": [
+  "task-caused"
+ ],
+ "graderReportSha256": "b2610a71679fa2f86e926277f2e15a7f110fb8fcd1d8df49d5409a34d27f006b",
+ "kind": "task-adjudication",
+ "label": "untyped-adoption-result-project",
+ "model": "halogen-qwen4-35b-a3b",
+ "originalPanelSha256": "2384437cf6f9325d6d4f1fdba70cff018af86b82b3dd993b689e039574c0725a",
+ "outcomeSha256": "b2cad8b7254e47c46a910fe46093c56267d7d332d855a79e0a94f445e0ea6339",
+ "publicationScope": "Excluded from the denominator and disclosed as task fault; artifacts, grader report and any split panel unchanged.",
+ "repeat": 1,
+ "roundFourKnownIssue": "kirkland-compose TASK.md step 8 must type AdoptionResult.project as DiscoveredProject (curriculum successor requested by the coordinator).",
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "kirkland-compose-adoption"
+}

@@ -82,6 +82,7 @@ Cost, tokens and time are matched the same way: per task first (mean over that m
 | [DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant)](deepseek-v4-flash-luce-resent-home-strix.md) | self-hosted infrastructure | 25% | tasks fitted: 4/26, repeats: 1 | 14 pending rerun | 1118s | 396,879 / 78,606 (4/26 tasks) | 198 [30–357] | 35 [30–42] | 97% | n/a | $0.000 (4/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 1/4 (5%–70%) | $0.000/run | `budget-noncompletion` ×3 | — |
 | [DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools)](deepseek-v4-flash-luce-home-strix.md) | self-hosted infrastructure | 0% | tasks fitted: 3/26, repeats: 1 | 2 pending rerun | — | 450,526 / 65,897 (3/26 tasks) | 244 [27–385] | 34 [30–41] | 97% | n/a | $0.000 (3/26 tasks, incomplete) | $0.00 (incomplete) | — | 0/3 (0%–56%) | $0.000/run | `budget-noncompletion` ×3 | — |
 | ★ [DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)](deepseek-v4-flash-ds4-twobox-home-strix.md) | self-hosted infrastructure | 50% | tasks fitted: 4/26, repeats: 1 | 1 pending rerun | 2317s | 168,754 / 11,067 (4/26 tasks) | n/a | n/a | 34% | n/a | $0.000 (4/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 2/4 (15%–85%) | $0.000/run | `budget-noncompletion` ×1 | — |
+| [Qwen4-35B-A3B (home Strix ai-01, Halogen 0.23.2 ht4 + drafter-v2, 16 slots / 1M pool, Qwen sampling + server think penalty, full 26)](halogen-qwen4-35b-a3b-0232-home-strix.md) | self-hosted infrastructure | 80% | tasks fitted: 25/26, repeats: 1 | 1 excluded: task fault | 102s | 398,712 / 22,259 (25/26 tasks) | 1996 [471–3184] | 186 [119–236] | 92% | n/a | $0.000 (25/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 20/25 (61%–91%) | $0.000/run | `model-failure-unclassified` ×4 | — |
 | [Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_XL, ctx 131K, full 26)](qwen4-35b-a3b-mac-q4kxl-131k-qrec-home-strix.md) | self-hosted infrastructure | 76% | tasks fitted: 25/26, repeats: 1 | 1 pending rerun | 135s | 301,200 / 19,078 (25/26 tasks) | 1096 [228–1362] | 81 [71–93] | 96% | n/a | $0.000 (25/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 19/25 (57%–89%) | $0.000/run | `runaway-generation` ×2 | — |
 | [Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q3_K_XL, ctx 262K, full 26)](qwen4-35b-a3b-mac-q3kxl-262k-qrec-home-strix.md) | self-hosted infrastructure | 84% | tasks fitted: 25/26, repeats: 1 | 1 excluded: task fault | 250s | 309,984 / 20,886 (25/26 tasks) | 1122 [239–1401] | 83 [73–94] | 96% | n/a | $0.000 (25/26 tasks, incomplete) | $0.00 (incomplete) | $0.000 (incomplete) | 21/25 (65%–94%) | $0.000/run | `model-failure-unclassified` ×2 | — |
 | ★ [Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_M, ctx 131K, full 26)](qwen4-35b-a3b-mac-q4km-131k-qrec-home-strix.md) | self-hosted infrastructure | 81% | tasks fitted: 26/26, repeats: 1 | — | 238s | 291,657 / 20,558 | 1115 [224–1339] | 80 [70–91] | 96% | n/a | $0.000 (26/26 tasks) | $0.00 | $0.000 | 21/26 (62%–91%) | $0.000/run | `stale-derived-document` ×1 | — |
@@ -112,22 +113,22 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 ## Pass rate by work type
 
-| Work type | Claude Sonnet 5.5 | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 | MAI Code 2 (split tools control, single repeat, not pooled) | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools) | Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools) | Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools) | luce-home-strix-superseded-v1 | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools) | Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools) | Qwen3.8-Flash-Next (home Strix, Lucebox UD-Q4_K_XL + MTP, T=0, split tools) | Qwen3.8-Flash-Next ABLITERATED (home Strix, Lucebox UD-Q4_K_XL mrfakename build + stock MTP, T=0, 8-task subset, split tools) | DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant) | DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools) | DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools) | Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_XL, ctx 131K, full 26) | Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q3_K_XL, ctx 262K, full 26) | Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_M, ctx 131K, full 26) | Qwen4-35B-A3B (user's Mac, CLEAN: llama.cpp Metal UD-Q4_K_XL, ctx 131K, q8_0 KV, engram on CPU/mmap, MTP, T=0, full 26) | Qwen4-35B-A3B (user's Mac, CLEAN: llama.cpp Metal UD-Q3_K_XL, ctx 262K, q8_0 KV, engram on CPU/mmap, MTP, T=0, full 26) | Qwen4-35B-A3B (user's Mac, CLEAN: UD-IQ4_XS, ctx 131K; partial, stopped by scope change) | Qwen4-35B-A3B (user's Mac, UD-Q2_K_XL, ctx 131K/262K gates + 8-task subset; co-resident Inkling) | Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 262K, MTP, T=0, 8-task subset) | Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-IQ4_XS, ctx 262K, MTP, T=0, 8-task subset) | Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 131K, MTP, T=0, 8-task subset) | Qwen4-35B-A3B (home Strix, llama.cpp Vulkan UD-Q4_K_XL, ctx 65K, T=0, 8-task subset, split tools) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/1 | 1/1 | 1/1 | 1/2 | 1/2 | 0/2 | 1/2 | — | — | — | 2/2 | 1/1 | — | — | — | — | 1/2 | 1/2 | 0/2 | 1/2 | 0/2 | — | — | — | — | — | — |
-| Experiment × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | — | — | — |
-| Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | — | — | 1/1 | — | 1/1 | — | — | — | — | 1/1 | 1/1 | — | — | — | — | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | — | — | — | — | — | — |
-| Experiment × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
-| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 4/4 | 2/3 | 0/1 | 4/4 | 3/3 | 6/6 | 3/3 | — | — | 1/1 | 6/6 | 6/6 | 1/1 | — | — | — | 6/6 | 5/5 | 6/6 | 6/6 | 5/6 | — | — | — | — | — | — |
-| Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 3/3 | 3/3 | 2/2 | 1/2 | 1/1 | 3/3 | 3/3 | 1/1 | 0/1 | 0/2 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 2/2 | 1/1 | — | 1/1 | 1/1 | 1/1 |
-| Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | 1/1 | — | — | — | — | 0/1 | 1/1 | 0/1 | 0/1 | — | — | — | — | — | — |
-| Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 1/1 | 1/1 | — | 0/1 | — | — | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | — | — |
-| Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | 0/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — | — | — | 0/1 | 1/1 | 1/1 | — | 0/1 | — | — | — | — | — | — |
-| Orchestrate × medium | 3/3 | — | 1/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | 1/1 | — | — | — | — | 1/1 | 1/1 | — | — | — | — | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | — | — | — |
-| Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 1/1 | — | — | — | 1/1 |
-| Research × small | 4/6 | — | 3/6 | — | 6/6 | 5/6 | 6/6 | 6/6 | 6/6 | 1/1 | — | — | 1/1 | — | 1/2 | — | — | — | 1/1 | 2/2 | 2/2 | 1/1 | 1/2 | — | 0/1 | 2/2 | 2/2 | 2/2 | 1/2 | 1/2 | — | 1/1 | — | 1/1 | 1/1 | 1/1 |
-| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 3/3 | 1/2 | 2/3 | 1/1 | — | 1/1 | 1/1 | 3/3 | 2/2 | 1/1 | — | — | — | 2/3 | 3/3 | 2/3 | 1/2 | 1/3 | — | 1/1 | — | — | — | 1/1 |
-| Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 0/1 | 1/2 | 1/2 | 0/1 | 1/2 | 0/1 | 1/1 | — | — | 2/2 | 2/2 | 1/1 | — | — | 0/1 | 0/2 | 1/2 | 0/2 | 1/2 | 0/2 | 0/1 | 0/1 | — | — | — | 0/1 |
+| Work type | Claude Sonnet 5.5 | Claude Sonnet 5.5 (split tools control, single repeat, not pooled) | MAI Code 2 | MAI Code 2 (split tools control, single repeat, not pooled) | Claude Opus 5.5 | GPT 6.2 Sol | GPT 6.2 Astra | Gemini 4 Neon | GPT 5.6 Sol | Inkling-2-mini (local, native config, split tools) | Inkling-2-mini (local, native/tokenizer config) | Inkling-2-mini (local, earlier hybrid config) | Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools) | Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools) | Inkling-2-mini (home Strix, Halogen 0.20.7 preview, split tools) | luce-home-strix-superseded-v1 | Qwen 3.8 27B (local, native config, split tools) | Bonsai 2 27B (local, native config, split tools) | GLM-5.3-Flash Q2 (home Strix, ds4, served-context cap, split tools) | Qwen3.8-Flash-Next (home Strix, Halogen 0.21.0 + MTP drafter, split tools) | Qwen3.8-Flash-Next (home Strix, Lucebox UD-Q4_K_XL + MTP, T=0, split tools) | Qwen3.8-Flash-Next ABLITERATED (home Strix, Lucebox UD-Q4_K_XL mrfakename build + stock MTP, T=0, 8-task subset, split tools) | DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, prior reasoning resent in history; disclosed variant) | DeepSeek V4 Flash (home Strix, one box, Lucebox ds4-strix + DSpark, T=0, split tools) | DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools) | Qwen4-35B-A3B (home Strix ai-01, Halogen 0.23.2 ht4 + drafter-v2, 16 slots / 1M pool, Qwen sampling + server think penalty, full 26) | Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_XL, ctx 131K, full 26) | Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q3_K_XL, ctx 262K, full 26) | Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_M, ctx 131K, full 26) | Qwen4-35B-A3B (user's Mac, CLEAN: llama.cpp Metal UD-Q4_K_XL, ctx 131K, q8_0 KV, engram on CPU/mmap, MTP, T=0, full 26) | Qwen4-35B-A3B (user's Mac, CLEAN: llama.cpp Metal UD-Q3_K_XL, ctx 262K, q8_0 KV, engram on CPU/mmap, MTP, T=0, full 26) | Qwen4-35B-A3B (user's Mac, CLEAN: UD-IQ4_XS, ctx 131K; partial, stopped by scope change) | Qwen4-35B-A3B (user's Mac, UD-Q2_K_XL, ctx 131K/262K gates + 8-task subset; co-resident Inkling) | Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 262K, MTP, T=0, 8-task subset) | Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-IQ4_XS, ctx 262K, MTP, T=0, 8-task subset) | Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 131K, MTP, T=0, 8-task subset) | Qwen4-35B-A3B (home Strix, llama.cpp Vulkan UD-Q4_K_XL, ctx 65K, T=0, 8-task subset, split tools) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Design × medium | 4/6 | 2/2 | 3/6 | 0/2 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/1 | 1/1 | 1/1 | 1/2 | 1/2 | 0/2 | 1/2 | — | — | — | 2/2 | 1/1 | — | — | — | — | 2/2 | 1/2 | 1/2 | 0/2 | 1/2 | 0/2 | — | — | — | — | — | — |
+| Experiment × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | — | — | — |
+| Experiment × medium | 3/3 | — | 3/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | — | — | 1/1 | — | 1/1 | — | — | — | — | 1/1 | 1/1 | — | — | — | — | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | — | — | — | — | — | — |
+| Experiment × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| Implement × medium | 18/18 | 3/3 | 18/18 | 3/3 | 18/18 | 18/18 | 18/18 | 18/18 | 18/18 | 4/4 | 2/3 | 0/1 | 4/4 | 3/3 | 6/6 | 3/3 | — | — | 1/1 | 6/6 | 6/6 | 1/1 | — | — | — | 4/5 | 6/6 | 5/5 | 6/6 | 6/6 | 5/6 | — | — | — | — | — | — |
+| Implement × small | 9/9 | 3/3 | 9/9 | 3/3 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 3/3 | 2/3 | 5/6 | 3/3 | 3/3 | 3/3 | 3/3 | 2/2 | 1/2 | 1/1 | 3/3 | 3/3 | 1/1 | 0/1 | 0/2 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 2/2 | 1/1 | — | 1/1 | 1/1 | 1/1 |
+| Operate × large | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | 1/1 | — | — | — | 0/1 | — | 0/1 | 1/1 | 0/1 | 0/1 | — | — | — | — | — | — |
+| Operate × small | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 0/1 | 1/2 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 1/1 | 1/1 | — | 0/1 | — | — | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | — | — |
+| Orchestrate × large | 1/3 | 0/1 | 3/3 | 1/1 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/1 | 0/1 | — | 1/1 | 0/1 | 0/1 | 1/1 | — | — | — | 1/1 | 1/1 | — | — | — | — | 0/1 | 0/1 | 1/1 | 1/1 | — | 0/1 | — | — | — | — | — | — |
+| Orchestrate × medium | 3/3 | — | 1/3 | — | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | — | — | — | — | — | 1/1 | — | — | — | — | 1/1 | 1/1 | — | — | — | — | 0/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | — | — | — |
+| Research × medium | 3/3 | 1/1 | 3/3 | 1/1 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | 1/1 | — | — | — | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | — | 1/1 | — | — | — | 1/1 |
+| Research × small | 4/6 | — | 3/6 | — | 6/6 | 5/6 | 6/6 | 6/6 | 6/6 | 1/1 | — | — | 1/1 | — | 1/2 | — | — | — | 1/1 | 2/2 | 2/2 | 1/1 | 1/2 | — | 0/1 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 | 1/2 | — | 1/1 | — | 1/1 | 1/1 | 1/1 |
+| Review and repair × medium | 9/9 | 2/2 | 7/9 | 1/2 | 9/9 | 9/9 | 9/9 | 9/9 | 7/9 | 2/3 | 1/1 | 1/2 | 3/3 | 1/2 | 2/3 | 1/1 | — | 1/1 | 1/1 | 3/3 | 2/2 | 1/1 | — | — | — | 3/3 | 2/3 | 3/3 | 2/3 | 1/2 | 1/3 | — | 1/1 | — | — | — | 1/1 |
+| Understand and plan × small | 6/6 | 1/1 | 6/6 | 1/1 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 1/2 | 0/1 | 1/2 | 1/2 | 0/1 | 1/2 | 0/1 | 1/1 | — | — | 2/2 | 2/2 | 1/1 | — | — | 0/1 | 1/2 | 0/2 | 1/2 | 0/2 | 1/2 | 0/2 | 0/1 | 0/1 | — | — | — | 0/1 |
 
 ## Routing picks (cloud, pooled across conditions)
 
@@ -188,6 +189,32 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 | 2 | 8/8 | — | 131,072 | 2774s | 46.4 | 29.5 | n/a | in request 94% (split n/a) / tool-idle 6% | 760 | 90.5% | 15.6 GiB |
 | 4 | 8/8 | — | 131,072 | 3101s | 50.4 | 15.6 | n/a | in request 69% (split n/a) / tool-idle 31% | 756 | 91.7% | 13.8 GiB |
 
+**Qwen4-35B-A3B, Halogen 0.23.2 on ai-01 (16 slots over one 1,048,576-position pool, 262,144 per request; drafter-v2 drafting up to 64 requests; Qwen sampling T 0.6 + server think presence penalty 1.5)**
+
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 6/7 | kirkland-compose-adoption: task fault (untyped-adoption-result-project; MBR3-kirkland-qwen4-halogen-0232-sweep-n1-task-adjudication.json) | 262,144 | 1040s | 131.3 | 176.7 | 0.89 | 4% / 89% / 1% / 6% | 1877 | 95.6% | 81.7 GiB |
+| 2 | 7/8 | — | 262,144 | 876s | 164.1 | 107.9 | 1.57 | 2% / 78% / 1% / 19% | 2058 | 96.9% | 81.6 GiB |
+| 4 | 7/8 | — | 262,144 | 717s | 182.1 | 64.9 | 2.39 | 2% / 60% / 1% / 38% | 1339 | 96.1% | 81.6 GiB |
+| 8 | 6/7 | kirkland-compose-adoption: task fault (untyped-adoption-result-project; MBR3-kirkland-qwen4-halogen-0232-sweep-n8-task-adjudication.json) | 131,072 | 888s | 192.3 | 49.7 | 3.44 | 1% / 43% / 1% / 56% | 1497 | 97.2% | 81.5 GiB |
+| 16 | 7/8 | — | 65,536 | 722s | 209.3 | 48.9 | 3.57 | 0% / 22% / 0% / 77% | 912 | 97.2% | 81.6 GiB |
+
+**Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K on ai-02 (SSD prompt cache on; baseline before the 0.23.2 upgrade)**
+
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 8/8 | — | 262,144 | 2260s | 77.5 | 88.3 | 0.93 | 4% / 93% / 0% / 3% | 1072 | n/a | 77.5 GiB |
+| 2 | 8/8 | — | 262,144 | 1610s | 91.0 | 53.5 | 1.58 | 3% / 79% / 1% / 17% | 1069 | 95.7% | 77.4 GiB |
+| 4 | 7/7 | vhs-room-registry-sync-v2: broker denied an agent-requested action outside the task bounds (runtime stop; MB-010r precedent) | 262,144 | 1427s | 102.5 | 33.5 | 2.64 | 2% / 66% / 1% / 32% | 875 | 96.2% | 77.2 GiB |
+
+**Qwen3.8-Flash-Next, Halogen 0.23.2 default config 4 x 256K on ai-02 (same env, only the image changed; SSD prompt cache engine-keyed, so cold at start)**
+
+| Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
+|---:|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 1 | 8/8 | — | 262,144 | 1826s | 81.9 | 94.7 | 0.91 | 5% / 91% / 1% / 4% | 1028 | n/a | 77.5 GiB |
+| 2 | 8/8 | — | 262,144 | 2002s | 93.2 | 56.7 | 1.66 | 2% / 83% / 1% / 14% | 932 | 97.5% | 77.5 GiB |
+| 4 | 7/7 | vhs-room-registry-sync-v2: broker:worker_failed | 262,144 | 1591s | 103.1 | 34.7 | 2.59 | 2% / 65% / 0% / 33% | 957 | 95.3% | 77.6 GiB |
+
 **Qwen3.8-Flash-Next, Halogen 0.21.0, 1M configuration (YaRN x4; 1,048,576-position pool shared by 8 slots; drafting on up to 8 requests; greedy default)**
 
 | Agents (N) | Pass (scored) | Unscored | Per-agent context | Level wall | Aggregate out tok/s ¹ | Per-agent decode tok/s ² | Mean decoding streams ³ | Stream time: prefill / decode / other / tool-idle ⁴ | Median prefill tok/s | Cached % | Min free memory |
@@ -215,8 +242,21 @@ How the same server behaves when several agents share it. Frozen 8-task subset; 
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 2 | 46.6 | 23.3 | 2.16s |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 3 | 55.9 | 18.6 | 0.55s |
 | Qwen3.8-Flash-Next, Lucebox UD-Q4_K_XL + MTP, 4-slot variant (T=0; MTP k=7 at 1 live request, k=3 batched) | 4 | 67.9 | 17.0 | 0.61s |
+| Qwen4-35B-A3B, Halogen 0.23.2 on ai-01 (16 slots; T 0.6 sampled; drafter-v2) | 1 | 79.2 | 79.2 | 0.72s |
+| Qwen4-35B-A3B, Halogen 0.23.2 on ai-01 (16 slots; T 0.6 sampled; drafter-v2) | 2 | 135.1 | 68.1 | 0.07s |
+| Qwen4-35B-A3B, Halogen 0.23.2 on ai-01 (16 slots; T 0.6 sampled; drafter-v2) | 4 | 181.8 | 46.0 | 0.10s |
+| Qwen4-35B-A3B, Halogen 0.23.2 on ai-01 (16 slots; T 0.6 sampled; drafter-v2) | 8 | 244.7 | 31.1 | 0.19s |
+| Qwen4-35B-A3B, Halogen 0.23.2 on ai-01 (16 slots; T 0.6 sampled; drafter-v2) | 16 | 306.9 | 19.4 | 0.49s |
 | DeepSeek V4 Flash, ds4-server Q2 + DSpark support, one box (thinking disabled so T=0 is honoured; 1 session, so N=1 only; 2 repeats) | 1 | 14.3 | 14.3 | 10.67s |
 | DeepSeek V4 Flash, ds4-server Q2 + DSpark support, one box (thinking disabled so T=0 is honoured; 1 session, so N=1 only; 2 repeats) | 1 | 14.3 | 14.3 | 8.03s |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 4 x 256K on ai-02 (T=0) | 1 | 64.3 | 64.3 | 1.27s |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 4 x 256K on ai-02 (T=0) | 2 | 93.5 | 46.9 | 0.12s |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 4 x 256K on ai-02 (T=0) | 3 | 107.4 | 36.0 | 0.12s |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 4 x 256K on ai-02 (T=0) | 4 | 124.4 | 31.5 | 1.87s |
+| Qwen3.8-Flash-Next, Halogen 0.23.2 4 x 256K on ai-02 (T=0; same env) | 1 | 64.0 | 64.0 | 1.19s |
+| Qwen3.8-Flash-Next, Halogen 0.23.2 4 x 256K on ai-02 (T=0; same env) | 2 | 93.6 | 47.0 | 0.11s |
+| Qwen3.8-Flash-Next, Halogen 0.23.2 4 x 256K on ai-02 (T=0; same env) | 3 | 107.8 | 36.1 | 0.11s |
+| Qwen3.8-Flash-Next, Halogen 0.23.2 4 x 256K on ai-02 (T=0; same env) | 4 | 123.1 | 31.2 | 0.17s |
 | Qwen4-35B-A3B FP8, vLLM main @98c7ff9 on ai-02 (gfx1151, fp8 KV, max-num-seqs 4, no MTP; thinking disabled via chat_template_kwargs) | 1 | 11.4 | 11.4 | 10.36s |
 | Qwen4-35B-A3B FP8, vLLM main @98c7ff9 on ai-02 (gfx1151, fp8 KV, max-num-seqs 4, no MTP; thinking disabled via chat_template_kwargs) | 2 | 14.3 | 7.2 | 4.73s |
 | Qwen4-35B-A3B FP8, vLLM main @98c7ff9 on ai-02 (gfx1151, fp8 KV, max-num-seqs 4, no MTP; thinking disabled via chat_template_kwargs) | 4 | 18.2 | 4.6 | 1.36s |
@@ -238,6 +278,12 @@ Same deterministic seeded retrieval prompts (seed mb-pfdec-1; 8 vault codes in f
 | DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ) | 7,122 | 8/8 | 24.5s | 291 | 14 |
 | DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ) | 28,533 | 8/8 | 79.8s | 357 | 13 |
 | DeepSeek V4 Flash, ds4-server Q2 (IQ2XXS-w2Q2K) + DSpark support model, ONE box (ai-02; speed-only baseline for the two-box split; ctx 131,072, 1 session; DSpark loaded but no measurable speedup; thinking on, where ds4 ignores client sampling so T=0 is not honoured; DeepSeek tokenizer, so prompt tokens differ) | 57,205 | 8/8 | 165.7s | 345 | 13 |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 4 x 256K on ai-02 (T=0; seed mb-v023-v021, depths 32K/128K/256K) | 29,917 | 8/8 | 15.6s | 1919 | 118 |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 4 x 256K on ai-02 (T=0; seed mb-v023-v021, depths 32K/128K/256K) | 119,556 | 8/8 | 66.2s | 1806 | 115 |
+| Qwen3.8-Flash-Next, Halogen 0.21.0 4 x 256K on ai-02 (T=0; seed mb-v023-v021, depths 32K/128K/256K) | 239,350 | 8/8 | 143.9s | 1664 | 108 |
+| Qwen3.8-Flash-Next, Halogen 0.23.2 4 x 256K on ai-02 (T=0; same prompts as 0.21.0; disk prompt cache engine-keyed, cold; 3 greedy identity prompts byte-identical to 0.21.0, identity.json sha256 6c07bd46… on both) | 29,917 | 8/8 | 15.2s | 1974 | 122 |
+| Qwen3.8-Flash-Next, Halogen 0.23.2 4 x 256K on ai-02 (T=0; same prompts as 0.21.0; disk prompt cache engine-keyed, cold; 3 greedy identity prompts byte-identical to 0.21.0, identity.json sha256 6c07bd46… on both) | 119,556 | 8/8 | 65.2s | 1833 | 113 |
+| Qwen3.8-Flash-Next, Halogen 0.23.2 4 x 256K on ai-02 (T=0; same prompts as 0.21.0; disk prompt cache engine-keyed, cold; 3 greedy identity prompts byte-identical to 0.21.0, identity.json sha256 6c07bd46… on both) | 239,350 | 8/8 | 143.0s | 1674 | 109 |
 | Qwen4-35B-A3B FP8, vLLM main @98c7ff9 (gfx1151 build, AITER off, fp8 KV, prefix caching, ctx 262,144, max-num-seqs 4, no MTP) on ai-02; reasoning_effort omitted (template rejects medium); first probe run got HTTP 400 at every depth for that reason (preserved), this is the disclosed rerun | 7,519 | 8/8 | 32.6s | 231 | 21 |
 | Qwen4-35B-A3B FP8, vLLM main @98c7ff9 (gfx1151 build, AITER off, fp8 KV, prefix caching, ctx 262,144, max-num-seqs 4, no MTP) on ai-02; reasoning_effort omitted (template rejects medium); first probe run got HTTP 400 at every depth for that reason (preserved), this is the disclosed rerun | 30,009 | 8/8 | 100.4s | 299 | 23 |
 | Qwen4-35B-A3B FP8, vLLM main @98c7ff9 (gfx1151 build, AITER off, fp8 KV, prefix caching, ctx 262,144, max-num-seqs 4, no MTP) on ai-02; reasoning_effort omitted (template rejects medium); first probe run got HTTP 400 at every depth for that reason (preserved), this is the disclosed rerun | 59,833 | 8/8 | 187.0s | 320 | 22 |
@@ -335,3 +381,41 @@ Synthetic long-context probe, separate from the task matrix (bench tasks peak ne
 | retrieval | 913,222 | 8/8 | 680s | 1343 | 97 |
 
 Not scored: code-edit target 1,000,000: HTTPError: HTTP Error 400: Bad Request (prompt over the 1,048,576 context; rerun at 989,020 tokens above).
+
+## Qwen4 context capacity
+
+Synthetic long-context probe, separate from the task matrix (bench tasks peak near 140K input). Server: Halogen flash-server 0.23.2 (sha256:fb9fdb7d4e5a…) on ai-01, Qwen4-35B-A3B ht4 + drafter-v2, HALOGEN_CTX=1,048,576 per request (native, no YaRN), 16 slots over one shared KV pool, MAX_TOK 32,768, HOST_RESERVE 18 GiB, think presence penalty 1.5, SSD prompt cache on (separate dir; fresh seeded prompts, so cold); relaunched 12:06Z by the operator for this test. Deterministic seeded synthetic prompts (seed mb-q4ctx-1), concurrency 1, cold, streamed, T=0, thinking medium, max_tokens 8,192; retrieval = 8 vault codes spread through filler (exact JSON match); code-edit = one function buried mid-module, AST-equal check (never executed). Prompt tokens are server-reported. Code tokenizes at ~2.73 chars/token, so the first ~1M code-edit (planned at 4.0 chars/token, ~1.39M tokens) exceeded the 1,048,576 context (HTTP 400) and was rerun at 2.73 chars/token. Energy unknown. Source: [MBR5-context-depth-qwen4-h0232-1m.json](../curriculum/MBR5-context-depth-qwen4-h0232-1m.json).
+
+| Probe | Prompt tokens (server) | Result | TTFT | Prefill tok/s | Decode tok/s |
+|---|---:|---|---:|---:|---:|
+| code-edit | 47,631 | exact edit | 14s | 3301 | 174 |
+| code-edit | 191,579 | exact edit | 71s | 2695 | 166 |
+| code-edit | 383,569 | exact edit | 158s | 2426 | 153 |
+| code-edit | 767,433 | exact edit | 351s | 2189 | 157 |
+| code-edit | 958,706 | exact edit | 454s | 2110 | 159 |
+| retrieval | 29,863 | 8/8 | 9s | 3268 | 201 |
+| retrieval | 119,742 | 8/8 | 42s | 2872 | 200 |
+| retrieval | 239,792 | 8/8 | 93s | 2584 | 189 |
+| retrieval | 479,089 | 8/8 | 207s | 2313 | 178 |
+| retrieval | 868,230 | 8/8 | 413s | 2103 | 164 |
+
+Not scored: code-edit target 950,000: HTTPError: HTTP Error 400: Bad Request (prompt over the 1,048,576 context at the planning estimate; rerun at the measured 2.73 chars/token, scored above).
+
+**KV pool capacity** (1,048,576 per request; ~24.7 GiB per 1M positions; largest pool that starts: 2,097,152 positions). Source: operator startup lines (Home server OS setup), 2026-12-12.
+
+| Pool requested | Result |
+|---:|---|
+| 8,388,608 | refused at pre-flight: 112.0 GiB GTT free, needs ~202.9 GiB (198.5 GiB KV ~24 KiB/position + 7.0 GiB prompt cache); also 'HALOGEN_MAX_TOK is capped at 16384 here' |
+| 4,194,304 | accepted at pre-flight (~104.2 GiB of 112), then 'LOWERING THE POOL TO 2097152 (~58.7 GiB)': host RAM 125 GiB less 17.1 weights and 18.0 reserved = 90.0 GiB for the device |
+| 2,097,152 | running: 17.1 GiB weights locked + 49.4 GiB KV pool + 7.4 GiB working = 73.9 GiB; host memory left 48.3 GiB; /health max_tokens_cap 65,536 |
+
+**4 concurrent sessions at ~256K** (started together, sharing the pool; prefill is serialised, so TTFT grows with queue position):
+
+| Session | Prompt tokens | Retrieval | TTFT | Prefill tok/s | Decode tok/s |
+|---:|---:|---|---:|---:|---:|
+| 3 | 239,648 | 8/8 | 94s | 2563 | 12 |
+| 0 | 239,599 | 8/8 | 189s | 1270 | 12 |
+| 2 | 239,511 | 8/8 | 284s | 844 | 12 |
+| 1 | 239,561 | 8/8 | 378s | 633 | 191 |
+
+Decode tok/s is per session from first token to the end. Each earlier session decoded while the next session's prefill held the GPU, so its rate is low; only the last session decoded alone. Prefill tok/s is prompt tokens over TTFT, including the time spent queued.

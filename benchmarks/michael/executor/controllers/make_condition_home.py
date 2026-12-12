@@ -46,6 +46,15 @@ if os.environ.get("MB_SAMPLING_PROFILE") == "qwen-recommended":
     condition["samplingDisclosure"] = ("Qwen model-card thinking-mode sampling: temperature 0.6, top_p 0.95, top_k 20, "
                                        "min_p 0, presence_penalty 1.5 (card: 0-2 to curb endless repetition, higher for "
                                        "quantized models); stochastic, so single-run results vary.")
+if os.environ.get("MB_SAMPLING_PROFILE") == "qwen-recommended-server-think-penalty":
+    # Halogen 0.22.3+: HALOGEN_THINK_PRESENCE_PENALTY applies only when the client sends no presence_penalty, and only
+    # inside the thinking block; so the client sends T/top_p/top_k/min_p and leaves the penalty to the server.
+    condition["sampling"] = {**condition["sampling"], "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0}
+    condition["samplingProfile"] = "qwen-recommended-server-think-penalty"
+    condition["samplingDisclosure"] = ("Qwen thinking-mode sampling sent by the client: temperature 0.6 (coordinator; the "
+                                       "Qwen4 card lists 1.0), top_p 0.95, top_k 20, min_p 0; presence penalty 1.5 applied "
+                                       "server-side inside the thinking block only (HALOGEN_THINK_PRESENCE_PENALTY=1.5), "
+                                       "not sent. Stochastic: single-run results vary.")
 if os.environ.get("MB_REASONING_EFFORT_OMIT") == "1":
     # Disclosed: the model's chat template rejects the frozen reasoning_effort value (Qwen4: low/high/xhigh only), so
     # reasoning_effort is not sent and the template default applies; enable_thinking stays as frozen.

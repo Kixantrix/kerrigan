@@ -148,7 +148,7 @@ def validate(condition):
     if "temperature" in sampling and isinstance(condition.get("samplingDisclosure"), str) and condition["samplingDisclosure"]:
         sampling.pop("temperature")
     # A disclosed model-card sampling profile (Qwen thinking mode) may replace greedy decoding.
-    if condition.get("samplingProfile") == "qwen-recommended" and condition.get("samplingDisclosure"):
+    if condition.get("samplingProfile") in ("qwen-recommended", "qwen-recommended-server-think-penalty") and condition.get("samplingDisclosure"):
         for key in ("top_p", "top_k", "min_p", "presence_penalty", "temperature"):
             sampling.pop(key, None)
     # A disclosed omission of reasoning_effort (template rejects the frozen value) leaves the template default.
