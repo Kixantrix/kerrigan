@@ -1126,7 +1126,7 @@ for (const bad of [{endpoint:'http://example.com:8080/v1'},{endpoint:'http://10.
   {endpoint:'https://ai-01:8080/v1'},{endpoint:'http://100.200.1.1:80/v1',remoteHost:'100.200.1.1'}])
  assert.throws(()=>validateLocalCondition({...base,...bad}),/local_endpoint_denied/);
 for (const bad of [{remoteHost:'ai-02'},{postcommitRequired:true},{quiescenceProbe:'metrics'},{deployment:'home-other'},
-  {responseModel:''},{thinkingTransport:'kwargs-only'},{sweepStreams:9},{sweepStreams:0}])
+  {responseModel:''},{thinkingTransport:'kwargs-only'},{sweepStreams:17},{sweepStreams:0}])
  assert.throws(()=>validateLocalCondition({...base,...bad}),/local_condition_denied|local_endpoint_denied/);
 validateLocalCondition({...base,sshIdentity:'/Users/mvh/.ssh/homelab_ed25519'});
 for (const bad of ['~/.ssh/homelab_ed25519','/Users/mvh/.ssh/id_rsa','/tmp/homelab_ed25519','/Users/x/../y/.ssh/homelab_ed25519'])

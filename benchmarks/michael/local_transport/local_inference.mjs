@@ -119,7 +119,7 @@ export function validateLocalCondition(condition) {
         // streams side by side on a remote box; sweepStreams declares N so the others' requests are attributable.
         condition.concurrency !== 1 || condition.grading !== "after-window-release" ||
         (condition.sweepStreams !== undefined && (!isRemote(condition) || !Number.isSafeInteger(condition.sweepStreams) ||
-            condition.sweepStreams < 1 || condition.sweepStreams > 8)) ||
+            condition.sweepStreams < 1 || condition.sweepStreams > 16)) ||
         (!condition.synthetic && (condition.windowApproved !== true ||
             condition.setupAcknowledged !== true || typeof condition.owningSession !== "string" ||
             !/^[A-Za-z0-9_.:-]{1,40}$/.test(condition.requestNamespace || ""))))
