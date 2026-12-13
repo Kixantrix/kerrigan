@@ -26,7 +26,7 @@ def test_michael_profile_expresses_his_real_setups():
     data = yaml.safe_load(config.example_text("michael.profile.yaml"))
     endpoints = {e["id"]: e for e in data["endpoints"]}
     runtimes = {e["runtime"]["name"] for e in endpoints.values() if e["kind"] == "local"}
-    assert {"mtplx", "llama.cpp", "halogen", "lucebox"} <= runtimes
+    assert {"mtplx", "llama.cpp", "halogen"} <= runtimes
     assert endpoints["copilot"]["api"] == "copilot"
     prices = {s["price"]["mode"] for s in data["setups"] if "price" in s}
     assert "credits" in prices

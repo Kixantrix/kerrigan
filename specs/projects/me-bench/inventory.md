@@ -109,7 +109,7 @@ Not verified: the exact env var names for endpoint auth, and the full on-disk `j
 
 ## Rebuilding Michael Bench as a profile (ME-012)
 
-1. **Setups.** His cloud models via Copilot (`api: copilot`, `price.mode: credits` at $0.01 per credit), Mac MTPLX and llama.cpp, ai-01 Halogen and ai-02 Lucebox endpoints are all expressible in the v1 schema. The draft is in `michael.profile.yaml`, which the test suite validates.
+1. **Setups.** His cloud models via Copilot (`api: copilot`, `price.mode: credits` at $0.01 per credit), the standing Mac llama.cpp Qwen4 UD-Q3_K_XL and Halogen Flash-Next on both Strix boxes, plus trial recipes (MTPLX 3.0.0 Bare-Speed, Halogen Qwen4) and the disabled native Inkling, are all expressible in the v1 schema. The draft is in `michael.profile.yaml`, which the test suite validates.
 2. **Tasks.** His `curriculum/harbor/` exports are already Harbor 1.4. Add `[metadata.mebench]` (work type from `metadata.family`, version from the `-vN` suffix, `split`) and move them to a private task store.
 3. **Harness.** Wrap `local_transport/` + `replay_trial/` as a `runner: native` plug-in so his existing condition stays comparable. Optionally add a Harbor `copilot-cli` harness as a second condition.
 4. **Decisions check.** Regenerate his scorecards and matrix from the sealed ledgers through `mebench.report` and diff the decisions against the current published ones.
@@ -119,6 +119,6 @@ Not verified: the exact env var names for endpoint auth, and the full on-disk `j
 
 - **Name and package:** `me-bench` (directory and CLI) and `mebench` (Python import). Is that final for PyPI, and is `me-bench.dev` in the schema `$id` a placeholder?
 - **License:** Apache-2.0 for the package. The code it derives from is Kerrigan MIT, so the MIT notice is kept in `NOTICE`.
-- **Harbor plugin vs separate layer.** Recommendation: a separate layer that calls Harbor through its public seams (task format, `-a module:Class` agents, `BaseJobPlugin` and trial hooks for meters and conditions, `JobConfig`). The miner and audits can also be offered upstream as a Harbor plugin or `harbor check` rubric. `harbor check` overlaps with our audit, so ME-004 should consume its output rather than duplicate it.
-- **Python floor:** Harbor needs ≥3.12. The skeleton allows ≥3.11 (no Harbor import yet). Raise it to 3.12 when ME-005 adds the Harbor dependency.
+- **Harbor plugin vs separate layer (accepted 2026-12-13).** A separate layer that calls Harbor through its public seams (task format, `-a module:Class` agents, `BaseJobPlugin` and trial hooks for meters and conditions, `JobConfig`). The miner and audits can also be offered upstream as a Harbor plugin or `harbor check` rubric. `harbor check` overlaps with our audit, so ME-004 should consume its output rather than duplicate it.
+- **Python floor (accepted 2026-12-13):** Harbor needs ≥3.12. The skeleton allows ≥3.11 (no Harbor import yet). Raise it to 3.12 when ME-005 adds the Harbor dependency.
 - **Repo:** the plan says to move Me-bench to its own repo when building starts. For now it lives in the top-level `me-bench/` directory, outside the repo's `tests/` CI path.

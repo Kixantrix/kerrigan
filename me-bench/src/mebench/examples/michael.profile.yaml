@@ -1,6 +1,6 @@
 # Michael Bench expressed as a Me-bench profile (reference for ME-012).
 # Values mirror the frozen conditions in benchmarks/michael/executor/make_condition_*.py
-# as of 2026-12-13; hardware prices are placeholders until the user fills them in.
+# as of 2026-12-13 (standing and trial setups per the coordinator); hardware prices are placeholders until the user fills them in.
 version: 1
 
 profile:
@@ -23,14 +23,14 @@ hardware:
     kind: remote
     accelerator: AMD Ryzen AI Max+ 395 (Strix Halo), 112 GiB GTT
     memory_gb: 128
-    host: ai-01
+    host: 100.78.2.50     # ai-01 on the tailnet
     exclusive: true
     energy_meter: {kind: amdgpu-hwmon, access: ssh, period_s: 1, ssh_identity_env: MB_HOMELAB_SSH_KEY}
   - id: ai-02
     kind: remote
     accelerator: AMD Ryzen AI Max+ 395 (Strix Halo), 112 GiB GTT
     memory_gb: 128
-    host: ai-02
+    host: 100.102.141.104 # ai-02 on the tailnet
     exclusive: true
     energy_meter: {kind: amdgpu-hwmon, access: ssh, period_s: 1, ssh_identity_env: MB_HOMELAB_SSH_KEY}
 
@@ -38,30 +38,36 @@ endpoints:
   - id: copilot
     kind: cloud
     api: copilot
-  - id: mac-mtplx
-    kind: local
-    api: openai-compatible
-    base_url: http://127.0.0.1:8000/v1
-    hardware: mac
-    runtime: {name: mtplx, server_context_tokens: 262144, quiescence_probe: health}
   - id: mac-llama-cpp
     kind: local
     api: openai-compatible
     base_url: http://127.0.0.1:8090/v1
     hardware: mac
     runtime: {name: llama.cpp, server_context_tokens: 262144, quiescence_probe: slots}
+  - id: mac-mtplx
+    kind: local
+    api: openai-compatible
+    base_url: http://127.0.0.1:8092/v1
+    hardware: mac
+    runtime: {name: mtplx, version: 3.0.0, quiescence_probe: health}
+  - id: mac-mtplx-inkling
+    kind: local
+    api: openai-compatible
+    base_url: http://127.0.0.1:8000/v1
+    hardware: mac
+    runtime: {name: mtplx, server_context_tokens: 262144, quiescence_probe: health}
   - id: ai-01-halogen
     kind: local
     api: openai-compatible
-    base_url: http://ai-01:8000/v1
+    base_url: http://100.78.2.50:8731/v1
     hardware: ai-01
-    runtime: {name: halogen, version: 0.23.2, server_context_tokens: 262144, quiescence_probe: props}
-  - id: ai-02-lucebox
+    runtime: {name: halogen, version: 0.21.0, server_context_tokens: 262144, quiescence_probe: props}
+  - id: ai-02-halogen
     kind: local
     api: openai-compatible
-    base_url: http://ai-02:8000/v1
+    base_url: http://100.102.141.104:8731/v1
     hardware: ai-02
-    runtime: {name: lucebox, server_context_tokens: 262144, quiescence_probe: gpu-idle}  # /props stalls during long decodes
+    runtime: {name: halogen, version: 0.23.2, server_context_tokens: 262144, quiescence_probe: props}
 
 harnesses:
   - id: mb-native
@@ -74,45 +80,74 @@ setups:
     endpoint: copilot
     harness: mb-native
     price: {mode: credits, usd_per_credit: 0.01, source: "GitHub published rate, checked 2026-11-28"}
-  - id: mac-inkling-mtplx
-    model: mtplx-inkling-2-mini-optimized-quality
-    endpoint: mac-mtplx
-    harness: mb-native
-    recipe: {id: inkling-2-mini-oq, base_model: inkling-2-mini, quant: optimized-quality}
-    sampling: {reasoning_effort: medium, enable_thinking: true}
-    limits: {context_tokens: 262144, input_tokens: 212992, output_tokens: 32768, request_seconds: 600}
-    disclosures: ["Output cap raised to 32,768 by a global MTPLX setting, restored after the window."]
-  - id: mac-qwen4-q2-llama-cpp
+
+  # Standing: Mac llama.cpp Qwen4.
+  - id: mac-qwen4-q3-llama-cpp
     model: qwen4-35b-a3b
     endpoint: mac-llama-cpp
     harness: mb-native
     recipe:
-      id: qwen4-35b-a3b-ud-q2-k-xl-mtp
+      id: qwen4-35b-a3b-ud-q3-k-xl
       base_model: Qwen/Qwen4-35B-A3B
-      quant: UD-Q2_K_XL
-      draft: mtp-Qwen4-35B-A3B-Q8_0 (n-max 3)
-      kv_cache: {type_k: q8_0, type_v: q8_0}
-      serving_flags: {llama_cpp: "0570c97", args: "-ngl 99 --jinja -fa on -np 1 -ot per_layer_token_embd.weight=CPU"}
-    sampling: {temperature: 0, enable_thinking: true}
+      quant: UD-Q3_K_XL
+      kv_cache: {prompt_cache: true}
+      serving_flags: {args: "-c 262144 --cache-ram 2048"}
+    sampling_profile: qwen-recommended
+    sampling: {temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 1.5, enable_thinking: true}
     limits: {context_tokens: 262144, input_tokens: 229376, output_tokens: 32768, request_seconds: 2400}
-    disclosures: ["reasoning_effort not sent: Qwen4's chat template rejects 'medium'."]
-  - id: ai-01-qwen4-halogen
+
+  # Trial: MTPLX 3.0.0 Qwen4 Bare-Speed, under test.
+  - id: mac-qwen4-mtplx-bare-speed
     model: qwen4-35b-a3b
+    endpoint: mac-mtplx
+    harness: mb-native
+    recipe: {id: qwen4-35b-a3b-mtplx-bare-speed, base_model: Qwen/Qwen4-35B-A3B, serving_flags: {mtplx_profile: Bare-Speed}}
+    sampling_profile: qwen-recommended
+    sampling: {temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 1.5, enable_thinking: true}
+    disclosures: ["Trial recipe: MTPLX 3.0.0 Bare-Speed is under test, not a standing setup."]
+
+  # Disabled: native Inkling on :8000.
+  - id: mac-inkling-mtplx
+    enabled: false
+    model: mtplx-inkling-2-mini-optimized-quality
+    endpoint: mac-mtplx-inkling
+    harness: mb-native
+    recipe: {id: inkling-2-mini-oq, base_model: inkling-2-mini, quant: optimized-quality}
+    sampling: {reasoning_effort: medium, enable_thinking: true}
+    limits: {context_tokens: 262144, input_tokens: 212992, output_tokens: 32768, request_seconds: 600}
+
+  # Standing: Halogen Flash-Next, 4 x 256K slots with the SSD prompt cache, on both Strix boxes.
+  - id: ai-01-flash-next-halogen
+    model: flash-next
     endpoint: ai-01-halogen
     harness: mb-native
+    recipe: &flash_next
+      id: flash-next-halogen-4x256k-ssd
+      base_model: Flash-Next
+      kv_cache: {prompt_cache: true}
+      serving_flags: {parallel_slots: 4, slot_context_tokens: 262144, ssd_prompt_cache: true}
+    sampling: {enable_thinking: true, reasoning_effort: medium}
+    limits: {context_tokens: 262144, input_tokens: 229376, output_tokens: 16384, request_seconds: 600}
+    disclosures: ["Halogen 0.21.0 on ai-01 vs 0.23.2 on ai-02: runtime versions differ, never pooled."]
+  - id: ai-02-flash-next-halogen
+    model: flash-next
+    endpoint: ai-02-halogen
+    harness: mb-native
+    recipe: *flash_next
+    sampling: {enable_thinking: true, reasoning_effort: medium}
+    limits: {context_tokens: 262144, input_tokens: 229376, output_tokens: 16384, request_seconds: 600}
+
+  # Trial: Halogen Qwen4 (ai-02 shown). Disabled by default: it needs the box's standing Flash-Next server swapped out.
+  - id: ai-02-qwen4-halogen
+    enabled: false
+    model: qwen4-35b-a3b
+    endpoint: ai-02-halogen
+    harness: mb-native
     recipe:
-      id: qwen4-35b-a3b-halogen-q4
+      id: qwen4-35b-a3b-halogen
       base_model: Qwen/Qwen4-35B-A3B
       serving_flags: {HALOGEN_THINK_PRESENCE_PENALTY: "1.5"}
     sampling_profile: qwen-recommended-server-think-penalty
     sampling: {temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, enable_thinking: true}
     limits: {context_tokens: 262144, input_tokens: 229376, output_tokens: 16384, request_seconds: 600}
-    disclosures: ["Presence penalty 1.5 applied server-side inside the thinking block only."]
-  - id: ai-02-flash-next-lucebox
-    model: luce
-    endpoint: ai-02-lucebox
-    harness: mb-native
-    recipe: {id: flash-next-lucebox, base_model: Flash-Next}
-    sampling: {temperature: 0, enable_thinking: true, reasoning_effort: medium}
-    limits: {context_tokens: 262144, input_tokens: 229376, output_tokens: 16384, request_seconds: 600}
-    disclosures: ["T=0 sent explicitly: Lucebox speculative decoding verifies greedily only."]
+    disclosures: ["Trial recipe. Presence penalty 1.5 applied server-side inside the thinking block only."]
