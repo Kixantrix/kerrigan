@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://me-bench.dev/schemas/task-metadata/v1.json",
+  "title": "Me-bench task metadata",
+  "description": "Stored in a Harbor task's task.toml under [metadata.mebench]. Harbor treats [metadata] as free-form, so tasks stay plain Harbor tasks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["work_type", "split", "version", "provenance"],
+  "properties": {
+    "work_type": {"type": "string", "minLength": 1, "description": "Delegation-matrix bucket, e.g. 'implement', 'review', 'plan', 'research'."},
+    "split": {"enum": ["train", "dev", "held-out"], "description": "held-out tasks are never exported to training data (RL environments, SFT/preference records)."},
+    "version": {"type": "integer", "minimum": 1},
+    "predecessor": {"type": "string", "description": "Task name this version supersedes; the predecessor is retired with evidence."},
+    "privacy": {"enum": ["private", "public"], "default": "private"},
+    "source": {"enum": ["mined", "authored", "public-eval"]},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_repo"],
+      "properties": {
+        "source_repo": {"type": "string"},
+        "base_ref": {"type": "string"},
+        "reference_ref": {"type": "string"},
+        "pull_request": {"type": "string"},
+        "adapter": {"type": "string", "description": "Harbor adapter for public-eval tasks."}
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["pending", "admitted", "rejected", "retired"]},
+        "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "reason": {"type": "string"}
+      }
+    }
+  }
+}
