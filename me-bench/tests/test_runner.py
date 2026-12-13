@@ -86,6 +86,8 @@ def test_cross_setup_run_records_condition(env):
     assert frozen["recipe"]["quant"] == "Q4_K_M" and frozen["sampling"] == {"temperature": 0.6}
     assert frozen["tasks"] == {"acme/area": meta["tasks"]["acme/area"]["sha256"]}
     assert meta["conditions"]["cloud-model"]["condition_sha256"] != frozen["condition_sha256"]
+    assert meta["meter"] == {"bind": "127.0.0.1", "advertise": None, "per_trial_token": True, "note": "loopback"}
+    assert all("/t/" in r["base_url"] for r in backend.runs)
 
 
 def test_conditions_change_when_the_setup_changes(env):

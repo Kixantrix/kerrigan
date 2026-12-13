@@ -77,7 +77,8 @@ def test_run_and_report_from_the_cli(tmp_path, fake_endpoint, fixtures_dir, caps
                            "recipe": {"id": "q4", "base_model": "Qwen/Qwen4"}}]}
     (tmp_path / "setups.yaml").write_text(yaml.safe_dump(profile))
     assert cli.main(["run", str(store), "--setups", str(tmp_path / "setups.yaml"), "--results", str(tmp_path / "res"),
-                     "--run-id", "demo", "--harbor", str(harbor), "--jobs-dir", str(tmp_path / "jobs")]) == 0
+                     "--run-id", "demo", "--harbor", str(harbor), "--jobs-dir", str(tmp_path / "jobs"),
+                     "--meter-bind", "127.0.0.1"]) == 0
     assert "1 trial(s) run, 0 resumed" in capsys.readouterr().out
     assert endpoint.requests[0]["body"]["model"] == "openai/qwen4"
     assert cli.main(["report", str(tmp_path / "res" / "demo"), "--out", str(tmp_path / "report.md")]) == 0

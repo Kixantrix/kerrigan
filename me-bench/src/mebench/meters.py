@@ -10,6 +10,9 @@ from __future__ import annotations
 
 import http.client
 import json
+import platform
+import secrets
+import subprocess
 import threading
 import time
 import urllib.parse
@@ -45,9 +48,32 @@ def parse_body(record: dict, body: bytes, streaming: bool) -> None:
             pass
 
 
+def docker_bind(system: str | None = None, run=None) -> dict:
+    """Where a per-trial proxy should listen so Docker containers (and nothing else) can reach it.
+
+    - macOS (Docker Desktop, Colima): both forward the containers' host gateway (``host.docker.internal``)
+      to the host's loopback, so the proxy stays on 127.0.0.1.
+    - Linux: the default bridge gateway (e.g. 172.17.0.1) is reachable from containers but not the LAN.
+    """
+    system = system or platform.system()
+    if system == "Darwin":
+        return {"bind": "127.0.0.1", "advertise": "host.docker.internal",
+                "note": "loopback; containers reach it through the Docker Desktop/Colima host gateway"}
+    run = run or (lambda cmd: subprocess.run(cmd, capture_output=True, text=True, timeout=20).stdout)
+    gateway = run(["docker", "network", "inspect", "bridge", "--format",
+                   "{{range .IPAM.Config}}{{.Gateway}}{{end}}"]).strip()
+    if not gateway:
+        raise RuntimeError("could not find the Docker bridge gateway; pass --meter-bind explicitly or --no-meter")
+    return {"bind": gateway, "advertise": gateway, "note": "Docker bridge gateway (containers only, not the LAN)"}
+
+
 class MeteringProxy:
+    """Per-trial proxy. Requests must carry the random path token (``/t/<token>/...``); others get 403."""
+
     def __init__(self, upstream: str, bind: str = "127.0.0.1", port: int = 0, timeout: float = 3600.0):
         self.upstream = urllib.parse.urlsplit(upstream.rstrip("/"))
+        self.token = secrets.token_urlsafe(18)
+        self.refused = 0
         self.records: list[dict] = []
         self._lock = threading.Lock()
         proxy = self
@@ -61,6 +87,15 @@ class MeteringProxy:
             def _forward(self):
                 length = int(self.headers.get("Content-Length") or 0)
                 body = self.rfile.read(length) if length else b""
+                prefix = f"/t/{proxy.token}"
+                if not (self.path == prefix or self.path.startswith(prefix + "/")):
+                    with proxy._lock:
+                        proxy.refused += 1
+                    self.send_response(403)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                self.path = self.path[len(prefix):] or "/"
                 streaming = False
                 try:
                     streaming = bool(json.loads(body).get("stream")) if body else False
@@ -121,7 +156,7 @@ class MeteringProxy:
     @property
     def url(self) -> str:
         host, port = self.server.server_address[:2]
-        return f"http://{host}:{port}{self.upstream.path}"
+        return f"http://{host}:{port}/t/{self.token}{self.upstream.path}"
 
     def __enter__(self) -> "MeteringProxy":
         self._thread.start()

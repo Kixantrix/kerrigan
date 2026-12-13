@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from mebench import budget as budgets
-from mebench import conditions, harbor_task, meters, preflight, receipts, tasks
+from mebench import attribution, conditions, harbor_task, meters, preflight, receipts, tasks
 
 
 class PlanError(RuntimeError):
@@ -37,6 +37,7 @@ class RunConfig:
     meter: bool = True
     meter_bind: str = "127.0.0.1"
     meter_advertise: str | None = None  # host the agent uses to reach the proxy, e.g. host.docker.internal
+    meter_note: str = "loopback"
     retry_errors: int = 1
     run_preflight: bool = True
     ps_runner: Callable = preflight.local_runner
@@ -140,6 +141,7 @@ def run(cfg: RunConfig) -> dict:
             rec = json.loads(line)
             done.setdefault((rec["condition_sha256"], rec["unit"], rec["unit_repeat"]), []).append(rec)
 
+    attributed = attribution.load(run_dir)
     frozen = {}
     for g in groups:
         task_map = {t["name"]: t["sha256"] for t in g["tasks"]}
@@ -161,6 +163,8 @@ def run(cfg: RunConfig) -> dict:
                         f"max_cost_usd ${cap:.2f}; reduce setups, tasks or repeats, or raise the cap")
     meta = {"run_id": cfg.run_id, "created_at": now(), "profile": profile["profile"]["name"], "repeats": repeats,
             "max_cost_usd": cap, "estimated_cost_usd": estimates, "conditions": frozen, "preflight": checks,
+            "meter": ({"bind": cfg.meter_bind, "advertise": cfg.meter_advertise, "per_trial_token": True,
+                       "note": cfg.meter_note} if cfg.meter else {"disabled": True}),
             "skipped_tasks": skipped_tasks, "skipped_setups": skipped_setups,
             "tasks": {t["name"]: {"sha256": t["sha256"], "admission": t["admission"], "split": t["meta"]["split"],
                                   "work_type": t["meta"]["work_type"], "source": t["meta"].get("source")}
@@ -190,6 +194,14 @@ def run(cfg: RunConfig) -> dict:
                 last_attempt = max((r["attempt"] for r in prior), default=0)
                 finished = prior and (any(r["outcome"] != "error" for r in prior if r["attempt"] == last_attempt)
                                       or last_attempt > cfg.retry_errors)
+                rerun_reason = None
+                if finished:
+                    last = [r for r in prior if r["attempt"] == last_attempt]
+                    causes = {(attributed.get(attribution.trial_key(r)) or {}).get("cause") for r in last}
+                    already = any(r.get("rerun_reason") for r in prior)
+                    if causes & {"harness", "unresolved"} and not already:
+                        finished = False
+                        rerun_reason = f"attribution: {sorted(causes & {'harness', 'unresolved'})[0]}"
                 if finished:
                     counts["resumed"] += 1
                     continue
@@ -224,7 +236,7 @@ def run(cfg: RunConfig) -> dict:
                             "work_type": task["meta"]["work_type"], "source": task["meta"].get("source"),
                             "admission": task["admission"], "repeat": repeat if repeat else res.get("epoch", 1),
                             "sample": res.get("sample"), "attempt": attempt,
-                            "retry_of": attempt - 1 if attempt > 1 else None,
+                            "retry_of": attempt - 1 if attempt > 1 else None, "rerun_reason": rerun_reason,
                             "outcome": res["outcome"], "reward": res.get("reward"), "error": res.get("error"),
                             "timings": res.get("timings", {}), "usage": usage, "cost_usd": cost,
                             "cost_source": cost_source, "meter": trial_meter,

@@ -99,13 +99,13 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
             first = recipes.setdefault(recipe["id"], recipe)
             if first != recipe:
                 errors.append(f"{where}: recipe '{recipe['id']}' differs from an earlier setup's recipe with the same id")
-    adm = data.get("admission", {})
     setups = {s["id"]: s for s in data.get("setups", [])}
-    for auditor in adm.get("auditors", []):
-        if auditor not in setups:
-            errors.append(f"admission/auditors: unknown setup '{auditor}'")
-        elif "family" not in setups[auditor]:
-            errors.append(f"admission/auditors: setup '{auditor}' needs a family")
+    for section, field in (("admission", "auditors"), ("attribution", "attributors")):
+        for judge in data.get(section, {}).get(field, []):
+            if judge not in setups:
+                errors.append(f"{section}/{field}: unknown setup '{judge}'")
+            elif "family" not in setups[judge]:
+                errors.append(f"{section}/{field}: setup '{judge}' needs a family")
     return errors
 
 

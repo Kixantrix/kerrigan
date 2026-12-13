@@ -142,6 +142,31 @@ def test_content_hash_ignores_bytecode(tmp_path):
     assert harbor_task.content_hash(tmp_path) == before
 
 
+def test_proxy_requires_its_per_trial_token(fake_endpoint):
+    upstream = fake_endpoint()
+    with meters.MeteringProxy(upstream.url) as proxy, meters.MeteringProxy(upstream.url) as other:
+        assert proxy.token != other.token and f"/t/{proxy.token}/v1" in proxy.url
+        bare = proxy.url.replace(f"/t/{proxy.token}", "")
+        for url in (bare, proxy.url.replace(proxy.token, other.token)):
+            with pytest.raises(urllib.error.HTTPError) as exc:
+                _post(url, {"model": "m"})
+            assert exc.value.code == 403
+        _post(proxy.url, {"model": "m"})
+    assert proxy.refused == 2 and len(upstream.requests) == 1 and len(proxy.records) == 1
+    assert proxy.token not in json.dumps(proxy.records)
+
+
+def test_docker_bind_is_container_reachable_only():
+    mac = meters.docker_bind("Darwin", run=lambda cmd: pytest.fail("no docker calls on macOS"))
+    assert (mac["bind"], mac["advertise"]) == ("127.0.0.1", "host.docker.internal")
+    seen = []
+    linux = meters.docker_bind("Linux", run=lambda cmd: seen.append(cmd) or "172.17.0.1\n")
+    assert (linux["bind"], linux["advertise"]) == ("172.17.0.1", "172.17.0.1")
+    assert seen[0][:4] == ["docker", "network", "inspect", "bridge"]
+    with pytest.raises(RuntimeError, match="bridge gateway"):
+        meters.docker_bind("Linux", run=lambda cmd: "")
+
+
 def test_proxy_records_upstream_failures():
     with meters.MeteringProxy("http://127.0.0.1:9/v1") as proxy:
         with pytest.raises(urllib.error.HTTPError):

@@ -20,6 +20,10 @@ admission:
   harbor_lint: true
   harbor_check: {enabled: true, model: anthropic/claude-sonnet-5.5, family: anthropic}
 
+attribution:
+  attributors: [sonnet-claude-code, gpt-codex]   # judges for model / task / harness; two families
+  min_confidence: 0.7
+
 hardware:
   - id: gpu-box
     kind: remote

@@ -108,6 +108,18 @@ def _run(args: argparse.Namespace) -> int:
     profile = config.load(args.setups)
     run_id = args.run_id or dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     jobs = Path(args.jobs_dir)
+    from mebench import meters
+    if args.meter_bind_all:
+        bind = {"bind": "0.0.0.0", "advertise": args.meter_advertise,
+                "note": "EXPOSED: bound to all interfaces by explicit --meter-bind-all (per-trial token required)"}
+        print("warning: --meter-bind-all exposes the metering proxy on every interface during trials", file=sys.stderr)
+    elif args.meter_bind == "auto":
+        bind = meters.docker_bind() if args.env == "docker" and not args.no_meter else \
+            {"bind": "127.0.0.1", "advertise": None, "note": "loopback"}
+    else:
+        bind = {"bind": args.meter_bind, "advertise": args.meter_advertise, "note": "explicit --meter-bind"}
+    if args.meter_advertise:
+        bind["advertise"] = args.meter_advertise
     cfg = runner.RunConfig(
         profile=profile, task_dirs=admit.task_dirs(args.tasks), results=Path(args.results), run_id=run_id,
         backends={"harbor": backends.HarborBackend(harbor=args.harbor, environment=args.env, jobs_dir=jobs),
@@ -115,7 +127,8 @@ def _run(args: argparse.Namespace) -> int:
         setups=args.setup, repeats=args.repeats or (
             profile.get("budgets", {}).get("decision_repeats", 3) if args.decision else None),
         max_cost_usd=args.max_cost_usd, include_provisional=args.include_provisional, meter=not args.no_meter,
-        meter_bind=args.meter_bind, meter_advertise=args.meter_advertise, run_preflight=not args.no_preflight)
+        meter_bind=bind["bind"], meter_advertise=bind["advertise"], meter_note=bind["note"],
+        run_preflight=not args.no_preflight)
     try:
         meta = runner.run(cfg)
     except runner.PlanError as exc:
@@ -130,6 +143,24 @@ def _run(args: argparse.Namespace) -> int:
           f"${summary['spent_usd']:.2f} spent ({summary['unpriced_trials']} unpriced)"
           + (f"; stopped: {summary['stopped']}" if summary["stopped"] else ""))
     print(f"results: {Path(args.results) / run_id}; next: me-bench report {Path(args.results) / run_id}")
+    return 0
+
+
+def _attribute(args: argparse.Namespace) -> int:
+    from mebench import admit, attribution, models
+    profile = config.load(args.setups) if args.setups else {"setups": [], "endpoints": []}
+    att = profile.get("attribution", {})
+    setups = {s["id"]: s for s in profile["setups"]}
+    judges = [] if args.no_models else [
+        attribution.Attributor(sid, setups[sid]["family"], models.client_for(setups[sid], profile))
+        for sid in att.get("attributors", [])]
+    cfg = attribution.AttributionConfig(attributors=judges, min_families=att.get("min_families", 2),
+                                        threshold=att.get("min_confidence", 0.7))
+    index = attribution.task_index(admit.task_dirs(args.tasks)) if args.tasks else {}
+    new = attribution.attribute_run(Path(args.run), index, cfg, force=args.force)
+    for r in new:
+        print(f"{r['cause']:<10} {r['method']:<13} {r['setup']}  {r['task']} r{r['repeat']}  -> {r['action']}")
+    print(f"{len(new)} new attribution(s) in {Path(args.run) / attribution.FILE}")
     return 0
 
 
@@ -205,14 +236,25 @@ def parser() -> argparse.ArgumentParser:
     run_cmd.add_argument("--run-id", help="reuse to resume a run")
     run_cmd.add_argument("--include-provisional", action="store_true")
     run_cmd.add_argument("--no-meter", action="store_true", help="don't put the metering proxy in front of endpoints")
-    run_cmd.add_argument("--meter-bind", default="127.0.0.1")
-    run_cmd.add_argument("--meter-advertise", help="host agents use to reach the proxy (e.g. host.docker.internal)")
+    run_cmd.add_argument("--meter-bind", default="auto",
+                         help="auto: container-reachable host interface for --env docker, else 127.0.0.1")
+    run_cmd.add_argument("--meter-advertise", help="host agents use to reach the proxy (overrides auto)")
+    run_cmd.add_argument("--meter-bind-all", action="store_true",
+                         help="bind the proxy to 0.0.0.0 (exposed on the LAN; disclosed in run.json)")
     run_cmd.add_argument("--no-preflight", action="store_true")
     run_cmd.add_argument("--harbor", default="harbor")
     run_cmd.add_argument("--inspect", default="inspect")
     run_cmd.add_argument("--env", default="docker", help="Harbor environment type")
     run_cmd.add_argument("--jobs-dir", default=".mebench/jobs")
     run_cmd.set_defaults(func=_run)
+
+    attribute_cmd = sub.add_parser("attribute", help="Attribute every non-pass in a run to model, task or harness.")
+    attribute_cmd.add_argument("run", help="results/<run-id>")
+    attribute_cmd.add_argument("--setups", help="profile with the attribution section (judges)")
+    attribute_cmd.add_argument("--tasks", nargs="*", help="task store(s), for instructions and admission evidence")
+    attribute_cmd.add_argument("--no-models", action="store_true", help="deterministic rules only")
+    attribute_cmd.add_argument("--force", action="store_true", help="re-attribute trials that already have receipts")
+    attribute_cmd.set_defaults(func=_attribute)
 
     report_cmd = sub.add_parser("report", help="Scorecard from run directories (Markdown + JSON).")
     report_cmd.add_argument("runs", nargs="+")

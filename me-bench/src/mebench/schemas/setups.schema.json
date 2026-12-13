@@ -158,6 +158,32 @@
           }
         }
       }
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Failure attribution judges (me-bench attribute).",
+      "properties": {
+        "attributors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "description": "Setup ids used as attribution judges; use at least two model families, none being the setup under test."
+        },
+        "min_families": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2
+        },
+        "min_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.7
+        }
+      }
     }
   },
   "$defs": {

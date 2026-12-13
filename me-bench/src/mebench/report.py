@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from mebench import attribution
 from mebench.metrics import median, wilson
 
 SECTIONS = (("private", "Your tasks"), ("public-eval", "Public evals (separate; never pooled)"))
@@ -19,7 +20,7 @@ SECTIONS = (("private", "Your tasks"), ("public-eval", "Public evals (separate; 
 def load(run_dirs: list[Path]) -> tuple[list[dict], list[dict]]:
     runs, trials = [], []
     for run_dir in map(Path, run_dirs):
-        runs.append(json.loads((run_dir / "run.json").read_text()))
+        runs.append({**json.loads((run_dir / "run.json").read_text()), "_attributions": attribution.load(run_dir)})
         path = run_dir / "trials.jsonl"
         if path.exists():
             trials += [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
@@ -42,8 +43,10 @@ def _weighted_rate(meters: list[dict], tokens: str, rate: str) -> float | None:
     return round(sum(n for n, _ in pairs) / sum(n / r for n, r in pairs), 2)
 
 
-def row(trials: list[dict], attempts: list[dict]) -> dict:
-    scored = [t for t in trials if t["outcome"] in ("pass", "fail")]
+def row(trials: list[dict], attempts: list[dict], causes: dict[str, str] | None = None) -> dict:
+    causes = causes or {}
+    cause_of = lambda t: causes.get(attribution.trial_key(t))  # noqa: E731
+    scored = [t for t in trials if t["outcome"] in ("pass", "fail") and cause_of(t) != "harness"]
     passes = sum(t["outcome"] == "pass" for t in scored)
     ci = wilson(passes, len(scored))
     meters = [t["meter"] for t in attempts if t.get("meter")]
@@ -60,7 +63,10 @@ def row(trials: list[dict], attempts: list[dict]) -> dict:
         "trials": len(scored), "passes": passes,
         "pass_rate": passes / len(scored) if scored else None,
         "pass_rate_ci95": list(ci) if ci else None,
-        "errors_excluded": sum(t["outcome"] == "error" for t in trials),
+        "errors_excluded": sum(t["outcome"] == "error" or cause_of(t) == "harness" for t in trials),
+        "attribution": {c: sum(1 for t in trials if t["outcome"] != "pass" and cause_of(t) == c)
+                        for c in ("model", "task", "harness", "unresolved")}
+                       | {"unattributed": sum(1 for t in trials if t["outcome"] != "pass" and cause_of(t) is None)},
         "retries": sum(1 for t in attempts if t.get("retry_of")),
         "median_seconds_to_verified": median([(t.get("timings") or {}).get("total_s")
                                               for t in scored if t["outcome"] == "pass"]),
@@ -82,7 +88,13 @@ def build(run_dirs: list[Path]) -> dict:
     for run in runs:
         for setup_id, cond in run.get("conditions", {}).items():
             conditions[cond["condition_sha256"]] = cond
+    causes = {k: a["cause"] for run in runs for k, a in run["_attributions"].items()}
     finals = final_attempts(trials)
+    task_faults = {(a["trial_key"].split("|")[0], a["task"]) for run in runs for a in run["_attributions"].values()
+                   if a["cause"] == "task"}
+    excluded = [t for t in finals if (t["run_id"], t["task"]) in task_faults]
+    finals = [t for t in finals if (t["run_id"], t["task"]) not in task_faults]
+    trials = [t for t in trials if (t["run_id"], t["task"]) not in task_faults]
     report = {"runs": [r["run_id"] for r in runs], "sections": {}, "work_types": {}, "conditions": {},
               "disclosures": []}
     for key, _ in SECTIONS:
@@ -92,11 +104,26 @@ def build(run_dirs: list[Path]) -> dict:
             sel = [t for t in finals if t["condition_sha256"] == cond_sha and in_section(t)]
             att = [t for t in trials if t["condition_sha256"] == cond_sha and in_section(t)]
             label = f"{sel[0]['setup']}@{cond_sha[:8]}"
-            rows[label] = row(sel, att)
+            rows[label] = row(sel, att, causes)
         if rows:
             report["sections"][key] = rows
+    for run_id, task in sorted(task_faults):
+        n = sum(1 for t in excluded if t["run_id"] == run_id and t["task"] == task)
+        report["disclosures"].append(f"{run_id}: task {task} excluded for every setup ({n} trials): "
+                                     "failure attributed to the task")
     for t in finals:
-        if t.get("source") == "public-eval" or t["outcome"] == "error":
+        if causes.get(attribution.trial_key(t)) == "harness":
+            report["disclosures"].append(f"harness fault excluded: {t['setup']} {t['task']} r{t['repeat']} "
+                                         f"(attempt {t['attempt']}; rerun with the same run id)")
+    reruns = [t for t in trials if t.get("rerun_reason")]
+    if reruns:
+        report["disclosures"].append(f"{len(reruns)} trial(s) rerun after attribution: "
+                                     + ", ".join(sorted({t["setup"] + " " + t["task"] for t in reruns})))
+    non_pass = [t for t in finals if t["outcome"] != "pass"]
+    attributed = [t for t in non_pass if causes.get(attribution.trial_key(t)) not in (None, "unresolved")]
+    report["attribution_coverage"] = round(len(attributed) / len(non_pass), 3) if non_pass else None
+    for t in finals:
+        if t.get("source") == "public-eval" or t["outcome"] == "error" or causes.get(attribution.trial_key(t)) == "harness":
             continue
         cell = report["work_types"].setdefault(t["work_type"], {}).setdefault(
             f"{t['setup']}@{t['condition_sha256'][:8]}", {"trials": 0, "passes": 0})
@@ -122,7 +149,7 @@ def build(run_dirs: list[Path]) -> dict:
         if summary.get("stopped"):
             report["disclosures"].append(f"{run['run_id']}: stopped early: {summary['stopped']}")
     for t in finals:
-        if t["outcome"] == "error":
+        if t["outcome"] == "error" and causes.get(attribution.trial_key(t)) != "harness":
             report["disclosures"].append(f"error excluded: {t['setup']} {t['task']} r{t['repeat']}: {t.get('error')}")
     if any(t.get("admission") == "provisional" for t in finals):
         report["disclosures"].append("some tasks ran with provisional admission (--include-provisional)")
@@ -163,6 +190,8 @@ def markdown(report: dict) -> str:
                          f"{'n/a' if r['cached_pct'] is None else str(r['cached_pct']) + '%'} | {cost} | "
                          f"n/a ({r['energy_note']}) |")
         lines.append("")
+    if report.get("attribution_coverage") is not None:
+        lines += [f"Failures attributed (model / task / harness): {100 * report['attribution_coverage']:.0f}%", ""]
     if report["work_types"]:
         lines += ["## By work type (your tasks)", "", "| Work type | Setup | Passes / n |", "|---|---|---|"]
         for work_type, cells in sorted(report["work_types"].items()):
