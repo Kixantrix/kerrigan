@@ -1,4 +1,4 @@
-# Fitbench (working name)
+# Me-bench
 
 Self-hosted toolchain for choosing the best model setup for *your* work: your workloads, your harness, your code, your environment, local or cloud models, scored on quality, time, cost and energy so the answer is a return-on-investment decision.
 
@@ -42,12 +42,17 @@ A team that has just bought hardware (e.g. a DGX Station or Strix Halo boxes) or
    - **Delegation matrix:** which setup to use for which kind of work.
 7. **Reproducibility.** Frozen run conditions and provenance hashes, so results can be rerun and audited.
 8. **Safety for private code.** Runs entirely on the user's machines, no telemetry, sandboxed agents, generated code never runs on the host.
+9. **Stretch: feed model optimization pipelines.** Once a user finds a model they like, Me-bench is the measuring stick for improving it:
+   - **Recipe sweeps:** run the same bench across quantizations, sampling settings, draft heads, context and KV settings, and serving flags, and report the best recipe on the same quality/time/cost/energy axes. Michael Bench already did this by hand for Qwen4 builds and sampling profiles.
+   - **Export to training:** export admitted tasks and their verifiers as RL environments (Harbor format, which RL trainers already consume), and attributed agent traces as SFT/preference data, e.g. for LoRA fine-tunes or calibration text for `halogen quant`.
+   - **Eval-in-the-loop:** a stable API or CLI that an optimization pipeline can call to score each candidate checkpoint or recipe.
+   - **Guardrail:** a held-out split that is never exported, so improvements are measured on tasks the model wasn't tuned on, with contamination checks.
 
 ## Non-goals
 
 - A cloud-hosted SaaS or public leaderboard.
 - Rebuilding what exists: Harbor (task format, agent adapters, public eval adapters), Inspect (non-agentic evals), SWE-rebench / SWE-smith builders (environment construction), GuideLLM (serving throughput), llama-bench (single-node speed).
-- Training data generation or fine-tuning.
+- Running training or fine-tuning itself: Me-bench feeds and measures optimization pipelines (scope item 9), it doesn't replace them.
 - Contrived difficulty benchmarks: tasks come from real work.
 - Model serving or hardware provisioning (the user brings their servers).
 
@@ -55,23 +60,24 @@ A team that has just bought hardware (e.g. a DGX Station or Strix Halo boxes) or
 
 | ID | Criterion | Level | Environment |
 |---|---|---|---|
-| AC-FB-001 | `fitbench init` on a fresh machine with Docker detects available harnesses, model endpoints and hardware meters, and writes a config the user can edit, in under 10 minutes. | e2e | cloud-linux |
-| AC-FB-002 | `fitbench mine <repo>` produces Harbor-format tasks from merged PRs; every emitted task passes the mechanical admission check (base fails, oracle passes) or is rejected with a reason. | integration | cloud-linux |
-| AC-FB-003 | The multi-model admission audit flags contradiction, leakage, overspecification and untested requirements on a seeded fixture set, and supports versioned successors that retire the predecessor with evidence. | integration | cloud-linux |
-| AC-FB-004 | A run executes one task across ≥2 setups (a cloud model and a local OpenAI-compatible endpoint) through the same Harbor agent, grades in an isolated container, and records native usage, timings and the frozen condition. | integration | cloud-linux |
-| AC-FB-005 | Every non-pass is attributed to model, task or harness with evidence; harness faults are rerun and task faults excluded, both disclosed in the report. | integration | cloud-linux |
-| AC-FB-006 | The report shows, per setup: pass rate with Wilson CI, median time to verified result, input/output tok/s, cached %, cost per pass and energy per pass (n/a when unmeasured, never zero). | integration | cloud-linux |
-| AC-FB-007 | Given hardware price, lifetime, utilisation and electricity rate, the ROI view computes amortised cost per passed task and payback versus the cheapest cloud setup at equal or better quality. | unit | cloud-linux |
-| AC-FB-008 | The delegation matrix assigns each work type to a recommended setup with its tier (established / provisional / insufficient evidence). | unit | cloud-linux |
-| AC-FB-009 | Public eval import runs at least one Harbor adapter (e.g. SWE-bench Pro subset) beside private tasks and reports it separately, never pooled. | integration | cloud-linux |
-| AC-FB-010 | A local-hardware run on real hardware measures energy from an available meter (GPU hwmon, powermetrics, RAPL, NVML or smart plug) and reports its coverage. | scenario | local-attested-gpu-box |
-| AC-FB-011 | Nothing leaves the user's machines except calls to model endpoints the user configured; verified by a network-egress test. | integration | cloud-linux |
+| AC-ME-001 | `me-bench init` on a fresh machine with Docker detects available harnesses, model endpoints and hardware meters, and writes a config the user can edit, in under 10 minutes. | e2e | cloud-linux |
+| AC-ME-002 | `me-bench mine <repo>` produces Harbor-format tasks from merged PRs; every emitted task passes the mechanical admission check (base fails, oracle passes) or is rejected with a reason. | integration | cloud-linux |
+| AC-ME-003 | The multi-model admission audit flags contradiction, leakage, overspecification and untested requirements on a seeded fixture set, and supports versioned successors that retire the predecessor with evidence. | integration | cloud-linux |
+| AC-ME-004 | A run executes one task across ≥2 setups (a cloud model and a local OpenAI-compatible endpoint) through the same Harbor agent, grades in an isolated container, and records native usage, timings and the frozen condition. | integration | cloud-linux |
+| AC-ME-005 | Every non-pass is attributed to model, task or harness with evidence; harness faults are rerun and task faults excluded, both disclosed in the report. | integration | cloud-linux |
+| AC-ME-006 | The report shows, per setup: pass rate with Wilson CI, median time to verified result, input/output tok/s, cached %, cost per pass and energy per pass (n/a when unmeasured, never zero). | integration | cloud-linux |
+| AC-ME-007 | Given hardware price, lifetime, utilisation and electricity rate, the ROI view computes amortised cost per passed task and payback versus the cheapest cloud setup at equal or better quality. | unit | cloud-linux |
+| AC-ME-008 | The delegation matrix assigns each work type to a recommended setup with its tier (established / provisional / insufficient evidence). | unit | cloud-linux |
+| AC-ME-009 | Public eval import runs at least one Harbor adapter (e.g. SWE-bench Pro subset) beside private tasks and reports it separately, never pooled. | integration | cloud-linux |
+| AC-ME-010 | A local-hardware run on real hardware measures energy from an available meter (GPU hwmon, powermetrics, RAPL, NVML or smart plug) and reports its coverage. | scenario | local-attested-gpu-box |
+| AC-ME-011 | Nothing leaves the user's machines except calls to model endpoints the user configured; verified by a network-egress test. | integration | cloud-linux |
+| AC-ME-012 (stretch) | A recipe sweep across ≥2 variants of one model (e.g. two quantizations or sampling profiles) reports the best recipe on the standard axes; admitted tasks export as RL environments and attributed traces as SFT/preference data, with a held-out split that is never exported. | integration | cloud-linux |
 
 ## Success metrics
 
 - Time from `init` to first trustworthy scorecard on a team's own repo: ≤1 day.
 - Share of failures attributed (not "unknown"): ≥90%.
-- Michael Bench rebuilt on Fitbench gives the same decisions as today's results.
+- Michael Bench rebuilt on Me-bench gives the same decisions as today's results.
 - 3–5 pilot teams make a real model or hardware decision with it.
 
 ## Open questions

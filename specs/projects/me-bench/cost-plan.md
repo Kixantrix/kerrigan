@@ -1,4 +1,4 @@
-# Fitbench cost plan (draft)
+# Me-bench cost plan (draft)
 
 - **Development:** agent time to extract and generalise Michael Bench; no hosted infrastructure.
 - **CI:** recorded fake-model fixtures only, so no paid inference in CI.

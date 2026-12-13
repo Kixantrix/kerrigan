@@ -1,8 +1,8 @@
-# Fitbench architecture
+# Me-bench architecture
 
 ## Overview
 
-A thin, opinionated layer over existing open tools. Fitbench owns the parts no existing tool does (task review, attribution, multi-factor measurement, ROI and delegation output, provenance) and delegates the rest.
+A thin, opinionated layer over existing open tools. Me-bench owns the parts no existing tool does (task review, attribution, multi-factor measurement, ROI and delegation output, provenance) and delegates the rest.
 
 ```mermaid
 flowchart LR
@@ -27,15 +27,15 @@ flowchart LR
 
 | Component | Owns / reuses | Interface |
 |---|---|---|
-| **Miner** | Owns PR → task selection and hidden-test extraction. Reuses the SWE-rebench-V2 builder or SWE-smith for Docker environment construction where they fit. | `fitbench mine <repo> --since … --max N` → Harbor task directories |
-| **Admission review** | **Owns** the mechanical check (base fails, oracle passes, flake repeats) and the multi-model audit (blind solve + auditors), versioned successors and retirement evidence. | `fitbench admit <task>` → admission receipt (JSON, hashed) |
-| **Task store** | Harbor task format, plus Fitbench metadata: work type, provenance, version, admission receipt. | Files in a repo; content-hashed |
+| **Miner** | Owns PR → task selection and hidden-test extraction. Reuses the SWE-rebench-V2 builder or SWE-smith for Docker environment construction where they fit. | `me-bench mine <repo> --since … --max N` → Harbor task directories |
+| **Admission review** | **Owns** the mechanical check (base fails, oracle passes, flake repeats) and the multi-model audit (blind solve + auditors), versioned successors and retirement evidence. | `me-bench admit <task>` → admission receipt (JSON, hashed) |
+| **Task store** | Harbor task format, plus Me-bench metadata: work type, provenance, version, admission receipt. | Files in a repo; content-hashed |
 | **Setups** | Owns the declarative setup spec (model, endpoint, runtime, sampling, harness, hardware, price inputs). | `setups.yaml` |
-| **Runner** | Reuses **Harbor** (~60 agent adapters, ~70 eval adapters, Docker sandbox) for agentic tasks and **Inspect** for non-agentic ones. Fitbench adds the frozen condition, preflight (one server per box, memory headroom) and budgets. | Harbor job API / CLI; Inspect eval API |
+| **Runner** | Reuses **Harbor** (~60 agent adapters, ~70 eval adapters, Docker sandbox) for agentic tasks and **Inspect** for non-agentic ones. Me-bench adds the frozen condition, preflight (one server per box, memory headroom) and budgets. | Harbor job API / CLI; Inspect eval API |
 | **Grader** | Reuses Harbor's verifier containers. Owns independence: no network, read-only candidate, resource limits. | Grader report JSON |
 | **Meters** | Owns the collectors: native usage and timings from the server; energy from GPU hwmon, macOS powermetrics, Intel/AMD RAPL, NVIDIA NVML or a smart plug; memory and swap. Reuses **GuideLLM** for serving-throughput sweeps and **llama-bench** for single-node speed. | Per-request records with coverage flags |
 | **Attribution** | **Owns** the judge panel (cross-family models) and deterministic resolution receipts. Harbor's `quality_checker` and trace analysis are inputs. | Attribution receipt per non-pass |
-| **Analysis & reports** | **Owns** the scorecard (Wilson CIs, best run per setup), ROI model, delegation matrix with tiers, concurrency and context-depth sections. | `fitbench report` → Markdown + JSON |
+| **Analysis & reports** | **Owns** the scorecard (Wilson CIs, best run per setup), ROI model, delegation matrix with tiers, concurrency and context-depth sections. | `me-bench report` → Markdown + JSON |
 
 ## Tradeoffs
 
