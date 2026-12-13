@@ -1,6 +1,6 @@
 # Me-bench tasks
 
-Not yet dispatched. Wave order follows the plan milestones.
+Wave order follows the plan milestones. ME-001–ME-004 are implemented in `me-bench/` (local session, 2026-12-13); the rest are not yet dispatched.
 
 | ID | Task | AC | Depends on |
 |---|---|---|---|

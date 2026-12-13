@@ -5,78 +5,273 @@
   "description": "One profile (a person's or a team's bench): the hardware they own, the model endpoints they can call, the harnesses they use, and the setups (model x endpoint x harness x sampling x limits) to compare. Secrets are never stored here: only the names of environment variables that hold them.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "profile", "endpoints", "harnesses", "setups"],
+  "required": [
+    "version",
+    "profile",
+    "endpoints",
+    "harnesses",
+    "setups"
+  ],
   "properties": {
-    "version": {"const": 1},
+    "version": {
+      "const": 1
+    },
     "profile": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
-        "name": {"$ref": "#/$defs/id"},
-        "description": {"type": "string"},
-        "owner": {"type": "string"},
-        "currency": {"type": "string", "pattern": "^[A-Z]{3}$", "default": "USD"}
+        "name": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "default": "USD"
+        }
       }
     },
     "budgets": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "max_cost_usd": {"type": "number", "exclusiveMinimum": 0},
-        "screening_repeats": {"type": "integer", "minimum": 1, "default": 1},
-        "decision_repeats": {"type": "integer", "minimum": 1, "default": 3}
+        "max_cost_usd": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "screening_repeats": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "decision_repeats": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3
+        }
       }
     },
-    "hardware": {"type": "array", "items": {"$ref": "#/$defs/hardware"}},
-    "endpoints": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/endpoint"}},
-    "harnesses": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/harness"}},
-    "setups": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/setup"}}
+    "hardware": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/hardware"
+      }
+    },
+    "endpoints": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/endpoint"
+      }
+    },
+    "harnesses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/harness"
+      }
+    },
+    "setups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/setup"
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Task admission review (me-bench admit).",
+      "properties": {
+        "auditors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "description": "Setup ids used as task auditors (plain model calls); use at least two model families."
+        },
+        "min_families": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2
+        },
+        "flake_repeats": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2,
+          "description": "Oracle runs that must all pass."
+        },
+        "require_blind": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hold tasks provisional until a blind solve is adjudicated."
+        },
+        "harbor_lint": {
+          "type": "boolean",
+          "default": true
+        },
+        "harbor_check": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "agent": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "rubric": {
+              "type": "string"
+            },
+            "family": {
+              "type": "string",
+              "description": "Model family of the check agent, counted toward min_families."
+            }
+          }
+        }
+      }
+    }
   },
   "$defs": {
-    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
-    "envVar": {"type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$"},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "envVar": {
+      "type": "string",
+      "pattern": "^[A-Z_][A-Z0-9_]*$"
+    },
     "envMap": {
       "description": "Environment for a process. Values are literals or ${VAR} references; anything that looks like a secret must be a reference.",
       "type": "object",
-      "propertyNames": {"$ref": "#/$defs/envVar"},
-      "additionalProperties": {"type": "string"}
+      "propertyNames": {
+        "$ref": "#/$defs/envVar"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
     },
     "hardware": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "kind"],
+      "required": [
+        "id",
+        "kind"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/id"},
-        "kind": {"enum": ["local", "remote"], "description": "local = the machine running me-bench; remote = another machine you own (reached over the network)."},
-        "description": {"type": "string"},
-        "accelerator": {"type": "string", "description": "e.g. 'Apple M5 Max', 'AMD Ryzen AI Max+ 395 (Strix Halo)', 'NVIDIA GB300'."},
-        "memory_gb": {"type": "number", "exclusiveMinimum": 0},
-        "host": {"type": "string", "description": "Hostname for remote hardware (used by meters and preflight)."},
-        "exclusive": {"type": "boolean", "default": true, "description": "Preflight refuses to run if another model server is resident on this machine."},
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "local",
+            "remote"
+          ],
+          "description": "local = the machine running me-bench; remote = another machine you own (reached over the network)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "accelerator": {
+          "type": "string",
+          "description": "e.g. 'Apple M5 Max', 'AMD Ryzen AI Max+ 395 (Strix Halo)', 'NVIDIA GB300'."
+        },
+        "memory_gb": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "host": {
+          "type": "string",
+          "description": "Hostname for remote hardware (used by meters and preflight)."
+        },
+        "exclusive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Preflight refuses to run if another model server is resident on this machine."
+        },
         "economics": {
           "type": "object",
           "additionalProperties": false,
           "description": "Inputs to the ROI view. Omit to report hardware cost as n/a.",
-          "required": ["purchase_usd", "lifetime_years"],
+          "required": [
+            "purchase_usd",
+            "lifetime_years"
+          ],
           "properties": {
-            "purchase_usd": {"type": "number", "minimum": 0},
-            "lifetime_years": {"type": "number", "exclusiveMinimum": 0},
-            "utilisation": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Fraction of lifetime hours doing bench-like work; amortisation divides by these hours."},
-            "electricity_usd_per_kwh": {"type": "number", "minimum": 0},
-            "idle_watts": {"type": "number", "minimum": 0}
+            "purchase_usd": {
+              "type": "number",
+              "minimum": 0
+            },
+            "lifetime_years": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "utilisation": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Fraction of lifetime hours doing bench-like work; amortisation divides by these hours."
+            },
+            "electricity_usd_per_kwh": {
+              "type": "number",
+              "minimum": 0
+            },
+            "idle_watts": {
+              "type": "number",
+              "minimum": 0
+            }
           }
         },
         "energy_meter": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind"],
+          "required": [
+            "kind"
+          ],
           "properties": {
-            "kind": {"enum": ["nvml", "amdgpu-hwmon", "powermetrics", "rapl", "smart-plug", "none"]},
-            "period_s": {"type": "number", "exclusiveMinimum": 0, "default": 1},
-            "access": {"enum": ["local", "ssh"], "default": "local"},
-            "ssh_identity_env": {"$ref": "#/$defs/envVar", "description": "Env var holding the path to the SSH key, never the key itself."},
-            "device": {"type": "string", "description": "Meter-specific selector, e.g. hwmon path, NVML index or smart-plug address."}
+            "kind": {
+              "enum": [
+                "nvml",
+                "amdgpu-hwmon",
+                "powermetrics",
+                "rapl",
+                "smart-plug",
+                "none"
+              ]
+            },
+            "period_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 1
+            },
+            "access": {
+              "enum": [
+                "local",
+                "ssh"
+              ],
+              "default": "local"
+            },
+            "ssh_identity_env": {
+              "$ref": "#/$defs/envVar",
+              "description": "Env var holding the path to the SSH key, never the key itself."
+            },
+            "device": {
+              "type": "string",
+              "description": "Meter-specific selector, e.g. hwmon path, NVML index or smart-plug address."
+            }
           }
         }
       }
@@ -84,78 +279,235 @@
     "runtime": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
-        "name": {"enum": ["llama.cpp", "mlx", "mtplx", "halogen", "lucebox", "vllm", "sglang", "ollama", "lmstudio", "tgi", "other"]},
-        "version": {"type": "string"},
-        "server_context_tokens": {"type": "integer", "minimum": 1},
-        "quiescence_probe": {"enum": ["health", "props", "slots", "gpu-idle", "none"], "description": "How me-bench verifies the server is idle before/after a window."}
+        "name": {
+          "enum": [
+            "llama.cpp",
+            "mlx",
+            "mtplx",
+            "halogen",
+            "lucebox",
+            "vllm",
+            "sglang",
+            "ollama",
+            "lmstudio",
+            "tgi",
+            "other"
+          ]
+        },
+        "version": {
+          "type": "string"
+        },
+        "server_context_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quiescence_probe": {
+          "enum": [
+            "health",
+            "props",
+            "slots",
+            "gpu-idle",
+            "none"
+          ],
+          "description": "How me-bench verifies the server is idle before/after a window."
+        }
       }
     },
     "endpoint": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "kind", "api"],
+      "required": [
+        "id",
+        "kind",
+        "api"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/id"},
-        "kind": {"enum": ["cloud", "local"]},
-        "api": {"enum": ["openai-compatible", "openai", "anthropic", "gemini", "copilot", "litellm"]},
-        "base_url": {"type": "string", "pattern": "^https?://"},
-        "api_key_env": {"$ref": "#/$defs/envVar"},
-        "hardware": {"$ref": "#/$defs/id", "description": "Required for local endpoints: the machine serving the model."},
-        "runtime": {"$ref": "#/$defs/runtime"}
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "cloud",
+            "local"
+          ]
+        },
+        "api": {
+          "enum": [
+            "openai-compatible",
+            "openai",
+            "anthropic",
+            "gemini",
+            "copilot",
+            "litellm"
+          ]
+        },
+        "base_url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "api_key_env": {
+          "$ref": "#/$defs/envVar"
+        },
+        "hardware": {
+          "$ref": "#/$defs/id",
+          "description": "Required for local endpoints: the machine serving the model."
+        },
+        "runtime": {
+          "$ref": "#/$defs/runtime"
+        }
       },
       "allOf": [
         {
-          "if": {"properties": {"kind": {"const": "local"}}},
-          "then": {"required": ["base_url", "hardware", "runtime"]}
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "local"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "base_url",
+              "hardware",
+              "runtime"
+            ]
+          }
         },
         {
-          "if": {"properties": {"api": {"const": "openai-compatible"}}},
-          "then": {"required": ["base_url"]}
+          "if": {
+            "properties": {
+              "api": {
+                "const": "openai-compatible"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "base_url"
+            ]
+          }
         }
       ]
     },
     "harness": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "runner"],
+      "required": [
+        "id",
+        "runner"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/id"},
-        "runner": {"enum": ["harbor", "inspect", "native"], "description": "harbor = a Harbor agent; inspect = a plain model call via Inspect; native = a profile-specific adapter (e.g. Michael Bench's sandboxed transport)."},
-        "agent": {"type": "string", "description": "Harbor agent name (e.g. 'claude-code', 'copilot-cli', 'terminus-2') or 'module.path:Class' for a custom agent."},
-        "version": {"type": "string"},
-        "agent_kwargs": {"type": "object"},
-        "agent_env": {"$ref": "#/$defs/envMap"},
-        "tool_shape": {"type": "string", "description": "Free-form label for the tool surface offered to the model, recorded in the frozen condition."}
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "runner": {
+          "enum": [
+            "harbor",
+            "inspect",
+            "native"
+          ],
+          "description": "harbor = a Harbor agent; inspect = a plain model call via Inspect; native = a profile-specific adapter (e.g. Michael Bench's sandboxed transport)."
+        },
+        "agent": {
+          "type": "string",
+          "description": "Harbor agent name (e.g. 'claude-code', 'copilot-cli', 'terminus-2') or 'module.path:Class' for a custom agent."
+        },
+        "version": {
+          "type": "string"
+        },
+        "agent_kwargs": {
+          "type": "object"
+        },
+        "agent_env": {
+          "$ref": "#/$defs/envMap"
+        },
+        "tool_shape": {
+          "type": "string",
+          "description": "Free-form label for the tool surface offered to the model, recorded in the frozen condition."
+        }
       },
       "allOf": [
-        {"if": {"properties": {"runner": {"const": "harbor"}}}, "then": {"required": ["agent"]}}
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "harbor"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "agent"
+            ]
+          }
+        }
       ]
     },
     "sampling": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "temperature": {"type": "number", "minimum": 0},
-        "top_p": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
-        "top_k": {"type": "integer", "minimum": 0},
-        "min_p": {"type": "number", "minimum": 0, "maximum": 1},
-        "presence_penalty": {"type": "number"},
-        "reasoning_effort": {"type": "string"},
-        "enable_thinking": {"type": "boolean"},
-        "extra_body": {"type": "object", "description": "Additional request fields sent verbatim (recorded in the frozen condition)."}
+        "temperature": {
+          "type": "number",
+          "minimum": 0
+        },
+        "top_p": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "top_k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_p": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "presence_penalty": {
+          "type": "number"
+        },
+        "reasoning_effort": {
+          "type": "string"
+        },
+        "enable_thinking": {
+          "type": "boolean"
+        },
+        "extra_body": {
+          "type": "object",
+          "description": "Additional request fields sent verbatim (recorded in the frozen condition)."
+        }
       }
     },
     "limits": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "context_tokens": {"type": "integer", "minimum": 1},
-        "input_tokens": {"type": "integer", "minimum": 1},
-        "output_tokens": {"type": "integer", "minimum": 1},
-        "request_seconds": {"type": "number", "exclusiveMinimum": 0},
-        "task_seconds": {"type": "number", "exclusiveMinimum": 0}
+        "context_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "request_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "task_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       }
     },
     "price": {
@@ -164,31 +516,65 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["mode", "input_usd_per_mtok", "output_usd_per_mtok"],
+          "required": [
+            "mode",
+            "input_usd_per_mtok",
+            "output_usd_per_mtok"
+          ],
           "properties": {
-            "mode": {"const": "per-token"},
-            "input_usd_per_mtok": {"type": "number", "minimum": 0},
-            "output_usd_per_mtok": {"type": "number", "minimum": 0},
-            "cached_input_usd_per_mtok": {"type": "number", "minimum": 0},
-            "source": {"type": "string", "description": "Where/when the rate was checked."}
+            "mode": {
+              "const": "per-token"
+            },
+            "input_usd_per_mtok": {
+              "type": "number",
+              "minimum": 0
+            },
+            "output_usd_per_mtok": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cached_input_usd_per_mtok": {
+              "type": "number",
+              "minimum": 0
+            },
+            "source": {
+              "type": "string",
+              "description": "Where/when the rate was checked."
+            }
           }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["mode", "usd_per_credit"],
+          "required": [
+            "mode",
+            "usd_per_credit"
+          ],
           "properties": {
-            "mode": {"const": "credits"},
-            "usd_per_credit": {"type": "number", "minimum": 0, "description": "e.g. GitHub Copilot AI credits: usage reported by the endpoint in credits (or nano-credits) times this rate."},
-            "source": {"type": "string"}
+            "mode": {
+              "const": "credits"
+            },
+            "usd_per_credit": {
+              "type": "number",
+              "minimum": 0,
+              "description": "e.g. GitHub Copilot AI credits: usage reported by the endpoint in credits (or nano-credits) times this rate."
+            },
+            "source": {
+              "type": "string"
+            }
           }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["mode"],
+          "required": [
+            "mode"
+          ],
           "properties": {
-            "mode": {"const": "hardware", "description": "Local: amortised hardware plus metered energy, from the endpoint's hardware economics."}
+            "mode": {
+              "const": "hardware",
+              "description": "Local: amortised hardware plus metered energy, from the endpoint's hardware economics."
+            }
           }
         }
       ]
@@ -197,45 +583,128 @@
       "type": "object",
       "additionalProperties": false,
       "description": "The model variant being measured. Setups that share base_model form a recipe sweep (quantization, draft head, KV and serving flags), ranked on the same axes as everything else.",
-      "required": ["id", "base_model"],
+      "required": [
+        "id",
+        "base_model"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/id"},
-        "base_model": {"type": "string", "minLength": 1, "description": "Upstream model the recipe derives from, e.g. 'Qwen/Qwen4-35B-A3B'."},
-        "weights": {"type": "string", "description": "Weights file or repo as served (with revision/hash if known)."},
-        "quant": {"type": "string", "description": "e.g. 'Q4_K_M', 'UD-Q2_K_XL', 'mxfp4', 'bf16'."},
-        "draft": {"type": "string", "description": "Speculative-decoding draft model / head (MTP, DFlash, EAGLE…)."},
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "base_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Upstream model the recipe derives from, e.g. 'Qwen/Qwen4-35B-A3B'."
+        },
+        "weights": {
+          "type": "string",
+          "description": "Weights file or repo as served (with revision/hash if known)."
+        },
+        "quant": {
+          "type": "string",
+          "description": "e.g. 'Q4_K_M', 'UD-Q2_K_XL', 'mxfp4', 'bf16'."
+        },
+        "draft": {
+          "type": "string",
+          "description": "Speculative-decoding draft model / head (MTP, DFlash, EAGLE\u2026)."
+        },
         "kv_cache": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "type_k": {"type": "string"},
-            "type_v": {"type": "string"},
-            "prompt_cache": {"type": "boolean"}
+            "type_k": {
+              "type": "string"
+            },
+            "type_v": {
+              "type": "string"
+            },
+            "prompt_cache": {
+              "type": "boolean"
+            }
           }
         },
-        "serving_flags": {"type": "object", "description": "Server flags or settings the recipe depends on, recorded verbatim (e.g. llama.cpp args, Halogen env)."},
-        "checkpoint": {"type": "string", "description": "Fine-tuned or optimised checkpoint identifier, for eval-in-the-loop use."}
+        "serving_flags": {
+          "type": "object",
+          "description": "Server flags or settings the recipe depends on, recorded verbatim (e.g. llama.cpp args, Halogen env)."
+        },
+        "checkpoint": {
+          "type": "string",
+          "description": "Fine-tuned or optimised checkpoint identifier, for eval-in-the-loop use."
+        }
       }
     },
     "setup": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "model", "endpoint", "harness"],
+      "required": [
+        "id",
+        "model",
+        "endpoint",
+        "harness"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/id"},
-        "model": {"type": "string", "minLength": 1, "description": "Model name as sent to the endpoint."},
-        "response_model": {"type": "string", "description": "Model name the endpoint is expected to report back, if different."},
-        "recipe": {"$ref": "#/$defs/recipe"},
-        "endpoint": {"$ref": "#/$defs/id"},
-        "harness": {"$ref": "#/$defs/id"},
-        "sampling_profile": {"type": "string", "description": "Name for the sampling settings (e.g. 'qwen-recommended'), so sampling sweeps group cleanly."},
-        "sampling": {"$ref": "#/$defs/sampling"},
-        "limits": {"$ref": "#/$defs/limits"},
-        "concurrency": {"type": "integer", "minimum": 1, "default": 1},
-        "price": {"$ref": "#/$defs/price"},
-        "work_types": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "description": "Restrict this setup to these work types (default: all)."},
-        "disclosures": {"type": "array", "items": {"type": "string"}, "description": "Deviations a reader must know about (copied into the frozen condition and the report)."},
-        "enabled": {"type": "boolean", "default": true}
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Model name as sent to the endpoint."
+        },
+        "response_model": {
+          "type": "string",
+          "description": "Model name the endpoint is expected to report back, if different."
+        },
+        "recipe": {
+          "$ref": "#/$defs/recipe"
+        },
+        "endpoint": {
+          "$ref": "#/$defs/id"
+        },
+        "harness": {
+          "$ref": "#/$defs/id"
+        },
+        "sampling_profile": {
+          "type": "string",
+          "description": "Name for the sampling settings (e.g. 'qwen-recommended'), so sampling sweeps group cleanly."
+        },
+        "sampling": {
+          "$ref": "#/$defs/sampling"
+        },
+        "limits": {
+          "$ref": "#/$defs/limits"
+        },
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "price": {
+          "$ref": "#/$defs/price"
+        },
+        "work_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "Restrict this setup to these work types (default: all)."
+        },
+        "disclosures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Deviations a reader must know about (copied into the frozen condition and the report)."
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "family": {
+          "type": "string",
+          "description": "Model family (e.g. anthropic, openai, qwen); auditors must name one so audits span families."
+        }
       }
     }
   }

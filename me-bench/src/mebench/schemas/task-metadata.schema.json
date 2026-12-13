@@ -5,34 +5,97 @@
   "description": "Stored in a Harbor task's task.toml under [metadata.mebench]. Harbor treats [metadata] as free-form, so tasks stay plain Harbor tasks.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["work_type", "split", "version", "provenance"],
+  "required": [
+    "work_type",
+    "split",
+    "version",
+    "provenance"
+  ],
   "properties": {
-    "work_type": {"type": "string", "minLength": 1, "description": "Delegation-matrix bucket, e.g. 'implement', 'review', 'plan', 'research'."},
-    "split": {"enum": ["train", "dev", "held-out"], "description": "held-out tasks are never exported to training data (RL environments, SFT/preference records)."},
-    "version": {"type": "integer", "minimum": 1},
-    "predecessor": {"type": "string", "description": "Task name this version supersedes; the predecessor is retired with evidence."},
-    "privacy": {"enum": ["private", "public"], "default": "private"},
-    "source": {"enum": ["mined", "authored", "public-eval"]},
+    "work_type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Delegation-matrix bucket, e.g. 'implement', 'review', 'plan', 'research'."
+    },
+    "split": {
+      "enum": [
+        "train",
+        "dev",
+        "held-out"
+      ],
+      "description": "held-out tasks are never exported to training data (RL environments, SFT/preference records)."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "predecessor": {
+      "type": "string",
+      "description": "Task name (or directory name) this version supersedes; admitting this version retires it with evidence."
+    },
+    "privacy": {
+      "enum": [
+        "private",
+        "public"
+      ],
+      "default": "private"
+    },
+    "source": {
+      "enum": [
+        "mined",
+        "authored",
+        "public-eval"
+      ]
+    },
     "provenance": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["source_repo"],
+      "required": [
+        "source_repo"
+      ],
       "properties": {
-        "source_repo": {"type": "string"},
-        "base_ref": {"type": "string"},
-        "reference_ref": {"type": "string"},
-        "pull_request": {"type": "string"},
-        "adapter": {"type": "string", "description": "Harbor adapter for public-eval tasks."}
+        "source_repo": {
+          "type": "string"
+        },
+        "base_ref": {
+          "type": "string"
+        },
+        "reference_ref": {
+          "type": "string"
+        },
+        "pull_request": {
+          "type": "string"
+        },
+        "adapter": {
+          "type": "string",
+          "description": "Harbor adapter for public-eval tasks."
+        }
       }
     },
     "admission": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status"],
+      "required": [
+        "status"
+      ],
       "properties": {
-        "status": {"enum": ["pending", "admitted", "rejected", "retired"]},
-        "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "reason": {"type": "string"}
+        "status": {
+          "enum": [
+            "pending",
+            "provisional",
+            "admitted",
+            "admitted_with_findings",
+            "rejected",
+            "retired"
+          ]
+        },
+        "receipt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     }
   }

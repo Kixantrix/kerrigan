@@ -13,6 +13,13 @@ budgets:
   screening_repeats: 1
   decision_repeats: 3
 
+admission:
+  auditors: [sonnet-claude-code, gpt-codex]   # plain model calls; two families
+  min_families: 2
+  flake_repeats: 2
+  harbor_lint: true
+  harbor_check: {enabled: true, model: anthropic/claude-sonnet-5.5, family: anthropic}
+
 hardware:
   - id: gpu-box
     kind: remote
@@ -62,11 +69,13 @@ harnesses:
 setups:
   - id: sonnet-claude-code
     model: anthropic/claude-sonnet-5.5
+    family: anthropic
     endpoint: anthropic
     harness: claude-code
     price: {mode: per-token, input_usd_per_mtok: 3, output_usd_per_mtok: 15, cached_input_usd_per_mtok: 0.3, source: "vendor price page (check before running)"}
   - id: gpt-codex
     model: openai/gpt-6.1-sol
+    family: openai
     endpoint: openai
     harness: codex
   - id: qwen4-local-claude-code
