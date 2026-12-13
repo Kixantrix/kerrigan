@@ -18,3 +18,4 @@ Wave order follows the plan milestones. ME-001–ME-004 are implemented in `me-b
 | ME-012 | Rebuild Michael Bench as a Me-bench configuration (the user's own profile), confirm the same decisions, then retire the Michael Bench-specific code. | all | ME-011 |
 | ME-013 | Pilot playbook and 3–5 pilots. | — | ME-012 |
 | ME-014 (stretch) | Recipe sweeps, training export with a held-out split, and an eval-in-the-loop API. | AC-ME-012 | ME-011 |
+| ME-015 | Session miner: import agent session logs (Copilot, Claude Code, Codex, OpenHands), redact and get user approval, classify each session into a verifiable task, a rubric task or a replay trace, replay with a simulated user, and derive the workload mix for weighting. | AC-ME-013 | ME-004, ME-005 |

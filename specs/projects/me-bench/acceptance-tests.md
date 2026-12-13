@@ -14,3 +14,4 @@
 | AC-ME-010 | `energy_on_real_hardware` | On a real GPU box, energy per pass is measured with coverage reported (scenario test, attested locally). |
 | AC-ME-011 | `no_unexpected_egress` | With egress logging on, a full run contacts only the configured model endpoints. |
 | AC-ME-012 | `recipe_sweep_and_export` | Two recipe variants of a fake model produce a ranked recipe report; export writes RL environments and SFT/preference records and never includes held-out tasks. |
+| AC-ME-013 | `session_mining` | Fixture Copilot and Claude Code session logs with seeded secrets: secrets are redacted, unapproved sessions are skipped, each session is classified correctly as verifiable, rubric or replay, and the work-type mix matches the fixture. |

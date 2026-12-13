@@ -24,6 +24,17 @@ A team that has just bought hardware (e.g. a DGX Station or Strix Halo boxes) or
 ## Scope
 
 1. **Bring your own work.** Mine tasks from your repos' merged PRs and issues (base fails, real change passes), import task folders you author, and import selected public evals for comparison.
+   - **Session mining.** Agent sessions (Copilot CLI/app, Claude Code, Codex, OpenHands logs) are a richer source than PRs:
+     - they capture work that never becomes a PR: research, planning, debugging, ops, reviews, Q&A;
+     - they carry the real prompts, clarifications and tool use;
+     - they show the true mix of work (which work types, how often, at what context sizes).
+   - Each session becomes:
+     - (a) a verifiable task when it ends in an accepted diff or commit with tests, using the same mechanical gate as PRs;
+     - (b) a rubric task, with checks distilled from the accepted outcome and the user's corrections, graded by a judge panel and disclosed as judge-graded;
+     - (c) a replay-only trace for speed, cost and context profiling, with no grading.
+   - Multi-turn sessions replay with a simulated user built from the transcript's own follow-ups.
+   - **Workload weighting:** the session-derived mix weights the scorecard, ROI and delegation matrix toward the work the user actually does.
+   - **Privacy gate:** before anything becomes a task, secrets and personal data are redacted, and the user approves each session or source.
 2. **Bring your own harness.** Run the agents your team actually uses (Claude Code, Codex, Copilot CLI, OpenHands, Aider, custom) via Harbor's agent adapters, plus plain model calls via Inspect for non-agentic work.
 3. **Bring your own models and hardware.** Cloud APIs and any OpenAI-compatible local server (llama.cpp, vLLM, SGLang, MLX/MTPLX, Halogen, Lucebox…), on the user's own machines.
 4. **Trust layer.**
@@ -72,6 +83,7 @@ A team that has just bought hardware (e.g. a DGX Station or Strix Halo boxes) or
 | AC-ME-010 | A local-hardware run on real hardware measures energy from an available meter (GPU hwmon, powermetrics, RAPL, NVML or smart plug) and reports its coverage. | scenario | local-attested-gpu-box |
 | AC-ME-011 | Nothing leaves the user's machines except calls to model endpoints the user configured; verified by a network-egress test. | integration | cloud-linux |
 | AC-ME-012 (stretch) | A recipe sweep across ≥2 variants of one model (e.g. two quantizations or sampling profiles) reports the best recipe on the standard axes; admitted tasks export as RL environments and attributed traces as SFT/preference data, with a held-out split that is never exported. | integration | cloud-linux |
+| AC-ME-013 | Session mining imports a fixture set of agent session logs, redacts seeded secrets, and only uses sessions the user approved. It turns them into verifiable tasks, rubric tasks (disclosed as judge-graded) and replay traces, and produces a work-type mix that weights the scorecard. | integration | cloud-linux |
 
 ## Success metrics
 
