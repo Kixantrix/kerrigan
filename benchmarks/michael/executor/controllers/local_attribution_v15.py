@@ -12,6 +12,57 @@ M = sys.argv[3] if len(sys.argv) > 3 else "mtplx-inkling-2-mini-optimized-qualit
 root = OWNED / sys.argv[1]
 safety = {**json.loads((OWNED / os.environ.get("MB_ATTR_SAFETY", "mbr3-v13-safety") / "safety.json").read_bytes()), "condition": "MB-R3"}
 cutoff = float(sys.argv[2])
+
+
+# Judge queries are not benchmark trials: an HTTP 429 (account request-rate limit; the frozen trial guard stops a
+# session at the first model.call_failure) is retried after a backoff. The failed judge directory is preserved.
+_query = live.query
+BACKOFF = [int(x) for x in os.environ.get("MB_ATTR_429_BACKOFF", "120,300,600,900").split(",")]
+
+
+def _rate_limited(run):
+    try:
+        t = json.loads((Path(run) / "receipt/terminal.json").read_bytes())
+    except (OSError, ValueError):
+        return False
+    return any(r["message"].get("params", {}).get("event", {}).get("type") == "model.call_failure" and
+               r["message"]["params"]["event"].get("data", {}).get("statusCode") == 429 for r in t["messages"])
+
+
+class Deferred(Exception):
+    pass
+
+
+# User rule (2026-12-13, "space it out"): one judge query at a time, >= 30 s between queries, 429 backoff, and if
+# 429s persist through the backoff, defer the rest of the panel to the next watchdog cycle.
+SPACING = float(os.environ.get("MB_ATTR_SPACING_SECONDS", "30"))
+_last = [0.0]
+
+
+def query_with_backoff(owned, qroot, name, req, safety):
+    qroot = Path(qroot)
+    for attempt, wait in enumerate([*BACKOFF, None]):
+        gap = SPACING - (time.monotonic() - _last[0])
+        if gap > 0:
+            time.sleep(gap)
+        try:
+            return _query(owned, qroot, name, req, safety)
+        except Exception:
+            if not _rate_limited(qroot / req["model"]):
+                raise
+            if wait is None:
+                kept = qroot.with_name(f"{qroot.name}.http429-attempt{attempt + 1}-{int(time.time())}")
+                qroot.rename(kept)
+                raise Deferred(f"429 persisted through backoff; preserved {kept.name}")
+            kept = qroot.with_name(f"{qroot.name}.http429-attempt{attempt + 1}-{int(time.time())}")
+            qroot.rename(kept)
+            print("judge-429", name, req["model"], "preserved", kept.name, "retry in", wait, "s", flush=True)
+            time.sleep(wait)
+        finally:
+            _last[0] = time.monotonic()
+
+
+live.query = query_with_backoff
 for o in json.loads((root / "finalized.json").read_bytes())["outcomes"]:
     if o["status"] != "fail":
         continue
@@ -21,6 +72,9 @@ for o in json.loads((root / "finalized.json").read_bytes())["outcomes"]:
             print("deferred", o["task"], flush=True); continue
         try:
             live.attribution(OWNED, where, o["task"], root / "trials" / o["task"] / "repeat-1" / M, safety)
+        except Deferred as error:
+            print("deferred-429", o["task"], error, "- remaining panels deferred to the next watchdog cycle", flush=True)
+            break
         except Exception as error:
             print("attribution-error", o["task"], error, flush=True); continue
     a = json.loads((where / "attribution.json").read_bytes())
