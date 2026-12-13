@@ -146,12 +146,13 @@ def test_localhost_and_plain_code_survive_redaction():
     assert r.text(text) == text and not r.counts
 
 
-def test_rubric_tasks_are_skipped_by_the_runner_with_a_reason(logs, tmp_path):
+def test_rubric_tasks_load_as_judge_graded(logs, tmp_path):
     out = tmp_path / "out"
     session_mine.mine_sessions(discover(logs), session_mine.SessionMineConfig(
         out=out, approvals=approvals(), test_cmd=TEST_CMD), executors.HostExecutor())
     runnable, skipped = runner.load_tasks(sorted((out / "rubric").iterdir()), False)
-    assert runnable == [] and all("rubric runner not built yet" in s["reason"] for s in skipped)
+    assert skipped == [] and {t["kind"] for t in runnable} == {"rubric"}
+    assert all(t["admission"] == "judge-graded rubric (not admission-reviewed)" for t in runnable)
 
 
 def test_report_is_weighted_by_the_work_mix():

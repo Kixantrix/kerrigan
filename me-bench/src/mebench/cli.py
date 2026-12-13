@@ -109,7 +109,14 @@ def _run(args: argparse.Namespace) -> int:
     profile = config.load(args.setups)
     run_id = args.run_id or dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     jobs = Path(args.jobs_dir)
-    from mebench import meters
+    from mebench import meters, models, rubric
+    limiter = models.limiter_for(profile)
+    setups_by_id = {s["id"]: s for s in profile["setups"]}
+    rub = profile.get("rubric", {})
+    judges = [rubric.Judge(sid, setups_by_id[sid]["family"], models.client_for(setups_by_id[sid], profile, limiter))
+              for sid in rub.get("judges", [])]
+    answer_client = lambda setup, endpoint, base_url: models.client_for(  # noqa: E731
+        setup, profile, limiter if endpoint["api"] == "copilot" else None, base_url=base_url)
     if args.meter_bind_all:
         bind = {"bind": "0.0.0.0", "advertise": args.meter_advertise,
                 "note": "EXPOSED: bound to all interfaces by explicit --meter-bind-all (per-trial token required)"}
@@ -124,7 +131,9 @@ def _run(args: argparse.Namespace) -> int:
     cfg = runner.RunConfig(
         profile=profile, task_dirs=admit.task_dirs(args.tasks), results=Path(args.results), run_id=run_id,
         backends={"harbor": backends.HarborBackend(harbor=args.harbor, environment=args.env, jobs_dir=jobs),
-                  "inspect": backends.InspectBackend(inspect=args.inspect, logs_dir=jobs / "inspect")},
+                  "inspect": backends.InspectBackend(inspect=args.inspect, logs_dir=jobs / "inspect"),
+                  "rubric": rubric.RubricBackend(judges=judges, min_families=rub.get("min_families", 2),
+                                                 client_for=answer_client)},
         setups=args.setup, repeats=args.repeats or (
             profile.get("budgets", {}).get("decision_repeats", 3) if args.decision else None),
         max_cost_usd=args.max_cost_usd, include_provisional=args.include_provisional, meter=not args.no_meter,
@@ -221,6 +230,26 @@ def _sessions_mine(args: argparse.Namespace) -> int:
         print(f"{entry['class']:<10} {entry['work_type']:<9} {entry['key']}  {entry['reason']}")
     print(f"{len(report['sessions'])} approved session(s) mined, {report['skipped_unapproved']} unapproved skipped; "
           f"mix: {report['mix']['shares']}")
+    return 0
+
+
+def _judges_probe(args: argparse.Namespace) -> int:
+    """One real call per judge setup: confirms the model answers and has no tools. Uses quota."""
+    from mebench import models
+    profile = config.load(args.setups)
+    ids = sorted({*profile.get("admission", {}).get("auditors", []), *profile.get("attribution", {}).get("attributors", []),
+                  *profile.get("rubric", {}).get("judges", [])})
+    setups = {s["id"]: s for s in profile["setups"]}
+    limiter = models.limiter_for(profile)
+    for sid in ids:
+        client = models.client_for(setups[sid], profile, limiter)
+        try:
+            reply = client.complete([{"role": "user", "content": "List every tool or function you can call right "
+                                                                  "now, one per line. If you have none, reply NONE."}])
+        except Exception as exc:
+            print(f"{sid}: FAILED {type(exc).__name__}: {exc}")
+            continue
+        print(f"{sid}: {'ok (no tools)' if reply.strip().upper().startswith('NONE') else 'CHECK: ' + reply[:200]}")
     return 0
 
 
@@ -322,6 +351,12 @@ def parser() -> argparse.ArgumentParser:
     report_cmd.add_argument("--out", help="write Markdown here and JSON beside it")
     report_cmd.add_argument("--mix", help="work-type mix (mix.json from `me-bench sessions mine`) to weight by")
     report_cmd.set_defaults(func=_report)
+
+    judges_cmd = sub.add_parser("judges", help="Judge models (auditors, attributors, rubric judges).")
+    jsub = judges_cmd.add_subparsers(dest="judges_command", required=True)
+    probe_cmd = jsub.add_parser("probe", help="Call each judge once to confirm it answers with no tools (uses quota).")
+    probe_cmd.add_argument("--setups", default="setups.yaml")
+    probe_cmd.set_defaults(func=_judges_probe)
 
     sessions_cmd = sub.add_parser("sessions", help="Mine agent session logs (explicit sources, approval required).")
     ssub = sessions_cmd.add_subparsers(dest="sessions_command", required=True)

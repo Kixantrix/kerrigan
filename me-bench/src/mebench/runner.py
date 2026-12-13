@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from mebench import budget as budgets
-from mebench import attribution, conditions, harbor_task, meters, preflight, receipts, tasks
+from mebench import attribution, conditions, harbor_task, meters, models, preflight, receipts, tasks
 
 
 class PlanError(RuntimeError):
@@ -59,7 +59,8 @@ def load_tasks(task_dirs: list[Path], include_provisional: bool) -> tuple[list[d
         entry = {"dir": task_dir, "name": toml.get("task", {}).get("name", task_dir.name), "meta": meta,
                  "kind": meta.get("kind", "harbor"), "sha256": harbor_task.content_hash(task_dir)}
         if entry["kind"] == "rubric":
-            skipped.append({"task": entry["name"], "reason": "judge-graded rubric task: rubric runner not built yet"})
+            entry["admission"] = "judge-graded rubric (not admission-reviewed)"
+            runnable.append(entry)
             continue
         if entry["kind"] == "inspect":
             entry["inspect_task"] = task_dir / meta["inspect_task"]
@@ -88,14 +89,18 @@ def plan(cfg: RunConfig, runnable: list[dict]) -> tuple[list[dict], list[dict]]:
     for setup in chosen:
         parts = conditions.resolve(profile, setup["id"])
         runner = parts["harness"]["runner"]
-        if runner == "native":
-            skipped.append({"setup": setup["id"], "reason": "native runner is a profile plug-in (ME-012)"})
-            continue
-        kind = "inspect" if runner == "inspect" else "harbor"
+        kind = {"inspect": "inspect", "harbor": "harbor"}.get(runner)
+        kinds = {kind} if kind else set()
+        if "rubric" in cfg.backends:
+            kinds.add("rubric")
         types = set(setup.get("work_types") or [])
-        selected = [t for t in runnable if t["kind"] == kind and (not types or t["meta"]["work_type"] in types)]
+        selected = [t for t in runnable if t["kind"] in kinds and (not types or t["meta"]["work_type"] in types)]
+        if runner == "native" and any(t["kind"] == "harbor" for t in runnable):
+            skipped.append({"setup": setup["id"], "reason": "native runner is a profile plug-in (ME-012); "
+                            "only rubric tasks run for this setup"})
         if not selected:
-            skipped.append({"setup": setup["id"], "reason": f"no admitted {kind} tasks for this setup"})
+            if runner != "native":
+                skipped.append({"setup": setup["id"], "reason": f"no admitted {kind} tasks for this setup"})
             continue
         groups.append({"setup": setup, "parts": parts, "tasks": selected})
     return groups, skipped
@@ -188,7 +193,6 @@ def run(cfg: RunConfig) -> dict:
             setup, parts = g["setup"], g["parts"]
             cond = frozen[setup["id"]]
             endpoint, harness = parts["endpoint"], parts["harness"]
-            backend = cfg.backends["inspect" if harness["runner"] == "inspect" else "harbor"]
             units = [(t, r) for t in g["tasks"] for r in range(1, repeats + 1)] if harness["runner"] != "inspect" \
                 else [(t, 0) for t in g["tasks"]]
             for task, repeat in units:
@@ -208,6 +212,9 @@ def run(cfg: RunConfig) -> dict:
                 if finished:
                     counts["resumed"] += 1
                     continue
+                if stopped and stopped.startswith("judges"):
+                    counts["not_run_deferred"] = counts.get("not_run_deferred", 0) + 1
+                    continue
                 if spend.exhausted:
                     counts["not_run_budget"] += 1
                     stopped = stopped or f"max_cost_usd ${cap:.2f} reached (${spend.spent:.2f} spent)"
@@ -218,14 +225,21 @@ def run(cfg: RunConfig) -> dict:
                     job = f"{cfg.run_id}__{setup['id']}__{task['dir'].name}__r{repeat}__a{attempt}"
                     base_url = endpoint.get("base_url")
                     started = now()
-                    if cfg.meter and base_url:
-                        with meters.MeteringProxy(base_url, bind=cfg.meter_bind) as proxy:
-                            url = _advertise(proxy.url, cfg.meter_advertise)
-                            result = _invoke(backend, harness, task, setup, endpoint, url, job, repeats)
-                        meter = meters.summarize(proxy.records)
-                    else:
-                        result = _invoke(backend, harness, task, setup, endpoint, base_url, job, repeats)
-                        meter = None
+                    backend = cfg.backends["rubric" if task["kind"] == "rubric" else
+                                           "inspect" if harness["runner"] == "inspect" else "harbor"]
+                    try:
+                        if cfg.meter and base_url:
+                            with meters.MeteringProxy(base_url, bind=cfg.meter_bind) as proxy:
+                                url = proxy.url if task["kind"] == "rubric" else _advertise(proxy.url, cfg.meter_advertise)
+                                result = _invoke(backend, harness, task, setup, endpoint, url, job, repeats)
+                            meter = meters.summarize(proxy.records)
+                        else:
+                            result = _invoke(backend, harness, task, setup, endpoint, base_url, job, repeats)
+                            meter = None
+                    except models.Deferred as exc:
+                        stopped = f"judges rate limited; deferred: {exc}"
+                        counts["not_run_deferred"] = counts.get("not_run_deferred", 0) + 1
+                        break
                     results = result if isinstance(result, list) else [result]
                     for index, res in enumerate(results):
                         trial_meter = meter if index == 0 else None
@@ -247,6 +261,16 @@ def run(cfg: RunConfig) -> dict:
                                             "trial" if trial_meter else None),
                             "started_at": started, "finished_at": now(), "artifacts": res.get("artifacts"),
                         }
+                        if res.get("grading"):
+                            rec.update(grading=res["grading"], criteria_met=res.get("criteria_met"),
+                                       judge_agreement=res.get("judge_agreement"), turns=res.get("turns"),
+                                       judges=[{k: v for k, v in j.items() if k != "criteria"}
+                                               for j in res.get("judges", [])])
+                            if res.get("transcript"):
+                                path = run_dir / "rubric" / f"{job}.json"
+                                path.parent.mkdir(exist_ok=True)
+                                path.write_text(json.dumps(res["transcript"], indent=1) + "\n")
+                                rec["artifacts"] = {"rubric_transcript": str(path)}
                         if harness["runner"] == "inspect":
                             rec["repeat"] = res.get("epoch", 1)
                             rec["task"] = f"{task['name']}#{res.get('sample')}" if res.get("sample") else task["name"]
@@ -263,6 +287,6 @@ def run(cfg: RunConfig) -> dict:
 
 
 def _invoke(backend, harness, task, setup, endpoint, base_url, job, repeats):
-    if harness["runner"] == "inspect":
+    if task["kind"] != "rubric" and harness["runner"] == "inspect":
         return backend.run(task["inspect_task"], setup, endpoint, base_url, job, epochs=repeats)
     return backend.run(task["dir"], setup, endpoint, harness, base_url, job)

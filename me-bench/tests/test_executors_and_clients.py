@@ -62,9 +62,5 @@ def test_model_clients_build_requests_without_network(monkeypatch):
     assert claude.complete([{"role": "system", "content": "s"}, {"role": "user", "content": "u"}]) == "hi"
     url, headers, body = sent[-1]
     assert body["model"] == "claude-sonnet-5.5" and body["system"] == "s" and headers["X-api-key"] == "k1"
-    try:
-        models.client_for({"endpoint": "copilot", "model": "m"}, profile)
-    except NotImplementedError as exc:
-        assert "LiteLLM" in str(exc)
-    else:
-        raise AssertionError("copilot auditors are not supported yet")
+    copilot = models.client_for({"endpoint": "copilot", "model": "claude-sonnet-5.5"}, profile)
+    assert isinstance(copilot, models.CopilotCLIClient) and copilot.model == "claude-sonnet-5.5"

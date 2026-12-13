@@ -14,7 +14,15 @@ from pathlib import Path
 from mebench import attribution
 from mebench.metrics import median, wilson
 
-SECTIONS = (("private", "Your tasks"), ("public-eval", "Public evals (separate; never pooled)"))
+SECTIONS = (("private", "Your tasks"),
+            ("rubric", "Judge-graded rubric tasks (graded by a model panel, not tests; never pooled)"),
+            ("public-eval", "Public evals (separate; never pooled)"))
+
+
+def section_of(t: dict) -> str:
+    if t.get("source") == "public-eval":
+        return "public-eval"
+    return "rubric" if t.get("grading") == "judge-panel" else "private"
 
 
 def load(run_dirs: list[Path]) -> tuple[list[dict], list[dict]]:
@@ -116,7 +124,7 @@ def build(run_dirs: list[Path], mix: dict | None = None) -> dict:
     report = {"runs": [r["run_id"] for r in runs], "sections": {}, "work_types": {}, "conditions": {},
               "disclosures": []}
     for key, _ in SECTIONS:
-        in_section = lambda t: (t.get("source") == "public-eval") == (key == "public-eval")  # noqa: E731
+        in_section = lambda t, key=key: section_of(t) == key  # noqa: E731
         rows = {}
         for cond_sha in sorted({t["condition_sha256"] for t in finals if in_section(t)}):
             sel = [t for t in finals if t["condition_sha256"] == cond_sha and in_section(t)]

@@ -152,7 +152,8 @@ def test_only_admitted_tasks_and_runnable_setups_are_planned(env):
     assert len(trials(env)) == 4  # 2 setups x 1 task x 2 repeats
     assert {s["task"]: s["reason"] for s in meta["skipped_tasks"]} == {
         "acme/maybe": "admission: provisional", "acme/unreviewed": "admission: no receipt"}
-    assert meta["skipped_setups"] == [{"setup": "michael-native", "reason": "native runner is a profile plug-in (ME-012)"}]
+    assert meta["skipped_setups"] == [{"setup": "michael-native", "reason": "native runner is a profile plug-in "
+                                       "(ME-012); only rubric tasks run for this setup"}]
     cfg = config_for(env, prof, FakeAgentBackend(), include_provisional=True, setups=["cloud-model"])
     cfg.run_id = "r2"
     runner.run(cfg)

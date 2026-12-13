@@ -100,7 +100,7 @@ def semantic_errors(data: dict[str, Any]) -> list[str]:
             if first != recipe:
                 errors.append(f"{where}: recipe '{recipe['id']}' differs from an earlier setup's recipe with the same id")
     setups = {s["id"]: s for s in data.get("setups", [])}
-    for section, field in (("admission", "auditors"), ("attribution", "attributors")):
+    for section, field in (("admission", "auditors"), ("attribution", "attributors"), ("rubric", "judges")):
         for judge in data.get(section, {}).get(field, []):
             if judge not in setups:
                 errors.append(f"{section}/{field}: unknown setup '{judge}'")

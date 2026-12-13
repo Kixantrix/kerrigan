@@ -211,6 +211,25 @@
           "description": "Waits after successive HTTP 429s; when exhausted, remaining judge work is deferred to a rerun."
         }
       }
+    },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Judge panel for rubric tasks (judge-graded; disclosed).",
+      "properties": {
+        "judges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "min_families": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2
+        }
+      }
     }
   },
   "$defs": {
@@ -426,6 +445,10 @@
         },
         "runtime": {
           "$ref": "#/$defs/runtime"
+        },
+        "cli": {
+          "type": "string",
+          "description": "Copilot CLI executable for api: copilot (default 'copilot')."
         }
       },
       "allOf": [

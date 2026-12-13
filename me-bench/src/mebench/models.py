@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import subprocess
+import tempfile
 import threading
 import time
 import urllib.error
@@ -17,6 +20,10 @@ DEFAULT_BACKOFF_S = (120.0, 300.0, 600.0, 900.0)
 
 class Deferred(RuntimeError):
     """The judge endpoint is rate limited; the work is left for a later rerun."""
+
+
+class RateLimited(RuntimeError):
+    """A client saw a rate limit that isn't an HTTP error (e.g. the Copilot CLI's stderr)."""
 
 
 @dataclass
@@ -52,10 +59,11 @@ class RateLimiter:
                 self.calls += 1
                 try:
                     return fn()
-                except urllib.error.HTTPError as exc:
-                    if exc.code != 429:
+                except (urllib.error.HTTPError, RateLimited) as exc:
+                    if isinstance(exc, urllib.error.HTTPError) and exc.code != 429:
                         raise
-                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    headers = getattr(exc, "headers", None)
+                    retry_after = headers.get("Retry-After") if headers else None
                     upcoming = waits[attempt + 1] if attempt + 1 < len(waits) else 0.0
                     if retry_after and retry_after.isdigit() and float(retry_after) > upcoming:
                         self.sleep(float(retry_after) - upcoming)
@@ -131,18 +139,70 @@ class AnthropicClient:
         return "".join(block.get("text", "") for block in data.get("content", []))
 
 
-def client_for(setup: dict, profile: dict, limiter: RateLimiter | None = None) -> ModelClient:
-    client = _client_for(setup, profile)
+RATE_LIMIT_TEXT = re.compile(r"\b429\b|rate.?limit|too many requests|quota exceeded", re.I)
+
+
+@dataclass
+class CopilotCLIClient:
+    """GitHub Copilot as a plain model: ``copilot -p`` in non-interactive, silent mode with no tools.
+
+    Flags from the Copilot CLI programmatic reference (-p, -s, --model, --available-tools,
+    --no-custom-instructions, --stream) plus the hardening Michael Bench's transport uses
+    (benchmarks/michael/native_transport/native.py). It runs in an empty temporary directory so the
+    model can't see any files. Authentication is the CLI's own (login or COPILOT_GITHUB_TOKEN).
+    An empty ``--available-tools=`` is not documented as "no tools"; run ``me-bench judges probe``
+    once to confirm on your CLI version.
+    """
+
+    model: str
+    binary: str = "copilot"
+    timeout: float = 600.0
+    run: Callable = subprocess.run
+
+    def argv(self, prompt: str) -> list[str]:
+        return [self.binary, "-p", prompt, "-s", "--model", self.model, "--available-tools=", "--no-ask-user",
+                "--no-custom-instructions", "--disable-builtin-mcps", "--stream=off", "--no-auto-update",
+                "--no-color", "--log-level=none", "--sync-session=off",
+                "--secret-env-vars=COPILOT_GITHUB_TOKEN,GH_TOKEN,GITHUB_TOKEN"]
+
+    @staticmethod
+    def prompt(messages: list[dict]) -> str:
+        parts = []
+        for m in messages:
+            label = {"system": "INSTRUCTIONS", "user": "USER", "assistant": "ASSISTANT"}.get(m["role"], m["role"])
+            parts.append(f"## {label}\n{m['content']}")
+        return "\n\n".join(parts) + "\n\n## ASSISTANT\n"
+
+    def complete(self, messages: list[dict]) -> str:
+        with tempfile.TemporaryDirectory(prefix="mebench-judge-") as empty:
+            try:
+                proc = self.run(self.argv(self.prompt(messages)), capture_output=True, text=True,
+                                timeout=self.timeout, cwd=empty)
+            except FileNotFoundError as exc:
+                raise RuntimeError(f"Copilot CLI not found: {self.binary}") from exc
+        if proc.returncode != 0 or not proc.stdout.strip():
+            detail = (proc.stderr or proc.stdout or "").strip()[-600:]
+            if RATE_LIMIT_TEXT.search(detail):
+                raise RateLimited(detail)
+            raise RuntimeError(f"copilot exited {proc.returncode}: {detail or 'empty response'}")
+        return proc.stdout.strip()
+
+
+def client_for(setup: dict, profile: dict, limiter: RateLimiter | None = None,
+               base_url: str | None = None) -> ModelClient:
+    client = _client_for(setup, profile, base_url)
     return LimitedClient(client, limiter) if limiter else client
 
 
-def _client_for(setup: dict, profile: dict) -> ModelClient:
+def _client_for(setup: dict, profile: dict, base_url: str | None = None) -> ModelClient:
     endpoint = next(e for e in profile["endpoints"] if e["id"] == setup["endpoint"])
     key = os.environ.get(endpoint["api_key_env"]) if endpoint.get("api_key_env") else None
+    if endpoint["api"] == "copilot":
+        return CopilotCLIClient(setup["model"], binary=endpoint.get("cli", "copilot"))
     if endpoint["api"] == "anthropic":
-        return AnthropicClient(setup["model"], key, endpoint.get("base_url") or AnthropicClient.base_url)
+        return AnthropicClient(setup["model"], key, base_url or endpoint.get("base_url") or AnthropicClient.base_url)
     if endpoint["api"] not in ("openai-compatible", "openai"):
         raise NotImplementedError(f"auditor endpoint api {endpoint['api']!r} is not supported yet "
                                   "(point it at a LiteLLM proxy, which is OpenAI-compatible)")
-    base = endpoint.get("base_url") or "https://api.openai.com/v1"
+    base = base_url or endpoint.get("base_url") or "https://api.openai.com/v1"
     return OpenAICompatibleClient(base, setup["model"].split("/", 1)[-1] if endpoint["api"] == "openai" else setup["model"], key, dict(setup.get("sampling", {})))
