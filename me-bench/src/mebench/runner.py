@@ -59,6 +59,10 @@ def load_tasks(task_dirs: list[Path], include_provisional: bool) -> tuple[list[d
         toml = harbor_task.read_toml(task_dir)
         entry = {"dir": task_dir, "name": toml.get("task", {}).get("name", task_dir.name), "meta": meta,
                  "kind": meta.get("kind", "harbor"), "sha256": harbor_task.content_hash(task_dir)}
+        if entry["meta"].get("source") == "public-eval" and receipts.current(task_dir) is None:
+            entry["admission"] = "public eval (reviewed upstream; not re-admitted)"
+            runnable.append(entry)
+            continue
         if entry["kind"] == "rubric":
             entry["admission"] = "judge-graded rubric (not admission-reviewed)"
             runnable.append(entry)

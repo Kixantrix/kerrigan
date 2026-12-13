@@ -162,3 +162,26 @@ def test_report_is_weighted_by_the_work_mix():
     w = report.weighted(rep, mix)
     assert w["a@1"] == {"pass_rate": pytest.approx(1 / 3, abs=1e-4), "coverage": 0.75, "missing": ["research"]}
     assert w["b@2"]["pass_rate"] == pytest.approx((0.25 * 0.5 + 0.5 * 1) / 0.75, abs=1e-4)
+
+
+def test_summary_is_aggregate_only_and_exclusions_are_never_opened(logs, tmp_path, capsys):
+    import os
+    (logs["copilot"] / "22222222-bbbb" / "files").mkdir()
+    (logs["copilot"] / "22222222-bbbb" / "files" / "secret.txt").write_text(GH_TOKEN)
+    excluded = logs["copilot"] / "33333333-cccc"
+    os.chmod(excluded / "events.jsonl", 0)  # opening it would raise
+    (logs["copilot"] / "11111111-aaaa" / "events.jsonl").open("a").write("{not json\n")
+    try:
+        assert cli.main(["sessions", "list", "--summary", "--copilot", str(logs["copilot"]),
+                         "--store", str(logs["store"]), "--exclude", "33333333-cccc",
+                         "--summary-out", str(tmp_path / "s.json")]) == 0
+    finally:
+        os.chmod(excluded / "events.jsonl", 0o644)
+    out = capsys.readouterr().out
+    data = json.loads(out)
+    assert data["dry_run"] and data["sessions"] == 3
+    assert data["by_source"] == {"copilot-cli": 2, "copilot-store": 1}
+    assert data["by_class"] == {"replay": 1, "rubric": 1, "verifiable": 1}
+    assert data["parse_errors"]["bad_lines"] == 1 and data["redactions"]["github-token"] == 1
+    for secret in SEEDED + ["Add multiply", "caching build artifacts", "33333333"]:
+        assert secret not in out

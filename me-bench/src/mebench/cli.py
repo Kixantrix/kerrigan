@@ -177,19 +177,52 @@ def _attribute(args: argparse.Namespace) -> int:
     return 0
 
 
-def _sources(args: argparse.Namespace):
+def _sources(args: argparse.Namespace, stats=None):
     from mebench import sessions
     if not (args.copilot or args.claude or args.store):
         raise SystemExit("name at least one source explicitly: --copilot DIR, --claude DIR or --store DB "
                          "(me-bench never reads session logs from default locations)")
-    return list(sessions.discover(args.copilot or [], args.claude or [], args.store or []))
+    return list(sessions.discover(args.copilot or [], args.claude or [], args.store or [],
+                                  exclude=set(args.exclude or []), stats=stats))
+
+
+def summarize_sessions(found, approvals: dict, stats) -> dict:
+    """Aggregates only: nothing per session, no text."""
+    from collections import Counter
+    from mebench import session_mine
+    from mebench.redact import Redactor
+    months, classes, work, redactions, sources = Counter(), Counter(), Counter(), Counter(), Counter()
+    for session in found:
+        redactor = Redactor(extra_terms=approvals.get("extra_terms", []))
+        red = session_mine.redacted_copy(session, redactor)
+        months[(session.started or "unknown")[:7]] += 1
+        classes[session_mine.classify(session)["class"]] += 1
+        work[session_mine.work_type(red)] += 1
+        redactions.update(redactor.counts)
+        sources[session.source] += 1
+    total = sum(work.values())
+    return {"sessions": total, "by_source": dict(sorted(sources.items())), "by_month": dict(sorted(months.items())),
+            "by_class": dict(sorted(classes.items())), "work_types": dict(sorted(work.items())),
+            "work_type_shares": {k: round(v / total, 3) for k, v in sorted(work.items())} if total else {},
+            "redactions": dict(sorted(redactions.items())),
+            "parse_errors": {"bad_lines": stats.bad_lines, "failed_sessions": stats.failed_sessions,
+                             "failed_sources": stats.failed_sources}}
 
 
 def _sessions_list(args: argparse.Namespace) -> int:
     from mebench import session_mine
     from mebench.redact import Redactor
+    from mebench import sessions
     approvals = session_mine.load_approvals(Path(args.approvals) if args.approvals else None)
-    found = _sources(args)
+    stats = sessions.Stats()
+    found = _sources(args, stats)
+    if args.summary:
+        summary = summarize_sessions(found, approvals, stats)
+        text = json.dumps({"dry_run": True, **summary}, indent=1)
+        if args.summary_out:
+            Path(args.summary_out).write_text(text + "\n")
+        print(text)
+        return 0
     print("DRY RUN: nothing is written. Previews are redacted. Approve with `me-bench sessions approve`.")
     print(f"{'session':<44} {'state':<9} {'class':<10} {'work':<9} {'turns':>5}  preview")
     for session in found:
@@ -253,6 +286,34 @@ def _judges_probe(args: argparse.Namespace) -> int:
     return 0
 
 
+def _public_import(args: argparse.Namespace) -> int:
+    from mebench import public
+    kwargs = {"work_type": args.work_type, "limit": args.limit, "include": args.include}
+    if args.source:
+        result = public.import_dir(Path(args.source), Path(args.store), args.dataset, **kwargs)
+    else:
+        result = public.import_dataset(args.harbor, args.dataset, Path(args.store), **kwargs)
+    for name in result["imported"]:
+        print(f"imported {name}")
+    for r in result["rejected"]:
+        print(f"rejected {r['task']}: {r['reason']}")
+    print(f"{len(result['imported'])} public task(s) from {args.dataset} in {args.store} "
+          "(reported separately, never pooled)")
+    return 0
+
+
+def _egress_check(args: argparse.Namespace) -> int:
+    from mebench import egress
+    allow = egress.allowed_hosts(config.load(args.setups) if args.setups else {}, args.allow_host or [])
+    result = egress.check(Path(args.log), allow)
+    for host, e in sorted(result["hosts"].items()):
+        print(f"{'ok   ' if e['allowed'] else 'NOT ALLOWED'} {host}  lookups={e['lookups']} connects={e['connects']} "
+              f"by {', '.join(e['processes'])}")
+    print("egress: only configured endpoints contacted" if result["ok"] else
+          f"egress: {len(result['violations'])} unexpected host(s)")
+    return 0 if result["ok"] else 1
+
+
 def _report(args: argparse.Namespace) -> int:
     from mebench import report
     mix = json.loads(Path(args.mix).read_text()) if args.mix else None
@@ -271,6 +332,11 @@ def _report(args: argparse.Namespace) -> int:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="me-bench", description=__doc__)
     p.add_argument("--version", action="version", version=f"me-bench {__version__}")
+    p.add_argument("--egress-log", help="log every host this run (and its Python subprocesses) looks up or connects to")
+    p.add_argument("--egress-enforce", action="store_true",
+                   help="with --egress-log: block hosts other than the profile's endpoints and --egress-allow")
+    p.add_argument("--egress-allow", action="append", default=[], help="extra allowed host (repeatable)")
+    p.add_argument("--egress-setups", help="profile whose endpoints are allowed (defaults to --setups)")
     sub = p.add_subparsers(dest="command", required=True)
 
     init = sub.add_parser("init", help="Write an editable setups.yaml (environment detection comes later).")
@@ -360,6 +426,26 @@ def parser() -> argparse.ArgumentParser:
     probe_cmd.add_argument("--setups", default="setups.yaml")
     probe_cmd.set_defaults(func=_judges_probe)
 
+    public_cmd = sub.add_parser("public", help="Public evals via Harbor's dataset registry (reported separately).")
+    psub = public_cmd.add_subparsers(dest="public_command", required=True)
+    pimport = psub.add_parser("import", help="Download (or copy) a Harbor dataset subset into a task store.")
+    pimport.add_argument("dataset", help="name@version as in `harbor datasets list`")
+    pimport.add_argument("--store", default="tasks")
+    pimport.add_argument("--limit", type=int, help="stable hash-ordered subset size")
+    pimport.add_argument("--include", action="append", help="task-name glob (repeatable)")
+    pimport.add_argument("--work-type", default="public")
+    pimport.add_argument("--from", dest="source", help="already-downloaded dataset directory (no network)")
+    pimport.add_argument("--harbor", default="harbor")
+    pimport.set_defaults(func=_public_import)
+
+    egress_cmd = sub.add_parser("egress", help="Check an egress log against the configured endpoints.")
+    esub = egress_cmd.add_subparsers(dest="egress_command", required=True)
+    echeck = esub.add_parser("check")
+    echeck.add_argument("log")
+    echeck.add_argument("--setups")
+    echeck.add_argument("--allow-host", action="append")
+    echeck.set_defaults(func=_egress_check)
+
     sessions_cmd = sub.add_parser("sessions", help="Mine agent session logs (explicit sources, approval required).")
     ssub = sessions_cmd.add_subparsers(dest="sessions_command", required=True)
 
@@ -367,10 +453,13 @@ def parser() -> argparse.ArgumentParser:
         cmd.add_argument("--copilot", action="append", help="Copilot session-state directory (repeatable)")
         cmd.add_argument("--claude", action="append", help="Claude Code projects directory (repeatable)")
         cmd.add_argument("--store", action="append", help="Copilot session store database (repeatable)")
+        cmd.add_argument("--exclude", action="append", help="session id or directory name never to open (repeatable)")
 
     list_cmd = ssub.add_parser("list", help="Dry run: list sessions with redacted previews; writes nothing.")
     source_args(list_cmd)
     list_cmd.add_argument("--approvals", help="approvals file, to show each session's state")
+    list_cmd.add_argument("--summary", action="store_true", help="aggregate counts only; no per-session lines")
+    list_cmd.add_argument("--summary-out", help="also write the aggregate summary JSON here")
     list_cmd.set_defaults(func=_sessions_list)
 
     approve_cmd = ssub.add_parser("approve", help="Approve (or --reject) sessions or whole sources.")
@@ -397,4 +486,11 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if args.egress_log:
+        from mebench import egress
+        profile_path = args.egress_setups or getattr(args, "setups", None)
+        profile = config.load(profile_path) if profile_path and Path(profile_path).exists() else {}
+        allow = egress.allowed_hosts(profile, args.egress_allow)
+        egress.propagate(args.egress_log, allow, args.egress_enforce)
+        egress.install(args.egress_log, allow, args.egress_enforce)
     return args.func(args)

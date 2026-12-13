@@ -1,6 +1,6 @@
 # Me-bench tasks
 
-Wave order follows the plan milestones. ME-001–ME-007, ME-010, ME-011 and ME-015 are implemented, plus the rubric runner and Copilot judges, in `me-bench/` (local session, 2026-12-13), with Docker integration in `.github/workflows/me-bench.yml`; the rest are not yet dispatched.
+Wave order follows the plan milestones. ME-001–ME-011 and ME-015 are implemented, plus the rubric runner and Copilot judges, in `me-bench/` (local session, 2026-12-13), with Docker integration in `.github/workflows/me-bench.yml`; the rest are not yet dispatched.
 
 | ID | Task | AC | Depends on |
 |---|---|---|---|

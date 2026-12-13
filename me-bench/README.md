@@ -2,7 +2,7 @@
 
 Self-hosted evals that pick the best model setup for **your** work: your harness, your code, your hardware, local or cloud models. Results are scored on quality, time, cost and energy so the answer is a return-on-investment decision.
 
-Status: ME-002 to ME-007, ME-010, ME-011 and ME-015: skeleton, PR miner, admission review, runner (Harbor, Inspect, rubric), attribution, meters (usage and energy), report with ROI and delegation matrix, session miner, and Copilot judges. Spec: [`specs/projects/me-bench/`](../specs/projects/me-bench/spec.md). Michael Bench is the reference implementation; [`inventory.md`](../specs/projects/me-bench/inventory.md) maps its modules to Me-bench.
+Status: ME-002 to ME-011 and ME-015: skeleton, PR miner, admission review, runner (Harbor, Inspect, rubric), attribution, meters (usage and energy), report with ROI and delegation matrix, public evals, egress guard, session miner, and Copilot judges. Spec: [`specs/projects/me-bench/`](../specs/projects/me-bench/spec.md). Michael Bench is the reference implementation; [`inventory.md`](../specs/projects/me-bench/inventory.md) maps its modules to Me-bench.
 
 ## Install and test
 
@@ -24,6 +24,9 @@ PYTHONPATH=src python -m pytest
 | `me-bench run tasks/ --setups setups.yaml` | Runs admitted tasks across setups (preflight, frozen conditions, budget, meters). |
 | `me-bench attribute results/<run> --setups setups.yaml --tasks tasks/` | Labels every non-pass as model, task or harness, writing a receipt for each. |
 | `me-bench report results/<run> [--setups setups.yaml] [--mix mix.json]` | Scorecard per setup and condition (Markdown + JSON). With `--setups` it adds the ROI view and the delegation matrix; with `--mix` it weights by your work mix. |
+| `me-bench public import DATASET@VERSION --store tasks/ --limit N` | Imports a stable subset of a Harbor registry dataset as public-eval tasks, reported separately. |
+| `me-bench --egress-log FILE [--egress-enforce] <command>` and `me-bench egress check FILE --setups setups.yaml` | Logs (or blocks) every host a command and its Python subprocesses contact, then checks the log against the configured endpoints. |
+| `me-bench sessions list --summary [--exclude ID]` | Aggregate-only dry run: counts by month, class, work type and redaction kind, plus parse errors. No previews. |
 | `me-bench judges probe --setups setups.yaml` | One real call per judge to check it answers with no tools. This uses quota. |
 | `me-bench sessions list\|approve\|mine` | Mines your agent sessions (explicit sources, redaction, approval). |
 
@@ -111,6 +114,25 @@ Every final non-pass gets a hashed receipt in `attributions.jsonl`.
 - **Harness and unresolved** non-passes are rerun once when you resume the run with the same `--run-id`.
 - **Task faults** exclude the task for every setup.
 - The report shows per-cause counts, attribution coverage and disclosures.
+
+## Public evals (ME-008)
+
+`me-bench public import swebench-pro@1.0 --store tasks/ --limit 20` runs `harbor download` (export mode). It picks a stable, hash-ordered subset and copies it into your task store.
+
+- **Labelling:** `[metadata.mebench]` is appended to each copy with `source = "public-eval"`, `privacy = "public"` and `split = "held-out"`. The upstream task files are otherwise untouched, and tasks with an inline `metadata` table are rejected.
+- **Offline import:** `--from DIR` imports an already-downloaded dataset without network access.
+- **Running:** public tasks run without a me-bench admission receipt, since they are reviewed upstream, and the run discloses that. They appear only in the report's own "Public evals" section and in no work-type, weighting or delegation table.
+
+## Egress (ME-009)
+
+`--egress-log FILE` records every name lookup and connection by me-bench and its Python subprocesses, using CPython audit hooks. Subprocesses such as Harbor, Inspect and agents' Python tools pick this up through a generated `sitecustomize`.
+
+- **Enforcement:** `--egress-enforce` also blocks any non-loopback host that isn't one of the profile's endpoint or hardware hosts, or an `--egress-allow` host. A blocked host is stopped at the lookup, so no packet leaves.
+- **Checking:** `me-bench egress check FILE --setups setups.yaml` lists the hosts that were contacted and exits 1 on any unexpected host.
+- **Not covered:**
+  - non-Python subprocesses (git, docker, node);
+  - traffic inside agent containers, which Harbor's container network policy governs;
+  - image builds, which are the disclosed build-time exception.
 
 ## Rubric tasks
 

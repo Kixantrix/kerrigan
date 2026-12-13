@@ -102,7 +102,16 @@ def _text(content: Any) -> str:
     return ""
 
 
-def parse_copilot(session_dir: Path) -> Session | None:
+class Stats:
+    """Parse problems, counted without keeping any content."""
+
+    def __init__(self):
+        self.bad_lines = 0
+        self.failed_sessions = 0
+        self.failed_sources: list[str] = []
+
+
+def parse_copilot(session_dir: Path, stats: "Stats | None" = None) -> Session | None:
     events_path = Path(session_dir) / "events.jsonl"
     if not events_path.is_file():
         return None
@@ -117,6 +126,10 @@ def parse_copilot(session_dir: Path) -> Session | None:
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
+            if stats and line.strip():
+                stats.bad_lines += 1
+            continue
+        if not isinstance(event, dict):
             continue
         kind, data, ts = event.get("type"), event.get("data") or {}, event.get("timestamp")
         if kind == "session.start":
@@ -168,7 +181,7 @@ def parse_copilot(session_dir: Path) -> Session | None:
     return session
 
 
-def parse_claude(path: Path) -> Session | None:
+def parse_claude(path: Path, stats: "Stats | None" = None) -> Session | None:
     session = Session(source="claude-code", id=Path(path).stem, path=str(path))
     tools: dict[str, Turn] = {}
     usage_by_message: dict[str, dict] = {}
@@ -176,6 +189,8 @@ def parse_claude(path: Path) -> Session | None:
         try:
             row = json.loads(line)
         except json.JSONDecodeError:
+            if stats and line.strip():
+                stats.bad_lines += 1
             continue
         if row.get("isSidechain") or row.get("type") not in ("user", "assistant"):
             continue
@@ -219,13 +234,15 @@ def parse_claude(path: Path) -> Session | None:
     return session if session.turns else None
 
 
-def parse_store(db: Path) -> list[Session]:
+def parse_store(db: Path, exclude: set[str] = frozenset()) -> list[Session]:
     """Copilot session store (read-only): sessions + turns, with commit refs and edited files."""
     conn = sqlite3.connect(f"file:{Path(db).resolve()}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     try:
         found = []
         for s in conn.execute("SELECT id, cwd, repository, branch, created_at, updated_at FROM sessions"):
+            if s["id"] in exclude:
+                continue
             session = Session(source="copilot-store", id=s["id"], path=str(db), cwd=s["cwd"], repo=s["repository"],
                               branch=s["branch"], started=s["created_at"], ended=s["updated_at"])
             for t in conn.execute("SELECT user_message, assistant_response, timestamp FROM turns "
@@ -245,22 +262,44 @@ def parse_store(db: Path) -> list[Session]:
         conn.close()
 
 
-def discover(copilot: list[Path] = (), claude: list[Path] = (), stores: list[Path] = ()) -> Iterator[Session]:
+def discover(copilot: list[Path] = (), claude: list[Path] = (), stores: list[Path] = (),
+             exclude: set[str] = frozenset(), stats: Stats | None = None) -> Iterator[Session]:
     """Sessions from explicit roots: Copilot session-state dirs, Claude projects dirs, store databases.
-    A session present in both events.jsonl and the store keeps the events and gains the store's refs."""
+
+    Only ``events.jsonl`` and ``workspace.yaml`` are opened in a Copilot session directory; nothing below it
+    (e.g. ``files/``) is read. ``exclude`` holds session ids or directory names never opened at all. A session
+    present in both events.jsonl and the store keeps the events and gains the store's refs."""
+    stats = stats or Stats()
     by_id: dict[str, Session] = {}
     for root in map(Path, copilot):
         for child in sorted(p for p in root.iterdir() if p.is_dir()):
-            if (s := parse_copilot(child)) and s.turns:
+            if child.name in exclude:
+                continue
+            try:
+                s = parse_copilot(child, stats)
+            except Exception:
+                stats.failed_sessions += 1
+                continue
+            if s and s.turns and s.id not in exclude:
                 by_id[s.id] = s
     for root in map(Path, claude):
         for path in sorted(root.rglob("*.jsonl")):
-            if "subagents" in path.parts:
+            if "subagents" in path.parts or path.stem in exclude:
                 continue
-            if s := parse_claude(path):
+            try:
+                s = parse_claude(path, stats)
+            except Exception:
+                stats.failed_sessions += 1
+                continue
+            if s and s.id not in exclude:
                 by_id[s.id] = s
     for db in map(Path, stores):
-        for s in parse_store(db):
+        try:
+            found = parse_store(db, exclude)
+        except Exception as exc:
+            stats.failed_sources.append(f"{Path(db).name}: {type(exc).__name__}")
+            continue
+        for s in found:
             if s.id in by_id:
                 known = by_id[s.id]
                 known.commits += [c for c in s.commits if c not in known.commits]

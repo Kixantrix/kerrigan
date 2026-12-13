@@ -89,7 +89,7 @@ setups:
     price: {mode: credits, usd_per_credit: 0.01, source: "GitHub published rate, checked 2026-11-28"}
   - id: copilot-gpt-judge   # judge only (second family); not benched
     enabled: false
-    model: gpt-6.1-sol
+    model: gpt-6.2-sol
     family: openai
     endpoint: copilot
     harness: mb-native
