@@ -15,5 +15,5 @@ Not yet dispatched. Wave order follows the plan milestones.
 | FB-009 | Egress test. | AC-FB-011 | FB-005 |
 | FB-010 | Energy meters (hwmon, powermetrics, RAPL, NVML, smart plug). | AC-FB-010 | FB-007 |
 | FB-011 | ROI model and delegation matrix. | AC-FB-007, AC-FB-008 | FB-007 |
-| FB-012 | Rebuild Michael Bench on Fitbench and confirm the same decisions. | all | FB-011 |
+| FB-012 | Rebuild Michael Bench as a Fitbench configuration (the user's own profile), confirm the same decisions, then retire the Michael Bench-specific code. | all | FB-011 |
 | FB-013 | Pilot playbook and 3–5 pilots. | — | FB-012 |

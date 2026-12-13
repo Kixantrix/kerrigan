@@ -5,6 +5,7 @@
 - December 13 (user direction): build an open, self-hosted toolchain, not a cloud product. Focus: "evals that help you choose the best model for your work: in your harness, on your code, in your environment, with your models local or cloud", capturing quality, time to complete, energy and cost into an ROI decision (e.g. "we bought a DGX Station, which setup pays off best?"). Reuse existing repos where they fit.
 - Draft the spec in Kerrigan; move to its own repo when building starts.
 - Michael Bench is the reference implementation and proving ground.
+- December 13 (user direction): long term, Fitbench *replaces* Michael Bench; the user's own bench becomes a Fitbench configuration ("Michael's profile": his repos, harnesses, Mac and Strix setups, cloud models). While Michael Bench windows are running on the Mac or Strix boxes, Fitbench development must not use that hardware (no model servers, Docker, or ssh to the boxes).
 
 ## Landscape (research, 2026-12-13)
 
