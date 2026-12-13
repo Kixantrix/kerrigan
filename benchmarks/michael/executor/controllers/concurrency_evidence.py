@@ -22,6 +22,16 @@ SERVERS = {
                                      "comparison vs Halogen)",
                            "pool": 524288, "slotContext": 131072, "levels": (1, 2, 4),
                            "model": "qwen3.8-flash-next-luce"},
+    "ai02-fn-v021": {"label": "Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K on ai-02 (SSD prompt cache on; "
+                              "baseline before the 0.23.2 upgrade)",
+                     "pool": 1048576, "slotContext": 262144, "levels": (1, 2, 4), "model": "halogen-qwen3.8-flash-next"},
+    "ai02-fn-v0232": {"label": "Qwen3.8-Flash-Next, Halogen 0.23.2 default config 4 x 256K on ai-02 (same env, only the "
+                               "image changed; SSD prompt cache engine-keyed, so cold at start)",
+                      "pool": 1048576, "slotContext": 262144, "levels": (1, 2, 4), "model": "halogen-qwen3.8-flash-next"},
+    "ai01-qwen4-h0232": {"label": "Qwen4-35B-A3B, Halogen 0.23.2 on ai-01 (16 slots over one 1,048,576-position pool, "
+                                  "262,144 per request; drafter-v2 drafting up to 64 requests; Qwen sampling T 0.6 + server "
+                                  "think presence penalty 1.5)",
+                         "pool": 1048576, "slotContext": 262144, "levels": (1, 2, 4, 8, 16), "model": "halogen-qwen4-35b-a3b"},
     "ai01-hfn-ssd": {"label": "Qwen3.8-Flash-Next, Halogen 0.21.0 default config 4 x 256K with the SSD prompt cache ON "
                                "(HALOGEN_CACHE_DIR on nvme0n1, 200 GiB budget; otherwise identical to the default-config rows)",
                      "pool": 1048576, "slotContext": 262144, "levels": (1, 4),

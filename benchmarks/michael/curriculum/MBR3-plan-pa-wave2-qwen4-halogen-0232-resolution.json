@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "338cf25ecd1ea51898375e9322a51e184816593bf6d66fe7b6d3293099cec9a8",
+ "counts_as_model_failure": true,
+ "decidedBy": "executor applying the standing coordinator ruling (both judges model, split only by the low-confidence threshold), 2026-12-12; subject to coordinator review",
+ "decision": "Both cloud judges attribute the failure to the model (0.55, 0.98); the split is only the low-confidence threshold. The same task failed as a model failure on this model in the 4 concurrency-sweep levels graded the same day (both judges model, 0.85-0.98).",
+ "evidence": [
+  "TASK.md says spec.md wins when planning inputs disagree, but the agent never read spec.md. It also never read data-model.md or acceptance-tests.md directly. Its only look at acceptance-tests.md was a regex scan whose output is not visible in the trace.",
+  "The agent invented touch entries such as tests/session-persistence.test.ts, task-outbox.test.ts, inbox-ingestion.test.ts, sse-resume.test.ts and the three vault tests. It did not take them from the plan or the acceptance tests.",
+  "The independent Docker grader returned verdict failed for the final WAVE2.json. The agent's own self_test.py passed. That test only checks rules the agent wrote itself, so it does not show the output is correct.",
+  "The task instructions are consistent with tasks.md, plan.md and waves.yaml. Parallel true, the T001 dependencies, and the AC lists for T002 and T003 match those files. I found no sign of task or harness defects, but I could not see which grader check failed, so confidence is moderate.",
+  "TASK.md explicitly lists the scope item `vault-semantic-operations` in the scope table; across the two lossless 4096-byte read pages, call_618b37d7d12441aebbe38953 (offset 0) ends with `| `v` and call_82ceedf119e44ce7b98fed99 (offset 4096) begins with `ault-semantic-operations` | search, read, capture, append, todo, property update and change proposals on the synthetic vault |`.",
+  "The agent misread the page-boundary split token (`v` + `ault-semantic-operations`) as `default-semantic-operations` and wrote `\"default-semantic-operations\"` in WAVE2.json (`tasks.T002.scope.out` and `tasks.T003.scope.in`, call_f55e48b56ab54e38912a5853) as well as in its own `self_test.py` (call_c6342b3652bc4fb985f89d78)."
+ ],
+ "evidence_root": "mbr3-home-ai01-qwen4-h0232-full",
+ "failure_modes": [
+  "model-failure-unclassified"
+ ],
+ "graderReportSha256": "ef4fc9539a4d781d1a9df7d8e804d98be34cbf08f2327eaea041b748bc0bf003",
+ "kind": "deterministic-attribution-resolution",
+ "model": "halogen-qwen4-35b-a3b",
+ "originalPanelSha256": "aafd1bba9bbe44b3b9d19cff57afd984e9c28d29fc96439e8b3a2e4eb4fcb2f8",
+ "outcomeSha256": "5b90be093dd47aee1b1cc0435c890f2c6cbb4415e2e43dd08d1045cfb815dc53",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "plan-pa-wave2-ownership"
+}

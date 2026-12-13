@@ -1,0 +1,782 @@
+{
+ "attempts": [
+  {
+   "attemptSha256": "bbf4754101cb46c2662f43a84ce549f785a4072be4359c4c14e254f4ac6f3ca3",
+   "decodeTokPerSec": 201.06388965229473,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "retrieval",
+   "n": 1,
+   "prefillTokPerSec": 3267.95335282004,
+   "promptChars": 130541,
+   "promptSha256": "3f4a0698339d5b198384634bb7bada77f2005c3bd54c2a66a5c29fa1a5b12f21",
+   "reasoningChars": 218,
+   "replySha256": "4a3b3312e704d024fa5f2b184e3daefc313ba71d0b0ee36ae7bc353357b17679",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "score": {
+    "accuracy": 1.0,
+    "correct": 8,
+    "total": 8
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 249,
+    "draft_n_accepted": 234,
+    "predicted_ms": 1361.1,
+    "predicted_n": 274,
+    "predicted_per_second": 201.308,
+    "prompt_ms": 9040.8,
+    "prompt_n": 29863,
+    "prompt_per_second": 3303.137,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 234,
+      "drafted": 249,
+      "rounds": 40
+     },
+     "lookup": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "rounds": 40
+    }
+   },
+   "targetTokens": 32768,
+   "ttftSeconds": 9.13813533299981,
+   "usage": {
+    "completion_tokens": 274,
+    "completion_tokens_details": {
+     "reasoning_tokens": 127
+    },
+    "prompt_tokens": 29863,
+    "total_tokens": 30137
+   },
+   "wallSeconds": 10.500886250003532
+  },
+  {
+   "attemptSha256": "5eada3c7cfb80a8344fc53cf385f6f107d6e3f2ec5d73b2955f1e4744fe20a86",
+   "decodeTokPerSec": 173.746942401711,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "code-edit",
+   "n": 2,
+   "prefillTokPerSec": 3301.1867318851746,
+   "promptChars": 130088,
+   "promptSha256": "f26b2aa77fe2447dfaba3ce94e8e0f4bf441202c5498b019fca2edf5b7aa73ba",
+   "reasoningChars": 360,
+   "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "score": {
+    "exact": true,
+    "parsed": true
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 147,
+    "draft_n_accepted": 125,
+    "predicted_ms": 869.3,
+    "predicted_n": 151,
+    "predicted_per_second": 173.703,
+    "prefix_n": 16,
+    "prompt_ms": 14344.6,
+    "prompt_n": 47631,
+    "prompt_per_second": 3320.483,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 107,
+      "drafted": 126,
+      "rounds": 23
+     },
+     "lookup": {
+      "accepted": 18,
+      "drafted": 21,
+      "rounds": 3
+     },
+     "rounds": 26
+    }
+   },
+   "targetTokens": 32768,
+   "ttftSeconds": 14.428447667,
+   "usage": {
+    "completion_tokens": 151,
+    "completion_tokens_details": {
+     "reasoning_tokens": 104
+    },
+    "prompt_tokens": 47631,
+    "total_tokens": 47782
+   },
+   "wallSeconds": 15.29752770900086
+  },
+  {
+   "attemptSha256": "b797b4e91008953be56afbf9a40af7bd55137c973c80208180d1a58e58698a30",
+   "decodeTokPerSec": 199.52682077792443,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "retrieval",
+   "n": 3,
+   "prefillTokPerSec": 2871.9279785070826,
+   "promptChars": 523741,
+   "promptSha256": "58941730e37f9b0b2f25ec6a580aa9f90c3853be9f12cadf8ccdffe4de5b23c0",
+   "reasoningChars": 583,
+   "replySha256": "99307d86cf02067d82c39888adcc80a122e2f18192512551d909ef7745bba995",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "score": {
+    "accuracy": 1.0,
+    "correct": 8,
+    "total": 8
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 324,
+    "draft_n_accepted": 313,
+    "predicted_ms": 1823.2,
+    "predicted_n": 365,
+    "predicted_per_second": 200.197,
+    "prefix_n": 16,
+    "prompt_ms": 41525.2,
+    "prompt_n": 119742,
+    "prompt_per_second": 2883.598,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 313,
+      "drafted": 324,
+      "rounds": 52
+     },
+     "lookup": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "rounds": 52
+    }
+   },
+   "targetTokens": 131072,
+   "ttftSeconds": 41.69394249999459,
+   "usage": {
+    "completion_tokens": 365,
+    "completion_tokens_details": {
+     "reasoning_tokens": 217
+    },
+    "prompt_tokens": 119742,
+    "total_tokens": 120107
+   },
+   "wallSeconds": 43.523270499994396
+  },
+  {
+   "attemptSha256": "0da1537acdafe7a21fb23f1ee1e7810c3e9ab638233823578fda85317a4a8cf3",
+   "decodeTokPerSec": 166.26933580294204,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "code-edit",
+   "n": 4,
+   "prefillTokPerSec": 2694.667967188054,
+   "promptChars": 523217,
+   "promptSha256": "72e1542360ced3679f5885c87dd07971265eedd9360769a5adeca3b0316eba9e",
+   "reasoningChars": 354,
+   "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "score": {
+    "exact": true,
+    "parsed": true
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 139,
+    "draft_n_accepted": 115,
+    "predicted_ms": 829.7,
+    "predicted_n": 140,
+    "predicted_per_second": 168.736,
+    "prefix_n": 35,
+    "prompt_ms": 70888.9,
+    "prompt_n": 191579,
+    "prompt_per_second": 2702.525,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 96,
+      "drafted": 118,
+      "rounds": 22
+     },
+     "lookup": {
+      "accepted": 19,
+      "drafted": 21,
+      "rounds": 3
+     },
+     "rounds": 25
+    }
+   },
+   "targetTokens": 131072,
+   "ttftSeconds": 71.0955866669974,
+   "usage": {
+    "completion_tokens": 140,
+    "completion_tokens_details": {
+     "reasoning_tokens": 93
+    },
+    "prompt_tokens": 191579,
+    "total_tokens": 191719
+   },
+   "wallSeconds": 71.93759400000272
+  },
+  {
+   "attemptSha256": "8b93a6bf96cb1826c5a77b5b6caff50bab9cbe4d325a694b2b87b71ecd673fb4",
+   "decodeTokPerSec": 188.76831371628018,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "retrieval",
+   "n": 5,
+   "prefillTokPerSec": 2584.440201568293,
+   "promptChars": 1048042,
+   "promptSha256": "ad44cf74f8f44d4fe4cb9387696ca24b73cd5270c81bfb2c52522c008c5cba71",
+   "reasoningChars": 229,
+   "replySha256": "46dea907a0a70b01c25e8709fc75172e1f458bb1c53921eab78eb5d84fccbbdc",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "score": {
+    "accuracy": 1.0,
+    "correct": 8,
+    "total": 8
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 261,
+    "draft_n_accepted": 239,
+    "predicted_ms": 1462.4,
+    "predicted_n": 278,
+    "predicted_per_second": 190.098,
+    "prefix_n": 16,
+    "prompt_ms": 92499.6,
+    "prompt_n": 239792,
+    "prompt_per_second": 2592.357,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 239,
+      "drafted": 261,
+      "rounds": 39
+     },
+     "lookup": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "rounds": 39
+    }
+   },
+   "targetTokens": 262144,
+   "ttftSeconds": 92.78295541699481,
+   "usage": {
+    "completion_tokens": 278,
+    "completion_tokens_details": {
+     "reasoning_tokens": 130
+    },
+    "prompt_tokens": 239792,
+    "total_tokens": 240070
+   },
+   "wallSeconds": 94.25566020800034
+  },
+  {
+   "attemptSha256": "c595c0cc8de619e27630b05d6518e4f5791f041ed019297b0411592a80355310",
+   "decodeTokPerSec": 152.60106482160927,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "code-edit",
+   "n": 6,
+   "prefillTokPerSec": 2425.8485956789245,
+   "promptChars": 1047589,
+   "promptSha256": "1f54e14c105340c8a598f5d11d75601b1d3989146c4d2d91047bb01ffe6525a8",
+   "reasoningChars": 354,
+   "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "score": {
+    "exact": true,
+    "parsed": true
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 150,
+    "draft_n_accepted": 114,
+    "predicted_ms": 900.2,
+    "predicted_n": 140,
+    "predicted_per_second": 155.521,
+    "prefix_n": 35,
+    "prompt_ms": 157727.3,
+    "prompt_n": 383569,
+    "prompt_per_second": 2431.849,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 95,
+      "drafted": 129,
+      "rounds": 23
+     },
+     "lookup": {
+      "accepted": 19,
+      "drafted": 21,
+      "rounds": 3
+     },
+     "rounds": 26
+    }
+   },
+   "targetTokens": 262144,
+   "ttftSeconds": 158.11745245900238,
+   "usage": {
+    "completion_tokens": 140,
+    "completion_tokens_details": {
+     "reasoning_tokens": 93
+    },
+    "prompt_tokens": 383569,
+    "total_tokens": 383709
+   },
+   "wallSeconds": 159.03487725000014
+  },
+  {
+   "attemptSha256": "1203347a0d6c27c7a9fae1b03c8b18140a87bd55fe5b22c4057e7d2d47193a3a",
+   "decodeTokPerSec": 177.7283211824322,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "retrieval",
+   "n": 7,
+   "prefillTokPerSec": 2312.8922299644273,
+   "promptChars": 2096606,
+   "promptSha256": "4f446f678640952d07cd019186dc6c01eb3340148ab8f4e462252e712cedd88d",
+   "reasoningChars": 296,
+   "replySha256": "a9c8c00246d0d4363d5616f4e26c55951bced1b4eee7347316362164ca3ce006",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "score": {
+    "accuracy": 1.0,
+    "correct": 8,
+    "total": 8
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 263,
+    "draft_n_accepted": 250,
+    "predicted_ms": 1621.5,
+    "predicted_n": 293,
+    "predicted_per_second": 180.697,
+    "prefix_n": 16,
+    "prompt_ms": 206632.8,
+    "prompt_n": 479089,
+    "prompt_per_second": 2318.553,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 250,
+      "drafted": 263,
+      "rounds": 43
+     },
+     "lookup": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "rounds": 43
+    }
+   },
+   "targetTokens": 524288,
+   "ttftSeconds": 207.13848824999877,
+   "usage": {
+    "completion_tokens": 293,
+    "completion_tokens_details": {
+     "reasoning_tokens": 145
+    },
+    "prompt_tokens": 479089,
+    "total_tokens": 479382
+   },
+   "wallSeconds": 208.78707187499822
+  },
+  {
+   "attemptSha256": "7149ccef669c3fdfb6cf18c8aa00d3be4b5b7ac149bee92cdb428358a572474b",
+   "decodeTokPerSec": 156.83523060207395,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "code-edit",
+   "n": 8,
+   "prefillTokPerSec": 2188.829783055418,
+   "promptChars": 2096074,
+   "promptSha256": "87af396fa9284d954a0a91688e7e50cd57cf4172c85af97c176620364169fcf8",
+   "reasoningChars": 126,
+   "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "score": {
+    "exact": true,
+    "parsed": true
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 84,
+    "draft_n_accepted": 68,
+    "predicted_ms": 544.6,
+    "predicted_n": 82,
+    "predicted_per_second": 150.569,
+    "prefix_n": 35,
+    "prompt_ms": 349858.3,
+    "prompt_n": 767433,
+    "prompt_per_second": 2193.554,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 65,
+      "drafted": 77,
+      "rounds": 13
+     },
+     "lookup": {
+      "accepted": 3,
+      "drafted": 7,
+      "rounds": 1
+     },
+     "rounds": 14
+    }
+   },
+   "targetTokens": 524288,
+   "ttftSeconds": 350.61337612499483,
+   "usage": {
+    "completion_tokens": 82,
+    "completion_tokens_details": {
+     "reasoning_tokens": 35
+    },
+    "prompt_tokens": 767433,
+    "total_tokens": 767515
+   },
+   "wallSeconds": 351.13621783399867
+  },
+  {
+   "attemptSha256": "81b7999f49bc0f32c258fa1d30ff81f1ab429d6d4d3836fa1cb302422648bf18",
+   "decodeTokPerSec": 164.2323275639519,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "retrieval",
+   "n": 9,
+   "prefillTokPerSec": 2102.5363636913935,
+   "promptChars": 3799455,
+   "promptSha256": "5fb79291f6b7d4267f50bbd80081b3572ea7624d8e6619774da02433e2d9a038",
+   "reasoningChars": 580,
+   "replySha256": "71b53f671d86218394316d3bfa7d211a47ba89a5d6897e834d206ee2590457ed",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "score": {
+    "accuracy": 1.0,
+    "correct": 8,
+    "total": 8
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 332,
+    "draft_n_accepted": 300,
+    "predicted_ms": 2103.6,
+    "predicted_n": 353,
+    "predicted_per_second": 167.808,
+    "prefix_n": 16,
+    "prompt_ms": 412100.1,
+    "prompt_n": 868230,
+    "prompt_per_second": 2106.842,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 299,
+      "drafted": 325,
+      "rounds": 52
+     },
+     "lookup": {
+      "accepted": 1,
+      "drafted": 7,
+      "rounds": 1
+     },
+     "rounds": 53
+    }
+   },
+   "targetTokens": 950000,
+   "ttftSeconds": 412.94410645800235,
+   "usage": {
+    "completion_tokens": 353,
+    "completion_tokens_details": {
+     "reasoning_tokens": 207
+    },
+    "prompt_tokens": 868230,
+    "total_tokens": 868583
+   },
+   "wallSeconds": 415.09350058299606
+  },
+  {
+   "attemptSha256": "35cc476ca68116464a493a5dcbe4751289dcde43d0467ba29c82c4f3bccba8d8",
+   "error": "HTTPError: HTTP Error 400: Bad Request",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "code-edit",
+   "n": 10,
+   "promptChars": 3799000,
+   "promptSha256": "82ad19de0f961fbdc78b915471a31d1c78ad319e36b426f1313e56bed9810c9e",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232",
+   "targetTokens": 950000
+  },
+  {
+   "attemptSha256": "004a258edb9f6959361a738b46b7fb57f6dca89e9875a11fd2841158d1417f40",
+   "decodeTokPerSec": 159.29082593290642,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": false,
+    "in_flight": 0,
+    "queued": 0,
+    "slots": 16
+   },
+   "kind": "code-edit",
+   "n": 1,
+   "prefillTokPerSec": 2110.1847376954843,
+   "promptChars": 2619784,
+   "promptSha256": "e6ad54c3a17da17ec1ea00181316f9c2d2395c9018a834a716f9636fbe541597",
+   "reasoningChars": 425,
+   "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+   "root": "mbr5-ctxdepth-ai01-qwen4-h0232-code1m",
+   "score": {
+    "exact": true,
+    "parsed": true
+   },
+   "serverTimings": {
+    "cache_n": 0,
+    "disk_restore_ms": 0.0,
+    "disk_restore_n": 0,
+    "draft_n": 161,
+    "draft_n_accepted": 142,
+    "predicted_ms": 1044.6,
+    "predicted_n": 169,
+    "predicted_per_second": 161.784,
+    "prefix_n": 35,
+    "prompt_ms": 453455.3,
+    "prompt_n": 958706,
+    "prompt_per_second": 2114.224,
+    "speculation": {
+     "drafter": "mtp",
+     "grammar": {
+      "accepted": 0,
+      "drafted": 0,
+      "rounds": 0
+     },
+     "head": {
+      "accepted": 105,
+      "drafted": 119,
+      "rounds": 20
+     },
+     "lookup": {
+      "accepted": 37,
+      "drafted": 42,
+      "rounds": 6
+     },
+     "rounds": 26
+    }
+   },
+   "targetTokens": 960000,
+   "ttftSeconds": 454.32325562500046,
+   "usage": {
+    "completion_tokens": 169,
+    "completion_tokens_details": {
+     "reasoning_tokens": 122
+    },
+    "prompt_tokens": 958706,
+    "total_tokens": 958875
+   },
+   "wallSeconds": 455.3842081249968
+  }
+ ],
+ "capacity": {
+  "attempts": [
+   {
+    "poolPositions": 8388608,
+    "result": "refused at pre-flight: 112.0 GiB GTT free, needs ~202.9 GiB (198.5 GiB KV ~24 KiB/position + 7.0 GiB prompt cache); also 'HALOGEN_MAX_TOK is capped at 16384 here'"
+   },
+   {
+    "poolPositions": 4194304,
+    "result": "accepted at pre-flight (~104.2 GiB of 112), then 'LOWERING THE POOL TO 2097152 (~58.7 GiB)': host RAM 125 GiB less 17.1 weights and 18.0 reserved = 90.0 GiB for the device"
+   },
+   {
+    "poolPositions": 2097152,
+    "result": "running: 17.1 GiB weights locked + 49.4 GiB KV pool + 7.4 GiB working = 73.9 GiB; host memory left 48.3 GiB; /health max_tokens_cap 65,536"
+   }
+  ],
+  "kvGiBPer1MPositions": 24.7,
+  "largestPoolPositions": 2097152,
+  "perRequestContext": 1048576,
+  "source": "operator startup lines (Home server OS setup), 2026-12-12"
+ },
+ "concurrentLong": {
+  "rows": [
+   {
+    "decodeTokPerSec": 11.563074959266975,
+    "prefillTokPerSec": 1269.9102502863855,
+    "promptTokens": 239599,
+    "score": {
+     "accuracy": 1.0,
+     "correct": 8,
+     "total": 8
+    },
+    "session": 0,
+    "startEpoch": 1797078674.4732,
+    "ttftSeconds": 188.67396333399665,
+    "wallSeconds": 219.89403250000032
+   },
+   {
+    "decodeTokPerSec": 190.71109724087046,
+    "prefillTokPerSec": 633.0342673444355,
+    "promptTokens": 239561,
+    "score": {
+     "accuracy": 1.0,
+     "correct": 8,
+     "total": 8
+    },
+    "session": 1,
+    "startEpoch": 1797078674.474554,
+    "ttftSeconds": 378.43291012499685,
+    "wallSeconds": 380.3258256670015
+   },
+   {
+    "decodeTokPerSec": 12.432699499817462,
+    "prefillTokPerSec": 844.085589477174,
+    "promptTokens": 239511,
+    "score": {
+     "accuracy": 1.0,
+     "correct": 8,
+     "total": 8
+    },
+    "session": 2,
+    "startEpoch": 1797078674.475932,
+    "ttftSeconds": 283.75203058300394,
+    "wallSeconds": 306.9971834160024
+   },
+   {
+    "decodeTokPerSec": 12.081699974813196,
+    "prefillTokPerSec": 2562.512447229333,
+    "promptTokens": 239648,
+    "score": {
+     "accuracy": 1.0,
+     "correct": 8,
+     "total": 8
+    },
+    "session": 3,
+    "startEpoch": 1797078674.47188,
+    "ttftSeconds": 93.52071645900287,
+    "wallSeconds": 121.08306287500454
+   }
+  ],
+  "sessions": 4,
+  "sha256": "a5b28490d61518662ad4b185b82517a5854ac82b618756edcc17684fe20ff2d3",
+  "targetTokens": 262144
+ },
+ "failedNote": "prompt over the 1,048,576 context at the planning estimate; rerun at the measured 2.73 chars/token, scored above",
+ "kind": "context-depth",
+ "method": "Deterministic seeded synthetic prompts (seed mb-q4ctx-1), concurrency 1, cold, streamed, T=0, thinking medium, max_tokens 8,192; retrieval = 8 vault codes spread through filler (exact JSON match); code-edit = one function buried mid-module, AST-equal check (never executed). Prompt tokens are server-reported. Code tokenizes at ~2.73 chars/token, so the first ~1M code-edit (planned at 4.0 chars/token, ~1.39M tokens) exceeded the 1,048,576 context (HTTP 400) and was rerun at 2.73 chars/token. Energy unknown.",
+ "schema_version": 1,
+ "server": "Halogen flash-server 0.23.2 (sha256:fb9fdb7d4e5a\u2026) on ai-01, Qwen4-35B-A3B ht4 + drafter-v2, HALOGEN_CTX=1,048,576 per request (native, no YaRN), 16 slots over one shared KV pool, MAX_TOK 32,768, HOST_RESERVE 18 GiB, think presence penalty 1.5, SSD prompt cache on (separate dir; fresh seeded prompts, so cold); relaunched 12:06Z by the operator for this test"
+}
