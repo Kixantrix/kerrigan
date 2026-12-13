@@ -256,7 +256,8 @@ def _judges_probe(args: argparse.Namespace) -> int:
 def _report(args: argparse.Namespace) -> int:
     from mebench import report
     mix = json.loads(Path(args.mix).read_text()) if args.mix else None
-    data = report.build([Path(p) for p in args.runs], mix=mix)
+    profile = config.load(args.setups) if args.setups else None
+    data = report.build([Path(p) for p in args.runs], mix=mix, profile=profile)
     text = report.markdown(data)
     if args.out:
         Path(args.out).write_text(text)
@@ -349,6 +350,7 @@ def parser() -> argparse.ArgumentParser:
     report_cmd = sub.add_parser("report", help="Scorecard from run directories (Markdown + JSON).")
     report_cmd.add_argument("runs", nargs="+")
     report_cmd.add_argument("--out", help="write Markdown here and JSON beside it")
+    report_cmd.add_argument("--setups", help="profile, for the ROI view and the delegation matrix")
     report_cmd.add_argument("--mix", help="work-type mix (mix.json from `me-bench sessions mine`) to weight by")
     report_cmd.set_defaults(func=_report)
 

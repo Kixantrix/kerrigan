@@ -2,7 +2,7 @@
 
 Self-hosted evals that pick the best model setup for **your** work: your harness, your code, your hardware, local or cloud models. Results are scored on quality, time, cost and energy so the answer is a return-on-investment decision.
 
-Status: ME-002 to ME-007 and ME-015: skeleton, PR miner, admission review, runner, attribution, meters and report, and the session miner. Spec: [`specs/projects/me-bench/`](../specs/projects/me-bench/spec.md). Michael Bench is the reference implementation; [`inventory.md`](../specs/projects/me-bench/inventory.md) maps its modules to Me-bench.
+Status: ME-002 to ME-007, ME-010, ME-011 and ME-015: skeleton, PR miner, admission review, runner (Harbor, Inspect, rubric), attribution, meters (usage and energy), report with ROI and delegation matrix, session miner, and Copilot judges. Spec: [`specs/projects/me-bench/`](../specs/projects/me-bench/spec.md). Michael Bench is the reference implementation; [`inventory.md`](../specs/projects/me-bench/inventory.md) maps its modules to Me-bench.
 
 ## Install and test
 
@@ -23,7 +23,8 @@ PYTHONPATH=src python -m pytest
 | `me-bench admit tasks/ --setups setups.yaml` | Admission review; writes a hashed receipt per task. |
 | `me-bench run tasks/ --setups setups.yaml` | Runs admitted tasks across setups (preflight, frozen conditions, budget, meters). |
 | `me-bench attribute results/<run> --setups setups.yaml --tasks tasks/` | Labels every non-pass as model, task or harness, writing a receipt for each. |
-| `me-bench report results/<run> [--mix mix.json]` | Scorecard per setup and condition (Markdown + JSON), optionally weighted by your work mix. |
+| `me-bench report results/<run> [--setups setups.yaml] [--mix mix.json]` | Scorecard per setup and condition (Markdown + JSON). With `--setups` it adds the ROI view and the delegation matrix; with `--mix` it weights by your work mix. |
+| `me-bench judges probe --setups setups.yaml` | One real call per judge to check it answers with no tools. This uses quota. |
 | `me-bench sessions list\|approve\|mine` | Mines your agent sessions (explicit sources, redaction, approval). |
 
 ## Mining (`me-bench mine`)
@@ -111,6 +112,55 @@ Every final non-pass gets a hashed receipt in `attributions.jsonl`.
 - **Task faults** exclude the task for every setup.
 - The report shows per-cause counts, attribution coverage and disclosures.
 
+## Rubric tasks
+
+Rubric tasks come from session mining.
+
+- **Answering:** every setup except `native` ones answers them with a plain call to its own endpoint, through the metering proxy. Multi-turn tasks replay the simulated user. This is disclosed: the answer is not produced through the setup's agent harness.
+- **Grading:** the judges in the profile's `rubric` section grade each answer against the rubric criteria.
+  - Judges must span at least `min_families` families, and none may share the setup's family.
+  - A criterion counts as met only when a strict majority of judges say so; a split panel means not met.
+  - A trial passes when every criterion is met. Its reward is the fraction of criteria met.
+- **Reporting:** results get their own report section ("Judge-graded rubric tasks") and are never pooled with test-graded tasks. Transcripts are kept in `results/<run>/rubric/`.
+
+## Copilot as a judge
+
+Setups on an `api: copilot` endpoint can be auditors, attributors and rubric judges.
+
+- **How it calls Copilot:** it runs the Copilot CLI in non-interactive mode from an empty temporary directory:
+
+  ```
+  copilot -p <prompt> -s --model <id> --available-tools= --no-ask-user --no-custom-instructions --disable-builtin-mcps --stream=off --no-auto-update --log-level=none --sync-session=off
+  ```
+
+  Set `cli` on the endpoint to use another executable.
+- **Rate limits:** rate-limit errors feed the shared judge pacing (429 backoff, then defer).
+- **No tools:** an empty `--available-tools=` isn't documented as "no tools", so run `me-bench judges probe` once per CLI version.
+
+## Energy (ME-010)
+
+`hardware[].energy_meter` chooses a sampler that runs for each trial window on that machine:
+
+- `amdgpu-hwmon`: GPU package; over ssh for remote boxes; Michael Bench's sampler.
+- `nvml`: GPUs.
+- `rapl`: CPU package; an energy counter, so counter wraps are skipped.
+- `powermetrics`: macOS SoC power; needs passwordless `sudo`.
+- `smart-plug`: an HTTP JSON reading, using `device` as the URL plus `json_path`; whole-machine wall power.
+
+Energy is integrated over the window. The report shows energy per pass with its scope and coverage. A missing meter, a failed meter, or partial measurement makes energy n/a with the reason.
+
+## ROI and delegation (ME-011)
+
+`me-bench report --setups setups.yaml` adds two sections.
+
+- **ROI**, for setups with `price: {mode: hardware}` on hardware with `economics`:
+  - **Cost per pass** = (amortised hardware for the busy hours + metered energy × electricity rate) ÷ passes. Amortisation = purchase ÷ (lifetime years × 8,760 h × utilisation).
+  - **Payback** is measured against the cheapest cloud setup with an equal or better pass rate. The monthly saving is the saving per pass times the passes the box can do per month.
+- **Delegation matrix**, per work type: the recommended setup is the cheapest among setups statistically tied for the best pass rate (by Wilson interval). Its tier is:
+  - `insufficient`: fewer than 5 trials;
+  - `established`: at least 10 trials, and its Wilson lower bound beats every other setup;
+  - `provisional`: otherwise.
+
 ## Judge pacing
 
 All judge calls (admission auditors and attribution) share one limiter per profile.
@@ -154,10 +204,10 @@ The Copilot CLI log format is unversioned (github/copilot-cli#3551), so the pars
 
 - **Verifier mode:** mined tasks verify in the agent's environment (`environment_mode = "shared"`), because the whole repo is the artifact. A separate verifier sandbox needs an artifact design.
 - **Network at build time:** `RUN` steps that install packages use the network when the image is built. This is the one disclosed exception to "only configured model endpoints are contacted" (AC-ME-011).
-- **Copilot judges:** Copilot can't act as an admission auditor or attribution judge yet (no OpenAI-compatible API). Use an OpenAI-compatible endpoint or a LiteLLM proxy.
-- **Rubric tasks** from sessions are written but not run yet; the rubric runner (judge-graded) comes later.
+- **Copilot judges:** Copilot CLI judge calls are tested against a fake CLI only. Check the real CLI with `me-bench judges probe` before relying on it.
+- **Rubric tasks:** these are answered by a plain model call, not through the setup's agent harness, and the report says so.
 - **Sequential trials:** trials run one at a time. `concurrency` is recorded, but concurrency sweeps come later.
-- **Energy and hardware cost:** energy per pass is n/a until ME-010, and hardware-priced cost per pass is n/a until the ROI view (ME-011).
+- **Energy:** meter scopes differ (GPU only, CPU package, SoC or wall), so the report shows each scope. Rows measured with different scopes aren't comparable.
 - **Metering proxy in Docker:** with `--env docker`, the proxy binds to the container-reachable host interface only: loopback behind the Docker Desktop/Colima host gateway on macOS, the bridge gateway on Linux. Every trial's proxy needs its own random path token. Binding to `0.0.0.0` needs the explicit `--meter-bind-all` flag and is disclosed in `run.json`. `--no-meter` turns the proxy off.
 - **Inspect tasks** aren't admission-reviewed (no oracle), and the report labels them that way.
 - **`--executor host-unsafe`** runs repository code on the host, so use it for trusted fixtures only.

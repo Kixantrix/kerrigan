@@ -357,7 +357,11 @@
             },
             "device": {
               "type": "string",
-              "description": "Meter-specific selector, e.g. hwmon path, NVML index or smart-plug address."
+              "description": "Meter-specific selector: smart-plug URL, hwmon path or NVML index."
+            },
+            "json_path": {
+              "type": "string",
+              "description": "smart-plug: dotted path to the watts field in the JSON reply (e.g. 'apower')."
             }
           }
         }

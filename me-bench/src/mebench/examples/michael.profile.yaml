@@ -69,7 +69,11 @@ endpoints:
     hardware: ai-02
     runtime: {name: halogen, version: 0.23.2, server_context_tokens: 262144, quiescence_probe: props}
 
-# No admission section yet: Copilot can't act as an audit model until a Copilot (or LiteLLM) auditor client exists.
+# Judges run through the Copilot CLI (`copilot -p`, no tools), paced for the account-level 429s.
+judges: {min_spacing_s: 30, backoff_s: [120, 300, 600, 900]}
+admission: {auditors: [copilot-sonnet, copilot-gpt-judge], min_families: 2}
+attribution: {attributors: [copilot-sonnet, copilot-gpt-judge]}
+rubric: {judges: [copilot-sonnet, copilot-gpt-judge]}
 
 harnesses:
   - id: mb-native
@@ -83,6 +87,12 @@ setups:
     endpoint: copilot
     harness: mb-native
     price: {mode: credits, usd_per_credit: 0.01, source: "GitHub published rate, checked 2026-11-28"}
+  - id: copilot-gpt-judge   # judge only (second family); not benched
+    enabled: false
+    model: gpt-6.1-sol
+    family: openai
+    endpoint: copilot
+    harness: mb-native
 
   # Standing: Mac llama.cpp Qwen4.
   - id: mac-qwen4-q3-llama-cpp

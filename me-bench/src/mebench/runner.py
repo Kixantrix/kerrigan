@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from mebench import budget as budgets
-from mebench import attribution, conditions, harbor_task, meters, models, preflight, receipts, tasks
+from mebench import attribution, conditions, energy, harbor_task, meters, models, preflight, receipts, tasks
 
 
 class PlanError(RuntimeError):
@@ -41,6 +41,7 @@ class RunConfig:
     retry_errors: int = 1
     run_preflight: bool = True
     ps_runner: Callable = preflight.local_runner
+    energy_factory: Callable | None = energy.sampler_for  # hardware -> sampler | None
     probe: Callable = preflight.health
     tools: dict = field(default_factory=dict)
 
@@ -227,6 +228,10 @@ def run(cfg: RunConfig) -> dict:
                     started = now()
                     backend = cfg.backends["rubric" if task["kind"] == "rubric" else
                                            "inspect" if harness["runner"] == "inspect" else "harbor"]
+                    hardware = parts["hardware"] if endpoint["kind"] == "local" else None
+                    sampler = cfg.energy_factory(hardware) if (cfg.energy_factory and hardware) else None
+                    if sampler:
+                        sampler.start()
                     try:
                         if cfg.meter and base_url:
                             with meters.MeteringProxy(base_url, bind=cfg.meter_bind) as proxy:
@@ -237,9 +242,12 @@ def run(cfg: RunConfig) -> dict:
                             result = _invoke(backend, harness, task, setup, endpoint, base_url, job, repeats)
                             meter = None
                     except models.Deferred as exc:
+                        if sampler:
+                            sampler.stop()
                         stopped = f"judges rate limited; deferred: {exc}"
                         counts["not_run_deferred"] = counts.get("not_run_deferred", 0) + 1
                         break
+                    measured = sampler.stop() if sampler else None
                     results = result if isinstance(result, list) else [result]
                     for index, res in enumerate(results):
                         trial_meter = meter if index == 0 else None
@@ -260,6 +268,7 @@ def run(cfg: RunConfig) -> dict:
                             "meter_scope": ("task (all samples)" if isinstance(result, list) and trial_meter else
                                             "trial" if trial_meter else None),
                             "started_at": started, "finished_at": now(), "artifacts": res.get("artifacts"),
+                            "energy": measured if index == 0 else None,
                         }
                         if res.get("grading"):
                             rec.update(grading=res["grading"], criteria_met=res.get("criteria_met"),

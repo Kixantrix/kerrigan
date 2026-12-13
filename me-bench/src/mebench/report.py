@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mebench import attribution
+from mebench import attribution, roi
 from mebench.metrics import median, wilson
 
 SECTIONS = (("private", "Your tasks"),
@@ -85,9 +85,26 @@ def row(trials: list[dict], attempts: list[dict], causes: dict[str, str] | None 
         "total_cost_usd": total_cost,
         "cost_per_pass_usd": round(total_cost / passes, 4) if total_cost is not None and passes else None,
         "cost_note": cost_note if total_cost is None else (None if passes else "no passes"),
-        "energy_per_pass_wh": None,
-        "energy_note": "no energy meter yet (ME-010)",
+        **_energy(attempts, passes),
+        "busy_hours": round(sum((t.get("timings") or {}).get("total_s") or 0 for t in attempts) / 3600, 6),
     }
+
+
+def _energy(attempts: list[dict], passes: int) -> dict:
+    readings = [t.get("energy") for t in attempts]
+    measured = [e for e in readings if e and e.get("wh") is not None]
+    if not readings or not measured:
+        reasons = sorted({e.get("reason") for e in readings if e and e.get("reason")})
+        return {"energy_wh": None, "energy_per_pass_wh": None, "energy_coverage": None,
+                "energy_note": "no energy meter" if not any(readings) else "meter failed: " + "; ".join(reasons)}
+    coverage = round(sum(e["coverage"] for e in measured) / len(measured), 3)
+    if len(measured) < len(readings):
+        return {"energy_wh": None, "energy_per_pass_wh": None, "energy_coverage": coverage,
+                "energy_note": f"measured on {len(measured)}/{len(readings)} attempts"}
+    total = sum(e["wh"] for e in measured)
+    return {"energy_wh": round(total, 4), "energy_per_pass_wh": round(total / passes, 4) if passes else None,
+            "energy_coverage": coverage, "energy_scope": measured[0].get("scope"),
+            "energy_note": None if passes else "no passes"}
 
 
 def weighted(report: dict, mix: dict) -> dict:
@@ -108,7 +125,35 @@ def weighted(report: dict, mix: dict) -> dict:
     return out
 
 
-def build(run_dirs: list[Path], mix: dict | None = None) -> dict:
+def economics(report: dict, profile: dict) -> None:
+    """ROI for hardware-priced rows and the delegation matrix (needs the profile's prices)."""
+    setups = {s["id"]: s for s in profile.get("setups", [])}
+    endpoints = {e["id"]: e for e in profile.get("endpoints", [])}
+    hardware = {h["id"]: h for h in profile.get("hardware", [])}
+    rows = report["sections"].get("private", {})
+    costs, cloud, local = {}, {}, {}
+    for label, r in rows.items():
+        setup = setups.get(label.split("@")[0])
+        if not setup:
+            continue
+        price = setup.get("price") or {}
+        endpoint = endpoints.get(setup["endpoint"], {})
+        box = hardware.get(endpoint.get("hardware"), {})
+        if price.get("mode") == "hardware" and box.get("economics"):
+            local[label] = (r, box)
+        else:
+            costs[label] = r["cost_per_pass_usd"]
+            cloud[label] = r
+    report["roi"] = {}
+    for label, (r, box) in local.items():
+        cost = roi.local_cost(r, box["economics"])
+        costs[label] = cost["cost_per_pass_usd"]
+        report["roi"][label] = {"hardware": box["id"], **cost,
+                                "payback": roi.payback(r, box["economics"], cost, cloud)}
+    report["delegation"] = roi.delegation(report["work_types"], costs)
+
+
+def build(run_dirs: list[Path], mix: dict | None = None, profile: dict | None = None) -> dict:
     runs, trials = load(run_dirs)
     conditions = {}
     for run in runs:
@@ -179,6 +224,8 @@ def build(run_dirs: list[Path], mix: dict | None = None) -> dict:
             report["disclosures"].append(f"error excluded: {t['setup']} {t['task']} r{t['repeat']}: {t.get('error')}")
     if any(t.get("admission") == "provisional" for t in finals):
         report["disclosures"].append("some tasks ran with provisional admission (--include-provisional)")
+    if profile:
+        economics(report, profile)
     if mix:
         report["mix"] = mix.get("shares")
         report["weighted"] = weighted(report, mix)
@@ -213,14 +260,36 @@ def markdown(report: dict) -> str:
             cost = _fmt(r["cost_per_pass_usd"], "usd")
             if r["cost_per_pass_usd"] is None and r["cost_note"]:
                 cost = f"n/a ({r['cost_note']})"
+            energy_cell = (f"{r['energy_per_pass_wh']:.2f} Wh ({r['energy_scope']}, {100 * r['energy_coverage']:.0f}% "
+                           "coverage)" if r["energy_per_pass_wh"] is not None else f"n/a ({r['energy_note']})")
             lines.append(f"| {label} | {_fmt(r['pass_rate'], 'pct')} | {_fmt(r['pass_rate_ci95'], 'ci')} | "
                          f"{r['trials']} | {r['errors_excluded']} | {_fmt(r['median_seconds_to_verified'], 's')} | "
                          f"{_fmt(r['input_tok_s'])} | {_fmt(r['output_tok_s'])} | "
                          f"{'n/a' if r['cached_pct'] is None else str(r['cached_pct']) + '%'} | {cost} | "
-                         f"n/a ({r['energy_note']}) |")
+                         f"{energy_cell} |")
         lines.append("")
     if report.get("attribution_coverage") is not None:
         lines += [f"Failures attributed (model / task / harness): {100 * report['attribution_coverage']:.0f}%", ""]
+    if report.get("roi"):
+        lines += ["## Return on investment (your hardware)", "",
+                  "| Setup | Hardware | $/hour amortised | Cost/pass | vs cloud | Saving/pass | Monthly saving | Payback |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for label, r in sorted(report["roi"].items()):
+            p = r["payback"]
+            months = f"{p['payback_months']} months" if p.get("payback_months") is not None else f"n/a ({p.get('note')})"
+            lines.append(f"| {label} | {r['hardware']} | ${r['amortised_usd_per_hour']:.2f} | "
+                         f"{_fmt(r['cost_per_pass_usd'], 'usd')}{' (' + r['note'] + ')' if r.get('note') else ''} | "
+                         f"{p.get('versus') or 'n/a'} | {_fmt(p.get('saving_per_pass_usd'), 'usd')} | "
+                         f"{_fmt(p.get('monthly_saving_usd'), 'usd')} | {months} |")
+        lines.append("")
+    if report.get("delegation"):
+        lines += ["## Delegation matrix", "", "| Work type | Use | Tier | Pass rate (n) | Cost/pass | Runner-up | Why |",
+                  "|---|---|---|---|---|---|---|"]
+        for work_type, d in report["delegation"].items():
+            lines.append(f"| {work_type} | {d['recommended']} | {d['tier']} | {_fmt(d['pass_rate'], 'pct')} "
+                         f"({d['trials']}) | {_fmt(d['cost_per_pass_usd'], 'usd')} | {d['runner_up'] or '—'} | "
+                         f"{d['reason']} |")
+        lines.append("")
     if report.get("weighted"):
         lines += ["## Weighted by your work mix", "",
                   "Mix: " + ", ".join(f"{k} {100 * v:.0f}%" for k, v in sorted(report["mix"].items())), "",

@@ -301,6 +301,7 @@ def test_report_metrics_and_na(tmp_path):
     assert c["median_seconds_to_verified"] == 100.0 and c["cached_pct"] == 50.0
     assert c["total_cost_usd"] == 0.08 and c["cost_per_pass_usd"] == 0.04  # all 4 attempts paid, 2 passes
     assert c["input_tok_s"] is None and c["output_tok_s"] is None and c["energy_per_pass_wh"] is None
+    assert c["energy_note"] == "no energy meter"
     assert (l_["trials"], l_["errors_excluded"]) == (2, 1)
     assert l_["output_tok_s"] == 40.0  # token-weighted: 400 tokens / (4 s + 6 s)
     assert l_["cost_per_pass_usd"] is None and l_["cost_note"] == "hardware"
@@ -309,7 +310,7 @@ def test_report_metrics_and_na(tmp_path):
     assert any("error excluded: local t3" in d for d in data["disclosures"])
     md = report.markdown(data)
     assert "## Public evals (separate; never pooled)" in md
-    assert "| local@llllllll | 50% |" in md and "n/a (hardware)" in md and "n/a (no energy meter yet (ME-010))" in md
+    assert "| local@llllllll | 50% |" in md and "n/a (hardware)" in md and "n/a (no energy meter)" in md
     assert "| $0.0400 |" in md and " 0% |" not in md.split("## Public")[0].split("cloud@")[0]
 
 
