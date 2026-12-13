@@ -60,7 +60,7 @@ def content_hash(task_dir: Path) -> str:
     digest = hashlib.sha256()
     for path in sorted(p for p in Path(task_dir).rglob("*") if p.is_file()):
         rel = path.relative_to(task_dir).as_posix()
-        if rel in SIDE_FILES:
+        if rel in SIDE_FILES or "__pycache__/" in rel or rel.endswith((".pyc", ".pyo")):
             continue
         digest.update(rel.encode() + b"\0" + hashlib.sha256(path.read_bytes()).hexdigest().encode() + b"\n")
     return digest.hexdigest()

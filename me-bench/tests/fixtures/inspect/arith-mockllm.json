@@ -1,0 +1,248 @@
+{
+ "version": 2,
+ "status": "success",
+ "eval": {
+  "eval_id": "StDa5Zs39TSugtWwVcmUHR",
+  "run_id": "P4X5s4Vwk6cGu7i7Mk6bZP",
+  "created": "2026-12-13T20:16:13+00:00",
+  "task": "arith",
+  "task_id": "EpGy73JFFCPUPPGjALLxNr",
+  "task_version": 0,
+  "task_file": "arith.py",
+  "task_display_name": "arith",
+  "task_registry_name": "arith",
+  "task_attribs": {},
+  "task_args": {},
+  "task_args_passed": {},
+  "dataset": {
+   "samples": 2,
+   "sample_ids": [
+    1,
+    2
+   ],
+   "shuffled": false
+  },
+  "model": "mockllm/model",
+  "model_generate_config": {},
+  "model_args": {},
+  "config": {
+   "epochs": 1,
+   "fail_on_error": true,
+   "continue_on_fail": false,
+   "score_on_error": false,
+   "sandbox_cleanup": true,
+   "sandbox_prebuilt": false,
+   "log_samples": true,
+   "log_realtime": true,
+   "log_images": true,
+   "log_shared": 0,
+   "score_display": true
+  },
+  "scorers": [
+   {
+    "name": "includes",
+    "options": {},
+    "metrics": [
+     {
+      "name": "inspect_ai/accuracy",
+      "options": {}
+     },
+     {
+      "name": "inspect_ai/stderr",
+      "options": {}
+     }
+    ],
+    "metadata": {}
+   }
+  ]
+ },
+ "plan": {
+  "name": "plan",
+  "steps": [
+   {
+    "solver": "generate",
+    "params": {
+     "tool_calls": "loop"
+    },
+    "params_passed": {}
+   }
+  ],
+  "config": {}
+ },
+ "results": {
+  "total_samples": 2,
+  "completed_samples": 2,
+  "scores": [
+   {
+    "name": "includes",
+    "scorer": "includes",
+    "scored_samples": 2,
+    "unscored_samples": 0,
+    "params": {},
+    "metrics": {
+     "accuracy": {
+      "name": "accuracy",
+      "value": 0.5,
+      "params": {}
+     },
+     "stderr": {
+      "name": "stderr",
+      "value": 0.5,
+      "params": {}
+     }
+    }
+   }
+  ],
+  "headline": {
+   "scorer": "includes",
+   "score": "includes",
+   "metric": "accuracy"
+  }
+ },
+ "stats": {
+  "started_at": "2026-12-13T20:16:13+00:00",
+  "completed_at": "2026-12-13T20:16:16+00:00",
+  "model_usage": {
+   "mockllm/model": {
+    "input_tokens": 13,
+    "output_tokens": 66,
+    "total_tokens": 79
+   }
+  },
+  "role_usage": {},
+  "connection_limit_history": []
+ },
+ "invalidated": false,
+ "total_samples": 2,
+ "tags": [],
+ "metadata": {},
+ "samples": [
+  {
+   "id": 1,
+   "epoch": 1,
+   "input": "Reply with the word Default.",
+   "target": "Default",
+   "output": {
+    "model": "mockllm",
+    "choices": [
+     {
+      "message": {
+       "id": "79D2hAaVnuV3CYAdKdjSFe",
+       "content": "Default output from mockllm/model",
+       "source": "generate",
+       "role": "assistant",
+       "model": "mockllm"
+      },
+      "stop_reason": "stop"
+     }
+    ],
+    "completion": "Default output from mockllm/model",
+    "usage": {
+     "input_tokens": 6,
+     "output_tokens": 33,
+     "total_tokens": 39
+    },
+    "input_context_tokens": 6,
+    "time": 1.906246624974301
+   },
+   "scores": {
+    "includes": {
+     "value": "C",
+     "answer": "default output from mockllm/model",
+     "explanation": "Default output from mockllm/model",
+     "history": []
+    }
+   },
+   "metadata": {},
+   "model_usage": {
+    "mockllm/model": {
+     "input_tokens": 6,
+     "output_tokens": 33,
+     "total_tokens": 39
+    }
+   },
+   "role_usage": {},
+   "started_at": "2026-12-13T20:16:14.499705+00:00",
+   "completed_at": "2026-12-13T20:16:16.487695+00:00",
+   "total_time": 1.988,
+   "working_time": 1.988,
+   "uuid": "6QyWSqWi2zXs8mDzA7ag5e",
+   "error_retries": [],
+   "turn_count": 1
+  },
+  {
+   "id": 2,
+   "epoch": 1,
+   "input": "What is 2+2?",
+   "target": "4",
+   "output": {
+    "model": "mockllm",
+    "choices": [
+     {
+      "message": {
+       "id": "PhnMzXA9sRrvFZNFNBWUft",
+       "content": "Default output from mockllm/model",
+       "source": "generate",
+       "role": "assistant",
+       "model": "mockllm"
+      },
+      "stop_reason": "stop"
+     }
+    ],
+    "completion": "Default output from mockllm/model",
+    "usage": {
+     "input_tokens": 7,
+     "output_tokens": 33,
+     "total_tokens": 40
+    },
+    "input_context_tokens": 7,
+    "time": 0.00010254199150949717
+   },
+   "scores": {
+    "includes": {
+     "value": "I",
+     "answer": "default output from mockllm/model",
+     "explanation": "Default output from mockllm/model",
+     "history": []
+    }
+   },
+   "metadata": {},
+   "model_usage": {
+    "mockllm/model": {
+     "input_tokens": 7,
+     "output_tokens": 33,
+     "total_tokens": 40
+    }
+   },
+   "role_usage": {},
+   "started_at": "2026-12-13T20:16:14.500489+00:00",
+   "completed_at": "2026-12-13T20:16:16.488506+00:00",
+   "total_time": 1.988,
+   "working_time": 0.005,
+   "uuid": "hjErPP9R6aaEbKbvssux7j",
+   "error_retries": [],
+   "turn_count": 1
+  }
+ ],
+ "reductions": [
+  {
+   "scorer": "includes",
+   "samples": [
+    {
+     "value": 1.0,
+     "answer": "default output from mockllm/model",
+     "explanation": "Default output from mockllm/model",
+     "history": [],
+     "sample_id": 1
+    },
+    {
+     "value": 0.0,
+     "answer": "default output from mockllm/model",
+     "explanation": "Default output from mockllm/model",
+     "history": [],
+     "sample_id": 2
+    }
+   ]
+  }
+ ]
+}
