@@ -182,29 +182,43 @@ def _sources(args: argparse.Namespace, stats=None):
     if not (args.copilot or args.claude or args.store):
         raise SystemExit("name at least one source explicitly: --copilot DIR, --claude DIR or --store DB "
                          "(me-bench never reads session logs from default locations)")
-    return list(sessions.discover(args.copilot or [], args.claude or [], args.store or [],
-                                  exclude=set(args.exclude or []), stats=stats))
+    from mebench import session_mine
+    found = list(sessions.discover(args.copilot or [], args.claude or [], args.store or [],
+                                   exclude=set(args.exclude or []), stats=stats, app_dbs=args.app_db or []))
+    if getattr(args, "episodes", False):
+        found = [e for s in found for e in session_mine.split_episodes(s)]
+    return found
 
 
-def summarize_sessions(found, approvals: dict, stats) -> dict:
+def summarize_sessions(found, approvals: dict, stats) -> dict:  # noqa: C901
     """Aggregates only: nothing per session, no text."""
     from collections import Counter
     from mebench import session_mine
     from mebench.redact import Redactor
     months, classes, work, redactions, sources = Counter(), Counter(), Counter(), Counter(), Counter()
+    origins, class_by_origin = Counter(), Counter()
     for session in found:
         redactor = Redactor(extra_terms=approvals.get("extra_terms", []))
         red = session_mine.redacted_copy(session, redactor)
         months[(session.started or "unknown")[:7]] += 1
-        classes[session_mine.classify(session)["class"]] += 1
+        cls = session_mine.classify(session)["class"]
+        classes[cls] += 1
+        who = session_mine.origin(session)
+        origins[who] += 1
+        class_by_origin[f"{who}/{cls}"] += 1
         work[session_mine.work_type(red)] += 1
         redactions.update(redactor.counts)
         sources[session.source] += 1
     total = sum(work.values())
     return {"sessions": total, "by_source": dict(sorted(sources.items())), "by_month": dict(sorted(months.items())),
-            "by_class": dict(sorted(classes.items())), "work_types": dict(sorted(work.items())),
+            "by_class": dict(sorted(classes.items())), "by_origin": dict(sorted(origins.items())),
+            "class_by_origin": dict(sorted(class_by_origin.items())), "work_types": dict(sorted(work.items())),
             "work_type_shares": {k: round(v / total, 3) for k, v in sorted(work.items())} if total else {},
             "redactions": dict(sorted(redactions.items())),
+            "sessions_split": len({s.id.split("#", 1)[0] for s in found}),
+            "app_metadata": None if stats.app_sessions is None else {
+                "app_sessions": stats.app_sessions, "without_local_transcript": stats.app_without_transcript,
+                "remote": stats.app_remote},
             "parse_errors": {"bad_lines": stats.bad_lines, "failed_sessions": stats.failed_sessions,
                              "failed_sources": stats.failed_sources}}
 
@@ -258,7 +272,7 @@ def _sessions_mine(args: argparse.Namespace) -> int:
     found = _sources(args)
     cfg = session_mine.SessionMineConfig(out=Path(args.out), approvals=approvals, held_out=args.held_out,
                                          test_cmd=args.test_cmd, builder=envbuild.make(args.builder, image=args.image))
-    report = session_mine.mine_sessions(found, cfg, _executor(args))
+    report = session_mine.mine_sessions(found, cfg, _executor(args))  # episodes when --episodes
     for entry in report["sessions"]:
         print(f"{entry['class']:<10} {entry['work_type']:<9} {entry['key']}  {entry['reason']}")
     print(f"{len(report['sessions'])} approved session(s) mined, {report['skipped_unapproved']} unapproved skipped; "
@@ -454,6 +468,10 @@ def parser() -> argparse.ArgumentParser:
         cmd.add_argument("--claude", action="append", help="Claude Code projects directory (repeatable)")
         cmd.add_argument("--store", action="append", help="Copilot session store database (repeatable)")
         cmd.add_argument("--exclude", action="append", help="session id or directory name never to open (repeatable)")
+        cmd.add_argument("--app-db", action="append",
+                         help="GitHub Copilot app data.db: model and token totals only (repeatable)")
+        cmd.add_argument("--episodes", action="store_true",
+                         help="split sessions into one episode per user request or commit")
 
     list_cmd = ssub.add_parser("list", help="Dry run: list sessions with redacted previews; writes nothing.")
     source_args(list_cmd)

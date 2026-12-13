@@ -33,6 +33,8 @@ class Turn:
     result: str | None = None
     success: bool | None = None
     timestamp: str | None = None
+    origin: str | None = None  # user messages: human | agent | autopilot
+    delivery: str | None = None  # Copilot: idle | steering | queued
 
 
 @dataclass
@@ -109,6 +111,7 @@ class Stats:
         self.bad_lines = 0
         self.failed_sessions = 0
         self.failed_sources: list[str] = []
+        self.app_sessions = self.app_without_transcript = self.app_remote = None
 
 
 def parse_copilot(session_dir: Path, stats: "Stats | None" = None) -> Session | None:
@@ -140,7 +143,10 @@ def parse_copilot(session_dir: Path, stats: "Stats | None" = None) -> Session | 
             session.branch = session.branch or ctx.get("branch")
             session.started = session.started or data.get("startTime") or ts
         elif kind == "user.message":
-            session.turns.append(Turn("user", _text(data.get("content")), timestamp=ts))
+            src = str(data.get("source") or "")
+            origin = "agent" if src.startswith("agent-") else "autopilot" if src == "autopilot" else "human"
+            session.turns.append(Turn("user", _text(data.get("content")), timestamp=ts, origin=origin,
+                                      delivery=data.get("delivery")))
         elif kind == "assistant.message":
             text = _text(data.get("content"))
             if text:
@@ -262,8 +268,27 @@ def parse_store(db: Path, exclude: set[str] = frozenset()) -> list[Session]:
         conn.close()
 
 
+def parse_app_db(db: Path, exclude: set[str] = frozenset()) -> dict[str, dict]:
+    """GitHub Copilot app metadata (``data.db`` table ``sessions``): model and token totals only, no content.
+    Transcripts for local app sessions are the session-state ``events.jsonl``; remote ones live on their host."""
+    conn = sqlite3.connect(f"file:{Path(db).resolve()}?mode=ro", uri=True)
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(sessions)")}
+        want = [c for c in ("id", "model", "session_type", "execution_location", "total_input_tokens",
+                            "total_output_tokens", "total_cached_tokens", "total_nano_aiu") if c in cols]
+        out = {}
+        for row in conn.execute(f"SELECT {', '.join(want)} FROM sessions"):
+            rec = dict(zip(want, row))
+            if rec["id"] not in exclude:
+                out[rec["id"]] = rec
+        return out
+    finally:
+        conn.close()
+
+
 def discover(copilot: list[Path] = (), claude: list[Path] = (), stores: list[Path] = (),
-             exclude: set[str] = frozenset(), stats: Stats | None = None) -> Iterator[Session]:
+             exclude: set[str] = frozenset(), stats: Stats | None = None,
+             app_dbs: list[Path] = ()) -> Iterator[Session]:
     """Sessions from explicit roots: Copilot session-state dirs, Claude projects dirs, store databases.
 
     Only ``events.jsonl`` and ``workspace.yaml`` are opened in a Copilot session directory; nothing below it
@@ -306,4 +331,22 @@ def discover(copilot: list[Path] = (), claude: list[Path] = (), stores: list[Pat
                 known.files += [f for f in s.files if f not in known.files]
             else:
                 by_id[s.id] = s
+    for db in map(Path, app_dbs):
+        try:
+            meta = parse_app_db(db, exclude)
+        except Exception as exc:
+            stats.failed_sources.append(f"{Path(db).name}: {type(exc).__name__}")
+            continue
+        stats.app_sessions = len(meta)
+        stats.app_without_transcript = sum(1 for sid in meta if sid not in by_id)
+        stats.app_remote = sum(1 for m in meta.values() if "remote" in str(m.get("execution_location") or ""))
+        for sid, m in meta.items():
+            if sid in by_id:
+                session = by_id[sid]
+                if m.get("model") and m["model"] not in session.models:
+                    session.models.append(m["model"])
+                if not session.usage and m.get("total_input_tokens") is not None:
+                    session.usage = {"input_tokens": m["total_input_tokens"], "output_tokens": m.get("total_output_tokens"),
+                                     "cached_input_tokens": m.get("total_cached_tokens"),
+                                     "nano_aiu": m.get("total_nano_aiu"), "source": "app data.db"}
     yield from by_id.values()

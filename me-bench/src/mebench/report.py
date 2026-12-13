@@ -148,7 +148,8 @@ def economics(report: dict, profile: dict) -> None:
     for label, (r, box) in local.items():
         cost = roi.local_cost(r, box["economics"])
         costs[label] = cost["cost_per_pass_usd"]
-        report["roi"][label] = {"hardware": box["id"], **cost,
+        report["roi"][label] = {"hardware": box["id"], "assumed": bool(box["economics"].get("assumed")),
+                                "assumption_note": box["economics"].get("note"), **cost,
                                 "payback": roi.payback(r, box["economics"], cost, cloud)}
     report["delegation"] = roi.delegation(report["work_types"], costs)
 
@@ -277,10 +278,14 @@ def markdown(report: dict) -> str:
         for label, r in sorted(report["roi"].items()):
             p = r["payback"]
             months = f"{p['payback_months']} months" if p.get("payback_months") is not None else f"n/a ({p.get('note')})"
-            lines.append(f"| {label} | {r['hardware']} | ${r['amortised_usd_per_hour']:.2f} | "
+            lines.append(f"| {label} | {r['hardware']}{' (assumed prices)' if r.get('assumed') else ''} | "
+                         f"${r['amortised_usd_per_hour']:.2f} | "
                          f"{_fmt(r['cost_per_pass_usd'], 'usd')}{' (' + r['note'] + ')' if r.get('note') else ''} | "
                          f"{p.get('versus') or 'n/a'} | {_fmt(p.get('saving_per_pass_usd'), 'usd')} | "
                          f"{_fmt(p.get('monthly_saving_usd'), 'usd')} | {months} |")
+        notes = sorted({f"{r['hardware']}: {r['assumption_note']}" for r in report["roi"].values() if r.get("assumed")})
+        if notes:
+            lines += ["", "Assumptions (not measured or invoiced): " + "; ".join(notes)]
         lines.append("")
     if report.get("delegation"):
         lines += ["## Delegation matrix", "", "| Work type | Use | Tier | Pass rate (n) | Cost/pass | Runner-up | Why |",

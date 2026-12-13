@@ -52,6 +52,58 @@ def key(session: Session) -> str:
     return f"{session.source}:{session.id}"
 
 
+ACK = re.compile(r"^\s*(ok(ay)?|thanks?|thank you|great|good|looks good|lgtm|yes|yep|sure|go( ahead)?|continue|done)"
+                 r"[\s.!,]*$", re.I)
+
+
+def new_request(turn: Turn, previous_assistant: str) -> bool:
+    """A user message that starts new work rather than steering the current request."""
+    text = turn.text.strip()
+    if turn.origin == "autopilot" or turn.delivery == "steering":
+        return False
+    if "<cross_session_message>" in text or turn.origin == "agent":
+        return True
+    if len(text) < 40 or ACK.search(text) or CORRECTION.search(text):
+        return False
+    return not previous_assistant.rstrip().endswith("?")
+
+
+def split_episodes(session: Session) -> list[Session]:
+    """One episode per new user request; a commit closes the episode it was made in.
+
+    Episodes get ids ``<session>#e<n>``. Commits and edited files are re-derived from each episode's own tool
+    calls; session-level outcomes (task completion, abort, usage) stay with the last episode only.
+    """
+    from mebench.sessions import _finish_tools
+    groups: list[list[Turn]] = []
+    last_assistant, committed = "", False
+    for turn in session.turns:
+        if turn.role == "user" and (not groups or committed or new_request(turn, last_assistant)):
+            groups.append([])
+            committed = False
+        if not groups:
+            groups.append([])
+        groups[-1].append(turn)
+        if turn.role == "assistant":
+            last_assistant = turn.text
+        elif turn.role == "tool" and "git commit" in str((turn.args or {}).get("command", "") if isinstance(turn.args, dict)
+                                                         else turn.args) and turn.success is not False:
+            committed = True
+    if len(groups) <= 1:
+        return [session]
+    episodes = []
+    for index, turns in enumerate(groups, 1):
+        last = index == len(groups)
+        episode = Session(source=session.source, id=f"{session.id}#e{index}", path=session.path, cwd=session.cwd,
+                          repo=session.repo, branch=session.branch, started=turns[0].timestamp or session.started,
+                          ended=turns[-1].timestamp, models=list(session.models), turns=list(turns),
+                          usage=session.usage if last else {}, completed=session.completed if last else None,
+                          aborted=session.aborted if last else False)
+        _finish_tools(episode)
+        episodes.append(episode)
+    return episodes
+
+
 # --- approvals -------------------------------------------------------------------------------------
 
 def load_approvals(path: Path | None) -> dict:
@@ -69,12 +121,20 @@ def save_approvals(path: Path, data: dict) -> None:
 
 def approved(session: Session, approvals: dict) -> bool:
     decision = approvals["sessions"].get(key(session))
+    if decision is None and "#" in session.id:
+        decision = approvals["sessions"].get(key(session).split("#", 1)[0])
     if decision is not None:
         return decision == "approved"
     return approvals["sources"].get(session.source) is True
 
 
 # --- classification ------------------------------------------------------------------------------
+
+def origin(session: Session) -> str:
+    """Who asked for this episode's work: the human, another agent session, or unknown."""
+    first = session.user_messages[0] if session.user_messages else None
+    return (first.origin or "human") if first else "unknown"
+
 
 def work_type(session: Session) -> str:
     first = session.user_messages[0].text.lower() if session.user_messages else ""

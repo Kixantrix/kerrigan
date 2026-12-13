@@ -18,6 +18,7 @@ hardware:
     accelerator: Apple M5 Max (Mac17,11)
     memory_gb: 64
     exclusive: true          # mac_preflight: no other model server, no bench VM
+    economics: {purchase_usd: 4000, lifetime_years: 3, utilisation: 0.5, electricity_usd_per_kwh: 0.15, assumed: true, note: "user: assume $4k per computer; 3-year life, 50% utilisation, $0.15/kWh are defaults"}
     energy_meter: {kind: none}   # no privileged powermetrics yet: energy n/a
   - id: ai-01
     kind: remote
@@ -25,6 +26,7 @@ hardware:
     memory_gb: 128
     host: 100.78.2.50     # ai-01 on the tailnet
     exclusive: true
+    economics: {purchase_usd: 4000, lifetime_years: 3, utilisation: 0.5, electricity_usd_per_kwh: 0.15, assumed: true, note: "user: assume $4k per computer; 3-year life, 50% utilisation, $0.15/kWh are defaults"}
     energy_meter: {kind: amdgpu-hwmon, access: ssh, period_s: 1, ssh_identity_env: MB_HOMELAB_SSH_KEY}
   - id: ai-02
     kind: remote
@@ -32,6 +34,7 @@ hardware:
     memory_gb: 128
     host: 100.102.141.104 # ai-02 on the tailnet
     exclusive: true
+    economics: {purchase_usd: 4000, lifetime_years: 3, utilisation: 0.5, electricity_usd_per_kwh: 0.15, assumed: true, note: "user: assume $4k per computer; 3-year life, 50% utilisation, $0.15/kWh are defaults"}
     energy_meter: {kind: amdgpu-hwmon, access: ssh, period_s: 1, ssh_identity_env: MB_HOMELAB_SSH_KEY}
 
 endpoints:

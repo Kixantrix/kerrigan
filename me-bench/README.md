@@ -205,6 +205,10 @@ Me-bench never reads a default location.
 2. **`sessions approve KEY… --approvals approvals.json`** approves sessions (or whole sources with `--source`). `--reject` turns approvals down. `--redact-term` adds extra terms to redact, such as names or an employer.
 3. **`sessions mine --approvals approvals.json --out DIR`** processes approved sessions only.
 
+- `--episodes` splits each session into one episode per new request. A new request is a human or agent-delegated message that isn't a correction, an acknowledgement, an answer, an autopilot continuation or mid-turn steering. A commit also closes the current episode. Episodes are then classified separately, and approving a session approves all of its episodes.
+- `--app-db ~/.copilot/data.db` adds GitHub Copilot app metadata: model and token/credit totals only, no content. Local app sessions have their transcripts in `session-state/<id>/events.jsonl`, while remote ones keep them on their host.
+- `--summary` shows counts by origin (human or agent-delegated).
+
 Every output is built from the redacted session. Redaction covers:
 
 - secrets: GitHub, OpenAI and Anthropic tokens, AWS keys, Google and Slack tokens, private keys, JWTs, bearer tokens, URL passwords and `key=value` secrets;

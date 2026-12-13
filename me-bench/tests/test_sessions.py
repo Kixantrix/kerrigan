@@ -185,3 +185,74 @@ def test_summary_is_aggregate_only_and_exclusions_are_never_opened(logs, tmp_pat
     assert data["parse_errors"]["bad_lines"] == 1 and data["redactions"]["github-token"] == 1
     for secret in SEEDED + ["Add multiply", "caching build artifacts", "33333333"]:
         assert secret not in out
+
+
+def test_episodes_split_on_new_requests_and_commits():
+    from mebench.sessions import Session, Turn
+    t = lambda role, text="", **kw: Turn(role, text, **kw)  # noqa: E731
+    s = Session("copilot-cli", "S", "p", turns=[
+        t("user", "Add multiply(a, b) to calc/ops.py and write a test for it please"),
+        t("assistant", "Done."),
+        t("user", "also handle floats"),                      # correction: same episode
+        t("tool", tool="bash", args={"command": "git commit -am x"}, result="[main abc1234] x", success=True),
+        t("user", "ok"),                                        # after a commit: new episode
+        t("assistant", "Anything else?"),
+        t("user", "Now research which caching service we should use for CI builds"),  # answers a question: same
+        t("assistant", "Here are the options ..."),
+        t("user", "Write the deployment runbook for the staging cluster from scratch"),  # new request
+        t("assistant", "Runbook written."),
+    ], completed=True, aborted=False)
+    episodes = session_mine.split_episodes(s)
+    assert [e.id for e in episodes] == ["S#e1", "S#e2", "S#e3"]
+    assert [len(e.user_messages) for e in episodes] == [2, 2, 1]
+    s.turns[8].delivery = "steering"  # mid-turn steering never starts an episode
+    assert len(session_mine.split_episodes(s)) == 2
+    s.turns[8].delivery, s.turns[8].origin = None, "agent"
+    s.turns[6].origin = "agent"  # agent-delegated requests always start one
+    assert len(session_mine.split_episodes(s)) == 4
+    s.turns[8].origin = "autopilot"
+    assert session_mine.origin(session_mine.split_episodes(s)[-1]) == "agent"
+    assert episodes[0].commits == ["abc1234"] and episodes[1].commits == []
+    assert episodes[-1].completed and episodes[0].completed is None
+    approvals = session_mine.load_approvals(None)
+    approvals["sessions"]["copilot-cli:S"] = "approved"
+    assert all(session_mine.approved(e, approvals) for e in episodes)
+    approvals["sessions"]["copilot-cli:S#e2"] = "rejected"
+    assert [session_mine.approved(e, approvals) for e in episodes] == [True, False, True]
+
+
+def test_episode_summary_and_app_metadata(logs, tmp_path, capsys):
+    import sqlite3
+    db = tmp_path / "data.db"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE sessions (id TEXT, model TEXT, session_type TEXT, execution_location TEXT, "
+              "total_input_tokens INT, total_output_tokens INT, total_cached_tokens INT, total_nano_aiu INT, title TEXT)")
+    c.executemany("INSERT INTO sessions VALUES (?,?,?,?,?,?,?,?,?)", [
+        ("22222222-bbbb", "model-y", "project", "local", 500, 50, 100, 7, "secret title"),
+        ("remote-1", "m", "project", '{"kind":"remote"}', 1, 1, 0, 0, "x")])
+    c.commit()
+    assert cli.main(["sessions", "list", "--summary", "--episodes", "--copilot", str(logs["copilot"]),
+                     "--app-db", str(db)]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["app_metadata"] == {"app_sessions": 2, "without_local_transcript": 1, "remote": 1}
+    assert data["sessions_split"] == 3 and data["sessions"] >= 3
+    replay = next(s for s in sessions.discover([logs["copilot"]], app_dbs=[db]) if s.id == "22222222-bbbb")
+    assert replay.usage["nano_aiu"] == 7 and "model-y" in replay.models
+
+
+def test_assumed_prices_are_labelled(tmp_path):
+    from test_energy_roi import ECON
+    from test_run_parts import _cond, _trial, _write_run
+    from mebench import config as cfgmod
+    local = "l" * 64
+    run = _write_run(tmp_path, [_trial("local", "t", "pass", cond=local, cost=None)], {"local": _cond("local", local)})
+    prof = cfgmod.validate({
+        "version": 1, "profile": {"name": "a"},
+        "hardware": [{"id": "box", "kind": "local", "economics": {**ECON, "assumed": True, "note": "user: $4k each"}}],
+        "endpoints": [{"id": "e", "kind": "local", "api": "openai-compatible", "base_url": "http://127.0.0.1:1/v1",
+                       "hardware": "box", "runtime": {"name": "llama.cpp"}}],
+        "harnesses": [{"id": "h", "runner": "harbor", "agent": "a"}],
+        "setups": [{"id": "local", "model": "q", "endpoint": "e", "harness": "h", "recipe": {"id": "r", "base_model": "q"},
+                    "price": {"mode": "hardware"}}]})
+    md = report.markdown(report.build([run], profile=prof))
+    assert "box (assumed prices)" in md and "Assumptions (not measured or invoiced): box: user: $4k each" in md

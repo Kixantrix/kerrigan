@@ -319,6 +319,14 @@
             "idle_watts": {
               "type": "number",
               "minimum": 0
+            },
+            "assumed": {
+              "type": "boolean",
+              "default": false,
+              "description": "Inputs are assumptions, not invoices; the report labels them."
+            },
+            "note": {
+              "type": "string"
             }
           }
         },
