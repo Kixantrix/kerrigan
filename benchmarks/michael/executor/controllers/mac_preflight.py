@@ -21,14 +21,17 @@ def listener_pid(port, lsof=None):
     return pids[0] if pids else None
 
 
-def violations(ps_text, target_pid):
-    """ps_text: 'PID ARGS' lines. Returns refusal reasons (empty = clean)."""
+def violations(ps_text, target_pid, exclude=()):
+    """ps_text: 'PID ARGS' lines. Returns refusal reasons (empty = clean). exclude: the preflight's own process chain,
+    whose arguments may name the target (e.g. a model id containing 'mtplx'); they are not servers."""
     found = []
     for line in ps_text.splitlines():
         m = re.match(r"\s*(\d+)\s+(.*)", line)
         if not m:
             continue
         pid, args = int(m.group(1)), m.group(2)
+        if pid in exclude:
+            continue
         exe = args.split()[0].rsplit("/", 1)[-1] if args.split() else ""
         # shells/wrappers only mention servers in their arguments (e.g. a disclosure string); they are not servers
         if "mac_preflight" in args or exe in ("grep", "pgrep", "ps", "bash", "sh", "zsh", "dash", "caffeinate", "timeout"):
@@ -56,9 +59,24 @@ def baseline():
             "pressure": {"1": "normal", "2": "warning", "4": "critical"}.get(flag, flag)}
 
 
+def own_chain():
+    """This process and its ancestors (the controller/wrapper chain that runs the preflight)."""
+    import os
+    parents = {}
+    for line in run("/bin/ps", "-axo", "pid=,ppid=").splitlines():
+        a = line.split()
+        if len(a) == 2 and a[0].isdigit() and a[1].isdigit():
+            parents[int(a[0])] = int(a[1])
+    chain, pid = set(), os.getpid()
+    while pid > 1 and pid not in chain:
+        chain.add(pid)
+        pid = parents.get(pid, 0)
+    return chain
+
+
 def preflight(port):
     target = listener_pid(port)
-    reasons = violations(run("/bin/ps", "-axww", "-o", "pid=,args="), target)
+    reasons = violations(run("/bin/ps", "-axww", "-o", "pid=,args="), target, own_chain())
     if target is None:
         reasons.append(f"no target server listening on 127.0.0.1:{port}")
     return {"targetPid": target, "refusals": reasons, "baseline": baseline()}

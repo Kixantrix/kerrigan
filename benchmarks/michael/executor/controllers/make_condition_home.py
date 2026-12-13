@@ -88,16 +88,16 @@ if os.environ.get("MB_SWEEP_STREAMS"):
 if os.environ.get("MB_FULLCTX") == "1":
     # Disclosed separate condition: input-JSON byte cap removed; native 229,376-token guardrail governs.
     condition.update(deployment="home-strix-fullctx", inputBound="native-token-v19")
-if os.environ.get("MB_MAC_LOCAL_RUNTIME") == "llama.cpp":
+if os.environ.get("MB_MAC_LOCAL_RUNTIME") in ("llama.cpp", "mtplx"):
     # v26: llama.cpp on this Mac (loopback, not the MTPLX port); resources from the local snapshot; energy unknown.
-    condition["macLocalRuntime"] = "llama.cpp"
+    condition["macLocalRuntime"] = os.environ["MB_MAC_LOCAL_RUNTIME"]
     condition["deployment"] = "home-strix"
     condition["energy"] = "unknown (no privileged power sampling on the Mac)"
     condition["runtime"] = {**condition["runtime"], "hardware": "Apple M5 Max, 64 GB unified memory (this Mac, shared with the bench client; not isolated)"}
 # Preflight (user direction 2026-12-07): never run beside another resident model server or (Mac) the bench VM.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mac_preflight
-if condition.get("macLocalRuntime") == "llama.cpp":
+if condition.get("macLocalRuntime") in ("llama.cpp", "mtplx"):
     pre = mac_preflight.preflight(int(port))
     if pre["refusals"]:
         sys.exit("mac preflight refused: " + "; ".join(pre["refusals"]))

@@ -31,6 +31,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "qwen3.8-flash-next-luce-abliterated-home-strix": "Qwen3.8-Flash-Next ABLITERATED (home Strix, Lucebox UD-Q4_K_XL mrfakename build + stock MTP, T=0, 8-task subset, split tools)",
          "halogen-qwen4-35b-a3b-0232-home-strix": "Qwen4-35B-A3B (home Strix ai-01, Halogen 0.23.2 ht4 + drafter-v2, 16 slots / 1M pool, Qwen sampling + server think penalty, full 26)",
          "qwen4-35b-a3b-mac-q4kxl-131k-qrec-home-strix": "Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_XL, ctx 131K, full 26)",
+         "qwen4-35b-a3b-mac-mtplx300-bare-speed-home-strix": "Qwen4-35B-A3B (user's Mac, MTPLX 3.0.0 Bare-Speed pack, native MTP depth 3, ctx 262K, SSD session cache, Qwen-recommended sampling, full 26)",
          "qwen4-35b-a3b-mac-q3kxl-262k-qrec-home-strix": "Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q3_K_XL, ctx 262K, full 26)",
          "qwen4-35b-a3b-mac-q4km-131k-qrec-home-strix": "Qwen4-35B-A3B (user's Mac, Qwen-recommended sampling + cache-ram 2 GiB: UD-Q4_K_M, ctx 131K, full 26)",
          "qwen4-35b-a3b-mac-q4kxl-131k-clean-home-strix": "Qwen4-35B-A3B (user's Mac, CLEAN: llama.cpp Metal UD-Q4_K_XL, ctx 131K, q8_0 KV, engram on CPU/mmap, MTP, T=0, full 26)",
@@ -104,6 +105,7 @@ def throughput(rows):
 MODEL_BY_CONDITION = {"MB-R3/home-strix/ai01-qwen4-h0232-full": "halogen-qwen4-35b-a3b-0232",
                       "MB-R3/home-strix/mac-q4kxl-128k-qrec": "qwen4-35b-a3b-mac-q4kxl-131k-qrec",
                       "MB-R3/home-strix/mac-q3kxl-256k-qrec": "qwen4-35b-a3b-mac-q3kxl-262k-qrec",
+                      "MB-R3/home-strix/mac-mtplx300-qwen4-full": "qwen4-35b-a3b-mac-mtplx300-bare-speed",
                       "MB-R3/home-strix/mac-q4km-128k-qrec": "qwen4-35b-a3b-mac-q4km-131k-qrec",
                       "MB-R3/home-strix/mac-q4kxl-128k-full": "qwen4-35b-a3b-mac-q4kxl-131k-clean",
                       "MB-R3/home-strix/mac-q3kxl-256k-full": "qwen4-35b-a3b-mac-q3kxl-262k-clean",
@@ -433,6 +435,22 @@ def scorecard(card, value, blind):
                        "reasoning (Qwen4 card: preserve_thinking on by default); reasoning_effort medium accepted. 32,768 output "
                        "cap (a 32K hit counts as runaway; none occurred). ai-01 Flash-Next was stopped for the trial. "
                        "Stochastic, single run per task.")
+    if any("/mac-mtplx300-qwen4-full" in c for c in card["conditions"]):
+        caveats.append("MTPLX 3.0.0 on the user's Mac (user-chosen test, handed over after Local AI setup's launcher was "
+                       "blocked twice by its own startup checks). Pack Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed rev 9d7fca1a "
+                       "(~35.7 GB, n-gram/PLE table streamed from SSD), launched with the exact argv/env of 'mtplx serve "
+                       "--dry-run --json': ctx 262,144, 1 request, lossless (exact attention, no KV quant), native MTP depth 3, "
+                       "SSD session cache, native Qwen4 encoder. Runtime built from MTPLX's own uv.lock (fastapi 0.136.1, "
+                       "pydantic 2.13.4): the prep runtime's newer fastapi 0.168/pydantic 2.14 made every chat request fail "
+                       "(500). Same request profile as the llama.cpp Q3_K_XL qrec row: Qwen sampling T 0.6 / top_p 0.95 / "
+                       "top_k 20 / min_p 0 / presence 1.5, reasoning_effort omitted (Qwen4 has no 'medium'; default 'high'). "
+                       "Gates passed first: smoke + tool call; SSD restore across a server restart at 100K (TTFT 24.9 s cold "
+                       "vs 2.3 s restored, 32 tokens re-prefilled); 261,632-token prompt correct (TTFT 68.8 s, peak "
+                       "phys_footprint 39.0 GiB); MTP 66/69 drafts accepted. Real use over the full 26: phys_footprint "
+                       "median 35 GiB, peak 41 GiB, system wired up to 40.1 GiB, min free 18%, pressure warning in 4.5% of "
+                       "samples, no swap growth (llama.cpp Q3: ~36-37 GB combined). The first window start was refused with "
+                       "zero requests by a preflight false positive (the model id in the controller's own arguments; fixed). "
+                       "Standing llama.cpp server booted out for the window and restored after. Stochastic, one run per task.")
     if any("-qrec" in c and "/mac-" in c for c in card["conditions"]):
         caveats.append("Qwen-recommended sampling RERUN (user-approved 2026-12-08, user AFK): Qwen model-card thinking-mode "
                        "sampling (temperature 0.6, top_p 0.95, top_k 20, min_p 0, presence_penalty 1.5) instead of T=0 "

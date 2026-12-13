@@ -42,7 +42,7 @@ def get(condition, route, timeout=5):
     """Bounded, redirect-free GET to the validated remote endpoint (metadata only)."""
     base_url = condition["endpoint"].removesuffix("/v1")
     host = urllib.request.urlparse(base_url).hostname
-    mac_local = condition.get("macLocalRuntime") == "llama.cpp" and host == "127.0.0.1" and         urllib.request.urlparse(base_url).port not in (None, 8000)
+    mac_local = condition.get("macLocalRuntime") in ("llama.cpp", "mtplx") and host == "127.0.0.1" and         urllib.request.urlparse(base_url).port not in (None, 8000)
     if not (host_allowed(host) or mac_local):
         raise api.TrialError("remote host denied")
 
@@ -80,7 +80,7 @@ def quiescence(condition):
 
 
 def server_metadata(condition):
-    if condition.get("macLocalRuntime") == "llama.cpp" and condition.get("remoteHost") == "127.0.0.1":
+    if condition.get("macLocalRuntime") in ("llama.cpp", "mtplx") and condition.get("remoteHost") == "127.0.0.1":
         # v26 Mac-local llama.cpp: the client Mac's own snapshot (memory_pressure, swap, processes); energy unknown.
         snap = node_json("import {metadataSnapshot} from './benchmarks/michael/local_transport/local_window.mjs';"
                          "console.log(JSON.stringify(metadataSnapshot()));")
