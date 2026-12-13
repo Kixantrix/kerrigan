@@ -69,6 +69,8 @@ endpoints:
     hardware: ai-02
     runtime: {name: halogen, version: 0.23.2, server_context_tokens: 262144, quiescence_probe: props}
 
+# No admission section yet: Copilot can't act as an audit model until a Copilot (or LiteLLM) auditor client exists.
+
 harnesses:
   - id: mb-native
     runner: native

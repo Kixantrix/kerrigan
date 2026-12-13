@@ -10,11 +10,6 @@ import json
 
 from mebench import __version__, config
 
-NOT_IMPLEMENTED = 2
-STUBS = {
-    "run": ("Run admitted tasks across setups and grade them.", "ME-005"),
-    "report": ("Scorecard, ROI view and delegation matrix.", "ME-007/ME-011"),
-}
 
 
 def _init(args: argparse.Namespace) -> int:
@@ -107,11 +102,48 @@ def _admit(args: argparse.Namespace) -> int:
     return 1 if "error" in states else 0
 
 
-def _stub(task: str):
-    def run(args: argparse.Namespace) -> int:
-        print(f"me-bench {args.command}: not implemented yet ({task})", file=sys.stderr)
-        return NOT_IMPLEMENTED
-    return run
+def _run(args: argparse.Namespace) -> int:
+    import datetime as dt
+    from mebench import admit, backends, runner
+    profile = config.load(args.setups)
+    run_id = args.run_id or dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    jobs = Path(args.jobs_dir)
+    cfg = runner.RunConfig(
+        profile=profile, task_dirs=admit.task_dirs(args.tasks), results=Path(args.results), run_id=run_id,
+        backends={"harbor": backends.HarborBackend(harbor=args.harbor, environment=args.env, jobs_dir=jobs),
+                  "inspect": backends.InspectBackend(inspect=args.inspect, logs_dir=jobs / "inspect")},
+        setups=args.setup, repeats=args.repeats or (
+            profile.get("budgets", {}).get("decision_repeats", 3) if args.decision else None),
+        max_cost_usd=args.max_cost_usd, include_provisional=args.include_provisional, meter=not args.no_meter,
+        meter_bind=args.meter_bind, meter_advertise=args.meter_advertise, run_preflight=not args.no_preflight)
+    try:
+        meta = runner.run(cfg)
+    except runner.PlanError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 1
+    for s in meta["skipped_setups"]:
+        print(f"skipped setup {s['setup']}: {s['reason']}")
+    for s in meta["skipped_tasks"]:
+        print(f"skipped task {s['task']}: {s['reason']}")
+    summary = meta["summary"]
+    print(f"run {run_id}: {summary['run']} trial(s) run, {summary['resumed']} resumed, "
+          f"${summary['spent_usd']:.2f} spent ({summary['unpriced_trials']} unpriced)"
+          + (f"; stopped: {summary['stopped']}" if summary["stopped"] else ""))
+    print(f"results: {Path(args.results) / run_id}; next: me-bench report {Path(args.results) / run_id}")
+    return 0
+
+
+def _report(args: argparse.Namespace) -> int:
+    from mebench import report
+    data = report.build([Path(p) for p in args.runs])
+    text = report.markdown(data)
+    if args.out:
+        Path(args.out).write_text(text)
+        Path(args.out).with_suffix(".json").write_text(json.dumps(data, indent=1) + "\n")
+        print(f"wrote {args.out} and {Path(args.out).with_suffix('.json')}")
+    else:
+        print(text, end="")
+    return 0
 
 
 def parser() -> argparse.ArgumentParser:
@@ -162,15 +194,34 @@ def parser() -> argparse.ArgumentParser:
     executor_args(admit_cmd)
     admit_cmd.set_defaults(func=_admit)
 
-    for name, (help_text, task) in STUBS.items():
-        stub = sub.add_parser(name, help=f"{help_text} (not implemented: {task})")
-        stub.set_defaults(func=_stub(task))
+    run_cmd = sub.add_parser("run", help="Run admitted tasks across setups (frozen conditions, preflight, budget).")
+    run_cmd.add_argument("tasks", nargs="+", help="task directories or task stores")
+    run_cmd.add_argument("--setups", default="setups.yaml")
+    run_cmd.add_argument("--setup", action="append", help="only these setup ids (repeatable)")
+    run_cmd.add_argument("--repeats", type=int)
+    run_cmd.add_argument("--decision", action="store_true", help="use budgets.decision_repeats (default 3)")
+    run_cmd.add_argument("--max-cost-usd", type=float)
+    run_cmd.add_argument("--results", default="results")
+    run_cmd.add_argument("--run-id", help="reuse to resume a run")
+    run_cmd.add_argument("--include-provisional", action="store_true")
+    run_cmd.add_argument("--no-meter", action="store_true", help="don't put the metering proxy in front of endpoints")
+    run_cmd.add_argument("--meter-bind", default="127.0.0.1")
+    run_cmd.add_argument("--meter-advertise", help="host agents use to reach the proxy (e.g. host.docker.internal)")
+    run_cmd.add_argument("--no-preflight", action="store_true")
+    run_cmd.add_argument("--harbor", default="harbor")
+    run_cmd.add_argument("--inspect", default="inspect")
+    run_cmd.add_argument("--env", default="docker", help="Harbor environment type")
+    run_cmd.add_argument("--jobs-dir", default=".mebench/jobs")
+    run_cmd.set_defaults(func=_run)
+
+    report_cmd = sub.add_parser("report", help="Scorecard from run directories (Markdown + JSON).")
+    report_cmd.add_argument("runs", nargs="+")
+    report_cmd.add_argument("--out", help="write Markdown here and JSON beside it")
+    report_cmd.set_defaults(func=_report)
+
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = parser()
-    args, extra = p.parse_known_args(argv)
-    if extra and args.command not in STUBS:
-        p.error(f"unrecognized arguments: {' '.join(extra)}")
+    args = parser().parse_args(argv)
     return args.func(args)

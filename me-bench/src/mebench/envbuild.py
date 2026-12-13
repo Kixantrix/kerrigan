@@ -36,11 +36,12 @@ class PythonBuilder:
     image: str = "python:3.12-slim"
     default_test_cmd: str = "python -m pytest -q -p no:cacheprovider {tests}"
     extra: list[str] = field(default_factory=list)
+    pytest_version: str = "8.3.5"
 
     def dockerfile(self, files: set[str], read) -> str:
         steps = ["apt-get update && apt-get install -y --no-install-recommends git patch "
                  "&& rm -rf /var/lib/apt/lists/*"]
-        pip = ["pip install --no-cache-dir pytest"]
+        pip = [f"pip install --no-cache-dir pytest=={self.pytest_version}"]
         for req in sorted(f for f in files if "/" not in f and f.startswith("requirements") and f.endswith(".txt")):
             pip.append(f"pip install --no-cache-dir -r {req}")
         if "pyproject.toml" in files or "setup.py" in files:

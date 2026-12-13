@@ -35,6 +35,10 @@ def _commit(repo: Path, message: str, files: dict[str, str]) -> str:
 
 @pytest.fixture
 def fixture_repo(tmp_path) -> Path:
+    return build_fixture_repo(tmp_path)
+
+
+def build_fixture_repo(tmp_path: Path) -> Path:
     """History (oldest first), each squash-merged as '<title> (#N)' unless noted:
 
     #1 feat: add multiply       source + new test          -> good task
@@ -80,3 +84,105 @@ def fixture_repo(tmp_path) -> Path:
          "Merge pull request #6 from someone/feature/subtract\n\nfix: subtract handles negatives\n\n"
          "`subtract(a, b)` must return `a - b`, including negative results.")
     return repo
+
+
+# --- Fake model endpoints and agents (in-process, loopback only) ---------------------------------
+
+import json  # noqa: E402
+import threading  # noqa: E402
+import urllib.request  # noqa: E402
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
+
+
+class FakeEndpoint:
+    """OpenAI-compatible fake. ``timings=True`` mimics llama.cpp's per-response timings block."""
+
+    def __init__(self, *, timings=False, cached=0):
+        self.requests = []
+        endpoint = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def _send(self, status, body, ctype="application/json"):
+                self.send_response(status)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_GET(self):
+                self._send(200, json.dumps({"data": [{"id": "fake"}]}).encode())
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                endpoint.requests.append({"path": self.path, "body": body,
+                                          "auth": self.headers.get("Authorization")})
+                usage = {"prompt_tokens": 1000, "completion_tokens": 50,
+                         "prompt_tokens_details": {"cached_tokens": cached}}
+                extra = {"timings": {"prompt_n": 1000, "prompt_ms": 500.0, "predicted_n": 50,
+                                     "predicted_ms": 1000.0}} if timings else {}
+                if body.get("stream"):
+                    chunks = [{"choices": [{"delta": {"content": "ok"}}]},
+                              {"choices": [], "usage": usage, **extra}]
+                    payload = "".join(f"data: {json.dumps(c)}\n\n" for c in chunks) + "data: [DONE]\n\n"
+                    self._send(200, payload.encode(), "text/event-stream")
+                else:
+                    self._send(200, json.dumps({"choices": [{"message": {"content": "ok"}}],
+                                                "usage": usage, **extra}).encode())
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
+
+    @property
+    def url(self):
+        return f"http://127.0.0.1:{self.server.server_address[1]}/v1"
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+@pytest.fixture
+def fake_endpoint():
+    endpoints = []
+
+    def make(**kwargs):
+        endpoints.append(FakeEndpoint(**kwargs))
+        return endpoints[-1]
+
+    yield make
+    for e in endpoints:
+        e.close()
+
+
+class FakeAgentBackend:
+    """Stands in for ``harbor run``: makes real model calls to ``base_url`` (through the proxy), then
+    returns a scripted outcome. ``script``: {(setup_id, task_dir_name): ["pass"|"fail"|"error", ...]}."""
+
+    name = "fake-harbor"
+
+    def __init__(self, script=None, default="pass", calls_per_trial=2, stream=False):
+        self.script, self.default, self.calls, self.stream, self.runs = script or {}, default, calls_per_trial, stream, []
+
+    def run(self, task_dir, setup, endpoint, harness, base_url, job):
+        self.runs.append({"task": task_dir.name, "setup": setup["id"], "base_url": base_url, "job": job})
+        for _ in range(self.calls):
+            req = urllib.request.Request(base_url + "/chat/completions", method="POST",
+                                         data=json.dumps({"model": setup["model"], "stream": self.stream,
+                                                          "messages": [{"role": "user", "content": "hi"}]}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=10).read()
+        queue = self.script.get((setup["id"], task_dir.name))
+        outcome = queue.pop(0) if queue else self.default
+        return {"outcome": outcome, "reward": None if outcome == "error" else float(outcome == "pass"),
+                "error": "AgentTimeoutError" if outcome == "error" else None,
+                "timings": {"total_s": 120.0, "agent_s": 100.0},
+                "usage": {"input_tokens": None, "output_tokens": None, "cached_input_tokens": None,
+                          "cost_usd": None, "source": "harbor"}}
+
+
+@pytest.fixture
+def fixtures_dir():
+    return Path(__file__).parent / "fixtures"

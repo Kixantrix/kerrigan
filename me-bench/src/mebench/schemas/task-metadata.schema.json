@@ -97,6 +97,37 @@
           "type": "string"
         }
       }
+    },
+    "kind": {
+      "enum": [
+        "harbor",
+        "inspect"
+      ],
+      "default": "harbor",
+      "description": "harbor: agentic Harbor task (admission-reviewed). inspect: non-agentic Inspect task file run by setups whose harness runner is inspect."
+    },
+    "inspect_task": {
+      "type": "string",
+      "description": "Inspect task file relative to the task directory (kind = inspect)."
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "inspect"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "inspect_task"
+        ]
+      }
+    }
+  ]
 }
