@@ -282,7 +282,7 @@ export function localWindow({ condition, record, fetcher = undefined, clock = Da
             server.swapUsedChangeBytes = previousSwap === null ? null : server.swapUsedBytes - previousSwap;
             growingSwap = server.swapUsedChangeBytes > 0 ? growingSwap + 1 : 0;
             previousSwap = server.swapUsedBytes;
-            const resources = { condition: macLocal ? "mac-local llama.cpp on this Mac (shared with the client; not isolated)" :
+            const resources = { condition: macLocal ? `mac-local ${condition.macLocalRuntime} on this Mac (shared with the client; not isolated)` :
                     `${condition.deployment}: dedicated remote box over Tailscale`,
                 server, client, energyJoules: null };
             retain({ type: "local_boundary", atMs: clock(), model: condition.model, ...state, resources });

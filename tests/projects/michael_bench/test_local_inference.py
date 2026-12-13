@@ -1158,7 +1158,10 @@ validateLocalCondition(macLocal);
 assert.throws(()=>validateLocalCondition({...macLocal,endpoint:'http://127.0.0.1:8000/v1'}),/local_endpoint_denied/);
 assert.throws(()=>validateLocalCondition({...macLocal,macLocalRuntime:undefined}),/local_endpoint_denied|local_condition_denied/);
 assert.throws(()=>validateLocalCondition({...base,macLocalRuntime:'llama.cpp'}),/local_condition_denied/);
-assert.throws(()=>validateLocalCondition({...macLocal,macLocalRuntime:'mtplx'}),/local_condition_denied|local_endpoint_denied/);
+// v27: a separately launched MTPLX on another loopback port is allowed; never port 8000; other runtimes denied.
+validateLocalCondition({...macLocal,endpoint:'http://127.0.0.1:8092/v1',macLocalRuntime:'mtplx'});
+assert.throws(()=>validateLocalCondition({...macLocal,endpoint:'http://127.0.0.1:8000/v1',macLocalRuntime:'mtplx'}),/local_endpoint_denied/);
+assert.throws(()=>validateLocalCondition({...macLocal,macLocalRuntime:'vllm'}),/local_condition_denied|local_endpoint_denied/);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT, check=True, timeout=10)
 

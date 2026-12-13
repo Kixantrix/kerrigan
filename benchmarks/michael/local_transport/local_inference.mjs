@@ -61,8 +61,11 @@ export function runtimeTimings(value) {
 export function isRemote(condition) { return REMOTE_DEPLOYMENTS.includes(condition?.deployment); }
 // v26: a non-MTPLX runtime on this Mac (llama.cpp) driven through the remote (OpenAI-compatible) path. Loopback only,
 // never the MTPLX port 8000; resources come from the local Mac snapshot (no ssh); energy unknown.
+// v27: also a separately launched MTPLX server on another loopback port (never the user's MTPLX port 8000).
+export const MAC_LOCAL_RUNTIMES = Object.freeze(["llama.cpp", "mtplx"]);
 export function isMacLocal(condition) {
-    return isRemote(condition) && condition?.macLocalRuntime === "llama.cpp" && condition?.remoteHost === "127.0.0.1";
+    return isRemote(condition) && MAC_LOCAL_RUNTIMES.includes(condition?.macLocalRuntime) &&
+        condition?.remoteHost === "127.0.0.1";
 }
 
 export function validateLocalCondition(condition) {
