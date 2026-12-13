@@ -4,9 +4,83 @@ from __future__ import annotations
 
 import json
 import os
+import threading
+import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Callable, Protocol
+
+DEFAULT_SPACING_S = 30.0
+DEFAULT_BACKOFF_S = (120.0, 300.0, 600.0, 900.0)
+
+
+class Deferred(RuntimeError):
+    """The judge endpoint is rate limited; the work is left for a later rerun."""
+
+
+@dataclass
+class RateLimiter:
+    """Shared by every judge client of a profile: calls run one at a time, at least ``min_spacing_s`` apart;
+    a 429 backs off through ``backoff_s`` (or Retry-After if longer), then defers this and all later calls."""
+
+    min_spacing_s: float = DEFAULT_SPACING_S
+    backoff_s: tuple = DEFAULT_BACKOFF_S
+    sleep: Callable[[float], None] = time.sleep
+    clock: Callable[[], float] = time.monotonic
+    deferred: str | None = None
+    calls: int = 0
+    _last: float | None = None
+    _lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def _space(self) -> None:
+        if self._last is not None:
+            wait = self.min_spacing_s - (self.clock() - self._last)
+            if wait > 0:
+                self.sleep(wait)
+
+    def call(self, fn: Callable[[], str]) -> str:
+        with self._lock:
+            if self.deferred:
+                raise Deferred(self.deferred)
+            waits = (0.0, *self.backoff_s)
+            for attempt, backoff in enumerate(waits):
+                if backoff:
+                    self.sleep(backoff)
+                self._space()
+                self._last = self.clock()
+                self.calls += 1
+                try:
+                    return fn()
+                except urllib.error.HTTPError as exc:
+                    if exc.code != 429:
+                        raise
+                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    upcoming = waits[attempt + 1] if attempt + 1 < len(waits) else 0.0
+                    if retry_after and retry_after.isdigit() and float(retry_after) > upcoming:
+                        self.sleep(float(retry_after) - upcoming)
+            self.deferred = (f"judge endpoint rate limited (HTTP 429) after backoff "
+                             f"{'/'.join(str(int(b)) for b in self.backoff_s)} s; deferred")
+            raise Deferred(self.deferred)
+
+
+@dataclass
+class LimitedClient:
+    inner: "ModelClient"
+    limiter: RateLimiter
+
+    @property
+    def model(self) -> str:
+        return self.inner.model
+
+    def complete(self, messages: list[dict]) -> str:
+        return self.limiter.call(lambda: self.inner.complete(messages))
+
+
+def limiter_for(profile: dict, **kwargs) -> RateLimiter:
+    judges = profile.get("judges", {})
+    return RateLimiter(min_spacing_s=judges.get("min_spacing_s", DEFAULT_SPACING_S),
+                       backoff_s=tuple(judges.get("backoff_s", DEFAULT_BACKOFF_S)), **kwargs)
 
 
 class ModelClient(Protocol):
@@ -57,7 +131,12 @@ class AnthropicClient:
         return "".join(block.get("text", "") for block in data.get("content", []))
 
 
-def client_for(setup: dict, profile: dict) -> ModelClient:
+def client_for(setup: dict, profile: dict, limiter: RateLimiter | None = None) -> ModelClient:
+    client = _client_for(setup, profile)
+    return LimitedClient(client, limiter) if limiter else client
+
+
+def _client_for(setup: dict, profile: dict) -> ModelClient:
     endpoint = next(e for e in profile["endpoints"] if e["id"] == setup["endpoint"])
     key = os.environ.get(endpoint["api_key_env"]) if endpoint.get("api_key_env") else None
     if endpoint["api"] == "anthropic":

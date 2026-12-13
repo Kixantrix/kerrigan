@@ -1,6 +1,6 @@
 # Me-bench tasks
 
-Wave order follows the plan milestones. ME-001–ME-005 and ME-007 are implemented in `me-bench/` (local session, 2026-12-13), with Docker integration in `.github/workflows/me-bench.yml`; the rest are not yet dispatched.
+Wave order follows the plan milestones. ME-001–ME-007 and ME-015 are implemented in `me-bench/` (local session, 2026-12-13), with Docker integration in `.github/workflows/me-bench.yml`; the rest are not yet dispatched.
 
 | ID | Task | AC | Depends on |
 |---|---|---|---|

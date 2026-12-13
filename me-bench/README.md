@@ -2,7 +2,7 @@
 
 Self-hosted evals that pick the best model setup for **your** work: your harness, your code, your hardware, local or cloud models. Results are scored on quality, time, cost and energy so the answer is a return-on-investment decision.
 
-Status: ME-002 to ME-005 and ME-007: skeleton, miner, admission review, runner, meters and report. Spec: [`specs/projects/me-bench/`](../specs/projects/me-bench/spec.md). Michael Bench is the reference implementation; [`inventory.md`](../specs/projects/me-bench/inventory.md) maps its modules to Me-bench.
+Status: ME-002 to ME-007 and ME-015: skeleton, PR miner, admission review, runner, attribution, meters and report, and the session miner. Spec: [`specs/projects/me-bench/`](../specs/projects/me-bench/spec.md). Michael Bench is the reference implementation; [`inventory.md`](../specs/projects/me-bench/inventory.md) maps its modules to Me-bench.
 
 ## Install and test
 
@@ -22,7 +22,9 @@ PYTHONPATH=src python -m pytest
 | `me-bench mine REPO --out tasks/` | Mines Harbor-format tasks from merged PRs and runs the mechanical gate. |
 | `me-bench admit tasks/ --setups setups.yaml` | Admission review; writes a hashed receipt per task. |
 | `me-bench run tasks/ --setups setups.yaml` | Runs admitted tasks across setups (preflight, frozen conditions, budget, meters). |
-| `me-bench report results/<run>` | Scorecard per setup and condition (Markdown + JSON). |
+| `me-bench attribute results/<run> --setups setups.yaml --tasks tasks/` | Labels every non-pass as model, task or harness, writing a receipt for each. |
+| `me-bench report results/<run> [--mix mix.json]` | Scorecard per setup and condition (Markdown + JSON), optionally weighted by your work mix. |
+| `me-bench sessions list\|approve\|mine` | Mines your agent sessions (explicit sources, redaction, approval). |
 
 ## Mining (`me-bench mine`)
 
@@ -96,14 +98,67 @@ Tasks are plain Harbor tasks with Me-bench metadata under `[metadata.mebench]` i
 - **Unmeasured values** are shown as `n/a (reason)`, never zero.
 - **Sections:** public-eval tasks get their own section and are never pooled. There is a work-type breakdown, plus the conditions and disclosures.
 
+## Failure attribution (`me-bench attribute`)
+
+Every final non-pass gets a hashed receipt in `attributions.jsonl`.
+
+- **Deterministic rules decide first:**
+  - infrastructure or harness errors → harness;
+  - every model request failed → harness;
+  - agent budget timeout → model.
+- **Judge panel for the rest:** the attributors in the profile's `attribution` section see the instruction, admission findings, verifier output, trajectory tail, meters and other setups' outcomes on the same task. A cause counts only if at least two families agree with confidence ≥0.7; otherwise it's `unresolved`.
+- **Harness and unresolved** non-passes are rerun once when you resume the run with the same `--run-id`.
+- **Task faults** exclude the task for every setup.
+- The report shows per-cause counts, attribution coverage and disclosures.
+
+## Judge pacing
+
+All judge calls (admission auditors and attribution) share one limiter per profile.
+
+- Calls run one at a time, at least `judges.min_spacing_s` apart (default 30 s).
+- On HTTP 429 they back off for `judges.backoff_s` (default 120/300/600/900 s; a longer `Retry-After` wins).
+- If the backoff runs out, the remaining judge work is deferred: admission stays provisional and attribution writes no receipt. Re-running the command picks up where it stopped.
+
+## Session mining (`me-bench sessions`)
+
+Sources are always given explicitly:
+
+- `--copilot` is a Copilot `session-state` directory, with `events.jsonl` and `workspace.yaml` per session.
+- `--store` is the Copilot session-store database, opened read-only.
+- `--claude` is a Claude Code `projects` directory.
+
+Me-bench never reads a default location.
+
+1. **`sessions list`** is a dry run. It shows redacted previews, each session's likely class and work type, and its approval state. It writes nothing.
+2. **`sessions approve KEY… --approvals approvals.json`** approves sessions (or whole sources with `--source`). `--reject` turns approvals down. `--redact-term` adds extra terms to redact, such as names or an employer.
+3. **`sessions mine --approvals approvals.json --out DIR`** processes approved sessions only.
+
+Every output is built from the redacted session. Redaction covers:
+
+- secrets: GitHub, OpenAI and Anthropic tokens, AWS keys, Google and Slack tokens, private keys, JWTs, bearer tokens, URL passwords and `key=value` secrets;
+- personal data: emails, phone numbers, non-loopback IPs, home-directory user names, and the extra terms.
+
+Each approved session is classified:
+
+- **verifiable:** an accepted commit that changes tests and source. It goes through the PR miner and the mechanical gate into `DIR/tasks/`, and is rejected if the change itself contains a secret.
+- **rubric:** an accepted outcome without tests. `DIR/rubric/<task>/rubric.json` holds criteria from the request, the user's corrections and the accepted outcome. These tasks are judge-graded and disclosed as such. The runner skips them until the rubric runner exists.
+- **replay:** anything else. `DIR/replays/*.json` holds a profile for speed, cost and context, and is never graded.
+
+Multi-turn sessions keep `user/script.json` and `user/persona.md`. These carry the transcript's own follow-ups, for a simulated user such as Harbor's `--user-persona-path`.
+
+`DIR/mix.json` holds the work-type mix of the approved sessions, and `me-bench report --mix DIR/mix.json` adds a pass rate weighted by that mix.
+
+The Copilot CLI log format is unversioned (github/copilot-cli#3551), so the parser reads unconfirmed fields defensively. Tests use only synthetic logs.
+
 ## Known limitations (v1)
 
 - **Verifier mode:** mined tasks verify in the agent's environment (`environment_mode = "shared"`), because the whole repo is the artifact. A separate verifier sandbox needs an artifact design.
 - **Network at build time:** `RUN` steps that install packages use the network when the image is built. This is the one disclosed exception to "only configured model endpoints are contacted" (AC-ME-011).
-- **Copilot auditors:** Copilot can't act as an admission auditor yet (no OpenAI-compatible API). Use an OpenAI-compatible endpoint or a LiteLLM proxy.
+- **Copilot judges:** Copilot can't act as an admission auditor or attribution judge yet (no OpenAI-compatible API). Use an OpenAI-compatible endpoint or a LiteLLM proxy.
+- **Rubric tasks** from sessions are written but not run yet; the rubric runner (judge-graded) comes later.
 - **Sequential trials:** trials run one at a time. `concurrency` is recorded, but concurrency sweeps come later.
 - **Energy and hardware cost:** energy per pass is n/a until ME-010, and hardware-priced cost per pass is n/a until the ROI view (ME-011).
-- **Metering proxy in Docker:** agents in Docker reach the proxy through `--meter-bind 0.0.0.0 --meter-advertise host.docker.internal`, which exposes the proxy on the host's network while a trial runs. `--no-meter` disables the proxy.
+- **Metering proxy in Docker:** with `--env docker`, the proxy binds to the container-reachable host interface only: loopback behind the Docker Desktop/Colima host gateway on macOS, the bridge gateway on Linux. Every trial's proxy needs its own random path token. Binding to `0.0.0.0` needs the explicit `--meter-bind-all` flag and is disclosed in `run.json`. `--no-meter` turns the proxy off.
 - **Inspect tasks** aren't admission-reviewed (no oracle), and the report labels them that way.
 - **`--executor host-unsafe`** runs repository code on the host, so use it for trusted fixtures only.
 

@@ -184,6 +184,33 @@
           "default": 0.7
         }
       }
+    },
+    "judges": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Pacing for every judge model call (admission auditors, attribution panel). Calls run one at a time.",
+      "properties": {
+        "min_spacing_s": {
+          "type": "number",
+          "minimum": 0,
+          "default": 30,
+          "description": "Minimum seconds between call starts."
+        },
+        "backoff_s": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "default": [
+            120,
+            300,
+            600,
+            900
+          ],
+          "description": "Waits after successive HTTP 429s; when exhausted, remaining judge work is deferred to a rerun."
+        }
+      }
     }
   },
   "$defs": {

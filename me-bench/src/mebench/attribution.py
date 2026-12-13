@@ -110,6 +110,7 @@ class AttributionConfig:
     attributors: list[Attributor] = field(default_factory=list)
     min_families: int = 2
     threshold: float = 0.7
+    deferred: int = 0  # trials left unattributed because the judges were rate limited
 
 
 def request(model: str, family: str, payload: dict) -> dict:
@@ -174,10 +175,16 @@ def attribute_run(run_dir: Path, task_dirs: dict[str, Path], cfg: AttributionCon
                        "repeat": t["repeat"], "attempt": t["attempt"], "outcome": t["outcome"], "created_at": now()}
             if rule:
                 receipt.update(method="deterministic", **rule)
+            elif cfg.deferred:
+                cfg.deferred += 1
+                continue
             else:
                 base = t["task"].split("#", 1)[0]
                 payload = evidence(t, task_dirs.get(base), peers)
                 verdicts = [judge(a, payload) for a in cfg.attributors]
+                if any(str(v.get("error", "")).startswith("Deferred") for v in verdicts):
+                    cfg.deferred += 1  # no receipt: the next `me-bench attribute` retries this trial
+                    continue
                 decided = route(verdicts, threshold=cfg.threshold, min_families=cfg.min_families)
                 receipt.update(method="panel", cause=decided["cause"], verdicts=verdicts,
                                payload_sha256=canonical_sha(payload))

@@ -82,7 +82,25 @@ def row(trials: list[dict], attempts: list[dict], causes: dict[str, str] | None 
     }
 
 
-def build(run_dirs: list[Path]) -> dict:
+def weighted(report: dict, mix: dict) -> dict:
+    """Pass rate per setup weighted by the user's work-type mix (shares renormalised over covered types)."""
+    shares = mix.get("shares") or {}
+    out = {}
+    labels = sorted({label for cells in report["work_types"].values() for label in cells})
+    for label in labels:
+        covered = {w: s for w, s in shares.items() if report["work_types"].get(w, {}).get(label, {}).get("trials")}
+        weight = sum(covered.values())
+        if not weight:
+            out[label] = {"pass_rate": None, "coverage": 0.0, "missing": sorted(shares)}
+            continue
+        rate = sum(s * report["work_types"][w][label]["passes"] / report["work_types"][w][label]["trials"]
+                   for w, s in covered.items()) / weight
+        out[label] = {"pass_rate": round(rate, 4), "coverage": round(weight, 4),
+                      "missing": sorted(set(shares) - set(covered))}
+    return out
+
+
+def build(run_dirs: list[Path], mix: dict | None = None) -> dict:
     runs, trials = load(run_dirs)
     conditions = {}
     for run in runs:
@@ -153,6 +171,9 @@ def build(run_dirs: list[Path]) -> dict:
             report["disclosures"].append(f"error excluded: {t['setup']} {t['task']} r{t['repeat']}: {t.get('error')}")
     if any(t.get("admission") == "provisional" for t in finals):
         report["disclosures"].append("some tasks ran with provisional admission (--include-provisional)")
+    if mix:
+        report["mix"] = mix.get("shares")
+        report["weighted"] = weighted(report, mix)
     return report
 
 
@@ -192,6 +213,14 @@ def markdown(report: dict) -> str:
         lines.append("")
     if report.get("attribution_coverage") is not None:
         lines += [f"Failures attributed (model / task / harness): {100 * report['attribution_coverage']:.0f}%", ""]
+    if report.get("weighted"):
+        lines += ["## Weighted by your work mix", "",
+                  "Mix: " + ", ".join(f"{k} {100 * v:.0f}%" for k, v in sorted(report["mix"].items())), "",
+                  "| Setup | Weighted pass rate | Mix covered | Work types with no results |", "|---|---|---|---|"]
+        for label, w in sorted(report["weighted"].items(), key=lambda kv: -(kv[1]["pass_rate"] or 0)):
+            lines.append(f"| {label} | {_fmt(w['pass_rate'], 'pct')} | {100 * w['coverage']:.0f}% | "
+                         f"{', '.join(w['missing']) or '—'} |")
+        lines.append("")
     if report["work_types"]:
         lines += ["## By work type (your tasks)", "", "| Work type | Setup | Passes / n |", "|---|---|---|"]
         for work_type, cells in sorted(report["work_types"].items()):

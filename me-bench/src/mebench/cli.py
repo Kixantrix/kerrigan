@@ -72,8 +72,9 @@ def _admit(args: argparse.Namespace) -> int:
     profile = config.load(args.setups) if args.setups else {"setups": [], "endpoints": []}
     adm = profile.get("admission", {})
     setups = {s["id"]: s for s in profile["setups"]}
+    limiter = models.limiter_for(profile)
     auditors = [] if args.no_models else [
-        admit.Auditor(sid, setups[sid]["family"], models.client_for(setups[sid], profile))
+        admit.Auditor(sid, setups[sid]["family"], models.client_for(setups[sid], profile, limiter))
         for sid in adm.get("auditors", [])]
     jobs = Path(args.jobs_dir)
     hc = adm.get("harbor_check", {})
@@ -151,8 +152,9 @@ def _attribute(args: argparse.Namespace) -> int:
     profile = config.load(args.setups) if args.setups else {"setups": [], "endpoints": []}
     att = profile.get("attribution", {})
     setups = {s["id"]: s for s in profile["setups"]}
+    limiter = models.limiter_for(profile)
     judges = [] if args.no_models else [
-        attribution.Attributor(sid, setups[sid]["family"], models.client_for(setups[sid], profile))
+        attribution.Attributor(sid, setups[sid]["family"], models.client_for(setups[sid], profile, limiter))
         for sid in att.get("attributors", [])]
     cfg = attribution.AttributionConfig(attributors=judges, min_families=att.get("min_families", 2),
                                         threshold=att.get("min_confidence", 0.7))
@@ -161,12 +163,71 @@ def _attribute(args: argparse.Namespace) -> int:
     for r in new:
         print(f"{r['cause']:<10} {r['method']:<13} {r['setup']}  {r['task']} r{r['repeat']}  -> {r['action']}")
     print(f"{len(new)} new attribution(s) in {Path(args.run) / attribution.FILE}")
+    if cfg.deferred:
+        print(f"{cfg.deferred} trial(s) deferred: judges rate limited; rerun `me-bench attribute` later")
+    return 0
+
+
+def _sources(args: argparse.Namespace):
+    from mebench import sessions
+    if not (args.copilot or args.claude or args.store):
+        raise SystemExit("name at least one source explicitly: --copilot DIR, --claude DIR or --store DB "
+                         "(me-bench never reads session logs from default locations)")
+    return list(sessions.discover(args.copilot or [], args.claude or [], args.store or []))
+
+
+def _sessions_list(args: argparse.Namespace) -> int:
+    from mebench import session_mine
+    from mebench.redact import Redactor
+    approvals = session_mine.load_approvals(Path(args.approvals) if args.approvals else None)
+    found = _sources(args)
+    print("DRY RUN: nothing is written. Previews are redacted. Approve with `me-bench sessions approve`.")
+    print(f"{'session':<44} {'state':<9} {'class':<10} {'work':<9} {'turns':>5}  preview")
+    for session in found:
+        redactor = Redactor(extra_terms=approvals.get("extra_terms", []))
+        red = session_mine.redacted_copy(session, redactor)
+        state = "approved" if session_mine.approved(session, approvals) else \
+            approvals["sessions"].get(session_mine.key(session), "pending")
+        preview = (red.user_messages[0].text if red.user_messages else "").replace("\n", " ")[:70]
+        print(f"{session_mine.key(session)[:44]:<44} {state:<9} {session_mine.classify(session)['class']:<10} "
+              f"{session_mine.work_type(red):<9} {len(session.turns):>5}  {preview}")
+    print(f"{len(found)} session(s)")
+    return 0
+
+
+def _sessions_approve(args: argparse.Namespace) -> int:
+    from mebench import session_mine
+    path = Path(args.approvals)
+    data = session_mine.load_approvals(path)
+    decision = "rejected" if args.reject else "approved"
+    for item in args.keys:
+        data["sessions"][item] = decision
+    for source in args.source or []:
+        data["sources"][source] = not args.reject
+    data["extra_terms"] = sorted(set(data.get("extra_terms", [])) | set(args.redact_term or []))
+    session_mine.save_approvals(path, data)
+    print(f"{decision}: {len(args.keys)} session(s), {len(args.source or [])} source(s); saved {path}")
+    return 0
+
+
+def _sessions_mine(args: argparse.Namespace) -> int:
+    from mebench import envbuild, session_mine
+    approvals = session_mine.load_approvals(Path(args.approvals))
+    found = _sources(args)
+    cfg = session_mine.SessionMineConfig(out=Path(args.out), approvals=approvals, held_out=args.held_out,
+                                         test_cmd=args.test_cmd, builder=envbuild.make(args.builder, image=args.image))
+    report = session_mine.mine_sessions(found, cfg, _executor(args))
+    for entry in report["sessions"]:
+        print(f"{entry['class']:<10} {entry['work_type']:<9} {entry['key']}  {entry['reason']}")
+    print(f"{len(report['sessions'])} approved session(s) mined, {report['skipped_unapproved']} unapproved skipped; "
+          f"mix: {report['mix']['shares']}")
     return 0
 
 
 def _report(args: argparse.Namespace) -> int:
     from mebench import report
-    data = report.build([Path(p) for p in args.runs])
+    mix = json.loads(Path(args.mix).read_text()) if args.mix else None
+    data = report.build([Path(p) for p in args.runs], mix=mix)
     text = report.markdown(data)
     if args.out:
         Path(args.out).write_text(text)
@@ -259,7 +320,40 @@ def parser() -> argparse.ArgumentParser:
     report_cmd = sub.add_parser("report", help="Scorecard from run directories (Markdown + JSON).")
     report_cmd.add_argument("runs", nargs="+")
     report_cmd.add_argument("--out", help="write Markdown here and JSON beside it")
+    report_cmd.add_argument("--mix", help="work-type mix (mix.json from `me-bench sessions mine`) to weight by")
     report_cmd.set_defaults(func=_report)
+
+    sessions_cmd = sub.add_parser("sessions", help="Mine agent session logs (explicit sources, approval required).")
+    ssub = sessions_cmd.add_subparsers(dest="sessions_command", required=True)
+
+    def source_args(cmd: argparse.ArgumentParser) -> None:
+        cmd.add_argument("--copilot", action="append", help="Copilot session-state directory (repeatable)")
+        cmd.add_argument("--claude", action="append", help="Claude Code projects directory (repeatable)")
+        cmd.add_argument("--store", action="append", help="Copilot session store database (repeatable)")
+
+    list_cmd = ssub.add_parser("list", help="Dry run: list sessions with redacted previews; writes nothing.")
+    source_args(list_cmd)
+    list_cmd.add_argument("--approvals", help="approvals file, to show each session's state")
+    list_cmd.set_defaults(func=_sessions_list)
+
+    approve_cmd = ssub.add_parser("approve", help="Approve (or --reject) sessions or whole sources.")
+    approve_cmd.add_argument("keys", nargs="*", help="session keys from `sessions list` (source:id)")
+    approve_cmd.add_argument("--approvals", required=True)
+    approve_cmd.add_argument("--source", action="append", help="approve every session from this source")
+    approve_cmd.add_argument("--reject", action="store_true")
+    approve_cmd.add_argument("--redact-term", action="append", help="extra term to redact (name, employer…)")
+    approve_cmd.set_defaults(func=_sessions_approve)
+
+    smine_cmd = ssub.add_parser("mine", help="Turn approved sessions into tasks, rubric tasks and replay traces.")
+    source_args(smine_cmd)
+    smine_cmd.add_argument("--approvals", required=True)
+    smine_cmd.add_argument("--out", default="sessions-out")
+    smine_cmd.add_argument("--held-out", type=float, default=0.2)
+    smine_cmd.add_argument("--test-cmd")
+    smine_cmd.add_argument("--builder", choices=["python", "image", "dockerfile"], default="python")
+    smine_cmd.add_argument("--image")
+    executor_args(smine_cmd)
+    smine_cmd.set_defaults(func=_sessions_mine)
 
     return p
 

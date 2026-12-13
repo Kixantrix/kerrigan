@@ -131,10 +131,13 @@ class MeteringProxy:
                         captured += chunk
                         self.wfile.write(b"%x\r\n%s\r\n" % (len(chunk), chunk))
                         self.wfile.flush()
-                    self.wfile.write(b"0\r\n\r\n")
                     record.update(status=resp.status, ttfb_s=first, seconds=time.monotonic() - started)
                     if self.command == "POST":
                         parse_body(record, bytes(captured), streaming)
+                        with proxy._lock:  # recorded before the response completes, so the caller never races it
+                            proxy.records.append(record)
+                        record = None
+                    self.wfile.write(b"0\r\n\r\n")
                 except Exception as exc:  # upstream failure: report it to the agent and the record
                     record.update(status=502, error=f"{type(exc).__name__}: {exc}", seconds=time.monotonic() - started)
                     try:
@@ -143,14 +146,14 @@ class MeteringProxy:
                         pass
                 finally:
                     conn.close()
-                    if self.command == "POST":
+                    if self.command == "POST" and record is not None:
                         with proxy._lock:
                             proxy.records.append(record)
 
             do_GET = do_POST = do_PUT = do_DELETE = _forward
 
         self.server = ThreadingHTTPServer((bind, port), Handler)
-        self.server.daemon_threads = True
+        self.server.daemon_threads = False  # server_close() joins in-flight handlers
         self._thread = threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
 
     @property

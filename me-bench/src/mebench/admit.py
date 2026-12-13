@@ -180,6 +180,9 @@ def admit_task(task_dir: Path, cfg: AdmitConfig, blind_results: list[dict] | Non
              {"status": "required" if cfg.require_blind else "not_configured"})
     decision = audit.decide(mechanical=mechanical, deterministic=deterministic, audits=audits,
                             min_families=cfg.min_families, blind=blind)
+    deferred = [a for a in audits if str(a.get("error", "")).startswith("Deferred")]
+    if deferred and decision["state"] not in ("rejected", "error"):
+        decision = {"state": "provisional", "reasons": ["deferred: judge rate limit; rerun `me-bench admit` later"]}
     receipt = receipts.build(task_dir, mechanical=mechanical, executor=cfg.executor.name,
                              deterministic=deterministic, harbor_check=check_record, harbor_lint=lint_record,
                              audits=[a for a in audits if a is not check_record], blind=blind, decision=decision,

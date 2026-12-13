@@ -58,6 +58,9 @@ def load_tasks(task_dirs: list[Path], include_provisional: bool) -> tuple[list[d
         toml = harbor_task.read_toml(task_dir)
         entry = {"dir": task_dir, "name": toml.get("task", {}).get("name", task_dir.name), "meta": meta,
                  "kind": meta.get("kind", "harbor"), "sha256": harbor_task.content_hash(task_dir)}
+        if entry["kind"] == "rubric":
+            skipped.append({"task": entry["name"], "reason": "judge-graded rubric task: rubric runner not built yet"})
+            continue
         if entry["kind"] == "inspect":
             entry["inspect_task"] = task_dir / meta["inspect_task"]
             entry["admission"] = "not reviewed (inspect task)"
@@ -219,7 +222,7 @@ def run(cfg: RunConfig) -> dict:
                         with meters.MeteringProxy(base_url, bind=cfg.meter_bind) as proxy:
                             url = _advertise(proxy.url, cfg.meter_advertise)
                             result = _invoke(backend, harness, task, setup, endpoint, url, job, repeats)
-                            meter = meters.summarize(proxy.records)
+                        meter = meters.summarize(proxy.records)
                     else:
                         result = _invoke(backend, harness, task, setup, endpoint, base_url, job, repeats)
                         meter = None

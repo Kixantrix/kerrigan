@@ -44,7 +44,8 @@
       "enum": [
         "mined",
         "authored",
-        "public-eval"
+        "public-eval",
+        "session"
       ]
     },
     "provenance": {
@@ -69,6 +70,10 @@
         "adapter": {
           "type": "string",
           "description": "Harbor adapter for public-eval tasks."
+        },
+        "session": {
+          "type": "string",
+          "description": "source:session-id of the mined agent session."
         }
       }
     },
@@ -101,14 +106,19 @@
     "kind": {
       "enum": [
         "harbor",
-        "inspect"
+        "inspect",
+        "rubric"
       ],
       "default": "harbor",
-      "description": "harbor: agentic Harbor task (admission-reviewed). inspect: non-agentic Inspect task file run by setups whose harness runner is inspect."
+      "description": "harbor: agentic Harbor task (admission-reviewed). inspect: non-agentic Inspect task file. rubric: judge-graded task from a session (rubric.json), disclosed as judge-graded."
     },
     "inspect_task": {
       "type": "string",
       "description": "Inspect task file relative to the task directory (kind = inspect)."
+    },
+    "multi_turn": {
+      "type": "boolean",
+      "description": "Replays with a simulated user from user/script.json and user/persona.md."
     }
   },
   "allOf": [

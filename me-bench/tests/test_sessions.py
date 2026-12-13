@@ -1,0 +1,163 @@
+"""ME-015: AC-ME-013 (session_mining) on synthetic Copilot, Copilot-store and Claude Code logs."""
+
+import json
+
+import pytest
+from conftest import TEST_CMD
+from session_fixtures import EMAIL, GH_TOKEN, PASSWORD, SEEDED, TERM, build
+
+from mebench import cli, executors, redact, report, runner, session_mine, sessions, tasks
+
+
+@pytest.fixture
+def logs(tmp_path):
+    return build(tmp_path)
+
+
+def approvals():
+    data = session_mine.load_approvals(None)
+    data["sessions"].update({"copilot-cli:11111111-aaaa": "approved", "copilot-cli:22222222-bbbb": "approved",
+                             "copilot-cli:33333333-cccc": "rejected", "claude-code:cc-rubric": "approved",
+                             "copilot-store:44444444-dddd": "approved"})
+    data["extra_terms"] = [TERM]
+    return data
+
+
+def discover(logs):
+    return list(sessions.discover([logs["copilot"]], [logs["claude"]], [logs["store"]]))
+
+
+def test_parsers_normalise_all_three_sources(logs):
+    found = {session_mine.key(s): s for s in discover(logs)}
+    assert set(found) == {"copilot-cli:11111111-aaaa", "copilot-cli:22222222-bbbb", "copilot-cli:33333333-cccc",
+                          "claude-code:cc-rubric", "claude-code:cc-unapproved", "copilot-store:44444444-dddd"}
+    cp = found["copilot-cli:11111111-aaaa"]
+    assert cp.repo == "acme/calc" and cp.commits == [logs["sha"][:7]] and cp.completed
+    assert cp.files == ["calc/ops.py", "tests/test_multiply.py", "README.md"]  # + store's session_files
+    assert cp.usage == {"input_tokens": 9000, "output_tokens": 400, "cached_input_tokens": 6000}
+    cc = found["claude-code:cc-rubric"]
+    assert [t.role for t in cc.turns] == ["user", "assistant", "user", "assistant", "user"]  # thinking & sidechain dropped
+    assert cc.usage == {"input_tokens": 4200, "output_tokens": 600, "cached_input_tokens": 4000}  # m1 counted once
+    assert found["copilot-cli:22222222-bbbb"].aborted
+
+
+def test_session_mining(logs, tmp_path):
+    out = tmp_path / "out"
+    cfg = session_mine.SessionMineConfig(out=out, approvals=approvals(), test_cmd=TEST_CMD, held_out=0.0)
+    result = session_mine.mine_sessions(discover(logs), cfg, executors.HostExecutor())
+    by_key = {e["key"]: e for e in result["sessions"]}
+    assert result["skipped_unapproved"] == 2  # one rejected, one never approved
+    assert {k: (e["class"], e["work_type"]) for k, e in by_key.items()} == {
+        "copilot-cli:11111111-aaaa": ("verifiable", "implement"),
+        "copilot-cli:22222222-bbbb": ("replay", "research"),
+        "claude-code:cc-rubric": ("rubric", "plan"),
+        "copilot-store:44444444-dddd": ("rubric", "fix")}
+    assert by_key["copilot-store:44444444-dddd"]["reason"] == "commit not available on this machine"
+
+    # verifiable: a real Harbor task that passed the mechanical gate, instruction from the (redacted) session
+    task = out / by_key["copilot-cli:11111111-aaaa"]["output"]
+    meta = tasks.load_task(task)
+    assert meta["source"] == "session" and meta["provenance"]["session"] == "copilot-cli:11111111-aaaa"
+    assert by_key["copilot-cli:11111111-aaaa"]["mechanical"]["passed"]
+    assert "<redacted:github-token>" in (task / "instruction.md").read_text()
+    assert json.loads((task / "user" / "script.json").read_text())[0]["message"] == "great, thanks"
+
+    # rubric: criteria from the request and the user's correction; disclosed as judge-graded
+    rub = out / by_key["claude-code:cc-rubric"]["output"]
+    data = json.loads((rub / "rubric.json").read_text())
+    assert data["grading"] == "judge-panel" and "judge-graded" in data["disclosure"]
+    assert [c["source"] for c in data["criteria"]] == ["request", "correction", "outcome"]
+    assert data["criteria"][1]["text"] == "Also mention rollback steps"
+    assert "Rollback" in data["reference"]["final_answer"]
+    assert tasks.load_task(rub)["kind"] == "rubric"
+    assert "/Users/<user>/src/dash" in (rub / "instruction.md").read_text()
+
+    # replay: profiling only
+    rep = json.loads((out / by_key["copilot-cli:22222222-bbbb"]["output"]).read_text())
+    assert rep["graded"] is False and rep["reason"] == "session aborted" and rep["profile"]["tools"] == {"web_fetch": 1}
+
+    # the work-type mix of approved sessions
+    mix = json.loads((out / "mix.json").read_text())
+    assert mix["shares"] == {"fix": 0.25, "implement": 0.25, "plan": 0.25, "research": 0.25}
+    assert mix["by_class"] == {"replay": 1, "rubric": 2, "verifiable": 1}
+
+    # nothing seeded leaks into any output; unapproved sessions leave no trace
+    for path in out.rglob("*"):
+        if path.is_file() and path.suffix != ".gz":
+            text = path.read_text(errors="replace")
+            for secret in SEEDED:
+                assert secret not in text, (secret, path)
+            assert "33333333" not in text and "payroll" not in text and "notes app" not in text
+    assert by_key["copilot-cli:22222222-bbbb"]["redactions"] == {"ip-address": 1, "aws-access-key": 1,
+                                                                 "home-user": 1, "term": 1}
+
+
+def test_list_is_a_redacted_dry_run(logs, tmp_path, capsys):
+    out = tmp_path / "never"
+    assert cli.main(["sessions", "list", "--copilot", str(logs["copilot"]), "--claude", str(logs["claude"]),
+                     "--store", str(logs["store"])]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("DRY RUN") and "6 session(s)" in text and "pending" in text
+    for secret in (GH_TOKEN, EMAIL, PASSWORD):
+        assert secret not in text
+    assert not out.exists()
+
+
+def test_cli_approve_then_mine_only_approved(logs, tmp_path, capsys):
+    file = tmp_path / "approvals.json"
+    assert cli.main(["sessions", "approve", "claude-code:cc-rubric", "--approvals", str(file),
+                     "--redact-term", TERM]) == 0
+    assert cli.main(["sessions", "mine", "--claude", str(logs["claude"]), "--copilot", str(logs["copilot"]),
+                     "--approvals", str(file), "--out", str(tmp_path / "o"), "--executor", "host-unsafe"]) == 0
+    text = capsys.readouterr().out
+    assert "1 approved session(s) mined, 4 unapproved skipped" in text
+    assert cli.main(["sessions", "approve", "--source", "copilot-cli", "--approvals", str(file)]) == 0
+    assert json.loads(file.read_text())["sources"] == {"copilot-cli": True}
+    with pytest.raises(SystemExit, match="name at least one source"):
+        cli.main(["sessions", "mine", "--approvals", str(file)])
+
+
+def test_simulated_user_replays_follow_ups(logs):
+    cc = next(s for s in discover(logs) if s.id == "cc-rubric")
+    script = session_mine.user_script(cc)
+    assert [(s["trigger"], s["message"]) for s in script] == [("correction", "Also mention rollback steps"),
+                                                              ("continuation", "Looks good")]
+    user = session_mine.SimulatedUser(script)
+    assert user.reply("Here is the plan") == "Also mention rollback steps"
+    assert user.reply("Updated plan") == "Looks good" and user.done
+    assert user.reply("anything else?") is None
+    assert "2. (continuation) Looks good" in session_mine.persona(cc, script)
+
+
+@pytest.mark.parametrize("text,kind", [
+    ("token=" + "x" * 12, "assigned-secret"), ("sk-ant-" + "a" * 30, "anthropic-key"),
+    ("Authorization: Bearer " + "b" * 30, "bearer"), ("postgres://app:s3cretpw@db/x", "url-password"),
+    ("-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----", "private-key"),
+    ("call +1 425 555 0100", "phone"), ("C:\\Users\\mike\\repo", "windows-user")])
+def test_redaction_patterns(text, kind):
+    r = redact.Redactor()
+    out = r.text(text)
+    assert r.counts[kind] >= 1 and out != text
+
+
+def test_localhost_and_plain_code_survive_redaction():
+    r = redact.Redactor()
+    text = "curl http://127.0.0.1:8090/v1 && pytest -q tests/test_x.py"
+    assert r.text(text) == text and not r.counts
+
+
+def test_rubric_tasks_are_skipped_by_the_runner_with_a_reason(logs, tmp_path):
+    out = tmp_path / "out"
+    session_mine.mine_sessions(discover(logs), session_mine.SessionMineConfig(
+        out=out, approvals=approvals(), test_cmd=TEST_CMD), executors.HostExecutor())
+    runnable, skipped = runner.load_tasks(sorted((out / "rubric").iterdir()), False)
+    assert runnable == [] and all("rubric runner not built yet" in s["reason"] for s in skipped)
+
+
+def test_report_is_weighted_by_the_work_mix():
+    rep = {"work_types": {"implement": {"a@1": {"trials": 4, "passes": 4}, "b@2": {"trials": 4, "passes": 2}},
+                          "plan": {"a@1": {"trials": 2, "passes": 0}, "b@2": {"trials": 2, "passes": 2}}}}
+    mix = {"shares": {"implement": 0.25, "plan": 0.5, "research": 0.25}}
+    w = report.weighted(rep, mix)
+    assert w["a@1"] == {"pass_rate": pytest.approx(1 / 3, abs=1e-4), "coverage": 0.75, "missing": ["research"]}
+    assert w["b@2"]["pass_rate"] == pytest.approx((0.25 * 0.5 + 0.5 * 1) / 0.75, abs=1e-4)
