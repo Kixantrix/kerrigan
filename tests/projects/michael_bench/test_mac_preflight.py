@@ -35,3 +35,11 @@ def test_preflight_ignores_wrapper_processes_that_only_mention_a_server():
           "  700 /bin/bash /Users/x/files/mac_fit2.sh alias tasks 131072 label 'rerun with llama-server --cache-ram 2048'\n"
           "  701 /usr/bin/caffeinate -i python run --root x ollama\n")
     assert preflight.violations(ps, target_pid=202) == []
+
+
+def test_preflight_ignores_its_own_process_chain_but_not_other_mtplx():
+    ps = ("  800 /opt/homebrew/bin/python3 -P -m mtplx.server.openai --port 8092\n"
+          "  900 python3 make_condition_home.py 1 2 out 127.0.0.1 8092 youssofal-qwen4-35b-a3b-mtplx-bare-speed health-active\n"
+          "  901 /opt/homebrew/bin/python3 -P -m mtplx.server.openai --port 8000\n")
+    assert preflight.violations(ps, target_pid=800, exclude={900}) == ["other model server resident: mtplx (pid 901)"]
+    assert "other model server resident: mtplx (pid 900)" in preflight.violations(ps, target_pid=800)

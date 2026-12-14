@@ -1,0 +1,27 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "44889af723a43985b6a9fd5dcf0d957c037d4b3c9d12fd7675066205eaf413de",
+ "counts_as_model_failure": true,
+ "decidedBy": "executor, 2026-12-13; subject to coordinator review",
+ "decision": "Split panel (gpt-6.2-sol model 0.98; gemini-4-neon task 0.90) resolved deterministically to model. The only failing check is docs_layout_kept (exact number-masked text equality). The model's own write payloads for hardware/README.md, BOM.md and ASSEMBLY.md omit the terminal newline that each original file has (originals end '|\\n', '|\\n', '.\\n'; writes end '|', '|', '.'); the write tool wrote the payloads verbatim. TASK.md says 'Keep the documents' existing wording and layout otherwise' and that grading checks the documents keep their layout, so the dropped newline is a model-made layout change, not an unstated requirement. The check is satisfiable and was met by 11 other graded runs (docs 6/6), including Qwen4-35B-A3B on Halogen 0.23.2 and on llama.cpp UD-Q3_K_XL.",
+ "evidence": [
+  "independent-grader: docs 5/6; failed assertion 'documents keep their wording, layout and every non-derived number': docs_layout_kept false, docs_fixed_numbers_kept true",
+  "receipt action-7/8/9 write payloads end without '\\n' (README.md 508 chars, BOM.md 675, ASSEMBLY.md 445); the agent's earlier reads of the originals end with '\\n' (judge evidence, base64 endings IHwK/IHwK/cy4K)",
+  "harness check (replay_grader/harnesses/design_alethiometer_case_v4.py): layout = number-masked full text equals the original masked text",
+  "same task, same check, passed 6/6 docs in rows mbr3-home-ai01-qwen4-h0232-full, mbr3-home-mac-q3kxl-256k-qrec, mbr3-home-mac-q4kxl-128k-qrec, mbr3-home-mac-q4kxl-128k-full, mbr3-home-ai01-v1/v2, mbr3-home-ai02-v1, mbr3-home-ai02-halogen-fn-v1, mbr3-home-ai01-luce-fn-v1"
+ ],
+ "evidence_root": "mbr3-home-mac-mtplx300-qwen4-full",
+ "failure_modes": [
+  "model-failure-unclassified"
+ ],
+ "graderReportSha256": "91b42555924c9b8e5341164e517179dc2b080088db03b0eafc8ccbe8844fd23f",
+ "judgePanel": "substituted: gpt-6.2-sol (Anthropic seat; claude-sonnet-5.5 sustained HTTP 429) + gemini-4-neon; coordinator-approved, see judge-panel.json",
+ "kind": "deterministic-attribution-resolution",
+ "model": "youssofal-qwen4-35b-a3b-mtplx-bare-speed",
+ "originalPanelSha256": "34020455de00999f3a0a7cf5e15db218cc3b868da52b03a08e80f19f12e8912b",
+ "outcomeSha256": "83ac951856ecbdca43b7dafb36faf22b0f9de22c3bcd0bca4f2a56b9eac5e726",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "design-alethiometer-case-v4"
+}

@@ -1,7 +1,7 @@
 """Mac fit-gate sampler (read-only): every PERIOD s record the llama-server process phys_footprint (+ peak), system
 wired memory, memory_pressure free %, kernel pressure flag and swap use, until STOP exists or MAX seconds pass.
 usage: mac_fit_sampler.py OUT.jsonl STOPFILE [MAX_SECONDS] [PERIOD]"""
-import json, re, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 out, stop = Path(sys.argv[1]), Path(sys.argv[2])
@@ -22,7 +22,7 @@ with out.open("a") as f:
         t = time.time()
         rec = {"t": t}
         try:
-            pids = [p for p in run("/usr/bin/pgrep", "-f", "llama-server.*--port 8090").split() if p.isdigit()]
+            pids = [p for p in run("/usr/bin/pgrep", "-f", os.environ.get("MB_FIT_PGREP", "llama-server.*--port 8090")).split() if p.isdigit()]
             rec["pid"] = int(pids[0]) if pids else None
             if rec["pid"]:
                 fp = run("/usr/bin/footprint", "-p", str(rec["pid"]))
