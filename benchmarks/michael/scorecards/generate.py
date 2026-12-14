@@ -450,7 +450,11 @@ def scorecard(card, value, blind):
                        "median 35 GiB, peak 41 GiB, system wired up to 40.1 GiB, min free 18%, pressure warning in 4.5% of "
                        "samples, no swap growth (llama.cpp Q3: ~36-37 GB combined). The first window start was refused with "
                        "zero requests by a preflight false positive (the model id in the controller's own arguments; fixed). "
-                       "Standing llama.cpp server booted out for the window and restored after. Stochastic, one run per task.")
+                       "Standing llama.cpp server booted out for the window and restored after. Attribution judges were paced "
+                       "(user rule) after HTTP 429 rate limits; for design-alethiometer-case-v4 and -gear-mesh, gpt-6.2-sol "
+                       "took the Anthropic seat (claude-sonnet-5.5 sustained 429; coordinator-approved, judge-panel.json "
+                       "receipts). design-alethiometer-case-v4's split panel was resolved to model (dropped terminal "
+                       "newlines broke the explicit layout requirement). Stochastic, one run per task.")
     if any("-qrec" in c and "/mac-" in c for c in card["conditions"]):
         caveats.append("Qwen-recommended sampling RERUN (user-approved 2026-12-08, user AFK): Qwen model-card thinking-mode "
                        "sampling (temperature 0.6, top_p 0.95, top_k 20, min_p 0, presence_penalty 1.5) instead of T=0 "

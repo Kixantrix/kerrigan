@@ -1,5 +1,5 @@
 {
- "attribution": "PENDING: every cloud judge call from the isolated CLI fails with native_model_failure:model.call_failure (claude-sonnet-5.5 and gemini-4-neon, 3 retries 20:27-21:10Z); attempts preserved as *.failed-*; row not yet published to the matrix (local failures require attribution).",
+ "attribution": "DONE 2026-12-13: all 5 failures model. plan-dashboard-waves-v2, research-cs-speech-stack-v4, plan-pa-wave2-ownership by the frozen sonnet-gemini panel; design-alethiometer-gear-mesh and design-alethiometer-case-v4 by gpt-6.2-sol + gemini-4-neon (claude-sonnet-5.5 sustained HTTP 429; coordinator-approved substitution, judge-panel.json receipts); case-v4 split panel resolved to model (MBR3-design-alethiometer-case-v4-mtplx300-resolution.json). Judges paced per user rule; every 429 attempt preserved.",
  "gateAttempts": [
   "gate d attempt 1 failed: harness read wrong counter keys (counters present: verify 23, drafted 69, accepted 66); attempt 2 PASS after relaunch",
   "window attempt 1 refused by mac preflight with zero requests (model id in the controller's own arguments matched the mtplx pattern); preflight now excludes its own process chain"
@@ -1875,6 +1875,7 @@
   "--speculation",
   "mtp"
  ],
+ "published": "matrix + scorecard qwen4-35b-a3b-mac-mtplx300-bare-speed-home-strix: 21/26, pass@1 81%",
  "runtime": {
   "freezeSha256": "3c1ebc14265c4b44b53081c2cba10a095a978f30ef554ba0f49f07e474696001",
   "lockedDeps": "fastapi 0.136.1, pydantic 2.13.4, starlette 1.3.1, uvicorn 0.46.0, mlx 0.32.2, mlx-lm 0.31.3, transformers 5.14.1 (MTPLX uv.lock)",
