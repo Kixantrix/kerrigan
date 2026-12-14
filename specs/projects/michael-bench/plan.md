@@ -13,6 +13,21 @@ Status: contracts, bounded engine proof, ledger/report, and three calibrated rep
 - Evaluate Kerrigan's own instruction/skill/tool/orchestration overhead and configuration effectiveness; preserve comparison portability to a future custom harness without selecting migration now.
 - November 24: proceed with offline implementation, then evaluate first bench versions in cloud Copilot sessions explicitly pinned to MAI Code 2 (`mai-code-2`) and Claude Sonnet 5.5 (`claude-sonnet-5.5`). Cloud-hosted agent execution is not proof of a directly controlled model API. Retain requested versus observed model identity and unsupported controls.
 - Actual time to verified completion is a primary comparison output, not only completion before a deadline. Separate queue/provisioning/setup, agent work, verification, and end-to-end elapsed time.
+- December 13 (user: "MTPLX sounds pretty good. Let's go with that"): the Mac's standing model is Qwen4-35B-A3B on MTPLX 3.0.0, the exact configuration scored in ea6a186 (21/26, 81%; about 2x llama.cpp Q3_K_XL's speed at 84%, with 4-5 GB more memory). It replaces llama.cpp UD-Q3_K_XL. See "Mac standing model runbook" below.
+
+## Mac standing model runbook
+
+LaunchAgent `local.qwen4-mtplx` (`~/Library/LaunchAgents/local.qwen4-mtplx.plist`, RunAtLoad + KeepAlive, log `~/Library/Logs/qwen4-mtplx.log`). It serves `http://127.0.0.1:8090/v1` with model id `qwen4-35b-a3b`, the same endpoint and id the llama.cpp server used, so client configs are unchanged.
+- Runtime: `~/Library/Application Support/LocalModelEval/mtplx300-standing/runtime`, built with uv from MTPLX 3.0.0's own `uv.lock` (fastapi 0.136.1, pydantic 2.13.4; newer fastapi/pydantic make every chat request fail with a 500). Its `runtime-freeze.txt` matches the scored runtime.
+- Pack: Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed rev 9d7fca1a, under `LocalModelEval/qwen4-mtplx300-20261212/hf-cache` (Local AI setup's prep directory; do not delete it).
+- Server: the argv/env of `mtplx serve --dry-run --json` (`launch-plan.json` next to the runtime), with `--model-id qwen4-35b-a3b`. Settings: ctx 262,144, 1 request, lossless, n-gram/PLE table streamed from SSD, SSD session cache in `mtplx300-standing/session-bank`, native MTP depth 3. Defaults are T 0.6, top_p 0.95, top_k 20 and presence 1.5 (Qwen-recommended); reasoning effort is the model default `high`.
+- Health: `GET /health` (`ok`, `active_requests`); there is no llama.cpp `/slots`. Michael Bench Mac windows use client v27 with quiescence probe `health-active`.
+- Verified on December 13 (`MBR5-mtplx300-standing-verify.json`): health and id; a short chat at 114 tok/s decode; SSD restore across `launchctl kickstart -k` (same continuation, 32 tokens re-prefilled, TTFT 21.5 s cold vs 2.2 s restored); relogin simulation (bootout + bootstrap) ready in 20 s; no other model server resident.
+
+Rollback to llama.cpp Q3_K_XL (its plist and weights are kept):
+1. `launchctl bootout gui/501/local.qwen4-mtplx && launchctl disable gui/501/local.qwen4-mtplx`
+2. `launchctl enable gui/501/local.qwen4-llama && launchctl bootstrap gui/501 ~/Library/LaunchAgents/local.qwen4-llama.plist`
+3. Check `curl -s 127.0.0.1:8090/slots` (llama.cpp) and `curl -s 127.0.0.1:8090/v1/models` (id `qwen4-35b-a3b`).
 
 ## First cloud pilot
 

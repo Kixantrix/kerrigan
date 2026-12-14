@@ -1,0 +1,67 @@
+{
+ "health": {
+  "ids": [
+   "qwen4-35b-a3b"
+  ],
+  "model": "qwen4-35b-a3b",
+  "ok": true
+ },
+ "ok": true,
+ "plistSha256": "60c3c98630c03a713d253a05e2b759e1ac90b30e97339796df66474c857becc1",
+ "preflight": {
+  "baseline": {
+   "compressorBytes": 8548335616,
+   "freePercent": 47,
+   "pressure": "normal",
+   "swapUsedBytes": 1122899066,
+   "wiredBytes": 26591346688
+  },
+  "refusals": [],
+  "targetPid": 80563
+ },
+ "relogin": {
+  "print": [
+   "state = running",
+   "runs = 1",
+   "pid = 80563",
+   "state = active",
+   "state = active"
+  ],
+  "readyS": 20.120644332986558
+ },
+ "replaced": "local.qwen4-llama (llama.cpp UD-Q3_K_XL) booted out and disabled 2026-12-14T03:51:39Z; plist and weights kept",
+ "runtimeFreezeSha256": "3c1ebc14265c4b44b53081c2cba10a095a978f30ef554ba0f49f07e474696001",
+ "shortChat": {
+  "decode_tok_s": 114.27458298202686,
+  "text": "People use version control to record every change to their files over time, so they can see who changed what and when, undo mistakes by rolling back to an earlier state, and recover work that would otherwise be lost. It also lets multiple people work on the same project simultaneously \u2014 through bran",
+  "ttft_s": 0.7931249590183143,
+  "usage": {
+   "completion_tokens": 136,
+   "completion_tokens_details": {
+    "reasoning_tokens": 58
+   },
+   "prompt_tokens": 33,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 169
+  },
+  "wall_s": 1.9832408750080504
+ },
+ "ssdRestore": {
+  "afterRestartText": "cb300-A732|cb300-M514|cb300-Z918",
+  "afterRestartTtftS": 2.1624507090018597,
+  "coldText": "PRIMER_OK",
+  "coldTtftS": 21.48458879100508,
+  "reference": "cb300-A732|cb300-M514|cb300-Z918",
+  "restartReadyS": 18.137879417015938,
+  "row": {
+   "cache_restore_time_s": 0.5862168330058921,
+   "cache_source": "ssd",
+   "cached_tokens": 100356,
+   "new_prefill_tokens": 32,
+   "ssd_cache_hit": true
+  },
+  "sameContinuation": true
+ }
+}
