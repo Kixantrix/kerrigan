@@ -399,7 +399,9 @@ try {
         events: { streaming: true, includeSubAgentStreamingEvents: false },
         // v29 BYOK: the session's model provider is the local OpenAI-compatible endpoint (no GitHub routing);
         // protocol 4 names it inference.providers / inference.models (the providers.json shape).
-        inference: { allowMultipleToolCalls: false, ...(config.byok ? {
+        // v30: allowMultipleToolCalls is omitted so the stock CLI default (parallel tool calls on) applies; epochs
+        // <=v29 pinned it false. Requests still reach the broker serially in arrival order via toolQueue.
+        inference: { ...(config.byok ? {
             providers: [{ name: "mb-local", type: "openai", baseUrl: config.byok.baseUrl, wireApi: "completions" }],
             models: [{ id: config.byok.model, provider: "mb-local", maxPromptTokens: config.byok.maxPromptTokens,
                 maxOutputTokens: config.byok.maxOutputTokens }] } : {}) },

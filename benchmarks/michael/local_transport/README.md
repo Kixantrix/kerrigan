@@ -523,3 +523,12 @@ The proposed experiment runs every local model under both shapes on the same tas
 as a cloud control on the split shape (adapter-side mapping only), to measure whether tool shape matters.
 The 5 failing transcripts cannot be replayed through the server parser offline; that needs live inference
 in an announced window.
+
+## Native epoch v30: stock parallel tool calls
+
+Epochs up to v29 created every native session with `inference.allowMultipleToolCalls: false`, a harness
+setting (not a CLI flag or environment variable). All cloud native rows and the v29 BYOK rows therefore ran with
+parallel tool calls off, which differs from stock Copilot CLI. v30 omits the option so the CLI default (parallel
+on) applies. The broker is unchanged: external tool requests are answered serially in arrival order
+(`toolQueue`), and each call is charged as one action against the frozen budgets. Rows from earlier epochs are
+labeled "parallel tools off (v≤29)" and are not rescored.
