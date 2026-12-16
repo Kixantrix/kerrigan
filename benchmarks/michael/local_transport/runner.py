@@ -1,5 +1,6 @@
 """Local scenario controller; the separate Node owner alone holds MXC handles."""
 import hashlib
+import re
 import json
 from pathlib import Path
 import subprocess
@@ -55,6 +56,35 @@ def corrected_allowance(owned, model, approval, source, *, live_condition=False)
                 or terminal.get("cleanupSeconds", 16) > 15):
             raise ProofError(f"{condition} prior owned cleanup unproven")
     return slots, digest(frozen)
+
+
+def byok_environment(state, byok):
+    """Copilot CLI BYOK condition (v29): a fresh credential-free CLI state, offline mode (no GitHub auth, telemetry,
+    web tools, GitHub MCP or auto-update) and an OpenAI-compatible provider at the local model endpoint."""
+    env = environment(state)
+    env.update(COPILOT_OFFLINE="true", COPILOT_PROVIDER_TYPE="openai", COPILOT_PROVIDER_BASE_URL=byok["baseUrl"],
+               COPILOT_MODEL=byok["model"], COPILOT_PROVIDER_MAX_PROMPT_TOKENS=str(byok["maxPromptTokens"]),
+               COPILOT_PROVIDER_MAX_OUTPUT_TOKENS=str(byok["maxOutputTokens"]))
+    return env
+
+
+def byok_profile(task, credential, state, egress):
+    """The CLI's seatbelt for BYOK: the task profile (credentials denied) plus the pinned install and CA, the
+    trial's own CLI state, and outbound TCP only to the provider endpoint (seatbelt filters a remote host only as
+    localhost or *, so a remote endpoint is pinned by port; offline mode blocks every GitHub route)."""
+    if not re.fullmatch(r"(localhost|\*):\d{2,5}", egress):
+        raise ValueError("invalid BYOK egress")
+    rules = profile(task, credential).rstrip("\n").split("\n")
+    rules.extend([
+        '(allow mach-lookup (global-name "com.apple.SecurityServer") '
+        '(global-name "com.apple.trustd") (global-name "com.apple.trustd.agent"))',
+        f'(allow file-read* (subpath "{credential.parent / "install"}"))',
+        f'(allow file-read* (literal "{credential.parent / "trust/cacert.pem"}"))',
+        f'(allow file-read* file-write* (subpath "{state / "cli"}") (subpath "{state / "cache"}") '
+        f'(subpath "{state / "tmp"}") (subpath "{state / "home"}"))',
+        "(allow system-socket)", f'(allow network-outbound (remote ip "{egress}"))',
+    ])
+    return "\n".join(rules) + "\n"
 
 
 def profile(task, credential, *, transport=False):

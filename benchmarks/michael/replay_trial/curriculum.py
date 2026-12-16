@@ -170,6 +170,18 @@ def prepare(owned, directory, name, *, diagnostics=(), seconds=3600, files=None,
     config.update(curriculumTask=name, validatorTask=True, validatorReplay=False, condition=condition(policy),
         taskPolicy=policy, taskPolicySha256=validator.digest(policy), support=str(support),
         worker=str(run / "trusted/task_worker.py"), seconds=seconds, diagnostics=list(diagnostics))
+    if policy.get("byok"):
+        # v29 Copilot CLI BYOK condition: same CLI, tools, budgets and broker as the cloud native rows, with the model
+        # served by a local OpenAI-compatible endpoint; a fresh credential-free CLI state per trial.
+        byok = policy["byok"]
+        state = run / "byok-state"
+        for part in ("home", "tmp", "cli", "cache"):
+            (state / part).mkdir(parents=True, exist_ok=True)
+        credential = Path(owned).resolve() / "access-only"
+        config["environment"] = {**api.runner.byok_environment(state, byok),
+            "SSL_CERT_FILE": str(Path(owned) / "trust/cacert.pem"), "NODE_EXTRA_CA_CERTS": str(Path(owned) / "trust/cacert.pem")}
+        config["cliProfile"] = api.runner.byok_profile(task, credential, state, byok["egress"])
+        config["byok"] = {k: byok[k] for k in ("baseUrl", "model", "maxPromptTokens", "maxOutputTokens", "egress")}
     grant = f'(allow file-read* file-write* (subpath "{task}"))'
     if config["taskProfile"].count(grant) != 1:
         raise api.TrialError("profile closure mismatch")

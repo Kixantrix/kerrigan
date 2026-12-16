@@ -217,6 +217,10 @@ const protocol = new Protocol(message => {
                 if (event.agentId) throw new Error("delegation_denied");
                 const failure = nativeFailure(event, config.model);
                 if (failure) { stop(failure); return false; }
+                // v29 BYOK: every model call must be the BYOK provider's; any other route ends the attempt.
+                if (config.byok && event.data && typeof event.data === "object" && event.data.isByok === false) {
+                    stop("byok_non_byok_model_call"); return false;
+                }
                 if (event.type === "external_tool.requested") {
                     toolQueue = toolQueue.then(async () => {
                         const data = event.data;
@@ -366,9 +370,10 @@ try {
     cli = transport.child; input = transport.stdin;
     const sessionId = config.sessionId;
     const created = await rpc("session.create", {
-        sessionId, model: config.model || undefined,
+        sessionId, model: config.byok ? `mb-local/${config.byok.model}` : config.model || undefined,
+
         clientName: config.validatorReplay ? "MB-006k-offline" : "MB-006d",
-        policy: config.model ? { allowedModels: [config.model] } : undefined,
+        policy: config.model ? { allowedModels: [config.byok ? `mb-local/${config.byok.model}` : config.model] } : undefined,
         workspace: { workingDirectory: config.task }, workingDirectory: config.task,
         permissions: { sandbox: config.sandbox, request: true },
         tools: { availableTools: TOOL_NAMES, definitions: toolDefinitions({
@@ -392,7 +397,12 @@ try {
         skills: { enabled: false }, git: { enableHostGitOperations: false },
         state: { enableCrossSessionStore: false, skipEmbeddingRetrieval: true },
         events: { streaming: true, includeSubAgentStreamingEvents: false },
-        inference: { allowMultipleToolCalls: false },
+        // v29 BYOK: the session's model provider is the local OpenAI-compatible endpoint (no GitHub routing);
+        // protocol 4 names it inference.providers / inference.models (the providers.json shape).
+        inference: { allowMultipleToolCalls: false, ...(config.byok ? {
+            providers: [{ name: "mb-local", type: "openai", baseUrl: config.byok.baseUrl, wireApi: "completions" }],
+            models: [{ id: config.byok.model, provider: "mb-local", maxPromptTokens: config.byok.maxPromptTokens,
+                maxOutputTokens: config.byok.maxOutputTokens }] } : {}) },
         enableConfigDiscovery: false, interaction: { requestUserInput: false } });
     await rpc("session.tools.initializeAndValidate", { sessionId });
     const metadata = await rpc("session.tools.getCurrentMetadata", { sessionId });
@@ -434,6 +444,28 @@ try {
             publicCaSha256 !== pins.public_transport_ca.sha256 ||
             config.environment.SSL_CERT_FILE !== config.environment.NODE_EXTRA_CA_CERTS)
             throw new Error("transport_runtime_pin_mismatch");
+        if (config.byok) {
+            // v29 BYOK: no GitHub contact (offline mode). Readiness = the provider endpoint lists the frozen model id.
+            let models = null;
+            try {
+                const reply = await fetch(config.byok.baseUrl + "/models", { signal: AbortSignal.timeout(10000) });
+                models = reply.ok ? await reply.json() : null;
+            } catch { models = null; }
+            const ids = Array.isArray(models?.data) ? models.data.map(entry => entry?.id) : [];
+            const verified = ids.includes(config.byok.wireModel || config.byok.model) &&
+                config.environment.COPILOT_OFFLINE === "true" &&
+                config.environment.COPILOT_PROVIDER_BASE_URL === config.byok.baseUrl;
+            persist("transport", { transportReady: verified, nativePrompts: 0, runtime, publicCaSha256, byok: {
+                baseUrl: config.byok.baseUrl, model: config.byok.model, providerModelIds: ids.slice(0, 16),
+                offline: config.environment.COPILOT_OFFLINE },
+                source: JSON.parse(readFileSync(`${config.receipt}/start.json`)).source,
+                config: initialConfig, configSha256: hash(JSON.stringify(canonical(initialConfig))) });
+            if (!verified) {
+                stop("transport_probe_failed");
+                throw new Error("byok_provider_unverified");
+            }
+            if (config.transportProbe) stop("transport_probe_complete");
+        } else {
         const allocated = await rpc("gitHubFetch.allocateRequestId");
         const request = { requestId: allocated.requestId,
             sessionId, method: "HEAD", url: "https://api.github.com/meta", headers: [],
@@ -456,6 +488,7 @@ try {
             throw new Error("invalid_native_https_response");
         }
         if (config.transportProbe) stop("transport_probe_complete");
+        }
     }
     function strictSnapshot() {
         const policy = config.taskPolicy || {};
