@@ -1,0 +1,63 @@
+"""Copilot CLI BYOK -> local endpoint condition (client/native epoch v29): the cloud native route (pinned CLI + MXC,
+mb_action broker, same tasks/budgets/grading) with the model served by a local OpenAI-compatible endpoint.
+
+usage: byok_cohort.py ROOT_ALIAS MODEL BASE_URL|- EGRESS|- TASKS_JSON [--defer] [--max-prompt N] [--max-output N]
+ROOT_ALIAS under the owned dir; MODEL is the provider's model id; EGRESS is the seatbelt remote (e.g. '*:18080' or
+'localhost:8092'); BASE_URL '-' runs the cloud native route (GitHub-routed model). One fresh session per task, sequential, frozen order from TASKS_JSON.
+"""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(os.environ.get("MB_BYOK_REPO", "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/native-conc-v26"))
+OWNED = Path("/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc")
+sys.path.insert(0, str(REPO))
+from benchmarks.michael.replay_trial import api, curriculum as native  # noqa: E402
+from benchmarks.michael.tasks import curriculum as tasks  # noqa: E402
+
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+alias, model, base_url, egress, task_file = args[:5]
+defer = "--defer" in sys.argv
+opt = lambda name, default: int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+max_prompt, max_output = opt("--max-prompt", 229376), opt("--max-output", 32768)
+root = OWNED / alias
+root.mkdir(exist_ok=True)
+proof = json.loads((OWNED / os.environ.get("MB_BYOK_SAFETY", "mbr5-v29-byok-safety") / "safety.json").read_bytes())
+names = json.loads(Path(task_file).read_text())
+log = (root / "cohort.log").open("a")
+
+
+def say(*a):
+    line = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + " " + " ".join(str(x) for x in a)
+    print(line, file=log, flush=True)
+    print(line, flush=True)
+
+
+def policy(name):
+    p = native.round_three_policy(name, active_seconds=10800 if name in tasks.PACKAGES and tasks.meta(name).get("long_horizon") else 3600)
+    if base_url == "-":  # cloud native row (no BYOK provider), e.g. the v30 parallel-tools anchor rerun
+        return p
+    p["byok"] = {"baseUrl": base_url, "model": model, "maxPromptTokens": max_prompt, "maxOutputTokens": max_output,
+                 "egress": egress}
+    return p
+
+
+say("byok cohort start", alias, model, base_url, egress, "tasks", len(names), "defer", defer)
+for index, name in enumerate(names):
+    batch = root / name / "repeat-1"
+    if (batch / model / "outcome.json").exists() or (batch / model / "deferred-outcome.json").exists():
+        say("skip done", name)
+        continue
+    if (root / "STOP").exists():
+        say("stop file; leaving", len(names) - index, "unrun")
+        break
+    try:
+        outcome = native.execute(OWNED, batch, name, model, [model], proof, policy=policy(name),
+                                 **({"defer": True} if defer else {}))
+        say("done", index + 1, name, outcome.get("status"), outcome.get("nativeStop"), round(outcome.get("elapsedSeconds", 0)),
+            outcome.get("counts"))
+    except (api.TrialError, FileNotFoundError) as error:
+        say("slot-error", name, error)
+say("byok cohort end")

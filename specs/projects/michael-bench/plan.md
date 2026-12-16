@@ -15,6 +15,15 @@ Status: contracts, bounded engine proof, ledger/report, and three calibrated rep
 - Actual time to verified completion is a primary comparison output, not only completion before a deadline. Separate queue/provisioning/setup, agent work, verification, and end-to-end elapsed time.
 - December 13 (user: "MTPLX sounds pretty good. Let's go with that"): the Mac's standing model is Qwen4-35B-A3B on MTPLX 3.0.0, the exact configuration scored in ea6a186 (21/26, 81%; about 2x llama.cpp Q3_K_XL's speed at 84%, with 4-5 GB more memory). It replaces llama.cpp UD-Q3_K_XL. See "Mac standing model runbook" below.
 
+- December 16 (user: "sometimes we should drive for some faster more targeted answers"): two modes. **Tune** is the default for configuration questions: the fastest test that answers the question (microbench, iperf, the 8-task subset, a single probe), several knobs at once when the goal is a better outcome, stop early, report in a few lines. **Confirm** is the full 26 with controls, only for a configuration worth publishing or on request. Tune results are disclosed as exploratory and never pooled.
+- December 16: native epoch v30 omits `inference.allowMultipleToolCalls`, so stock Copilot CLI parallel tool calls apply. Epochs up to v29 pinned it `false`: every earlier cloud and BYOK row is labeled "parallel tools off (v≤29)" and is not rescored.
+
+## Home Strix box firmware runbook
+
+- December 16 (user-approved): Framework Desktop BIOS 03.04 → 3.06 (LVFS 0.0.3.6, GUID eb68dbae-3aef-5077-92ae-9016d1f0c856, board FRANMFCP06) on ai-02, then ai-01. Applied remotely with `fwupdmgr update <System Firmware device id> --assume-yes --no-reboot-check` (UEFI capsule-on-disk, on AC), then a reboot. Each box was back in about 10 min with `fwupdmgr get-history` showing Success. Verified: `bios_version` 03.06, GTT 133143986176, cmdline unchanged (`amdgpu.gttsize=126976 ttm.pages_limit=32505856 iommu=pt`), thunderbolt0 at MTU 1500 with both 10.44.0.x/30 and 10.40.0.x/24, link 20 Gb/s per lane x2, Halogen autostarted.
+- USB4 throughput (`strixfold/triage/*.json`): about 9.0 Gb/s per direction (10 + 10 bidirectional) before and after 3.06, at MTU 1500 and 65520, and at 1 or 4 streams. No core is pegged; the busiest softirq core is at ~31%. The IOMMU is already passthrough. The cap is AMD's host-to-host DMA path without the "USB4 H2H Enhancement" firmware setting. Framework has announced it, but 3.06 does not carry it. StrixFold measured +1–2% decode / +6% prefill from it, so the second cable matters more.
+- Rollback: fwupd can downgrade with `fwupdmgr downgrade` (0.0.3.5 / 0.0.3.4 if LVFS still lists them). A failed capsule needs someone on site.
+
 ## Mac standing model runbook
 
 LaunchAgent `local.qwen4-mtplx` (`~/Library/LaunchAgents/local.qwen4-mtplx.plist`, RunAtLoad + KeepAlive, log `~/Library/Logs/qwen4-mtplx.log`). It serves `http://127.0.0.1:8090/v1` with model id `qwen4-35b-a3b`, the same endpoint and id the llama.cpp server used, so client configs are unchanged.
