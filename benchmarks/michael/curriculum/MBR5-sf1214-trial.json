@@ -1,0 +1,116 @@
+{
+ "block": "MB-SF1214 resolved B (.specify/blocks/MB-SF1214.yaml)",
+ "config1m": "same with CONTEXT=1048527",
+ "config256k": {
+  "file": "mb-1214-256k.conf",
+  "keys": "CONTEXT=262144 STREAMS=4 PARALLEL=4 DRAFTS=1 THINKING=1 TEMPERATURE=1 TP_STRIPE= COLL_PROXY_STRIPE_KIB=0 L2_PREFETCH=1 PROMPT_CACHE_GIB=8 PROMPT_DISK_GIB=128",
+  "sha256": "8b260cdf61319661e63c69d4884b78246325ec354f36ddd0737ec5931faf4f35"
+ },
+ "engine": {
+  "gpuTests": "smoke/abi/glue exit 0",
+  "image": "localhost/strixfold-rocm 35c4398a (ROCm 10.1.0, HIP 7.16, clang 24, Python 3.13.18)",
+  "localLockCommit": "976e601 (not pushed upstream)",
+  "repo": "Shoestring-dev/StrixFold",
+  "tritonKit": "280/280 variants",
+  "upstream": "12e6aaa"
+ },
+ "firstLightBench": {
+  "cases": [
+   {
+    "case": "code",
+    "completion_tokens": 400,
+    "decode_events_per_s": 15.08,
+    "decode_tok_per_s": 76.14,
+    "events": 80,
+    "prefill_tok_per_s": 146.2,
+    "prompt_tokens": 57,
+    "total_s": 5.63,
+    "ttft_s": 0.3898
+   },
+   {
+    "case": "prose",
+    "completion_tokens": 400,
+    "decode_events_per_s": 20.44,
+    "decode_tok_per_s": 42.05,
+    "events": 195,
+    "prefill_tok_per_s": 150.5,
+    "prompt_tokens": 60,
+    "total_s": 9.888,
+    "ttft_s": 0.3987
+   },
+   {
+    "case": "prefill",
+    "completion_tokens": 400,
+    "decode_events_per_s": 16.56,
+    "decode_tok_per_s": 43.19,
+    "events": 154,
+    "prefill_tok_per_s": 1166.9,
+    "prompt_tokens": 1844,
+    "total_s": 10.82,
+    "ttft_s": 1.5803
+   }
+  ],
+  "uptime": "1.66 1.47 0.93 2/632 661"
+ },
+ "gates": {
+  "coherence": "get_weather({city: Paris}) finish tool_calls; follow-up used the tool result; Fibonacci code correct",
+  "memoryFit240k": {
+   "decodeTokPerSec": 59.360008454616285,
+   "gttMaxGiB": 104.1,
+   "minAvailGiB": 17.1,
+   "prefillTokPerSec": 1276.613754845152,
+   "promptTokens": 208969,
+   "score": {
+    "accuracy": 1.0,
+    "correct": 8,
+    "total": 8
+   },
+   "swapUsedMiB": 0,
+   "ttftS": 163.69007399998372
+  },
+  "selfConsistency": "greedy x2 identical (629a5ac2...), seeded x2 identical (ca2605af...); no rank-log errors"
+ },
+ "hosts": {
+  "gtt": "133143986176 (124 GiB; amdgpu.gttsize=126976 ttm.pages_limit=32505856)",
+  "kernel": "7.0.0-44-generic (stock Ubuntu 26.04.1)",
+  "link": "ONE USB4 cable thunderbolt0 40 Gb/s, MTU 1500, 10.40.0.x/24 beside 10.44.0.x/30",
+  "roles": "ai-01 node1 (rank 1, build/inputs), ai-02 node0 (rank 0, API on 100.102.141.104:18080)"
+ },
+ "kind": "strixfold-1214-trial",
+ "model": {
+  "bundleSha256": "65ef4e87edd832c7258ba27443f8a2c2ea563f396705e35b7966d5808606ff38",
+  "engram": "deepseek-ai/DeepSeek-V4.1-Flash-1214@1589ebaad349c28fa53ee02584ff0b48c1728522",
+  "inputsRows": 1048576,
+  "k2": {
+   "10": 583,
+   "12": 35,
+   "16": 4,
+   "4": 5376,
+   "6": 40704,
+   "8": 1198
+  },
+  "k2_old_307f7d7c": {
+   "10": 558,
+   "12": 3,
+   "16": 4,
+   "4": 5760,
+   "6": 40320,
+   "8": 1255
+  },
+  "localLockSha256": "4301ca2e39b07175f1348ac15ab0946d0b38add69ef87baa0e6bbcdfd813e8c4",
+  "pack": "nixlab/DeepSeek-V4.1-Flash-1214-EXL3-2.9bpw@31507125e81c6f4709b224d39955f99691da8576",
+  "tensors": 192499,
+  "verify": "rank0 + rank1 pass"
+ },
+ "results": {
+  "depth": "MBR5-context-depth-sf1214-256k.json, MBR5-context-depth-sf1214-1m.json: all 8/8 or exact to ~827K server tokens",
+  "full26": "24 pass / 1 runaway (design-alethiometer-gear-mesh, 32K cap) / 1 unscored (research-serverless-cost-v4, local_parallel_tools_denied)",
+  "sweep": "8/8 at N=1,2,4; aggregate output 45.9 / 54.0 / 58.4 tok/s"
+ },
+ "sampling": "T 1.0 / top_p 1.0 / top_k 56 (StrixFold refuses sampling without top_k; max 56); SEED_RANDOM=0",
+ "schema_version": 1,
+ "window": {
+  "halogenRestored": "2026-12-16T17:50:02Z (ai-01 0.21.0, ai-02 0.23.2; 4 slots, 262144, pool 1048576; decode 68.1 / 70.3 tok/s)",
+  "halogenStop": "2026-12-16T08:20:39Z"
+ }
+}

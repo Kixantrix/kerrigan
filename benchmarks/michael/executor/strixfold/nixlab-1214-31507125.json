@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "engine": {
+    "repository": "https://github.com/bertholomus/TensorFold",
+    "base_commit": "3ff3b2ac1d71a789cb930068c46d9abed025eefa",
+    "patched_tree": "1beea23831603b98242311979137e91da4e92f25",
+    "license": "Apache-2.0"
+  },
+  "recipe": {
+    "repository": "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark",
+    "commit": "9fa230d3eb119f588e690bf9b87ce41ed902db60",
+    "run": "runs/2026-10-18-1017-tensorfold-tp2",
+    "license": "MIT; Copyright (c) 2026 Tech2wild"
+  },
+  "patches": [
+    {
+      "file": "0001-feat-dsv41-each-node-s-weight-file-and-token-map-fro.patch",
+      "sha256": "e51f24bca9b3e164b44cbce54ef22fbd0143af465c3059acba12edb62beadef8"
+    },
+    {
+      "file": "0002-server-opt-in-random-sampling-seed-per-request-and-t.patch",
+      "sha256": "4824db1d9db2d2b7cbd464a1cf42b6475bbb7c75d162136af6b853800fc4aa83"
+    },
+    {
+      "file": "0003-dsv41-tf-dsv41-rank-cache-and-tf-dsv41-check-on-this.patch",
+      "sha256": "0451ff82163d7098a30526a339e158479593cb0e27f4adc4c83b7296b668c762"
+    }
+  ],
+  "donors": {
+    "hip": {
+      "repository": "https://github.com/ashhart/TensorFold",
+      "commit": "d46d17a784758b8a8b66badde1f728f36bdc9541",
+      "license": "Apache-2.0"
+    },
+    "historical_kernels": {
+      "repository": "https://github.com/bertholomus/TensorFold",
+      "commit": "222a9c0b6ecaa9fd3c5dbded65a668524c9510ff",
+      "license": "Apache-2.0; preserve third-party notices"
+    },
+    "transport_reference": {
+      "repository": "https://github.com/kyuz0/ds4",
+      "commit": "f46631e483e19d13f23d3c4bced7ade0d086a3ad",
+      "license": "verify donor LICENSE before copying"
+    }
+  },
+  "checkpoint": {
+    "repository": "nixlab/DeepSeek-V4.1-Flash-1214-EXL3-2.9bpw",
+    "revision": "31507125e81c6f4709b224d39955f99691da8576",
+    "license": "MIT",
+    "model_type": "deepseek_v41",
+    "codebook": "mul1",
+    "expected_k2_counts": {
+      "4": 5376,
+      "6": 40704,
+      "8": 1198,
+      "10": 583,
+      "12": 35,
+      "16": 4
+    },
+    "expected_tensors": 192499,
+    "file_manifest": {
+      "path": "assets/nixlab-1214-31507125/checkpoint_files.json",
+      "sha256": "b44157427081685115ded72e0f393aaf0792ee593a13b7f73fbe5435c1091801"
+    }
+  },
+  "original": {
+    "repository": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "revision": "1589ebaad349c28fa53ee02584ff0b48c1728522",
+    "license": "MIT",
+    "engram_shard_numbers": [
+      47,
+      48
+    ],
+    "file_manifest": {
+      "path": "assets/nixlab-1214-307f7d7c/original_files.json",
+      "sha256": "482ada77dda1fa5df79806fb7f918972ad70ce00545181bc6498b27f2b21b96e"
+    }
+  },
+  "chat_template": {
+    "recipe_path": "runs/2026-10-17-1017-tensorfold/launch/chat_template.jinja",
+    "bundled_path": "assets/chat_template.jinja",
+    "sha256": "c282975e81949382a878e06060d1ef3e6e7b22628f9b51ee2188b2dfbcc7e217"
+  },
+  "limits": {
+    "header_bytes": 67108864,
+    "io_chunk_bytes": 4194304
+  },
+  "qualification": {
+    "full_checkpoint_downloaded": true,
+    "full_rank_caches_verified": false,
+    "deepseek_hip_qualified": false
+  },
+  "note": "LOCAL lock (Michael Bench, 2026-12-16), NOT StrixFold-verified: nixlab replaced 307f7d7c with a re-quantized pack @31507125 (w2 3-bit all layers, w1/w3 2-bit L18-24, shared 5-bit). Manifest from the Hub tree at 31507125; tokenizer.json/tokenizer_config.json have the same git blobs as the 307f7d7c and LibertAI c178a012 packs. Tensor count and K2 histogram from inventory_checkpoint.py --allow-unlocked-fixture on the downloaded pack. Engram/original manifest unchanged (1589ebaa)."
+}

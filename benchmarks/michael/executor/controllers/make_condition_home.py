@@ -55,6 +55,14 @@ if os.environ.get("MB_SAMPLING_PROFILE") == "qwen-recommended-server-think-penal
                                        "Qwen4 card lists 1.0), top_p 0.95, top_k 20, min_p 0; presence penalty 1.5 applied "
                                        "server-side inside the thinking block only (HALOGEN_THINK_PRESENCE_PENALTY=1.5), "
                                        "not sent. Stochastic: single-run results vary.")
+if os.environ.get("MB_SAMPLING_PROFILE") == "deepseek-recommended":
+    # DeepSeek's recommended sampling for V4.1-Flash (temperature 1.0, top_p 1.0), sent per request; thinking on.
+    # StrixFold samples only with top_k 1..56 (no whole-vocabulary nucleus yet), so top_k 56 (its maximum) is sent too.
+    condition["sampling"] = {**condition["sampling"], "temperature": 1, "top_p": 1, "top_k": 56}
+    condition["samplingProfile"] = "deepseek-recommended"
+    condition["samplingDisclosure"] = ("DeepSeek-recommended sampling sent per request: temperature 1.0, top_p 1.0, plus "
+                                       "top_k 56 (StrixFold's maximum; it refuses sampling without top_k); an unseeded "
+                                       "request's sampler is keyed to its prompt (SEED_RANDOM=0). Stochastic across prompts.")
 if os.environ.get("MB_REASONING_EFFORT_OMIT") == "1":
     # Disclosed: the model's chat template rejects the frozen reasoning_effort value (Qwen4: low/high/xhigh only), so
     # reasoning_effort is not sent and the template default applies; enable_thinking stays as frozen.
