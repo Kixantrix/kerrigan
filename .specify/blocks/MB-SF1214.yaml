@@ -1,0 +1,42 @@
+task_id: MB-SF1214
+emitted_by: local
+emitted_at: 2026-12-16T04:30:00Z
+reason: unresolved_block
+severity: high
+summary: The 1214 EXL3 pack StrixFold pins (nixlab @307f7d7c) no longer exists on the Hub; nixlab force-replaced it with a re-quantized pack that StrixFold's 1214 lock rejects.
+details: |
+  StrixFold (main 12e6aaa) serves 1214 only through tools/dsv41-hip/locks/nixlab-1214-307f7d7c.json, which pins
+  nixlab/DeepSeek-V4.1-Flash-1214-EXL3-2.9bpw at 307f7d7c14d2973adad44f476dbf84d3acca9b91 and authenticates every file
+  by SHA-256 / git blob id, the tensor count (192,499) and the K2 histogram. `hf download --revision 307f7d7c...`
+  fails: "Revision not found". The repo now has a single commit 31507125e81c (2026-12-15T14:08:51Z, "EXL3 2.91bpw
+  (TensorFold 2x DGX Spark)"): a different recipe (w2 3-bit in all 40 layers, w1/w3 2-bit in layers 18-24, shared
+  experts 5-bit, indexer wq_b 6-bit), 192,495 tensors (no compressor.ape), 50 files. 49 of the 52 locked files'
+  hashes differ, and tokenizer.json / tokenizer_config.json are gone (they are byte-identical to 1017's). No StrixFold
+  lock exists for 31507125 (git main, issues #101/#102 checked). Everything else is ready:
+  - GTT is 124 GiB on both boxes (rebooted; Flash-Next restored and verified).
+  - thunderbolt0 carries 10.40.0.x/24 alongside 10.44.0.x/30, MTU 1500, MAC-pinned.
+  - ds41 is deleted on both boxes.
+  - The ROCm 10.1 StrixFold image is the same ID 35c4398a on both boxes; the container check passes.
+  - node0 container sshd answers on 10.40.0.1:2222.
+  - Zig 0.17.0 and the input and Triton venvs are installed.
+  - The pinned 1214 Engram shards (deepseek-ai @1589ebaa, unaffected) are downloading on ai-01.
+  Other caveat (not blocking): the image's ROCm is 10.1.0 (StrixFold's own Podman route), not 10.0.0-4.
+decision_needed: |
+  Which 1214 checkpoint should StrixFold serve now that the pinned nixlab revision is gone?
+options:
+  - id: A
+    description: Wait for StrixFold to publish a lock for nixlab @31507125 (or for nixlab to restore 307f7d7c); keep everything prepared, finish the Engram download, recheck daily.
+    implication: Exactly the upstream-verified path; no bench until upstream acts (unknown delay).
+  - id: B
+    description: Serve nixlab @31507125 with a locally generated lock (Hub file manifest, its tensor count and K2 histogram; tokenizer files from deepseek-ai 1214), disclosed as not StrixFold-verified.
+    implication: Bench can start today; the engine may lack a kernel for the new bit layout or produce wrong output. Any failure is a harness/compatibility result, not a 1214 quality result; the row is labeled unverified-pack.
+  - id: C
+    description: Drop StrixFold 1214 for now; free the image/venvs later.
+    implication: No StrixFold result; Flash-Next stays standing.
+recommendation: B
+minimum_human_input: "A, B or C"
+resolution:
+  resolved_by:
+  resolved_at:
+  chosen_option:
+  notes:
