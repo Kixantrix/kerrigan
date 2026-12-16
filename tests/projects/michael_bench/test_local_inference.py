@@ -156,7 +156,7 @@ await assert.rejects(()=>make().boundary(),/local_metadata_overflow/);
                    check=True, timeout=10)
 
 
-def test_multiple_tool_calls_in_one_response_run_sequentially_and_stay_bounded():
+def test_multiple_tool_calls_in_one_response_run_in_order_each_charged():
     script = """
 import assert from 'node:assert/strict';
 import {localLoop,LOCAL_LIMITS} from './benchmarks/michael/local_transport/local_inference.mjs';
@@ -164,23 +164,46 @@ const condition={endpoint:'http://127.0.0.1:9876/v1',synthetic:true,model:'synth
  limits:LOCAL_LIMITS,requestSeconds:2,windowStartMs:0,windowEndMs:3600000,
  concurrency:1,grading:'after-window-release'};
 const call=i=>({id:'c'+i,type:'function',function:{name:'mb_action',arguments:JSON.stringify({op:'read',path:'f'+i})}});
-const run=async count=>{
- let turn=0;const executed=[];const bodies=[];
+const run=async(count,reply=()=>({ok:true}))=>{
+ let turn=0;const executed=[];const bodies=[];const batches=[];
  const result=await localLoop({condition,prompt:'p',tools:[],signal:new AbortController().signal,
-  boundary:async()=>{},record:()=>{},clock:()=>1000,
-  execute:async(id,args)=>{executed.push([id,args.path]);return {ok:true}},
+  boundary:async()=>{},record:e=>{if(e.type==='local_tool_batch')batches.push(e)},clock:()=>1000,
+  execute:async(id,args)=>{executed.push([id,args.path]);return reply(id)},
   fetcher:async(url,options)=>{const body=JSON.parse(options.body);bodies.push(body);turn++;
-   const message=turn===1?{role:'assistant',content:null,tool_calls:Array.from({length:count},(_,i)=>call(i))}:
+   const message=turn===1?{role:'assistant',content:null,tool_calls:count<0?{bad:true}:Array.from({length:count},(_,i)=>call(i))}:
     {role:'assistant',content:'done'};
    return new Response(JSON.stringify({id:options.headers['x-mtplx-request-id'],model:'synthetic-only',
     usage:{prompt_tokens:10,completion_tokens:1,total_tokens:11},choices:[{message,finish_reason:'stop'}]}));}});
- return {result,executed,bodies};
+ return {result,executed,bodies,batches};
 };
 const two=await run(2);
 assert.equal(two.result.status,'completed');
 assert.deepEqual(two.executed,[['c0','f0'],['c1','f1']]);
 assert.deepEqual(two.bodies[1].messages.slice(-2).map(m=>[m.role,m.tool_call_id]),[['tool','c0'],['tool','c1']]);
-await assert.rejects(()=>run(LOCAL_LIMITS.toolCallsPerResponse+1),/local_parallel_tools_denied/);
+// v28: more calls than the v27 per-response cap of 8 all run, in call order, with matching ids.
+const many=await run(12);
+assert.equal(many.result.status,'completed');
+assert.deepEqual(many.executed.map(e=>e[0]),Array.from({length:12},(_,i)=>'c'+i));
+assert.deepEqual(many.bodies[1].messages.slice(-12).map(m=>[m.role,m.tool_call_id]),Array.from({length:12},(_,i)=>['tool','c'+i]));
+assert.equal(many.batches.length,1);
+assert.equal(many.batches[0].toolCalls,12);
+assert.equal(many.batches[0].failures,0);
+// Mixed success and error: a rejected call's error text goes back in its own tool message; the loop goes on.
+const mixed=await run(4,id=>id==='c2'?{resultType:'failure',error:'denied',textResultForLlm:'denied: f2'}:{ok:true});
+assert.equal(mixed.result.status,'completed');
+assert.deepEqual(mixed.bodies[1].messages.slice(-4).map(m=>[m.tool_call_id,m.content]),
+ [['c0','{"ok":true}'],['c1','{"ok":true}'],['c2','denied: f2'],['c3','{"ok":true}']]);
+assert.equal(mixed.batches[0].failures,1);
+// Budget accounting: each call is its own charged action; a budget cut-off inside a batch ends the attempt.
+let charged=0;
+await assert.rejects(()=>run(12,()=>{charged++;if(charged>9)throw new Error('broker_action_budget');return {ok:true}}),/broker_action_budget/);
+assert.equal(charged,10);
+// The disclosed v28 cap: 32 calls run, 33 stop the attempt.
+assert.equal(LOCAL_LIMITS.toolCallsPerResponse,32);
+assert.equal((await run(32)).executed.length,32);
+await assert.rejects(()=>run(33),/local_parallel_tools_denied/);
+// A non-array tool_calls is still a contract violation.
+await assert.rejects(()=>run(-1),/local_tool_contract_denied/);
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=api.packages.ROOT,
                    check=True, timeout=10)

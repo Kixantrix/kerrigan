@@ -6,7 +6,7 @@ export const LOCAL_LIMITS = Object.freeze({
     inputTokens: 229376, contextTokens: 262144, outputTokens: 16384,
     inputBytes: 65536, templateTokensPerMessage: 256,
     empiricalInput: Object.freeze({ bytes: 98304, nativeTokens: 172032, maxTokensPerByte: 0.8742 * 1.1 }), responseBytes: 8388608, requests: 128, cleanupSeconds: 15,
-    toolCallsPerResponse: 8
+    toolCallsPerResponse: 32
 });
 
 // Home-lab remote deployment (coordinator, 2026-11-30): an already-running OpenAI-compatible server on a
@@ -323,7 +323,7 @@ export function recoverToolCalls(content) {
         if (value?.name !== "mb_action" || !args || typeof args !== "object" || Array.isArray(args)) return [];
         calls.push(args);
     }
-    return calls.length <= LOCAL_LIMITS.toolCallsPerResponse ? calls : [];
+    return calls.length <= 8 ? calls : [];  // text recovery keeps its v27 bound of 8 (unchanged in v28)
 }
 
 // Optional split tool shape (condition.toolShape === "split-v1"): the same single mb_action broker,
@@ -564,8 +564,10 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
         if (finishReason === "length") return { calls, status: "output-cap", limitsVerified };
         const message = response.choices[0].message;
         let toolCalls = message.tool_calls || [];
-        if (!Array.isArray(toolCalls) || toolCalls.length > LOCAL_LIMITS.toolCallsPerResponse)
-            throw new Error("local_parallel_tools_denied");
+        // v28: up to LOCAL_LIMITS.toolCallsPerResponse (32, disclosed; v27 and earlier: 8) tool calls in one response.
+        // Each still goes through the broker as its own charged action, so the trial's action budgets bound them too.
+        if (!Array.isArray(toolCalls)) throw new Error("local_tool_contract_denied");
+        if (toolCalls.length > LOCAL_LIMITS.toolCallsPerResponse) throw new Error("local_parallel_tools_denied");
         // Disclosed condition flag: runtimes whose tool-call ids are unique only within one response (e.g. "call_0"
         // every turn) get them prefixed with the response index; ids are opaque, so history stays consistent.
         if (condition.toolCallIdRewrite === "per-response-prefix")
@@ -615,11 +617,17 @@ export async function localLoop({ condition, prompt, tools, execute, boundary, r
                 throw error;
             }
         });
-        // Stock-CLI parity: several calls in one response run one at a time, in order, each charged.
+        // Several calls in one response run one at a time, in call order, each charged as an action: the broker is one
+        // sequential RPC channel with ordered action receipts, so concurrent execution is not proven safe. A rejected
+        // call's error text returns to the model in its own tool message; results keep the calls' ids and order.
+        const batchStarted = monotonic();
+        let failures = 0;
         for (const [id, args] of parsed) {
             const result = await execute(id, args);
+            if (result?.resultType === "failure") failures++;
             messages.push({ role: "tool", tool_call_id: id, content: toolText(result) });
         }
+        record({ type: "local_tool_batch", calls, toolCalls: parsed.length, failures, toolMs: monotonic() - batchStarted });
     }
 }
 
