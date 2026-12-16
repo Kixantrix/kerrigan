@@ -17,6 +17,10 @@ Status: contracts, bounded engine proof, ledger/report, and three calibrated rep
 - December 2 (user direction): Qwen3.8-Flash-Next on Halogen is the current home default. Target config: up to 4 concurrent agents × 256K native context each (1M KV pool, no YaRN), with SSD prompt cache to follow.
 - December 7 (user direction): always stop any other local model server (and bench VMs on the Mac) before running a local model window. Windows must refuse to start if another model server is resident. Earlier Qwen4 Mac rows ran with native Inkling co-resident (20 GB) and are superseded.
 - December 13 (user: "MTPLX sounds pretty good. Let's go with that"): the Mac's standing model is Qwen4-35B-A3B on MTPLX 3.0.0, the exact configuration scored in ea6a186 (21/26, 81%; about 2x llama.cpp Q3_K_XL's speed at 84%, with 4-5 GB more memory). It replaces llama.cpp UD-Q3_K_XL. See "Mac standing model runbook" below.
+- December 16 (user: "sometimes we should drive for some faster more targeted answers to how we can make the configuration better. That means not always isolating every variable and keeping attentive to outcomes"): use two modes.
+  - **Tune** (the default for configuration questions): use the fastest test that can answer the question (microbench, iperf, 8-task subset, a single probe). Changing several knobs at once is fine when the goal is a better outcome. Stop early once the answer is clear, and report in a few lines.
+  - **Confirm**: run the full 26 with controls and disclosures only for a configuration worth publishing as a scored row, or when the user asks.
+  - Tune results are disclosed as exploratory and never pooled with scored rows.
 
 ## Mac standing model runbook
 
