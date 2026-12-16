@@ -28,6 +28,9 @@ SERVERS = {
     "ai02-fn-v0232": {"label": "Qwen3.8-Flash-Next, Halogen 0.23.2 default config 4 x 256K on ai-02 (same env, only the "
                                "image changed; SSD prompt cache engine-keyed, so cold at start)",
                       "pool": 1048576, "slotContext": 262144, "levels": (1, 2, 4), "model": "halogen-qwen3.8-flash-next"},
+    "sf1214-256k": {"label": "DeepSeek-V4.1-Flash-1214, StrixFold TP2 over ai-01 + ai-02 (ONE USB4 cable; CONTEXT 262,144 "
+                             "shared by STREAMS=4; DSpark drafts; nixlab EXL3 2.91bpw @31507125, local lock)",
+                    "pool": 262144, "slotContext": 262144, "levels": (1, 2, 4), "model": "dsv41"},
     "ai01-qwen4-h0232": {"label": "Qwen4-35B-A3B, Halogen 0.23.2 on ai-01 (16 slots over one 1,048,576-position pool, "
                                   "262,144 per request; drafter-v2 drafting up to 64 requests; Qwen sampling T 0.6 + server "
                                   "think presence penalty 1.5)",

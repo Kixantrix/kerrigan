@@ -886,6 +886,95 @@
    ],
    "model": "halogen-qwen3.8-flash-next",
    "pool": 1048576
+  },
+  "sf1214-256k": {
+   "label": "DeepSeek-V4.1-Flash-1214, StrixFold TP2 over ai-01 + ai-02 (ONE USB4 cable; CONTEXT 262,144 shared by STREAMS=4; DSpark drafts; nixlab EXL3 2.91bpw @31507125, local lock)",
+   "levels": [
+    {
+     "aggregateOutputTokPerSec": 45.9,
+     "cachedPercent": 92.7,
+     "energyJoules": 497926,
+     "fail": 0,
+     "finalizedSha256": "09a93a2d3b75094f117354796d81e0fc188cb88f187ab31a3a7e6150c3b86b68",
+     "levelEnergySha256": "fc245eaf4e82a76de9e374679d384f88ed4de5bca65faf283f1fe462671d97d6",
+     "meanDecodingStreams": null,
+     "meanInFlightRequests": 0.98,
+     "medianDecodeTokPerSec": null,
+     "medianPrefillTokPerSec": null,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 14791081984,
+     "pass": 8,
+     "pctStreamTime": {
+      "inRequest": 98.3,
+      "toolOrIdle": 1.7
+     },
+     "perAgentContextCeiling": 262144,
+     "releaseSha256": "ebbc227a81c06a9915014bd93262e8e64a6ec4cd886c3635c67aff5088b98598",
+     "released": true,
+     "root": "mbr5-sweep-sf1214-256k-n1",
+     "streams": 1,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 5038.8
+    },
+    {
+     "aggregateOutputTokPerSec": 54.0,
+     "cachedPercent": 93.3,
+     "energyJoules": 409196,
+     "fail": 0,
+     "finalizedSha256": "a3f97e275abfbac858efa1116db42cff3fc492704eff3f1474047e09ae58aa41",
+     "levelEnergySha256": "cabba7a0c518f4696354612b36a0213ebcd5b23b4f72cbd3cd22acef50f91285",
+     "meanDecodingStreams": null,
+     "meanInFlightRequests": 1.72,
+     "medianDecodeTokPerSec": null,
+     "medianPrefillTokPerSec": null,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 13802319872,
+     "pass": 8,
+     "pctStreamTime": {
+      "inRequest": 85.9,
+      "toolOrIdle": 14.1
+     },
+     "perAgentContextCeiling": 131072,
+     "releaseSha256": "37158dd45c105159b0e801a83da216cece84d728050b3ba47e8cd3185c3860ed",
+     "released": true,
+     "root": "mbr5-sweep-sf1214-256k-n2",
+     "streams": 2,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 4105.3
+    },
+    {
+     "aggregateOutputTokPerSec": 58.4,
+     "cachedPercent": 94.9,
+     "energyJoules": 390476,
+     "fail": 0,
+     "finalizedSha256": "292e38028a17830ea62728c0b3103009decbef08e0e17a79f91a12c942c38af6",
+     "levelEnergySha256": "503707dd2cf1f2aaa87422ec8f7ac9949df3d688a2f103471680dc382bc3141e",
+     "meanDecodingStreams": null,
+     "meanInFlightRequests": 2.67,
+     "medianDecodeTokPerSec": null,
+     "medianPrefillTokPerSec": null,
+     "medianTtftSeconds": null,
+     "minMemAvailableBytes": 12930633728,
+     "pass": 8,
+     "pctStreamTime": {
+      "inRequest": 66.9,
+      "toolOrIdle": 33.1
+     },
+     "perAgentContextCeiling": 65536,
+     "releaseSha256": "666bb97f098caeb8449e0d31a78ec589190dce979ae78a3dd36fe2dc246106f1",
+     "released": true,
+     "root": "mbr5-sweep-sf1214-256k-n4",
+     "streams": 4,
+     "unscored": 0,
+     "unscoredReasons": [],
+     "wallSeconds": 3923.3
+    }
+   ],
+   "model": "dsv41",
+   "pool": 262144,
+   "slotContext": 262144
   }
  },
  "taskSubset": [

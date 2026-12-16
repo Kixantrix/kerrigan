@@ -43,6 +43,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "qwen4-35b-a3b-mac-iq4xs-262k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-IQ4_XS, ctx 262K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-mac-q4kxl-131k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 131K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-lcpp-home-strix": "Qwen4-35B-A3B (home Strix, llama.cpp Vulkan UD-Q4_K_XL, ctx 65K, T=0, 8-task subset, split tools)",
+         "strixfold-dsv41-1214-home-strix": "DeepSeek-V4.1-Flash-1214 (home Strix, TWO boxes, StrixFold TP2 over ONE USB4 cable, nixlab EXL3 2.91bpw @31507125 local lock, CONTEXT 256K / 4 streams, DSpark drafts, full 26)",
          "deepseek-v4-flash-ds4-twobox-home-strix": "DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
          "inkling-2-mini-sq-20-home-strix-fullctx": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools, full context: capped-task supplement)"}
@@ -62,7 +63,7 @@ SUPERSEDED_CONDITIONS = {
 # Base models for the "Best run per model" table.
 BASE_MODELS = (("mtplx-inkling", "Inkling-2-mini"), ("luce", "Inkling-2-mini"), ("inkling-2-mini", "Inkling-2-mini"),
                ("mtplx-qwen38", "Qwen 3.8 27B"), ("mtplx-bonsai", "Bonsai 2 27B"), ("glm-5.3-flash", "GLM-5.3-Flash"),
-               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("deepseek-v4-flash", "DeepSeek V4 Flash"),
+               ("halogen-qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("qwen3.8-flash-next", "Qwen3.8-Flash-Next"), ("deepseek-v4-flash", "DeepSeek V4 Flash"), ("strixfold-dsv41-1214", "DeepSeek-V4.1-Flash-1214"),
                ("qwen4-35b-a3b", "Qwen4-35B-A3B"), ("halogen-qwen4-35b-a3b", "Qwen4-35B-A3B"))
 USER_STOPPED = {"glm-5.3-flash-home-strix"}
 # Coordinator (2026-12-02): no further Mac window (v27) under the stop rule after the owner attribution-guard revision
@@ -115,6 +116,7 @@ MODEL_BY_CONDITION = {"MB-R3/home-strix/ai01-qwen4-h0232-full": "halogen-qwen4-3
                       "MB-R3/home-strix/mac-qwen4-q4kxl-131k": "qwen4-35b-a3b-mac-q4kxl-131k",
                       "MB-R3/home-strix/mac-qwen4-iq4xs": "qwen4-35b-a3b-mac-iq4xs-262k",
                       "MB-R3/home-strix/mac-qwen4-q4kxl": "qwen4-35b-a3b-mac-q4kxl-262k",
+                      "MB-R3/home-strix/sf1214-256k-full": "strixfold-dsv41-1214",
                       "MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
                       "MB-R3/home-strix/ai02-qwen4-lcpp": "qwen4-35b-a3b-lcpp",
                       "MB-R3/home-strix/ai02-luce-fn-abl": "qwen3.8-flash-next-luce-abliterated",
@@ -526,6 +528,25 @@ def scorecard(card, value, blind):
                            "after 3 tasks (no pass in its first 2, so it could no longer tie Halogen's 8/8). Tasks cut by those "
                            "stops are unscored (external stop); untried tasks were never run. A first 30 h v2 prepare was "
                            "refused by the 12 h remote-window cap before any request.")
+    if any("/sf1214-256k-full" in c for c in card["conditions"]):
+        caveats.append("StrixFold TP2 (Shoestring-dev/StrixFold 12e6aaa + a LOCAL lock commit 976e601) serving DeepSeek-V4.1-Flash-1214 "
+                       "across ai-01 (rank 1) and ai-02 (rank 0, API) over ONE USB4 cable (40 Gb/s, MTU 1500; StrixFold "
+                       "documents -6-7% decode / -14-16% prompt reading vs two cables). Pack: nixlab EXL3 2.91 bpw "
+                       "@31507125, NOT StrixFold-verified: nixlab replaced the pinned 307f7d7c with a re-quantized pack "
+                       "(w2 3-bit all layers, w1/w3 2-bit L18-24, shared experts 5-bit; same K2 widths, different mix); "
+                       "the local lock pins its Hub manifest, 192,499 tensors and K2 histogram, and every file was "
+                       "authenticated against it (block MB-SF1214, ruling B). Engram: deepseek-ai 1214 @1589ebaa. "
+                       "Userspace: StrixFold's rootless Podman image (ROCm 10.1.0 / HIP 7.16; upstream numbers use "
+                       "10.0.0-4) on the stock Ubuntu kernel 7.0.0-44, GTT raised to 124 GiB. CONTEXT 262,144 shared "
+                       "by STREAMS=4 (inputs prepared at R=1,048,576), DRAFTS=1, THINKING=1, L2_PREFETCH=1, prompt cache "
+                       "8 GiB RAM + 128 GiB disk. Sampling: DeepSeek's T 1.0 / top_p 1.0 plus top_k 56 (StrixFold refuses "
+                       "sampling without top_k; 56 is its maximum); unseeded requests are keyed to their prompt. History "
+                       "is the frozen default (reasoning resent; the pinned DeepSeek chat template decides what it "
+                       "renders). Gates passed first: ~240K retrieval 8/8 with GTT flat at 104.1 GiB per box, greedy and "
+                       "seeded repeats identical, tool call + code answer correct. Two non-passes: "
+                       "research-serverless-cost-v4 stopped at once on parallel tool calls (local_parallel_tools_denied, "
+                       "a frozen client rule); design-alethiometer-gear-mesh hit the 32,768-token output cap (runaway). "
+                       "Energy: ai-02 (rank 0) only; ai-01's draw is unmeasured. Stochastic, one run per task.")
     if any("/twobox-dsv4" in c for c in card["conditions"]):
         caveats.append("DeepSeek V4 Flash TWO-BOX ds4 pipeline (Q4KExperts...Q8Out-chat-v2-imatrix-0731, 153.33 GiB): coordinator "
                        "ai-02 layers 0:21 serves HTTP, worker ai-01 layers 22:output, 32-bit activations over USB4 "
@@ -1051,7 +1072,9 @@ def context_depth_section(root):
         rows = [a for a in data["attempts"] if a.get("score")]
         if not rows:
             continue
-        title = "## Qwen4 context capacity" if "qwen4" in path.name else "## Context depth"
+        title = ("## Qwen4 context capacity" if "qwen4" in path.name else
+                 "## StrixFold DeepSeek-V4.1-Flash-1214 context depth (1M)" if "sf1214-1m" in path.name else
+                 "## StrixFold DeepSeek-V4.1-Flash-1214 context depth (256K)" if "sf1214-256k" in path.name else "## Context depth")
         lines += [title, "",
                   f"Synthetic long-context probe, separate from the task matrix (bench tasks peak near 140K input). "
                   f"Server: {data['server']}. {data['method']} Source: [{path.name}](../curriculum/{path.name}).", "",

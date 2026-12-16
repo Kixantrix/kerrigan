@@ -1,0 +1,239 @@
+{
+ "attempts": [
+  {
+   "attemptSha256": "e59021830e3b95545613a3125030513462bcaa60ac97cf63f390e7270dbf177e",
+   "decodeTokPerSec": 68.22397201069779,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": null,
+    "in_flight": null,
+    "queued": null,
+    "slots": null
+   },
+   "kind": "retrieval",
+   "n": 1,
+   "prefillTokPerSec": 1297.1474302908562,
+   "promptChars": 130541,
+   "promptSha256": "eedad0d2fc56036fc2fbd9338f988ae2d8b78168e560315b94b044ed78d6c770",
+   "reasoningChars": 430,
+   "replySha256": "460327fdfaf9193b3a17c720741502f05874e74cb46050a7bda27705319189da",
+   "root": "mbr5-ctxdepth-sf1214-256k",
+   "score": {
+    "accuracy": 1.0,
+    "correct": 8,
+    "total": 8
+   },
+   "serverTimings": null,
+   "targetTokens": 32768,
+   "ttftSeconds": 22.009063375007827,
+   "usage": {
+    "completion_tokens": 242,
+    "completion_tokens_details": {
+     "reasoning_tokens": 134
+    },
+    "prompt_tokens": 28549,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 28791
+   },
+   "wallSeconds": 25.556203667016234
+  },
+  {
+   "attemptSha256": "3a0fdc2999a4dd302a282a07098865e91ab56306a8b6b8db56010950feab9574",
+   "decodeTokPerSec": 70.29667902262399,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": null,
+    "in_flight": null,
+    "queued": null,
+    "slots": null
+   },
+   "kind": "code-edit",
+   "n": 2,
+   "prefillTokPerSec": 1282.3272599331315,
+   "promptChars": 88422,
+   "promptSha256": "182476d61071ea516c29587f7d05b86ae92e75016dfc4386741e1ff8a1915abd",
+   "reasoningChars": 556,
+   "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+   "root": "mbr5-ctxdepth-sf1214-256k",
+   "score": {
+    "exact": true,
+    "parsed": true
+   },
+   "serverTimings": null,
+   "targetTokens": 32768,
+   "ttftSeconds": 19.75860670802649,
+   "usage": {
+    "completion_tokens": 195,
+    "completion_tokens_details": {
+     "reasoning_tokens": 145
+    },
+    "prompt_tokens": 25337,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 25532
+   },
+   "wallSeconds": 22.532564208027907
+  },
+  {
+   "attemptSha256": "3cb7321c452965119b4262f6803ba1149943414af0bbb3e610cbc6f2a7bd3e60",
+   "decodeTokPerSec": 69.10472367648836,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": null,
+    "in_flight": null,
+    "queued": null,
+    "slots": null
+   },
+   "kind": "retrieval",
+   "n": 3,
+   "prefillTokPerSec": 1302.710807083048,
+   "promptChars": 523743,
+   "promptSha256": "6e0a4f81199e278826ea2a03fadd8e2e63d928b5613612c26b1690d6a396731c",
+   "reasoningChars": 386,
+   "replySha256": "595f5e00be53266f3c107f20eb6e29b91e2b405376e47c5167d93a0e378365b1",
+   "root": "mbr5-ctxdepth-sf1214-256k",
+   "score": {
+    "accuracy": 1.0,
+    "correct": 8,
+    "total": 8
+   },
+   "serverTimings": null,
+   "targetTokens": 131072,
+   "ttftSeconds": 87.61269145802362,
+   "usage": {
+    "completion_tokens": 242,
+    "completion_tokens_details": {
+     "reasoning_tokens": 132
+    },
+    "prompt_tokens": 114134,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 114376
+   },
+   "wallSeconds": 91.11462283297442
+  },
+  {
+   "attemptSha256": "cb17580fe626a65c059ba79fbceddd1b9c4d2c8dddc0f72b699c81fe715a86b5",
+   "decodeTokPerSec": 66.5791850882196,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": null,
+    "in_flight": null,
+    "queued": null,
+    "slots": null
+   },
+   "kind": "code-edit",
+   "n": 4,
+   "prefillTokPerSec": 1260.6597963877693,
+   "promptChars": 356752,
+   "promptSha256": "e18c5f359d5c887d4e523d8562fd4d96da93faf4d8965baaa8ec0f4beb4e11f0",
+   "reasoningChars": 536,
+   "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+   "root": "mbr5-ctxdepth-sf1214-256k",
+   "score": {
+    "exact": true,
+    "parsed": true
+   },
+   "serverTimings": null,
+   "targetTokens": 131072,
+   "ttftSeconds": 81.1416373339598,
+   "usage": {
+    "completion_tokens": 188,
+    "completion_tokens_details": {
+     "reasoning_tokens": 138
+    },
+    "prompt_tokens": 102292,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 102480
+   },
+   "wallSeconds": 83.9653426669538
+  },
+  {
+   "attemptSha256": "9f3fbf11c194abcfcc743255b8da274846f852a56bec0d2ac9c7d039549818fa",
+   "decodeTokPerSec": 62.90232246061898,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": null,
+    "in_flight": null,
+    "queued": null,
+    "slots": null
+   },
+   "kind": "retrieval",
+   "n": 5,
+   "prefillTokPerSec": 1246.4879583398374,
+   "promptChars": 959470,
+   "promptSha256": "e7593e3572996c72feaa804b3f0c1bd9a2f42ab1c59623ecda70e560c2d4e7aa",
+   "reasoningChars": 349,
+   "replySha256": "bfb568a3930c40c1c328f726759c427345ab16b257253a6010ebe902719f4951",
+   "root": "mbr5-ctxdepth-sf1214-256k",
+   "score": {
+    "accuracy": 1.0,
+    "correct": 8,
+    "total": 8
+   },
+   "serverTimings": null,
+   "targetTokens": 240000,
+   "ttftSeconds": 167.81951129203662,
+   "usage": {
+    "completion_tokens": 203,
+    "completion_tokens_details": {
+     "reasoning_tokens": 119
+    },
+    "prompt_tokens": 209185,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 209388
+   },
+   "wallSeconds": 171.046737125027
+  },
+  {
+   "attemptSha256": "e1529e4be9774ed8d583b410fecdd9d532807d0a702a871f56177c7eb83b2474",
+   "decodeTokPerSec": 62.988637637687,
+   "finishReason": "stop",
+   "healthBefore": {
+    "busy": null,
+    "in_flight": null,
+    "queued": null,
+    "slots": null
+   },
+   "kind": "code-edit",
+   "n": 6,
+   "prefillTokPerSec": 1233.5420064642935,
+   "promptChars": 654208,
+   "promptSha256": "0af5bd72e2156668674004d6a3e262aa13cf06c6e58c0cee1959c0753495f8d6",
+   "reasoningChars": 623,
+   "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+   "root": "mbr5-ctxdepth-sf1214-256k",
+   "score": {
+    "exact": true,
+    "parsed": true
+   },
+   "serverTimings": null,
+   "targetTokens": 240000,
+   "ttftSeconds": 151.95753287500702,
+   "usage": {
+    "completion_tokens": 210,
+    "completion_tokens_details": {
+     "reasoning_tokens": 160
+    },
+    "prompt_tokens": 187446,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 187656
+   },
+   "wallSeconds": 155.29146749997744
+  }
+ ],
+ "kind": "context-depth",
+ "method": "Deterministic seeded synthetic prompts, concurrency 1, cold, T=0, reasoning_effort medium, max_tokens 8,192; retrieval = 8 vault codes spread through filler (exact JSON match); code-edit = one function buried mid-module, AST-equal check (never executed); --code-chars-per-token 2.73. Prompt tokens are server-reported. Energy unknown.",
+ "schema_version": 1,
+ "server": "StrixFold TP2 (Shoestring-dev/StrixFold 12e6aaa + local lock commit 976e601; rootless Podman, ROCm 10.1.0) serving DeepSeek-V4.1-Flash-1214 (nixlab EXL3 2.91bpw @31507125, LOCAL lock, not StrixFold-verified; Engram deepseek-ai @1589ebaa) across ai-01 (rank 1) + ai-02 (rank 0) over ONE USB4 cable (MTU 1500), STREAMS=4, DRAFTS=1, THINKING=1, inputs R=1,048,576, CONTEXT 262,144"
+}

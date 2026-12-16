@@ -315,6 +315,20 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/home-strix/mac-qwen4-q4kxl-131k:qwen4-35b-a3b | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 107.09 | 82,431 / 9,375 | 0.0; unknown; unknown | none observed |
 | MB-R3/home-strix/mac-qwen4-q4kxl-131k:qwen4-35b-a3b | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 70.69 | 88,265 / 4,861 | 0.0; unknown; unknown | none observed |
 | MB-R3/home-strix/mac-qwen4-q4kxl:qwen4-35b-a3b | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 122.15 | 139,540 / 10,692 | 0.0; unknown; unknown | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Design × medium | 2 | 1/2 (9.5%–90.5%) | 499.10 | 126,956 / 55,823 | 0.0; unknown; 126160.237 | runaway-generation ×1 |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 716.96 | 542,151 / 37,938 | 0.0; unknown; 70029.343 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 551.85 | 373,687 / 27,369 | 0.0; unknown; 53841.875 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 395.07 | 131,672 / 16,778 | 0.0; unknown; 38538.002 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 750.22 | 3,151,323 / 212,031 | 0.0; unknown; 419753.434 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 586.98 | 567,397 / 69,305 | 0.0; unknown; 141122.627 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 1355.09 | 1,299,830 / 66,675 | 0.0; unknown; 133293.344 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 73.74 | 30,975 / 3,034 | 0.0; unknown; 6724.188 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 1633.73 | 1,323,922 / 70,070 | 0.0; unknown; 160715.36 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 573.63 | 239,336 / 24,907 | 0.0; unknown; 56027.783 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 342.11 | 71,696 / 13,154 | 0.0; unknown; 33135.592 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Research × small | 1 | 1/1 (20.7%–100.0%) | 147.69 | 63,810 / 6,588 | 0.0; unknown; 13938.085 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 981.92 | 2,017,708 / 108,040 | 0.0; unknown; 244617.7 | none observed |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 472.36 | 754,318 / 36,370 | 0.0; unknown; 91429.57699999999 | none observed |
 | MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 2794.67 | 233,044 / 15,664 | 0.0; unknown; 155341.978 | none observed |
 | MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Implement × small | 1 | 1/1 (20.7%–100.0%) | 1839.39 | 127,831 / 11,815 | 0.0; unknown; 96488.219 | none observed |
 | MB-R3/home-strix/twobox-dsv4-ds4q4:deepseek-v4-flash | self-hosted infrastructure | Research × small | 1 | 0/1 (0.0%–79.3%) | unknown | 40,544 / 5,814 | 0.0; unknown; 37950.932 | model-failure-unclassified ×1 |
@@ -852,6 +866,7 @@ Retained but excluded from success denominators and routing. Budget-censored non
 | MB-R3/home-strix/mac-iq4xs-128k-full:qwen4-35b-a3b | grouping | environment-abort | external-stop-file |
 | MB-R3/home-strix/mac-q2kxl-131k-s8:qwen4-35b-a3b | kirkland-compose-adoption | unscored | runtime:local_resource_pressure |
 | MB-R3/home-strix/mac-q4kxl-128k-qrec:qwen4-35b-a3b | vhs-room-registry-sync-v2 | unscored | does not fit: served-context input guardrail reached (131072 context - 16,384 output tokens) |
+| MB-R3/home-strix/sf1214-256k-full:dsv41 | research-serverless-cost-v4 | unscored | runtime:local_parallel_tools_denied |
 
 ## Provenance and prior attempts
 
