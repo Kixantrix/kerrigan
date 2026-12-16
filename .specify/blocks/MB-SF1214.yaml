@@ -36,7 +36,12 @@ options:
 recommendation: B
 minimum_human_input: "A, B or C"
 resolution:
-  resolved_by:
-  resolved_at:
-  chosen_option:
-  notes:
+  resolved_by: Michael Bench coordinator (user-approved StrixFold plan)
+  resolved_at: 2026-12-16T03:56:44Z
+  chosen_option: B
+  notes: >-
+    Serve nixlab 1214 @31507125 with a locally generated lock (Hub manifest, its own tensor count and K2 histogram,
+    tokenizer from deepseek-ai 1214 @1589ebaa), disclosed as "not StrixFold-verified; different recipe (w2 3-bit all
+    layers, w1/w3 2-bit L18-24, shared 5-bit)". Gates before the full bench: per-rank memory fit within 124 GiB GTT at
+    256K; StrixFold logits/decode-receipt checks self-consistent; a short coherence smoke (tool call + code answer).
+    Any gate failure falls back to A (watch for an upstream lock) with Flash-Next restored.
