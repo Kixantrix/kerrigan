@@ -71,6 +71,20 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 398.62 | 292,481 / 34,572 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 1171.62 | 1,803,095 / 141,196 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 394.61 | 485,114 / 31,275 | 0.0; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Design × medium | 2 | 2/2 (34.2%–100.0%) | 93.90 | 337,022 / 26,670 | 0.4439378; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 39.10 | 121,809 / 5,572 | 0.11816470000000001; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 24.93 | 50,547 / 3,487 | 0.07251550000000001; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 20.53 | 38,851 / 2,694 | 0.0632921; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 32.25 | 962,234 / 46,680 | 0.9083414000000001; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Implement × small | 3 | 3/3 (43.9%–100.0%) | 19.22 | 202,094 / 7,115 | 0.189423; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Operate × large | 1 | 1/1 (20.7%–100.0%) | 121.47 | 408,407 / 19,198 | 0.3389903; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Operate × small | 1 | 1/1 (20.7%–100.0%) | 12.13 | 46,127 / 968 | 0.0361051; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 123.86 | 484,730 / 19,800 | 0.38469260000000005; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 40.27 | 124,537 / 5,427 | 0.1120449; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Research × medium | 1 | 1/1 (20.7%–100.0%) | 23.53 | 68,330 / 2,899 | 0.0718136; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Research × small | 2 | 1/2 (9.5%–90.5%) | 23.59 | 151,387 / 4,852 | 0.12312910000000002; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 32.84 | 368,694 / 10,373 | 0.30231080000000005; unknown; unknown | none observed |
+| MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 27.00 | 241,368 / 5,927 | 0.18216900000000003; unknown; unknown | none observed |
 | MB-R3/discovery-parity-v4:claude-sonnet-5.5 | cloud | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 21.98 | 78,499 / 2,467 | 0.060749300000000006; unknown; unknown | none observed |
 | MB-R3/discovery-parity-v4:claude-sonnet-5.5 | cloud | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 44.32 | 134,916 / 5,340 | 0.1097124; unknown; unknown | none observed |
 | MB-R3/discovery-parity-v4:claude-sonnet-5.5 | cloud | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 40.91 | 104,441 / 5,458 | 0.1095687; unknown; unknown | none observed |
@@ -742,7 +756,7 @@ Provisional tier (weaker, not established): n≥6 across ≥2 tasks, point succe
 | Experiment × large | insufficient evidence | insufficient evidence |
 | Experiment × medium | insufficient evidence | insufficient evidence |
 | Experiment × small | insufficient evidence | insufficient evidence |
-| Implement × medium | insufficient evidence | MB-R3/mbr5-round5-v22:claude-sonnet-5.5 |
+| Implement × medium | insufficient evidence | MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 |
 | Implement × small | insufficient evidence | MB-R3/models-fill-earlier-v13b:claude-sonnet-5.5 |
 | Operate × large | insufficient evidence | insufficient evidence |
 | Operate × small | insufficient evidence | insufficient evidence |
@@ -929,7 +943,7 @@ The following deterministically attributed prior attempts are excluded from prim
 ## Pooled routing view
 
 Label: **pooled across conditions R1–R3 (native harness epochs differ)**. Deployment: cloud only; local is never pooled with cloud.
-Epochs: MB-009r, MB-010r, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/gapfill-v8, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-rerun-v19c, MB-R3/mbr4-round4b-v19, MB-R3/mbr4-round4c-cont-v21, MB-R3/mbr4-round4c-v20, MB-R3/mbr5-round5-rerun-v22b, MB-R3/mbr5-round5-v22, MB-R3/models-fill-earlier-v13b, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/split-v1/mbr4-split-control-v19, MB-R3/successors-v7c.
+Epochs: MB-009r, MB-010r, MB-R3/cloud-v30-sonnet, MB-R3/discovery-parity-v4, MB-R3/expanded-v5, MB-R3/gapfill-v8, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-rerun-v19c, MB-R3/mbr4-round4b-v19, MB-R3/mbr4-round4c-cont-v21, MB-R3/mbr4-round4c-v20, MB-R3/mbr5-round5-rerun-v22b, MB-R3/mbr5-round5-v22, MB-R3/models-fill-earlier-v13b, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b, MB-R3/original-tooltip-v1, MB-R3/policy-tooltip-v2, MB-R3/split-v1/mbr4-split-control-v19, MB-R3/successors-v7c.
 Superseded task versions excluded: design-alethiometer-case-v2, emv-thumbnails-gallery-v2, foal-meadow-regression-review-v2, ga2-palette-conformance-v3, kerrigan-plan-conflict-queue-v2, orchestrate-voice-integration-v3, orchestrate-voice-integration-v5, research-cs-speech-stack, research-serverless-cost-v2, research-serverless-cost-v3, review-conflict-predictor-v3, sl-possession-model-v3, yv-relevance-instrument-v2, yv-relevance-instrument-v4.
 Rule: n≥5, 95% lower bound ≥80%, fastest median verified time; secondary pick is most reliable: highest 95% Wilson lower bound with n ≥ minimum_n, ties by median.
 
@@ -949,20 +963,20 @@ Rule: n≥5, 95% lower bound ≥80%, fastest median verified time; secondary pic
 | claude-opus-5.5 | Research × small | 6 (2) | 6/6 (61.0%–100.0%) | 35.32 |
 | claude-opus-5.5 | Review and repair × medium | 9 (3) | 9/9 (70.1%–100.0%) | 89.42 |
 | claude-opus-5.5 | Understand and plan × small | 6 (2) | 6/6 (61.0%–100.0%) | 47.74 |
-| claude-sonnet-5.5 | Design × medium | 8 (2) | 6/8 (40.9%–92.9%) | 120.67 |
-| claude-sonnet-5.5 | Experiment × large | 4 (1) | 4/4 (51.0%–100.0%) | 44.86 |
-| claude-sonnet-5.5 | Experiment × medium | 3 (1) | 3/3 (43.9%–100.0%) | 28.29 |
-| claude-sonnet-5.5 | Experiment × small | 4 (1) | 4/4 (51.0%–100.0%) | 23.81 |
-| claude-sonnet-5.5 | Implement × medium | 21 (6) | 21/21 (84.5%–100.0%) | 37.66 |
-| claude-sonnet-5.5 | Implement × small | 12 (3) | 12/12 (75.8%–100.0%) | 21.87 |
-| claude-sonnet-5.5 | Operate × large | 4 (1) | 4/4 (51.0%–100.0%) | 140.52 |
-| claude-sonnet-5.5 | Operate × small | 4 (1) | 4/4 (51.0%–100.0%) | 12.73 |
-| claude-sonnet-5.5 | Orchestrate × large | 4 (1) | 1/4 (4.6%–69.9%) | 152.12 |
-| claude-sonnet-5.5 | Orchestrate × medium | 3 (1) | 3/3 (43.9%–100.0%) | 41.49 |
-| claude-sonnet-5.5 | Research × medium | 4 (1) | 4/4 (51.0%–100.0%) | 25.50 |
-| claude-sonnet-5.5 | Research × small | 6 (2) | 4/6 (30.0%–90.3%) | 27.01 |
-| claude-sonnet-5.5 | Review and repair × medium | 11 (3) | 11/11 (74.1%–100.0%) | 39.32 |
-| claude-sonnet-5.5 | Understand and plan × small | 7 (2) | 7/7 (64.6%–100.0%) | 21.83 |
+| claude-sonnet-5.5 | Design × medium | 10 (2) | 8/10 (49.0%–94.3%) | 120.67 |
+| claude-sonnet-5.5 | Experiment × large | 5 (1) | 5/5 (56.6%–100.0%) | 43.62 |
+| claude-sonnet-5.5 | Experiment × medium | 4 (1) | 4/4 (51.0%–100.0%) | 26.61 |
+| claude-sonnet-5.5 | Experiment × small | 5 (1) | 5/5 (56.6%–100.0%) | 22.97 |
+| claude-sonnet-5.5 | Implement × medium | 27 (6) | 27/27 (87.5%–100.0%) | 37.66 |
+| claude-sonnet-5.5 | Implement × small | 15 (3) | 15/15 (79.6%–100.0%) | 19.44 |
+| claude-sonnet-5.5 | Operate × large | 5 (1) | 5/5 (56.6%–100.0%) | 140.15 |
+| claude-sonnet-5.5 | Operate × small | 5 (1) | 5/5 (56.6%–100.0%) | 12.61 |
+| claude-sonnet-5.5 | Orchestrate × large | 5 (1) | 2/5 (11.8%–76.9%) | 137.99 |
+| claude-sonnet-5.5 | Orchestrate × medium | 4 (1) | 4/4 (51.0%–100.0%) | 40.88 |
+| claude-sonnet-5.5 | Research × medium | 5 (1) | 5/5 (56.6%–100.0%) | 24.69 |
+| claude-sonnet-5.5 | Research × small | 8 (2) | 5/8 (30.6%–86.3%) | 26.79 |
+| claude-sonnet-5.5 | Review and repair × medium | 14 (3) | 14/14 (78.5%–100.0%) | 36.93 |
+| claude-sonnet-5.5 | Understand and plan × small | 9 (2) | 9/9 (70.1%–100.0%) | 21.83 |
 | gemini-4-neon | Design × medium | 6 (2) | 6/6 (61.0%–100.0%) | 228.68 |
 | gemini-4-neon | Experiment × large | 3 (1) | 3/3 (43.9%–100.0%) | 187.81 |
 | gemini-4-neon | Experiment × medium | 3 (1) | 3/3 (43.9%–100.0%) | 164.30 |
@@ -1039,19 +1053,19 @@ Established: the rule above. Provisional (weaker, not established): n≥6 across
 | Family × size | Established (fastest reliable) | Provisional | Most reliable (lower bound) |
 |---|---|---|---|
 | Design × medium | insufficient evidence | gpt-6.2-astra | gpt-6.2-astra (61.0%) |
-| Experiment × large | insufficient evidence | insufficient evidence | insufficient evidence |
+| Experiment × large | insufficient evidence | insufficient evidence | claude-sonnet-5.5 (56.6%) |
 | Experiment × medium | insufficient evidence | insufficient evidence | insufficient evidence |
-| Experiment × small | insufficient evidence | insufficient evidence | insufficient evidence |
-| Implement × medium | claude-sonnet-5.5 | claude-sonnet-5.5 | claude-sonnet-5.5 (84.5%) |
-| Implement × small | insufficient evidence | claude-sonnet-5.5 | claude-sonnet-5.5 (75.8%) |
-| Operate × large | insufficient evidence | insufficient evidence | insufficient evidence |
-| Operate × small | insufficient evidence | insufficient evidence | insufficient evidence |
-| Orchestrate × large | insufficient evidence | insufficient evidence | insufficient evidence |
+| Experiment × small | insufficient evidence | insufficient evidence | claude-sonnet-5.5 (56.6%) |
+| Implement × medium | claude-sonnet-5.5 | claude-sonnet-5.5 | claude-sonnet-5.5 (87.5%) |
+| Implement × small | insufficient evidence | claude-sonnet-5.5 | claude-sonnet-5.5 (79.6%) |
+| Operate × large | insufficient evidence | insufficient evidence | claude-sonnet-5.5 (56.6%) |
+| Operate × small | insufficient evidence | insufficient evidence | claude-sonnet-5.5 (56.6%) |
+| Orchestrate × large | insufficient evidence | insufficient evidence | claude-sonnet-5.5 (11.8%) |
 | Orchestrate × medium | insufficient evidence | insufficient evidence | insufficient evidence |
-| Research × medium | insufficient evidence | insufficient evidence | insufficient evidence |
+| Research × medium | insufficient evidence | insufficient evidence | claude-sonnet-5.5 (56.6%) |
 | Research × small | insufficient evidence | claude-opus-5.5 | claude-opus-5.5 (61.0%) |
-| Review and repair × medium | insufficient evidence | claude-sonnet-5.5 | claude-sonnet-5.5 (74.1%) |
-| Understand and plan × small | insufficient evidence | claude-sonnet-5.5 | claude-sonnet-5.5 (64.6%) |
+| Review and repair × medium | insufficient evidence | claude-sonnet-5.5 | claude-sonnet-5.5 (78.5%) |
+| Understand and plan × small | insufficient evidence | claude-sonnet-5.5 | claude-sonnet-5.5 (70.1%) |
 
 Pools different native harness epochs, rounds and correlated repeats of the same tasks; local or self-hosted targets are never pooled with cloud.
 

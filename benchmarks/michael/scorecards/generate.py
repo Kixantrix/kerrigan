@@ -19,6 +19,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "mtplx-qwen38-27b-optimized-speed-split": "Qwen 3.8 27B (local, native config, split tools)",
          "mtplx-qwen38-27b-optimized-speed": "Qwen 3.8 27B (local, native config)",
          "mtplx-bonsai-2-27b-optimized-speed-split": "Bonsai 2 27B (local, native config, split tools)",
+         "claude-sonnet-5.5-parallel-v30": "Claude Sonnet 5.5 (Copilot CLI native, parallel tools ON v30; single repeat, control, not pooled)",
          "claude-sonnet-5.5-split": "Claude Sonnet 5.5 (split tools control, single repeat, not pooled)", "mai-code-2-split": "MAI Code 2 (split tools control, single repeat, not pooled)",
          "luce-home-strix": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)",
          "inkling-2-mini-sq-20-home-strix": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)",
@@ -79,7 +80,7 @@ def base_model(model):
     for prefix, name in BASE_MODELS:
         if model.startswith(prefix):
             return name
-    return NAMES.get(model.removesuffix("-split"), model)
+    return NAMES.get(model.removesuffix("-split").removesuffix("-parallel-v30"), model)
 
 
 def spread(values):
@@ -133,7 +134,8 @@ def config_row(record):
             record = {**record, "model": model}
             break
     if record.get("deployment_class") == "cloud":
-        suffix = "-split" if "/split-v1" in str(record.get("condition", "")) else ""
+        suffix = ("-split" if "/split-v1" in str(record.get("condition", "")) else
+                  "-parallel-v30" if "/cloud-v30-" in str(record.get("condition", "")) else "")
     else:
         condition = str(record.get("condition", ""))
         # The full-context supplement merges into its home row (the 192 KiB cap only gated admission).
@@ -342,6 +344,8 @@ def harness(card):
         tools = sorted({r.get("parallel_tools") for r in card["rows"] if r.get("parallel_tools")})
         return f"{'/'.join(sorted(labels - {None}))} (stock CLI agent loop and tools); parallel tools {', '.join(tools)}"
     if card["deployment"] == "cloud":
+        if any("/cloud-v30-" in c for c in card["conditions"]):
+            return "Copilot CLI (native MXC route); parallel tools on (v30, CLI default)"
         return "Copilot CLI (native MXC route); parallel tools off (v≤29)"
     return "bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)"
 
@@ -561,6 +565,11 @@ def scorecard(card, value, blind):
                        "research-serverless-cost-v4 stopped at once on parallel tool calls (local_parallel_tools_denied, "
                        "a frozen client rule); design-alethiometer-gear-mesh hit the 32,768-token output cap (runaway). "
                        "Energy: ai-02 (rank 0) only; ai-01's draw is unmeasured. Stochastic, one run per task.")
+    if any("/cloud-v30-" in c for c in card["conditions"]):
+        caveats.append("Native epoch v30 control: the same pinned Copilot CLI + MXC route, tasks, budgets and grading as the "
+                       "frozen rows, with inference.allowMultipleToolCalls omitted so the CLI default (parallel tool calls) "
+                       "applies; earlier epochs pinned it false. One run per latest task (26), not pooled with the frozen "
+                       "row. Comparison with the frozen row (same 26 tasks, all its repeats): MBR5-parallel-tools-v30.json.")
     if any("/byok/" in c for c in card["conditions"]):
         caveats.append("HARNESS: stock Copilot CLI 1.0.115 (the same pinned CLI + MXC native route, mb_action broker, tasks, "
                        "budgets and grading as the cloud native rows), with a BYOK OpenAI-compatible provider pointing at the "
@@ -762,7 +771,7 @@ def kind(c):
     model = c["model"]
     if any(model.endswith(mark) for mark in SUPERSEDED_CONDITIONS.values()):
         return "superseded"
-    if model.endswith("-split") and c["deployment"] == "cloud":
+    if model.endswith(("-split", "-parallel-v30")) and c["deployment"] == "cloud":
         return "control"
     if model in DEPRIORITIZED:
         return "partial (deprioritized by user)"

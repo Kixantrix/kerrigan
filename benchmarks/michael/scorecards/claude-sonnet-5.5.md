@@ -72,11 +72,17 @@ Public anchors are scored only here, never in work-type routing. Raw is upstream
 
 ## Routing picks
 
+- Experiment × large: most reliable (cloud, pooled across conditions)
+- Experiment × small: most reliable (cloud, pooled across conditions)
 - Implement × medium: established (cloud, pooled across conditions)
 - Implement × medium: provisional (cloud, pooled across conditions)
 - Implement × medium: most reliable (cloud, pooled across conditions)
 - Implement × small: provisional (cloud, pooled across conditions)
 - Implement × small: most reliable (cloud, pooled across conditions)
+- Operate × large: most reliable (cloud, pooled across conditions)
+- Operate × small: most reliable (cloud, pooled across conditions)
+- Orchestrate × large: most reliable (cloud, pooled across conditions)
+- Research × medium: most reliable (cloud, pooled across conditions)
 - Review and repair × medium: provisional (cloud, pooled across conditions)
 - Review and repair × medium: most reliable (cloud, pooled across conditions)
 - Understand and plan × small: provisional (cloud, pooled across conditions)
