@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `qwen4-35b-a3b-mac-mtplx300-bare-speed-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/mac-mtplx300-qwen4-full
 - **Overall:** 21/26 (62%–91%) across 26 tasks; pass@1 81%
 - **Outcomes:** 21 pass, 5 model fail, 0 budget noncompletion, 0 unscored

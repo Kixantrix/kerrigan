@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `inkling-2-mini-sq-20-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix-fullctx/ai02-fullctx-v1, MB-R3/home-strix-fullctx/ai02-fullctx-v1b, MB-R3/home-strix-fullctx/ai02-fullctx-v1c, MB-R3/home-strix-fullctx/ai02-fullctx-v1d, MB-R3/home-strix/ai02-v1
 - **Overall:** 13/17 (53%–90%) across 17 tasks; pass@1 76%
 - **Outcomes:** 13 pass, 3 model fail, 1 budget noncompletion, 5 unscored

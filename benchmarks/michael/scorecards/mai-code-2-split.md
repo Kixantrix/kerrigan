@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `mai-code-2-split`
 - **Deployment:** cloud
+- **Harness:** Copilot CLI (native MXC route); parallel tools off (v≤29)
 - **Conditions/epochs:** MB-R3/split-v1/mbr4-split-control-v19
 - **Overall:** 14/17 (59%–94%) across 17 tasks; pass@1 82%
 - **Outcomes:** 14 pass, 3 model fail, 0 budget noncompletion, 0 unscored

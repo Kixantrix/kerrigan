@@ -43,6 +43,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "qwen4-35b-a3b-mac-iq4xs-262k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-IQ4_XS, ctx 262K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-mac-q4kxl-131k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 131K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-lcpp-home-strix": "Qwen4-35B-A3B (home Strix, llama.cpp Vulkan UD-Q4_K_XL, ctx 65K, T=0, 8-task subset, split tools)",
+         "strixfold-dsv41-1214-cli-byok-v30": "DeepSeek-V4.1-Flash-1214 (home Strix, StrixFold TP2, 1M pool x 4 streams; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
          "strixfold-dsv41-1214-home-strix": "DeepSeek-V4.1-Flash-1214 (home Strix, TWO boxes, StrixFold TP2 over ONE USB4 cable, nixlab EXL3 2.91bpw @31507125 local lock, CONTEXT 256K / 4 streams, DSpark drafts, full 26)",
          "deepseek-v4-flash-ds4-twobox-home-strix": "DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)",
          "luce-home-strix-fullctx": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools, full context: capped-task supplement)",
@@ -117,6 +118,7 @@ MODEL_BY_CONDITION = {"MB-R3/home-strix/ai01-qwen4-h0232-full": "halogen-qwen4-3
                       "MB-R3/home-strix/mac-qwen4-iq4xs": "qwen4-35b-a3b-mac-iq4xs-262k",
                       "MB-R3/home-strix/mac-qwen4-q4kxl": "qwen4-35b-a3b-mac-q4kxl-262k",
                       "MB-R3/home-strix/sf1214-256k-full": "strixfold-dsv41-1214",
+                      "MB-R3/byok/v30-sf1214-1m": "strixfold-dsv41-1214-cli-byok-v30",
                       "MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
                       "MB-R3/home-strix/ai02-qwen4-lcpp": "qwen4-35b-a3b-lcpp",
                       "MB-R3/home-strix/ai02-luce-fn-abl": "qwen3.8-flash-next-luce-abliterated",
@@ -333,6 +335,17 @@ def verdict(card):
             ", ".join(avoid) or "no work type with ≥2 runs below 67%")
 
 
+def harness(card):
+    """Rows are labeled by harness and never pooled across harnesses (a BYOK row is its own condition)."""
+    labels = {r.get("harness") for r in card["rows"]} | {r.get("harness") for r in card.get("unscored", [])}
+    if labels - {None}:
+        tools = sorted({r.get("parallel_tools") for r in card["rows"] if r.get("parallel_tools")})
+        return f"{'/'.join(sorted(labels - {None}))} (stock CLI agent loop and tools); parallel tools {', '.join(tools)}"
+    if card["deployment"] == "cloud":
+        return "Copilot CLI (native MXC route); parallel tools off (v≤29)"
+    return "bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)"
+
+
 def scorecard(card, value, blind):
     use, avoid = verdict(card)
     p3 = card["pass_hat_3"]
@@ -340,6 +353,7 @@ def scorecard(card, value, blind):
              "`python -m benchmarks.michael.scorecards.generate`; do not hand-edit.", "",
              f"- **Model ID:** `{card['model']}`",
              f"- **Deployment:** {card['deployment']}",
+             f"- **Harness:** {harness(card)}",
              f"- **Conditions/epochs:** {', '.join(card['conditions'])}",
              f"- **Overall:** {ci(card['successes'], card['n']) if card['n'] else 'no scored runs'} "
              f"across {card['tasks']} tasks; pass@1 {pct(card['successes'] / card['n'] if card['n'] else None)}",
@@ -547,6 +561,25 @@ def scorecard(card, value, blind):
                        "research-serverless-cost-v4 stopped at once on parallel tool calls (local_parallel_tools_denied, "
                        "a frozen client rule); design-alethiometer-gear-mesh hit the 32,768-token output cap (runaway). "
                        "Energy: ai-02 (rank 0) only; ai-01's draw is unmeasured. Stochastic, one run per task.")
+    if any("/byok/" in c for c in card["conditions"]):
+        caveats.append("HARNESS: stock Copilot CLI 1.0.115 (the same pinned CLI + MXC native route, mb_action broker, tasks, "
+                       "budgets and grading as the cloud native rows), with a BYOK OpenAI-compatible provider pointing at the "
+                       "local endpoint: session.create inference.providers [{name mb-local, type openai, wireApi completions, "
+                       "baseUrl <endpoint>/v1}] and models [{id, maxPromptTokens 229,376, maxOutputTokens 32,768}], session "
+                       "model mb-local/<id>; no API key. The CLI sends its own system prompt, tool schema and history and "
+                       "does its own compaction; it sends no reasoning_effort and no top_k (StrixFold then applies its "
+                       "default top_k 20 with the server's T/top_p). Offline mode with a fresh credential-free state dir; "
+                       "egress limited by seatbelt to the endpoint port; every model call reported isByok=true (a non-BYOK "
+                       "call ends the attempt). Epoch v30: allowMultipleToolCalls omitted, so the CLI default (parallel "
+                       "tool calls) applies; tool requests still reach the broker serially in arrival order and each "
+                       "counts as one action. Never pooled with bench-client rows of the same model.")
+    if any("/byok/v30-sf1214" in c for c in card["conditions"]):
+        caveats.append("StrixFold 1214 served at CONTEXT 1,048,527 / STREAMS 4 (about 256K per agent, matching Flash-Next's "
+                       "4 x 256K over a 1M pool; Config 1 shared 262K across 4 streams), same pack/lock/inputs as the "
+                       "bench-client row, one USB4 cable at ~9 Gb/s per direction (AMD host-to-host DMA cap without the "
+                       "H2H firmware setting; BIOS 3.06). Disclosed unscored attempts: a v29 run stopped by user decision "
+                       "for a link triage, a v30 tune stopped for the BIOS update, and a harness fault (node0 container "
+                       "started before /dev/dri after reboot). Time split and link telemetry by phase: MBR5-sf1214-byok.json.")
     if any("/twobox-dsv4" in c for c in card["conditions"]):
         caveats.append("DeepSeek V4 Flash TWO-BOX ds4 pipeline (Q4KExperts...Q8Out-chat-v2-imatrix-0731, 153.33 GiB): coordinator "
                        "ai-02 layers 0:21 serves HTTP, worker ai-01 layers 22:output, 32-bit activations over USB4 "

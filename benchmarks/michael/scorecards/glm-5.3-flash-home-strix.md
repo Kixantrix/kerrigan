@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `glm-5.3-flash-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/ai02-glm-v1
 - **Overall:** 5/5 (57%–100%) across 5 tasks; pass@1 100%
 - **Outcomes:** 5 pass, 0 model fail, 0 budget noncompletion, 11 unscored

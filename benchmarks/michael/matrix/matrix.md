@@ -57,6 +57,20 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/anchors-v13:gpt-6.2-sol | cloud | Public anchor × medium | 6 | 6/6 (61.0%–100.0%) | 110.01 | 3,833,117 / 31,881 | 1.0609889000000001; unknown; unknown | none observed |
 | MB-R3/anchors-v13:mai-code-2 | cloud | Public anchor × large | 3 | 3/3 (43.9%–100.0%) | 74.30 | 442,850 / 6,192 | 0.054383400000000005; unknown; unknown | none observed |
 | MB-R3/anchors-v13:mai-code-2 | cloud | Public anchor × medium | 6 | 6/6 (61.0%–100.0%) | 127.20 | 2,072,956 / 37,152 | 0.23669240000000002; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Design × medium | 2 | 2/2 (34.2%–100.0%) | 1247.14 | 2,344,857 / 108,697 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 522.43 | 307,678 / 23,452 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 726.82 | 399,854 / 34,754 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 283.46 | 147,985 / 12,408 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 569.55 | 2,283,626 / 152,152 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 472.37 | 692,895 / 79,891 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 1177.01 | 1,473,084 / 51,572 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 73.07 | 55,052 / 2,541 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 2370.11 | 987,961 / 102,844 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 390,482 / 38,009 | 0.0; unknown; unknown | claimed-fix-not-implemented ×1; unsupported-defect-claim ×1 |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 495.96 | 133,739 / 20,305 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 398.62 | 292,481 / 34,572 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 1171.62 | 1,803,095 / 141,196 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 394.61 | 485,114 / 31,275 | 0.0; unknown; unknown | none observed |
 | MB-R3/discovery-parity-v4:claude-sonnet-5.5 | cloud | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 21.98 | 78,499 / 2,467 | 0.060749300000000006; unknown; unknown | none observed |
 | MB-R3/discovery-parity-v4:claude-sonnet-5.5 | cloud | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 44.32 | 134,916 / 5,340 | 0.1097124; unknown; unknown | none observed |
 | MB-R3/discovery-parity-v4:claude-sonnet-5.5 | cloud | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 40.91 | 104,441 / 5,458 | 0.1095687; unknown; unknown | none observed |

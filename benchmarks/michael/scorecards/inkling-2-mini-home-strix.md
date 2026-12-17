@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `inkling-2-mini-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/ai01-halogen-ink-32k, MB-R3/home-strix/ai01-halogen-ink-32k-b, MB-R3/home-strix/ai01-halogen-ink-r5, MB-R3/home-strix/ai01-halogen-ink-v1, MB-R3/home-strix/ai01-halogen-ink-v2
 - **Overall:** 20/26 (58%–89%) across 26 tasks; pass@1 77%
 - **Outcomes:** 20 pass, 6 model fail, 0 budget noncompletion, 22 unscored

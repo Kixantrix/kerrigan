@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `luce-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/ai01-v2, MB-R3/home-strix/ai01-v2b, MB-R3/home-strix/ai01-v2c
 - **Overall:** 20/22 (72%–97%) across 22 tasks; pass@1 91%
 - **Outcomes:** 20 pass, 1 model fail, 1 budget noncompletion, 1 unscored

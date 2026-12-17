@@ -364,7 +364,14 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
     """Read completed round-three slots directly; never accept hand-authored outcome rows."""
     records = []
     observed = set()
-    for path in sorted(Path(root).glob("trials/*/repeat-*/ledger.jsonl")):
+    # Copilot CLI BYOK roots (byok_cohort.py) keep the native batch layout <task>/repeat-N/ and carry byok.json:
+    # the harness is stock Copilot CLI (not the bench client), so they form their own condition, never pooled.
+    byok_path = Path(root) / "byok.json"
+    byok = json.loads(byok_path.read_bytes()) if byok_path.is_file() else None
+    if byok and (byok.get("harness") != "Copilot CLI (BYOK)" or byok.get("deployment_class") not in CLASSES[1:]):
+        raise ValueError("matrix BYOK root descriptor denied")
+    layout = "*/repeat-*/ledger.jsonl" if byok else "trials/*/repeat-*/ledger.jsonl"
+    for path in sorted(Path(root).glob(layout)):
         raw = path.read_bytes()
         states, _, head = Ledger(path)._read(io.BytesIO(raw))
         repeat = int(path.parent.name.removeprefix("repeat-"))
@@ -481,14 +488,17 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                                  "cache_read": total("cacheReadTokens"), "cache_write": total("cacheWriteTokens"),
                                  "output": total("outputTokens"), "reasoning": total("reasoningTokens")}
             records.append({"task": name, "repeat": repeat, "model": model,
-                "deployment_class": "self-hosted infrastructure" if home else "local laptop" if local else "cloud",
+                "deployment_class": byok["deployment_class"] if byok else
+                    "self-hosted infrastructure" if home else "local laptop" if local else "cloud",
                 **({"token_breakdown": breakdown} if breakdown else {}),
-                "condition": frozen["condition"] + ("/" + Path(root).name.removeprefix("mbr3-local-").removeprefix("mbr3-home-")
+                "condition": frozen["condition"] + ("/byok/" + Path(root).name.removeprefix("mbr3-byok-") if byok
+                    else "") + ("/" + Path(root).name.removeprefix("mbr3-local-").removeprefix("mbr3-home-")
                     if local else "") + ("/split-v1" if not local and trial["bundle"]["agent"]["configuration"][
                     "value"].get("toolShape") == "split-v1" else ""), "tool_host": "local macOS MXC", "round": "v3",
                 "family": family(name),
                 "size": size(name), "resolved": passed,
-                "completion_seconds": seconds, "tokens": tokens, "cost": 0.0 if local else cost,
+                "completion_seconds": seconds, "tokens": tokens, "cost": 0.0 if local or byok else cost,
+                **({"harness": byok["harness"], "parallel_tools": byok["parallelTools"]} if byok else {}),
                 "peak_memory_bytes": None, "energy_joules": home_energy(native) if home else None,
                 "request_metrics": request_metrics(native, local),
                 "failure_modes": failures,
@@ -708,7 +718,7 @@ def sealed_local_records(path):
             raise ValueError("matrix local archive incomplete")
         excluded = []
         for alias in data["localRunRoots"]:
-            if Path(alias).name != alias or not alias.startswith(("mbr3-local-", "mbr3-home-")):
+            if Path(alias).name != alias or not alias.startswith(("mbr3-local-", "mbr3-home-", "mbr3-byok-")):
                 raise ValueError("matrix local archive alias denied")
             exclude = set()
             for candidate in sorted((ROOT / "benchmarks/michael/curriculum").glob("MBR3-*-task-adjudication.json")):
@@ -730,8 +740,12 @@ def sealed_local_records(path):
                                  "label": receipt.get("label"), "adjudication": candidate.name,
                                  "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest()})
             local = ledger_records(root / alias, exclude=exclude)
-            if any(row["deployment_class"] != ("self-hosted infrastructure" if alias.startswith("mbr3-home-")
-                                               else "local laptop") for row in local):
+            if alias.startswith("mbr3-byok-"):
+                expected = json.loads((root / alias / "byok.json").read_bytes())["deployment_class"]
+            else:
+                expected = "self-hosted infrastructure" if alias.startswith("mbr3-home-") else "local laptop"
+            if any(row["deployment_class"] != expected or alias.startswith("mbr3-byok-") != ("harness" in row)
+                   for row in local):
                 raise ValueError("matrix local archive condition mismatch")
             records.extend(local)
     return records, [{"path": str(path.relative_to(ROOT)), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),

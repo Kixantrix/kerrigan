@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `gemini-4-neon`
 - **Deployment:** cloud
+- **Harness:** Copilot CLI (native MXC route); parallel tools off (v≤29)
 - **Conditions/epochs:** MB-R3/anchors-exception-v13, MB-R3/anchors-v13, MB-R3/mbr4-round4b-rerun-v19b, MB-R3/mbr4-round4b-rerun-v19c, MB-R3/mbr4-round4b-v19, MB-R3/mbr4-round4c-cont-v21, MB-R3/mbr4-round4c-v20, MB-R3/mbr5-anchors-ewtt-b-v22c, MB-R3/mbr5-anchors-ewtt-v22, MB-R3/mbr5-round5-rerun-v22b, MB-R3/mbr5-round5-v22, MB-R3/models-fill-v13, MB-R3/models-screen-v11, MB-R3/models-screen-v12b
 - **Overall:** 78/78 (95%–100%) across 26 tasks; pass@1 100%
 - **Outcomes:** 78 pass, 0 model fail, 0 budget noncompletion, 0 unscored

@@ -45,8 +45,12 @@ def policy(name):
 
 
 say("byok cohort start", alias, model, base_url, egress, "tasks", len(names), "defer", defer)
+cloud = base_url == "-"
+if cloud:  # cloud native layout (publish_cloud_v3): trials/<task>/repeat-1, schedule.json and safety.json at the root
+    (root / "schedule.json").write_text(json.dumps([{"task": n, "repeat": 1, "models": [model]} for n in names]))
+    (root / "safety.json").write_bytes(json.dumps(proof).encode())
 for index, name in enumerate(names):
-    batch = root / name / "repeat-1"
+    batch = (root / "trials" if cloud else root) / name / "repeat-1"
     if (batch / model / "outcome.json").exists() or (batch / model / "deferred-outcome.json").exists():
         say("skip done", name)
         continue

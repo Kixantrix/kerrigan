@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `strixfold-dsv41-1214-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/sf1214-256k-full
 - **Overall:** 24/25 (80%–99%) across 25 tasks; pass@1 96%
 - **Outcomes:** 24 pass, 1 model fail, 0 budget noncompletion, 1 unscored

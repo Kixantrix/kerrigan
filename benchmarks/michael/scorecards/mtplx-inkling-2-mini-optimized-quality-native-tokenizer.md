@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality-native-tokenizer`
 - **Deployment:** local laptop
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/local-laptop/v15
 - **Overall:** 7/14 (27%–73%) across 14 tasks; pass@1 50%
 - **Outcomes:** 7 pass, 7 model fail, 0 budget noncompletion, 3 unscored
