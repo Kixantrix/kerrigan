@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality-native-tokenizer-split`
 - **Deployment:** local laptop
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/local-laptop/v16, MB-R3/local-laptop/v21, MB-R3/local-laptop/v22c
 - **Overall:** 17/20 (64%–95%) across 20 tasks; pass@1 85%
 - **Outcomes:** 17 pass, 3 model fail, 0 budget noncompletion, 8 unscored

@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `mtplx-inkling-2-mini-optimized-quality`
 - **Deployment:** local laptop
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/local-laptop/v12b, MB-R3/local-laptop/v13a, MB-R3/local-laptop/v13b, MB-R3/local-laptop/v14, MB-R3/local-laptop/v9b, MB-R3/local-laptop/v9c, MB-R3/local-laptop/v9d
 - **Overall:** 11/17 (41%–83%) across 10 tasks; pass@1 65%
 - **Outcomes:** 11 pass, 6 model fail, 0 budget noncompletion, 18 unscored

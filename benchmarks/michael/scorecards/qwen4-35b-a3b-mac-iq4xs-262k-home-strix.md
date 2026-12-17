@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `qwen4-35b-a3b-mac-iq4xs-262k-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/mac-qwen4-iq4xs
 - **Overall:** 3/3 (44%–100%) across 3 tasks; pass@1 100%
 - **Outcomes:** 3 pass, 0 model fail, 0 budget noncompletion, 1 unscored

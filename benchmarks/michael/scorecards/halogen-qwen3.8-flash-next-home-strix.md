@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `halogen-qwen3.8-flash-next-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/ai02-halogen-fn-32k, MB-R3/home-strix/ai02-halogen-fn-r5, MB-R3/home-strix/ai02-halogen-fn-v1
 - **Overall:** 26/26 (87%–100%) across 26 tasks; pass@1 100%
 - **Outcomes:** 26 pass, 0 model fail, 0 budget noncompletion, 2 unscored

@@ -11,8 +11,45 @@ enc = lambda v: (json.dumps(v, sort_keys=True, separators=(",", ":")) + "\n").en
 members, projections = {}, []
 KEEP = ("stopReason", "activeSeconds", "partialBudgetExhausted", "cleanupSeconds", "wholeProcessQuiescent",
         "nativePrompts", "nativeStarts", "requestedModel", "observedModel", "actionBytes", "scratch", "localInference")
+BYOK_KEEP = ("/ledger.jsonl", "/seal.json", "/safety.json", "/outcome.json", "/collected-source.bin",
+             "/independent-grader/report.json")
+
+
+def byok_root(alias):
+    """Copilot CLI BYOK cohort (byok_cohort.py): native batch layout <task>/repeat-N/<model>; byok.json describes the
+    harness. Terminals are projected like cloud native ones (usage rows kept; messages/requests excluded)."""
+    root = OWNED / alias
+    members[f"{alias}/byok.json"] = (root / "byok.json").read_bytes()
+    members[f"{alias}/cohort.log"] = (root / "cohort.log").read_bytes()
+    for path in sorted(root.rglob("*")):
+        rel = path.relative_to(root).as_posix()
+        if not path.is_file() or "/source-snapshot/" in rel or rel.startswith("STOP"):
+            continue
+        if rel.startswith("attribution/") and not rel.endswith("/attribution.json"):
+            continue  # judge sessions' internals stay in the owned state; the verdict file is the evidence
+        if rel.startswith("attribution/") and rel.endswith("/attribution.json") or rel.endswith(BYOK_KEEP):
+            members[f"{alias}/{rel}"] = path.read_bytes()
+        elif rel.endswith("/receipt/terminal.json"):
+            raw = path.read_bytes(); value = json.loads(raw)
+            projection = {k: value[k] for k in KEEP if k in value}
+            counters = ("model", "inputTokens", "outputTokens", "reasoningTokens", "cacheReadTokens", "cacheWriteTokens")
+            projection["usage"] = [{k: row[k] for k in counters if k in row} for row in value["usage"]] \
+                if isinstance(value.get("usage"), list) else "unknown"
+            projection.update(projection="Metadata allowlist; messages/requests/raw streams excluded.", rawTerminalSha256=sha(raw))
+            members[f"{alias}/{rel}"] = enc(projection)
+            projections.append({"path": f"{alias}/{rel}", "rawSha256": sha(raw), "projectionSha256": sha(members[f"{alias}/{rel}"])})
+        elif rel.endswith("/config.json") and "/byok-state/" not in rel:
+            # Run config minus host paths/secrets: only the BYOK provider block and the policy digest.
+            value = json.loads(path.read_bytes())
+            members[f"{alias}/{rel}"] = enc({"byok": value.get("byok"), "taskPolicySha256": value.get("taskPolicySha256"),
+                                              "model": value.get("model")})
+
+
 for alias in ALIASES:
     root = OWNED / alias
+    if alias.startswith("mbr3-byok-"):
+        byok_root(alias)
+        continue
     for name in ("condition.json", "schedule.json", "release.json", "controller.json"):
         members[f"{alias}/{name}"] = (root / name).read_bytes()
     if (root / "clearance.json").exists() or not alias.startswith("mbr3-home-"):  # home boxes have no Mac clearance

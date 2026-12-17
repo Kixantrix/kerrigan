@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `deepseek-v4-flash-ds4-twobox-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/twobox-dsv4-ds4q4
 - **Overall:** 2/4 (15%–85%) across 4 tasks; pass@1 50%
 - **Outcomes:** 2 pass, 1 model fail, 1 budget noncompletion, 1 unscored

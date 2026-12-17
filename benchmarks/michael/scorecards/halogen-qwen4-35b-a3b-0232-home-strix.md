@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `halogen-qwen4-35b-a3b-0232-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/ai01-qwen4-h0232-full
 - **Overall:** 20/25 (61%–91%) across 25 tasks; pass@1 80%
 - **Outcomes:** 20 pass, 5 model fail, 0 budget noncompletion, 0 unscored

@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `qwen3.8-flash-next-luce-abliterated-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/ai02-luce-fn-abl
 - **Overall:** 8/8 (68%–100%) across 8 tasks; pass@1 100%
 - **Outcomes:** 8 pass, 0 model fail, 0 budget noncompletion, 0 unscored

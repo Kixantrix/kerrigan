@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `mtplx-bonsai-2-27b-optimized-speed-split`
 - **Deployment:** local laptop
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/local-laptop/v17b
 - **Overall:** 4/5 (38%–96%) across 5 tasks; pass@1 80%
 - **Outcomes:** 4 pass, 1 model fail, 0 budget noncompletion, 6 unscored

@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `claude-sonnet-5.5-split`
 - **Deployment:** cloud
+- **Harness:** Copilot CLI (native MXC route); parallel tools off (v≤29)
 - **Conditions/epochs:** MB-R3/split-v1/mbr4-split-control-v19
 - **Overall:** 16/17 (73%–99%) across 17 tasks; pass@1 94%
 - **Outcomes:** 16 pass, 1 model fail, 0 budget noncompletion, 0 unscored

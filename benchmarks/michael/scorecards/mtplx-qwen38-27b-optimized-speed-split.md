@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `mtplx-qwen38-27b-optimized-speed-split`
 - **Deployment:** local laptop
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/local-laptop/v16q, MB-R3/local-laptop/v17q
 - **Overall:** 6/6 (61%–100%) across 5 tasks; pass@1 100%
 - **Outcomes:** 6 pass, 0 model fail, 0 budget noncompletion, 4 unscored

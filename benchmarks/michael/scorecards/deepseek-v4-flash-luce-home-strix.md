@@ -6,6 +6,7 @@ Latest admitted task versions only; superseded versions excluded here (still in 
 
 - **Model ID:** `deepseek-v4-flash-luce-home-strix`
 - **Deployment:** self-hosted infrastructure
+- **Harness:** bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)
 - **Conditions/epochs:** MB-R3/home-strix/ai02-dsv4-luce-v2, MB-R3/home-strix/ai02-dsv4-luce-v2s8
 - **Overall:** 0/3 (0%–56%) across 3 tasks; pass@1 0%
 - **Outcomes:** 0 pass, 0 model fail, 3 budget noncompletion, 3 unscored
