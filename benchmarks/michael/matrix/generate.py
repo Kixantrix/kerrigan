@@ -522,6 +522,11 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
     return records
 
 
+def variant_key(item):
+    """Slot variant: a tool shape (split-v1) or a native-epoch variant (e.g. parallel-tools-v30); None is stock."""
+    return item.get("toolShape") or item.get("variant")
+
+
 def epoch_records(plan_path):
     """Resolve only the published recovery plan; outcomes still come from verified ledgers."""
     plan = json.loads(Path(plan_path).read_bytes())
@@ -544,6 +549,7 @@ def epoch_records(plan_path):
         raise ValueError("source epoch schedule mismatch")
     selections = {}
     labels = {}
+    alias_variant = {}
     aliases = {"mbr3-v1", "mbr3-tooltip-v2", "mbr3-parity-v3", "mbr3-discovery-v4"}
     expected = set()
     for cohort in plan.get("cohortSchedules", []):
@@ -557,8 +563,9 @@ def epoch_records(plan_path):
         cohort_keys = set()
         for item in json.loads(raw):
             for model in item["models"]:
-                # A tool-shape variant (split-v1) is a separate condition, never a duplicate of the stock slot.
-                key = item["task"], item["repeat"], model, item.get("toolShape")
+                # A tool-shape variant (split-v1) or a native-epoch variant (parallel-tools-v30) is a separate
+                # condition, never a duplicate of the stock slot.
+                key = item["task"], item["repeat"], model, variant_key(item)
                 if key in cohort_keys or (key in expected and not cohort.get("continues")):
                     raise ValueError("duplicate source epoch scheduled attempt")
                 cohort_keys.add(key)
@@ -569,14 +576,15 @@ def epoch_records(plan_path):
         alias = row["evidence_root"]
         if alias not in aliases:
             raise ValueError("source epoch evidence alias denied")
-        key = row["task"], row["repeat"], row["model"], row.get("toolShape")
+        key = row["task"], row["repeat"], row["model"], variant_key(row)
+        alias_variant[alias] = row.get("variant")
         if key in labels:
             raise ValueError("duplicate source epoch attempt")
         selections.setdefault(alias, set()).add(key[:3])
         labels[key] = row["source_epoch"]
     priors = plan.get("excluded_priors", [plan["excluded_prior"]] if "excluded_prior" in plan else [])
     # A scheduled slot is complete when it is a primary attempt or a disclosed, attributed exclusion.
-    excluded_keys = {(p["task"], p["repeat"], p["model"], p.get("toolShape")) for p in priors
+    excluded_keys = {(p["task"], p["repeat"], p["model"], variant_key(p)) for p in priors
                      if p.get("closesScheduledSlot")}
     if "cohortSchedules" in plan and (set(labels) | excluded_keys != expected or set(labels) & excluded_keys):
         raise ValueError("incomplete source epoch cohort selection")
@@ -625,7 +633,7 @@ def epoch_records(plan_path):
         safety = json.loads(safety_bytes)
         for row in ledger_records(parent / alias, selected=selected):
             epoch = labels[row["task"], row["repeat"], row["model"],
-                           "split-v1" if row["condition"].endswith("/split-v1") else None]
+                           "split-v1" if row["condition"].endswith("/split-v1") else alias_variant.get(alias)]
             if row["transport_owner_sha256"] != plan["source_epochs"][epoch]["ownerSha256"]:
                 raise ValueError("source epoch native owner mismatch")
             if (hashlib.sha256(safety_bytes).hexdigest() != plan["source_epochs"][epoch]["safetySha256"] or

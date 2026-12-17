@@ -24,6 +24,7 @@ Status: contracts, bounded engine proof, ledger/report, and three calibrated rep
 
 - December 16 (user: "sometimes we should drive for some faster more targeted answers"): two modes. **Tune** is the default for configuration questions: the fastest test that answers the question (microbench, iperf, the 8-task subset, a single probe), several knobs at once when the goal is a better outcome, stop early, report in a few lines. **Confirm** is the full 26 with controls, only for a configuration worth publishing or on request. Tune results are disclosed as exploratory and never pooled.
 - December 16: native epoch v30 omits `inference.allowMultipleToolCalls`, so stock Copilot CLI parallel tool calls apply. Epochs up to v29 pinned it `false`: every earlier cloud and BYOK row is labeled "parallel tools off (v≤29)" and is not rescored.
+- December 16 (user: "very capable model to fit in the devices but qwen3.8 flash next seems a better fit for now"): StrixFold DeepSeek-V4.1-Flash-1214 is closed out after a final N=2/N=4 tune. Qwen3.8-Flash-Next on Halogen stays the home default. StrixFold is wound down: its assets (image, inputs, pack, lock, confs) stay on disk, and there is no standing service.
 
 ## Home Strix box firmware runbook
 

@@ -1,0 +1,36 @@
+{
+ "schema_version": 1,
+ "kind": "parallel-tools-v30-control",
+ "model": "claude-sonnet-5.5",
+ "harness": "Copilot CLI (native MXC route)",
+ "decision": "User-approved 2026-12-16: v30 omits inference.allowMultipleToolCalls so the stock CLI default (parallel tool calls) applies; rerun one cloud anchor (Claude Sonnet 5.5, full 26) to measure the effect; other cloud rows are not rerun and are labeled 'parallel tools off (v\u226429)'.",
+ "v30": {
+  "evidenceRoot": "mbr3-cloud-v30-sonnet",
+  "nativeSourceCommit": "d763c2d",
+  "safetyProof": "mbr5-v30-safety",
+  "window": "2026-12-17T03:10Z..03:30Z",
+  "observedModel": "claude-sonnet-5.5 on all 26 (requested = observed)",
+  "failure": "research-serverless-cost-v4 (synthesis 4/6), attributed model by gpt-5.6-sol and gemini-4-neon (0.99, 0.98)",
+  "n": 26,
+  "passes": 25,
+  "passRate": 0.962,
+  "medianVerifiedS": 26.1,
+  "medianTurns": 7.5,
+  "toolCallsPerTurn": 1.46,
+  "maxCallsPerTurn": 5,
+  "medianActiveS": 24.0
+ },
+ "frozen_v_le_29": {
+  "note": "all repeats of the same 26 latest tasks across the frozen cohorts (split-tools control excluded; harness-attributed failures excluded)",
+  "n": 72,
+  "passes": 66,
+  "passRate": 0.917,
+  "medianVerifiedS": 31.1,
+  "medianTurns": 10.0,
+  "toolCallsPerTurn": 0.92,
+  "maxCallsPerTurn": 1,
+  "medianActiveS": 32.7
+ },
+ "metrics": "turns = model calls; toolCallsPerTurn = tool calls / model calls from native terminal events (time_split.py); verified = native completion incl. independent grading",
+ "reading": "Parallel calls were used (1.46 calls per model call, max 5, vs at most 1 when pinned off): about 25% fewer turns and a ~16% shorter median verified time (26.1 s vs 31.1 s); pass rate 96% (25/26, one run per task) vs 92% (66/72 over 3 repeats), within noise at n=26."
+}

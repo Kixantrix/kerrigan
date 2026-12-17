@@ -21,7 +21,7 @@ ALLOWED = {"mbr3-expanded-v5", "mbr3-foal-v6", "mbr3-successors-v7c", "mbr3-gapf
            "mbr3-models-fill-earlier-v13b", "mbr3-anchors-exception-rerun-v13c", "mbr3-anchors-exception-rerun-v13d",
            "mbr4-round4b-v19", "mbr4-round4b-rerun-v19b", "mbr4-round4b-rerun-v19c", "mbr4-split-control-v19",
            "mbr4-round4c-v20", "mbr4-round4c-cont-v21", "mbr5-round5-v22", "mbr5-round5-rerun-v22b",
-           "mbr5-anchors-ewtt-v22", "mbr5-anchors-ewtt-b-v22c"}
+           "mbr5-anchors-ewtt-v22", "mbr5-anchors-ewtt-b-v22c", "mbr3-cloud-v30-sonnet"}
 CONTINUES = {"mbr4-round4b-rerun-v19b": ("mbr4-round4b-v19", "mbr4-round4b-v19 (executor parent merge changed native "
                                          "sources for ~1 min: 25 slots refused, 1 failed the post-run source check, "
                                          "58 never reached after the driver crashed)"),
@@ -109,6 +109,7 @@ def publish(aliases, *, verify_only=False):
     for raw_path in pending_core:
         terminal_projection(raw_path)  # re-project hash-matched core terminals with nanoAiu
     later = {}
+    alias_shape = {}
     for alias in aliases:
         if alias in CONTINUES:
             for row in json.loads((OWNED / alias / "schedule.json").read_bytes()):
@@ -118,9 +119,12 @@ def publish(aliases, *, verify_only=False):
         root = OWNED / alias
         safety_bytes, schedule_bytes = (root / "safety.json").read_bytes(), (root / "schedule.json").read_bytes()
         safety, schedule = json.loads(safety_bytes), json.loads(schedule_bytes)
-        shapes = {row.get("toolShape") for row in schedule}
+        shapes = {generate.variant_key(row) for row in schedule}
         assert len(shapes) == 1
-        variant = {"toolShape": next(iter(shapes))} if next(iter(shapes)) else {}
+        shape_value = next(iter(shapes))
+        alias_shape[alias] = shape_value
+        variant = ({"toolShape": shape_value} if shape_value == "split-v1" else
+                   {"variant": shape_value} if shape_value else {})
         epoch = alias.removeprefix("mbr3-")
         assert safety["passed"] is True
         assert epoch not in plan["source_epochs"]
@@ -235,8 +239,16 @@ def publish(aliases, *, verify_only=False):
                  "publish_foal_and_scratch_history.py", "publish_scratch_epoch.py",
                  "publish_mbr3_cloud.py"):
         keep(OWNED / name, "controllers/" + name)
+    # The previous seal (moved aside before a republish) supplies controllers retired from the tree.
+    prior = Path(__import__("os").environ.get("MB_PRIOR_CLOUD_INDEX", DEST / "MBR3-cloud-v3-verification.json"))
     for name in ("run_mbr3m.py", "local_safety.py", "publish_cloud_v2.py", "local_tasks.json"):
-        keep(HERE / name, "controllers/" + name)
+        if (HERE / name).is_file():
+            keep(HERE / name, "controllers/" + name)
+        else:  # retired from the tree: carry the previously sealed copy forward (hash-checked against its index)
+            with tarfile.open(prior.with_name(read(prior)["archiveFile"]), "r:gz") as sealed:
+                raw = sealed.extractfile("controllers/" + name).read()
+            assert sha(raw) == read(prior)["members"]["controllers/" + name]
+            members["controllers/" + name] = raw
     plan_path = "mbr3-cloud-v3/primary-plan.json"
     members[plan_path] = encode(plan)
     proof = {"schema_version": 1, "primaryPlan": plan,
@@ -282,15 +294,18 @@ def publish(aliases, *, verify_only=False):
             generate.ROOT = original_repository
     core, _ = generate.sealed_epoch_records(DEST / "MBR3-core-verification.json")
     assert len(records) == len(core) + len(expected_records)
-    shape = lambda row: "split-v1" if "/split-v1" in row["condition"] else None
+    shape = lambda row: ("split-v1" if "/split-v1" in row["condition"] else
+                         "parallel-tools-v30" if "/cloud-v30-" in row["condition"] else None)
     actual = {(row["task"], row["repeat"], row["model"], shape(row)): row for row in records}
     assert len(actual) == len(records)
     for row in expected_records:
+        # Unprojected rows carry no epoch yet: the split shape is in the condition, an epoch variant is per cohort.
+        variant = shape(row) or alias_shape.get(row["ledger_source"].split("/")[0])
         projected = {**row, "condition": row["condition"] + "/" + next(
             item["source_epoch"] for item in plan["attempts"] if
-            (item["task"], item["repeat"], item["model"], item.get("toolShape")) ==
-            (row["task"], row["repeat"], row["model"], shape(row)))}
-        assert actual[row["task"], row["repeat"], row["model"], shape(row)] == projected
+            (item["task"], item["repeat"], item["model"], generate.variant_key(item)) ==
+            (row["task"], row["repeat"], row["model"], variant))}
+        assert actual[row["task"], row["repeat"], row["model"], variant] == projected
     if verify_only:
         print("verified staged cloud records", len(records), "members", len(members),
               "archive bytes", len(data), "public files written", 0)
