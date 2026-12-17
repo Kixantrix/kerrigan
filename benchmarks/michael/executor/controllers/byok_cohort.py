@@ -44,6 +44,28 @@ def policy(name):
     return p
 
 
+def sleep_asserted():
+    """Standing preflight (Dec 17): on macOS the driver must hold an idle-sleep assertion (caffeinate -i) in its own
+    process chain; a sleeping executor stalls sessions to timeout (environment abort, never a model result)."""
+    if sys.platform != "darwin":
+        return True
+    import subprocess
+    chain, pid = set(), os.getpid()
+    while pid > 1:
+        chain.add(pid)
+        pid = int(subprocess.run(["ps", "-o", "ppid=", "-p", str(pid)], capture_output=True, text=True).stdout or 1)
+    out = subprocess.run(["pmset", "-g", "assertions"], capture_output=True, text=True).stdout
+    import re
+    # `caffeinate -i <utility>` runs the utility at caffeinate's original pid and keeps a holder process whose parent
+    # is that utility; the holder owns the PreventUserIdleSystemSleep assertion.
+    holders = {int(m) for m in re.findall(r"pid (\d+)\(caffeinate\): \S+ \S+ PreventUserIdleSystemSleep", out)}
+    parent = lambda p: int(subprocess.run(["ps", "-o", "ppid=", "-p", str(p)], capture_output=True, text=True).stdout or 0)
+    return any(parent(h) in chain for h in holders)
+
+
+if not any(sleep_asserted() or time.sleep(1) for _ in range(5)):  # the assertion registers ~1 s after launch
+    print("refusing to start: no caffeinate -i idle-sleep assertion in this driver's process chain", file=sys.stderr)
+    sys.exit(4)
 say("byok cohort start", alias, model, base_url, egress, "tasks", len(names), "defer", defer)
 cloud = base_url == "-"
 if cloud:  # cloud native layout (publish_cloud_v3): trials/<task>/repeat-1, schedule.json and safety.json at the root
