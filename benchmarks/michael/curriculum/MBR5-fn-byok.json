@@ -1,0 +1,918 @@
+{
+ "schema_version": 1,
+ "kind": "flash-next-copilot-cli-byok",
+ "model": "Qwen3.8-Flash-Next (Halogen 0.21.0, ai-01)",
+ "harness": "Copilot CLI (BYOK)",
+ "byok": {
+  "harness": "Copilot CLI (BYOK)",
+  "deployment_class": "self-hosted infrastructure",
+  "parallelTools": "on (v30)",
+  "epoch": "v30",
+  "nativeSourceCommit": "d763c2d",
+  "safetyProof": "mbr5-v30-safety",
+  "safetySha256": "1e790007a0546f9afed2f7bbb39f8380b6163ccff2d64dd5963ad49db66f99ae",
+  "cli": "Copilot CLI 1.0.115 (session-owned, headless stdio, MXC sandbox)",
+  "condition": "v30-fn-ai01",
+  "provider": {
+   "name": "mb-local",
+   "type": "openai",
+   "wireApi": "completions",
+   "baseUrl": "http://100.78.2.50:8731/v1",
+   "apiKey": "none",
+   "model": "halogen-qwen3.8-flash-next",
+   "maxPromptTokens": 229376,
+   "maxOutputTokens": 32768
+  },
+  "egress": "seatbelt remote *:8731 only; COPILOT_OFFLINE=true; every model call isByok=true",
+  "server": "Halogen 0.21.0 (ai-01 standing), Qwen3.8-Flash-Next + MTP drafter, 4 slots x 262,144 ctx, 1M pool; server-side sampling (the CLI sends no sampling beyond its defaults)",
+  "excludedSlots": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "orchestrate-sl-sim-phase-one",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "orchestrate-voice-integration-v6",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "plan-dashboard-waves-v2",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "research-serverless-cost-v4",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "review-conflict-predictor-v4",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "selfhost-redeploy-state",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "environment abort: executor Mac asleep (idle sleep on battery before task 1; lid-closed clamshell sleep 2026-12-18 02:11Z..~08:10Z); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   {
+    "task": "validator",
+    "repeat": 1,
+    "model": "halogen-qwen3.8-flash-next",
+    "reason": "harness fault: scratch directory vanished (ENOENT amtest.*); unscored; rerun in mbr3-byok-v30-fn-ai01-rerun-a2"
+   }
+  ]
+ },
+ "confirm": {
+  "evidenceRoots": [
+   "mbr3-byok-v30-fn-ai01",
+   "mbr3-byok-v30-fn-ai01-rerun-a2"
+  ],
+  "result": "24/26 pass",
+  "fails": {
+   "research-serverless-cost-v4": "model (claude-sonnet-5.5 0.93, gpt-5.6-sol 0.99)",
+   "orchestrate-sl-sim-phase-one": "model (claude-sonnet-5.5 0.72, gemini-4-neon 0.98; gemini took the gpt-5.6-sol seat, coordinator-approved, after two judge-harness faults)"
+  },
+  "medianVerifiedSeconds": 213.9,
+  "perTask": {
+   "design-alethiometer-case-v4": {
+    "status": "pass",
+    "completionSeconds": 184.9192551249871,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "yv-relevance-instrument-v5": {
+    "status": "pass",
+    "completionSeconds": 346.0473570000031,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "ga2-palette-conformance-v4": {
+    "status": "pass",
+    "completionSeconds": 155.17266845802078,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "emv-thumbnails-gallery-v3": {
+    "status": "pass",
+    "completionSeconds": 191.85145837505115,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "te-baseline-eval": {
+    "status": "pass",
+    "completionSeconds": 314.19946841703495,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "grouping": {
+    "status": "pass",
+    "completionSeconds": 136.4427145840018,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "foal-meadow-regression-review-v3": {
+    "status": "pass",
+    "completionSeconds": 528.530757416971,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "kerrigan-plan-conflict-queue-v4": {
+    "status": "pass",
+    "completionSeconds": 405.18853116600076,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "status": {
+    "status": "pass",
+    "completionSeconds": 161.773150916968,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "sl-possession-model-v4": {
+    "status": "pass",
+    "completionSeconds": 329.5797166250413,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "kirkland-compose-adoption": {
+    "status": "pass",
+    "completionSeconds": 474.24764504202176,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "design-alethiometer-gear-mesh": {
+    "status": "pass",
+    "completionSeconds": 722.3066687090322,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "voxel-tuning-swipe": {
+    "status": "pass",
+    "completionSeconds": 391.764478083991,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "sr-temporal-assay": {
+    "status": "pass",
+    "completionSeconds": 172.07471412501764,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "vhs-room-registry-sync-v2": {
+    "status": "pass",
+    "completionSeconds": 472.27966145804385,
+    "root": "mbr3-byok-v30-fn-ai01"
+   },
+   "plan-pa-wave2-ownership": {
+    "status": "pass",
+    "completionSeconds": 228.43072095897514,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "cs-mismatch-stage-authority-v2": {
+    "status": "pass",
+    "completionSeconds": 222.90385683398927,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "validator": {
+    "status": "pass",
+    "completionSeconds": 199.87507108302088,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "orchestrate-sl-sim-phase-one": {
+    "status": "fail",
+    "completionSeconds": null,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "orchestrate-voice-integration-v6": {
+    "status": "pass",
+    "completionSeconds": 204.8934470420354,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "review-conflict-predictor-v4": {
+    "status": "pass",
+    "completionSeconds": 329.6721538749989,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "research-cs-speech-stack-v4": {
+    "status": "pass",
+    "completionSeconds": 124.79393829201581,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "research-admin-auth-choice": {
+    "status": "pass",
+    "completionSeconds": 119.33291604201077,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "research-serverless-cost-v4": {
+    "status": "fail",
+    "completionSeconds": null,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "plan-dashboard-waves-v2": {
+    "status": "pass",
+    "completionSeconds": 166.26538879203144,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   },
+   "selfhost-redeploy-state": {
+    "status": "pass",
+    "completionSeconds": 74.05585833301302,
+    "root": "mbr3-byok-v30-fn-ai01-rerun-a2"
+   }
+  },
+  "timeSplit": {
+   "medianToolCallsPerTurn": 1.33,
+   "medianTurns": 15.0,
+   "sharePercent": {
+    "clientS": 0.4,
+    "decodeS": 91.5,
+    "prefillQueueS": 4.1,
+    "toolsS": 4.4
+   },
+   "tasks": {
+    "cs-mismatch-stage-authority-v2": {
+     "activeS": 220.6,
+     "cachedTokens": 289705,
+     "clientS": 0.4,
+     "decodeS": 201.5,
+     "decodeTokPerSec": 87.2,
+     "inputTokens": 306914,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.33,
+     "outputTokens": 17576,
+     "prefillQueueS": 11.8,
+     "stopReason": "session_idle",
+     "toolCalls": 20,
+     "toolsS": 6.9,
+     "turns": 15,
+     "uncachedPrefillTokPerSec": 1463.3,
+     "uncachedTokens": 17209
+    },
+    "design-alethiometer-case-v4": {
+     "activeS": 182.8,
+     "cachedTokens": 136773,
+     "clientS": 1.4,
+     "decodeS": 168.5,
+     "decodeTokPerSec": 89.0,
+     "inputTokens": 145024,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.6,
+     "outputTokens": 14986,
+     "prefillQueueS": 6.3,
+     "stopReason": "session_idle",
+     "toolCalls": 16,
+     "toolsS": 6.7,
+     "turns": 10,
+     "uncachedPrefillTokPerSec": 1310.8,
+     "uncachedTokens": 8251
+    },
+    "design-alethiometer-gear-mesh": {
+     "activeS": 719.9,
+     "cachedTokens": 953387,
+     "clientS": 0.0,
+     "decodeS": 693.4,
+     "decodeTokPerSec": 83.1,
+     "inputTokens": 972951,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.27,
+     "outputTokens": 57610,
+     "prefillQueueS": 15.0,
+     "stopReason": "session_idle",
+     "toolCalls": 28,
+     "toolsS": 11.8,
+     "turns": 22,
+     "uncachedPrefillTokPerSec": 1303.9,
+     "uncachedTokens": 19564
+    },
+    "emv-thumbnails-gallery-v3": {
+     "activeS": 190.0,
+     "cachedTokens": 180027,
+     "clientS": 0.0,
+     "decodeS": 176.5,
+     "decodeTokPerSec": 104.5,
+     "inputTokens": 188348,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.38,
+     "outputTokens": 18437,
+     "prefillQueueS": 6.8,
+     "stopReason": "session_idle",
+     "toolCalls": 18,
+     "toolsS": 6.8,
+     "turns": 13,
+     "uncachedPrefillTokPerSec": 1221.0,
+     "uncachedTokens": 8321
+    },
+    "foal-meadow-regression-review-v3": {
+     "activeS": 520.6,
+     "cachedTokens": 1061191,
+     "clientS": 2.4,
+     "decodeS": 486.1,
+     "decodeTokPerSec": 88.5,
+     "inputTokens": 1095358,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.0,
+     "outputTokens": 43027,
+     "prefillQueueS": 24.1,
+     "stopReason": "session_idle",
+     "toolCalls": 32,
+     "toolsS": 8.0,
+     "turns": 32,
+     "uncachedPrefillTokPerSec": 1416.0,
+     "uncachedTokens": 34167
+    },
+    "ga2-palette-conformance-v4": {
+     "activeS": 149.9,
+     "cachedTokens": 142512,
+     "clientS": 1.7,
+     "decodeS": 118.0,
+     "decodeTokPerSec": 86.5,
+     "inputTokens": 152498,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.15,
+     "outputTokens": 10207,
+     "prefillQueueS": 8.5,
+     "stopReason": "session_idle",
+     "toolCalls": 15,
+     "toolsS": 21.7,
+     "turns": 13,
+     "uncachedPrefillTokPerSec": 1174.2,
+     "uncachedTokens": 9986
+    },
+    "grouping": {
+     "activeS": 131.3,
+     "cachedTokens": 57795,
+     "clientS": 3.2,
+     "decodeS": 112.5,
+     "decodeTokPerSec": 88.7,
+     "inputTokens": 66169,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.14,
+     "outputTokens": 9984,
+     "prefillQueueS": 5.7,
+     "stopReason": "session_idle",
+     "toolCalls": 8,
+     "toolsS": 9.9,
+     "turns": 7,
+     "uncachedPrefillTokPerSec": 1457.5,
+     "uncachedTokens": 8374
+    },
+    "kerrigan-plan-conflict-queue-v4": {
+     "activeS": 399.1,
+     "cachedTokens": 333423,
+     "clientS": 0.0,
+     "decodeS": 350.8,
+     "decodeTokPerSec": 88.8,
+     "inputTokens": 365170,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.33,
+     "outputTokens": 31146,
+     "prefillQueueS": 19.3,
+     "stopReason": "session_idle",
+     "toolCalls": 20,
+     "toolsS": 32.1,
+     "turns": 15,
+     "uncachedPrefillTokPerSec": 1641.0,
+     "uncachedTokens": 31747
+    },
+    "kirkland-compose-adoption": {
+     "activeS": 467.3,
+     "cachedTokens": 921454,
+     "clientS": 0.0,
+     "decodeS": 394.5,
+     "decodeTokPerSec": 94.2,
+     "inputTokens": 949866,
+     "maxToolCallsPerTurn": 4,
+     "meanToolCallsPerTurn": 1.48,
+     "outputTokens": 37172,
+     "prefillQueueS": 22.8,
+     "stopReason": "session_idle",
+     "toolCalls": 40,
+     "toolsS": 66.9,
+     "turns": 27,
+     "uncachedPrefillTokPerSec": 1247.9,
+     "uncachedTokens": 28412
+    },
+    "orchestrate-sl-sim-phase-one": {
+     "activeS": 546.6,
+     "cachedTokens": 1075532,
+     "clientS": 0.0,
+     "decodeS": 510.9,
+     "decodeTokPerSec": 88.7,
+     "inputTokens": 1106058,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.47,
+     "outputTokens": 45325,
+     "prefillQueueS": 22.4,
+     "stopReason": "session_idle",
+     "toolCalls": 44,
+     "toolsS": 16.5,
+     "turns": 30,
+     "uncachedPrefillTokPerSec": 1363.7,
+     "uncachedTokens": 30526
+    },
+    "orchestrate-voice-integration-v6": {
+     "activeS": 202.7,
+     "cachedTokens": 242847,
+     "clientS": 0.0,
+     "decodeS": 185.2,
+     "decodeTokPerSec": 85.9,
+     "inputTokens": 253522,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.39,
+     "outputTokens": 15907,
+     "prefillQueueS": 9.1,
+     "stopReason": "session_idle",
+     "toolCalls": 25,
+     "toolsS": 8.3,
+     "turns": 18,
+     "uncachedPrefillTokPerSec": 1167.5,
+     "uncachedTokens": 10675
+    },
+    "plan-dashboard-waves-v2": {
+     "activeS": 164.8,
+     "cachedTokens": 96268,
+     "clientS": 0.0,
+     "decodeS": 154.2,
+     "decodeTokPerSec": 76.9,
+     "inputTokens": 104091,
+     "maxToolCallsPerTurn": 4,
+     "meanToolCallsPerTurn": 1.5,
+     "outputTokens": 11851,
+     "prefillQueueS": 5.5,
+     "stopReason": "session_idle",
+     "toolCalls": 12,
+     "toolsS": 5.2,
+     "turns": 8,
+     "uncachedPrefillTokPerSec": 1427.4,
+     "uncachedTokens": 7823
+    },
+    "plan-pa-wave2-ownership": {
+     "activeS": 227.0,
+     "cachedTokens": 299086,
+     "clientS": 1.2,
+     "decodeS": 204.2,
+     "decodeTokPerSec": 79.7,
+     "inputTokens": 319648,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.15,
+     "outputTokens": 16275,
+     "prefillQueueS": 15.3,
+     "stopReason": "session_idle",
+     "toolCalls": 23,
+     "toolsS": 6.4,
+     "turns": 20,
+     "uncachedPrefillTokPerSec": 1346.2,
+     "uncachedTokens": 20562
+    },
+    "research-admin-auth-choice": {
+     "activeS": 118.0,
+     "cachedTokens": 100629,
+     "clientS": 0.8,
+     "decodeS": 104.6,
+     "decodeTokPerSec": 88.6,
+     "inputTokens": 110743,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.36,
+     "outputTokens": 9271,
+     "prefillQueueS": 7.6,
+     "stopReason": "session_idle",
+     "toolCalls": 15,
+     "toolsS": 4.9,
+     "turns": 11,
+     "uncachedPrefillTokPerSec": 1336.4,
+     "uncachedTokens": 10114
+    },
+    "research-cs-speech-stack-v4": {
+     "activeS": 123.4,
+     "cachedTokens": 187659,
+     "clientS": 0.4,
+     "decodeS": 107.8,
+     "decodeTokPerSec": 92.0,
+     "inputTokens": 198770,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.33,
+     "outputTokens": 9914,
+     "prefillQueueS": 8.9,
+     "stopReason": "session_idle",
+     "toolCalls": 20,
+     "toolsS": 6.3,
+     "turns": 15,
+     "uncachedPrefillTokPerSec": 1244.7,
+     "uncachedTokens": 11111
+    },
+    "research-serverless-cost-v4": {
+     "activeS": 73.0,
+     "cachedTokens": 74653,
+     "clientS": 0.8,
+     "decodeS": 61.4,
+     "decodeTokPerSec": 91.0,
+     "inputTokens": 82087,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.4,
+     "outputTokens": 5589,
+     "prefillQueueS": 6.0,
+     "stopReason": "session_idle",
+     "toolCalls": 14,
+     "toolsS": 4.8,
+     "turns": 10,
+     "uncachedPrefillTokPerSec": 1231.8,
+     "uncachedTokens": 7434
+    },
+    "review-conflict-predictor-v4": {
+     "activeS": 328.0,
+     "cachedTokens": 120158,
+     "clientS": 1.7,
+     "decodeS": 318.2,
+     "decodeTokPerSec": 93.9,
+     "inputTokens": 128556,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.17,
+     "outputTokens": 29877,
+     "prefillQueueS": 5.5,
+     "stopReason": "session_idle",
+     "toolCalls": 7,
+     "toolsS": 2.5,
+     "turns": 6,
+     "uncachedPrefillTokPerSec": 1518.3,
+     "uncachedTokens": 8398
+    },
+    "selfhost-redeploy-state": {
+     "activeS": 72.7,
+     "cachedTokens": 64474,
+     "clientS": 1.1,
+     "decodeS": 61.7,
+     "decodeTokPerSec": 81.6,
+     "inputTokens": 71922,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.33,
+     "outputTokens": 5030,
+     "prefillQueueS": 5.7,
+     "stopReason": "session_idle",
+     "toolCalls": 12,
+     "toolsS": 4.3,
+     "turns": 9,
+     "uncachedPrefillTokPerSec": 1316.2,
+     "uncachedTokens": 7448
+    },
+    "sl-possession-model-v4": {
+     "activeS": 326.5,
+     "cachedTokens": 793097,
+     "clientS": 0.0,
+     "decodeS": 286.2,
+     "decodeTokPerSec": 82.0,
+     "inputTokens": 825108,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.43,
+     "outputTokens": 23459,
+     "prefillQueueS": 23.6,
+     "stopReason": "session_idle",
+     "toolCalls": 43,
+     "toolsS": 19.4,
+     "turns": 30,
+     "uncachedPrefillTokPerSec": 1354.6,
+     "uncachedTokens": 32011
+    },
+    "sr-temporal-assay": {
+     "activeS": 170.0,
+     "cachedTokens": 186017,
+     "clientS": 3.1,
+     "decodeS": 150.0,
+     "decodeTokPerSec": 90.5,
+     "inputTokens": 195696,
+     "maxToolCallsPerTurn": 4,
+     "meanToolCallsPerTurn": 1.29,
+     "outputTokens": 13574,
+     "prefillQueueS": 8.1,
+     "stopReason": "session_idle",
+     "toolCalls": 18,
+     "toolsS": 8.8,
+     "turns": 14,
+     "uncachedPrefillTokPerSec": 1197.3,
+     "uncachedTokens": 9679
+    },
+    "status": {
+     "activeS": 159.9,
+     "cachedTokens": 109968,
+     "clientS": 1.4,
+     "decodeS": 144.2,
+     "decodeTokPerSec": 86.9,
+     "inputTokens": 122369,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.33,
+     "outputTokens": 12539,
+     "prefillQueueS": 8.4,
+     "stopReason": "session_idle",
+     "toolCalls": 12,
+     "toolsS": 5.9,
+     "turns": 9,
+     "uncachedPrefillTokPerSec": 1482.4,
+     "uncachedTokens": 12401
+    },
+    "te-baseline-eval": {
+     "activeS": 311.0,
+     "cachedTokens": 493333,
+     "clientS": 0.0,
+     "decodeS": 286.1,
+     "decodeTokPerSec": 91.7,
+     "inputTokens": 507488,
+     "maxToolCallsPerTurn": 4,
+     "meanToolCallsPerTurn": 1.4,
+     "outputTokens": 26227,
+     "prefillQueueS": 11.7,
+     "stopReason": "session_idle",
+     "toolCalls": 28,
+     "toolsS": 14.3,
+     "turns": 20,
+     "uncachedPrefillTokPerSec": 1205.4,
+     "uncachedTokens": 14155
+    },
+    "validator": {
+     "activeS": 198.4,
+     "cachedTokens": 126002,
+     "clientS": 1.6,
+     "decodeS": 186.8,
+     "decodeTokPerSec": 84.4,
+     "inputTokens": 134526,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.2,
+     "outputTokens": 15770,
+     "prefillQueueS": 6.3,
+     "stopReason": "session_idle",
+     "toolCalls": 12,
+     "toolsS": 3.7,
+     "turns": 10,
+     "uncachedPrefillTokPerSec": 1345.9,
+     "uncachedTokens": 8524
+    },
+    "vhs-room-registry-sync-v2": {
+     "activeS": 468.4,
+     "cachedTokens": 465220,
+     "clientS": 0.6,
+     "decodeS": 441.4,
+     "decodeTokPerSec": 81.4,
+     "inputTokens": 485148,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.42,
+     "outputTokens": 35948,
+     "prefillQueueS": 14.4,
+     "stopReason": "session_idle",
+     "toolCalls": 27,
+     "toolsS": 12.0,
+     "turns": 19,
+     "uncachedPrefillTokPerSec": 1385.1,
+     "uncachedTokens": 19928
+    },
+    "voxel-tuning-swipe": {
+     "activeS": 388.8,
+     "cachedTokens": 307716,
+     "clientS": 3.6,
+     "decodeS": 371.0,
+     "decodeTokPerSec": 96.0,
+     "inputTokens": 316101,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.13,
+     "outputTokens": 35605,
+     "prefillQueueS": 7.3,
+     "stopReason": "session_idle",
+     "toolCalls": 17,
+     "toolsS": 6.9,
+     "turns": 15,
+     "uncachedPrefillTokPerSec": 1150.4,
+     "uncachedTokens": 8385
+    },
+    "yv-relevance-instrument-v5": {
+     "activeS": 343.2,
+     "cachedTokens": 464756,
+     "clientS": 0.0,
+     "decodeS": 318.8,
+     "decodeTokPerSec": 88.1,
+     "inputTokens": 480897,
+     "maxToolCallsPerTurn": 4,
+     "meanToolCallsPerTurn": 1.44,
+     "outputTokens": 28095,
+     "prefillQueueS": 11.9,
+     "stopReason": "session_idle",
+     "toolCalls": 26,
+     "toolsS": 12.9,
+     "turns": 18,
+     "uncachedPrefillTokPerSec": 1353.0,
+     "uncachedTokens": 16141
+    }
+   },
+   "total": {
+    "activeS": 7203.9,
+    "clientS": 25.4,
+    "decodeS": 6594.5,
+    "prefillQueueS": 298.0,
+    "toolsS": 313.9
+   }
+  }
+ },
+ "tune": {
+  "label": "exploratory (tune), never pooled",
+  "evidenceRoot": "mbr5-tune-byok-v30-fn-ai01",
+  "result": "8/8 pass",
+  "medianVerifiedSeconds": 189,
+  "vsBenchClientSame8": {
+   "benchClientRow": "mbr3-home-ai02-halogen-fn-v1",
+   "medianBench": 140,
+   "sumBench": 2024,
+   "sumByok": 2078
+  },
+  "timeSplit": {
+   "medianToolCallsPerTurn": 1.26,
+   "medianTurns": 13.0,
+   "sharePercent": {
+    "clientS": 0.2,
+    "decodeS": 92.6,
+    "prefillQueueS": 4.5,
+    "toolsS": 2.8
+   },
+   "tasks": {
+    "cs-mismatch-stage-authority-v2": {
+     "activeS": 199.6,
+     "cachedTokens": 172879,
+     "clientS": 0.9,
+     "decodeS": 183.7,
+     "decodeTokPerSec": 83.5,
+     "inputTokens": 186608,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.25,
+     "outputTokens": 15348,
+     "prefillQueueS": 10.0,
+     "stopReason": "session_idle",
+     "toolCalls": 15,
+     "toolsS": 5.0,
+     "turns": 12,
+     "uncachedPrefillTokPerSec": 1374.0,
+     "uncachedTokens": 13729
+    },
+    "kirkland-compose-adoption": {
+     "activeS": 366.8,
+     "cachedTokens": 669332,
+     "clientS": 0.0,
+     "decodeS": 336.7,
+     "decodeTokPerSec": 94.8,
+     "inputTokens": 695803,
+     "maxToolCallsPerTurn": 4,
+     "meanToolCallsPerTurn": 1.36,
+     "outputTokens": 31913,
+     "prefillQueueS": 19.5,
+     "stopReason": "session_idle",
+     "toolCalls": 34,
+     "toolsS": 12.2,
+     "turns": 25,
+     "uncachedPrefillTokPerSec": 1355.0,
+     "uncachedTokens": 26471
+    },
+    "plan-pa-wave2-ownership": {
+     "activeS": 176.0,
+     "cachedTokens": 340013,
+     "clientS": 0.9,
+     "decodeS": 150.9,
+     "decodeTokPerSec": 82.5,
+     "inputTokens": 362477,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.23,
+     "outputTokens": 12458,
+     "prefillQueueS": 16.6,
+     "stopReason": "session_idle",
+     "toolCalls": 27,
+     "toolsS": 7.7,
+     "turns": 22,
+     "uncachedPrefillTokPerSec": 1355.7,
+     "uncachedTokens": 22464
+    },
+    "research-admin-auth-choice": {
+     "activeS": 115.4,
+     "cachedTokens": 106528,
+     "clientS": 0.0,
+     "decodeS": 101.3,
+     "decodeTokPerSec": 87.2,
+     "inputTokens": 116659,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.55,
+     "outputTokens": 8836,
+     "prefillQueueS": 7.6,
+     "stopReason": "session_idle",
+     "toolCalls": 17,
+     "toolsS": 6.5,
+     "turns": 11,
+     "uncachedPrefillTokPerSec": 1330.7,
+     "uncachedTokens": 10131
+    },
+    "research-cs-speech-stack-v4": {
+     "activeS": 105.4,
+     "cachedTokens": 114938,
+     "clientS": 0.7,
+     "decodeS": 91.6,
+     "decodeTokPerSec": 86.1,
+     "inputTokens": 125133,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.33,
+     "outputTokens": 7884,
+     "prefillQueueS": 8.1,
+     "stopReason": "session_idle",
+     "toolCalls": 16,
+     "toolsS": 5.0,
+     "turns": 12,
+     "uncachedPrefillTokPerSec": 1265.6,
+     "uncachedTokens": 10195
+    },
+    "sr-temporal-assay": {
+     "activeS": 157.3,
+     "cachedTokens": 172891,
+     "clientS": 1.0,
+     "decodeS": 141.1,
+     "decodeTokPerSec": 86.2,
+     "inputTokens": 184961,
+     "maxToolCallsPerTurn": 2,
+     "meanToolCallsPerTurn": 1.21,
+     "outputTokens": 12162,
+     "prefillQueueS": 9.4,
+     "stopReason": "session_idle",
+     "toolCalls": 17,
+     "toolsS": 5.7,
+     "turns": 14,
+     "uncachedPrefillTokPerSec": 1283.0,
+     "uncachedTokens": 12070
+    },
+    "validator": {
+     "activeS": 247.1,
+     "cachedTokens": 163833,
+     "clientS": 0.2,
+     "decodeS": 234.7,
+     "decodeTokPerSec": 85.2,
+     "inputTokens": 172384,
+     "maxToolCallsPerTurn": 4,
+     "meanToolCallsPerTurn": 1.27,
+     "outputTokens": 20001,
+     "prefillQueueS": 6.7,
+     "stopReason": "session_idle",
+     "toolCalls": 14,
+     "toolsS": 5.5,
+     "turns": 11,
+     "uncachedPrefillTokPerSec": 1276.4,
+     "uncachedTokens": 8551
+    },
+    "vhs-room-registry-sync-v2": {
+     "activeS": 696.2,
+     "cachedTokens": 879422,
+     "clientS": 0.2,
+     "decodeS": 670.7,
+     "decodeTokPerSec": 93.0,
+     "inputTokens": 899099,
+     "maxToolCallsPerTurn": 3,
+     "meanToolCallsPerTurn": 1.2,
+     "outputTokens": 62356,
+     "prefillQueueS": 15.9,
+     "stopReason": "session_idle",
+     "toolCalls": 30,
+     "toolsS": 9.5,
+     "turns": 25,
+     "uncachedPrefillTokPerSec": 1240.6,
+     "uncachedTokens": 19677
+    }
+   },
+   "total": {
+    "activeS": 2063.8,
+    "clientS": 3.9,
+    "decodeS": 1910.7,
+    "prefillQueueS": 93.8,
+    "toolsS": 57.1
+   }
+  }
+ },
+ "attempts": [
+  {
+   "root": "mbr5-tune-byok-v30-fn-ai01-sleep-a1",
+   "status": "environment abort: executor Mac idle sleep on battery; unscored"
+  },
+  {
+   "root": "mbr3-byok-v30-fn-ai01",
+   "status": "15 scored; 10 host-sleep aborts + 1 scratch harness fault excluded (byok.json excludedSlots)"
+  },
+  {
+   "root": "mbr3-byok-v30-fn-ai01-rerun-a2",
+   "status": "the 11 excluded slots rerun lid-open on AC under caffeinate"
+  }
+ ],
+ "reading": "Decode-bound like StrixFold: decode 91.5% of active time at ~88 tok/s, uncached prefill ~1,347 tok/s, 95.9% cache hits, ~22K output tokens per task, median 15 turns, 1.33 tool calls per turn."
+}

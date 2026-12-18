@@ -371,6 +371,10 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
     if byok and (byok.get("harness") != "Copilot CLI (BYOK)" or byok.get("deployment_class") not in CLASSES[1:]):
         raise ValueError("matrix BYOK root descriptor denied")
     layout = "*/repeat-*/ledger.jsonl" if byok else "trials/*/repeat-*/ledger.jsonl"
+    if byok:
+        # Disclosed unscored slots (environment/harness aborts) are listed in byok.json and rerun in a continuation root
+        # that shares the condition label; they never enter cells.
+        exclude = set(exclude) | {(e["task"], e.get("repeat", 1), e["model"]) for e in byok.get("excludedSlots", [])}
     for path in sorted(Path(root).glob(layout)):
         raw = path.read_bytes()
         states, _, head = Ledger(path)._read(io.BytesIO(raw))
@@ -491,7 +495,7 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 "deployment_class": byok["deployment_class"] if byok else
                     "self-hosted infrastructure" if home else "local laptop" if local else "cloud",
                 **({"token_breakdown": breakdown} if breakdown else {}),
-                "condition": frozen["condition"] + ("/byok/" + Path(root).name.removeprefix("mbr3-byok-") if byok
+                "condition": frozen["condition"] + ("/byok/" + byok.get("condition", Path(root).name.removeprefix("mbr3-byok-")) if byok
                     else "") + ("/" + Path(root).name.removeprefix("mbr3-local-").removeprefix("mbr3-home-")
                     if local else "") + ("/split-v1" if not local and trial["bundle"]["agent"]["configuration"][
                     "value"].get("toolShape") == "split-v1" else ""), "tool_host": "local macOS MXC", "round": "v3",

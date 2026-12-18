@@ -25,9 +25,10 @@ def byok_root(alias):
         rel = path.relative_to(root).as_posix()
         if not path.is_file() or "/source-snapshot/" in rel or rel.startswith("STOP"):
             continue
-        if rel.startswith("attribution/") and not rel.endswith("/attribution.json"):
+        if rel.startswith("attribution/") and not rel.endswith(("/attribution.json", "/judge-panel.json")):
             continue  # judge sessions' internals stay in the owned state; the verdict file is the evidence
-        if rel.startswith("attribution/") and rel.endswith("/attribution.json") or rel.endswith(BYOK_KEEP):
+        if rel.startswith("attribution/") and rel.endswith(("/attribution.json", "/judge-panel.json")) or \
+                rel.endswith(BYOK_KEEP) or rel.endswith("/host-sleep.json"):
             members[f"{alias}/{rel}"] = path.read_bytes()
         elif rel.endswith("/receipt/terminal.json"):
             raw = path.read_bytes(); value = json.loads(raw)
