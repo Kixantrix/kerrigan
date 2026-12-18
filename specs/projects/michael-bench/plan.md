@@ -23,6 +23,8 @@ Status: contracts, bounded engine proof, ledger/report, and three calibrated rep
 
 Every window driven from the Mac must hold an idle-sleep assertion for its whole driver: run drivers as `caffeinate -i <driver>` (a process-scoped assertion; no power settings change). `byok_cohort.py` refuses to start (exit 4) unless a caffeinate holder's parent is in its own process chain. Before blaming a server for stalls (sessions hanging to timeout, transport probes failing), check `pmset -g log` for Sleep/DarkWake in the window; a sleeping executor is an environment abort, never a model or server result.
 
+Also refused at start (exit 5, December 18): the lid closed (`ioreg` AppleClamshellState = Yes; clamshell sleep cannot be held off by an assertion) or battery power below 50% (`pmset -g batt`). During a run, a slot whose wall-clock time exceeds its monotonic time by more than 60 s (the host slept) is marked `host-sleep.json`, an environment abort, and the cohort stops instead of burning the remaining tasks.
+
 ## Home Strix box firmware runbook
 
 - December 16 (user-approved): Framework Desktop BIOS 03.04 → 3.06 (LVFS 0.0.3.6, GUID eb68dbae-3aef-5077-92ae-9016d1f0c856, board FRANMFCP06) on ai-02, then ai-01. Applied remotely with `fwupdmgr update <System Firmware device id> --assume-yes --no-reboot-check` (UEFI capsule-on-disk, on AC), then a reboot. Each box was back in about 10 min with `fwupdmgr get-history` showing Success. Verified: `bios_version` 03.06, GTT 133143986176, cmdline unchanged (`amdgpu.gttsize=126976 ttm.pages_limit=32505856 iommu=pt`), thunderbolt0 at MTU 1500 with both 10.44.0.x/30 and 10.40.0.x/24, link 20 Gb/s per lane x2, Halogen autostarted.

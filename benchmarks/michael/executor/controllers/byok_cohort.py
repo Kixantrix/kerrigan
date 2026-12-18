@@ -63,6 +63,26 @@ def sleep_asserted():
     return any(parent(h) in chain for h in holders)
 
 
+def power_refusal():
+    """Standing preflight (Dec 18): refuse with the lid closed (clamshell sleep cannot be held off) or on battery
+    below 50%."""
+    if sys.platform != "darwin":
+        return None
+    import re, subprocess
+    lid = subprocess.run(["ioreg", "-r", "-k", "AppleClamshellState", "-d", "4"], capture_output=True, text=True).stdout
+    if re.search(r'"AppleClamshellState" = Yes', lid):
+        return "lid closed (AppleClamshellState = Yes)"
+    batt = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
+    level = re.search(r"(\d+)%", batt)
+    if "Battery Power" in batt and level and int(level.group(1)) < 50:
+        return f"on battery at {level.group(1)}% (< 50%)"
+    return None
+
+
+refusal = power_refusal()
+if refusal:
+    print("refusing to start:", refusal, file=sys.stderr)
+    sys.exit(5)
 if not any(sleep_asserted() or time.sleep(1) for _ in range(5)):  # the assertion registers ~1 s after launch
     print("refusing to start: no caffeinate -i idle-sleep assertion in this driver's process chain", file=sys.stderr)
     sys.exit(4)
@@ -79,6 +99,7 @@ for index, name in enumerate(names):
     if (root / "STOP").exists():
         say("stop file; leaving", len(names) - index, "unrun")
         break
+    wall, mono = time.time(), time.monotonic()
     try:
         outcome = native.execute(OWNED, batch, name, model, [model], proof, policy=policy(name),
                                  **({"defer": True} if defer else {}))
@@ -86,4 +107,12 @@ for index, name in enumerate(names):
             outcome.get("counts"))
     except (api.TrialError, FileNotFoundError) as error:
         say("slot-error", name, error)
+    # macOS monotonic time stops while the host sleeps: a gap means the executor slept during this slot (lid close
+    # or idle sleep). Mark it an environment abort and stop rather than burn the remaining tasks.
+    slept = (time.time() - wall) - (time.monotonic() - mono)
+    if slept > 60:
+        (batch / model / "host-sleep.json").write_text(json.dumps({"hostSleepSeconds": round(slept, 1),
+            "status": "environment abort: executor host slept during the slot; unscored; rerun as a disclosed attempt"}))
+        say("HOST SLEEP", name, round(slept), "s; stopping cohort,", len(names) - index - 1, "unrun")
+        break
 say("byok cohort end")
