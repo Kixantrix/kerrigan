@@ -24,7 +24,11 @@ Status: contracts, bounded engine proof, ledger/report, and three calibrated rep
 
 - December 16 (user: "sometimes we should drive for some faster more targeted answers"): two modes. **Tune** is the default for configuration questions: the fastest test that answers the question (microbench, iperf, the 8-task subset, a single probe), several knobs at once when the goal is a better outcome, stop early, report in a few lines. **Confirm** is the full 26 with controls, only for a configuration worth publishing or on request. Tune results are disclosed as exploratory and never pooled.
 - December 16: native epoch v30 omits `inference.allowMultipleToolCalls`, so stock Copilot CLI parallel tool calls apply. Epochs up to v29 pinned it `false`: every earlier cloud and BYOK row is labeled "parallel tools off (v≤29)" and is not rescored.
-- December 16 (user: "very capable model to fit in the devices but qwen3.8 flash next seems a better fit for now"): StrixFold DeepSeek-V4.1-Flash-1214 is closed out after a final N=2/N=4 tune. Qwen3.8-Flash-Next on Halogen stays the home default. StrixFold is wound down: its assets (image, inputs, pack, lock, confs) stay on disk, and there is no standing service.
+- December 16 (user: "very capable model to fit in the devices but qwen3.8 flash next seems a better fit for now"): StrixFold DeepSeek-V4.1-Flash-1214 is closed out. The final N=2/N=4 Copilot CLI tune (2026-12-17 06:59–10:33Z) was an environment abort, unscored and unmeasured: the executor Mac was on battery and in idle sleep for the whole window (pmset log), so sessions stalled to their timeouts and probes failed. It was not a StrixFold or concurrency fault. Qwen3.8-Flash-Next on Halogen stays the home default. StrixFold is wound down: its assets (image, inputs, pack, lock, confs) stay on disk, and there is no standing service.
+
+## Executor host preflight (standing, December 17)
+
+Every window driven from the Mac must hold an idle-sleep assertion for its whole driver: run drivers as `caffeinate -i <driver>` (a process-scoped assertion; no power settings change). `byok_cohort.py` refuses to start (exit 4) unless a caffeinate holder's parent is in its own process chain. Before blaming a server for stalls (sessions hanging to timeout, transport probes failing), check `pmset -g log` for Sleep/DarkWake in the window; a sleeping executor is an environment abort, never a model or server result.
 
 ## Home Strix box firmware runbook
 

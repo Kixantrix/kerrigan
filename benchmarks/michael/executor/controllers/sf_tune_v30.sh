@@ -12,6 +12,6 @@ for h in 100.78.2.50 100.102.141.104; do $SSH ops@$h 'rm -f /tmp/sfl.stop; syste
 log "TUNE v30 start (8-task subset, BYOK, parallel tools on, inline grading)"
 cd $F/native-v30
 export DOCKER_HOST=unix://$HOME/.colima/mbench/docker.sock DOCKER_CONFIG=$S/docker-buildkit-v10 PYTHONPATH=. MB_BYOK_SAFETY=mbr5-v30-safety MB_BYOK_REPO=$F/native-v30
-timeout 21600 $P $C/byok_cohort.py mbr5-tune2-byok-v30-sf1214 dsv41 $E '*:18080' $C/local_tasks_sweep8.json >> $L 2>&1
+caffeinate -i timeout 21600 $P $C/byok_cohort.py mbr5-tune2-byok-v30-sf1214 dsv41 $E '*:18080' $C/local_tasks_sweep8.json >> $L 2>&1
 for h in 100.78.2.50 100.102.141.104; do $SSH ops@$h 'touch /tmp/sfl.stop'; done
 log "TUNE v30 done"
