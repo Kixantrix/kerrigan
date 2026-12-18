@@ -1,0 +1,230 @@
+{
+ "schema_version": 1,
+ "kind": "mistral-5-nano-exploratory",
+ "status": "PARKED by user decision 2026-12-18 (not worth it yet); exploratory, never scored or pooled",
+ "model": "Mistral 5 Nano = mistralai/NemoChonk-Nano-95B-A7B-Preview @8b1fcd46 (95.2B total / 6.7B active hybrid MoE, MTP depth 3, 1M ctx)",
+ "artifact": {
+  "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+  "revision": "5b23cecc099385045e5a93341377e3996b42a536",
+  "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+  "sha256": "52fdf74c8b99e85edf99ba063331668c2001119cc6b1c3d505ac723499928115",
+  "layout": "MXFP4 routed experts (58 tensors, original), BF16 trunk (405 tensors, ~9 GB), MTP head (nextn) included",
+  "keptAt": "ai-02:/srv/models/nemochonk-nano (only the original)"
+ },
+ "runtime": {
+  "llamaCpp": "b8cf501 (master 2026-12-18, includes #35028 and #35052), HIP gfx1151 built in localhost/strixfold-rocm (ROCm 10.1)",
+  "vulkan": "ghcr.io/ggml-org/llama.cpp:server-vulkan build 13449 (0e66cadd, includes both PRs)",
+  "serve": "-c 1048576 -np 4 -no-kvu -fa on --jinja, chat-template-kwargs reasoning_effort=high, Mistral sampling T 1.0 / top_p 1.0 / min_p 0.005 / top_k off"
+ },
+ "gates_hipBf16TrunkMtp": {
+  "fit": "4 x 256K + MTP: 66 GiB GTT of 124",
+  "smoke": "tool call correct; is_prime code correct",
+  "decode": "15 tok/s at 1 stream (24 tok/s on a code answer, MTP accept 69%); 21.7 tok/s aggregate at 4 streams (6.0 per stream)",
+  "depth240k": "retrieval 8/8; prefill 192 tok/s (TTFT 1,238 s); decode 19.5 tok/s"
+ },
+ "sweep8kPp512Tg": [
+  {
+   "label": "hip-mxfp4-mtp",
+   "conf": "SPEC=draft-mtp",
+   "result": {
+    "pp8k": {
+     "prompt_n": 6026,
+     "prompt_per_second": 327.6,
+     "predicted_n": 64,
+     "predicted_per_second": 17.17,
+     "draft_n": 61,
+     "draft_n_accepted": 25
+    },
+    "tg": {
+     "prompt_n": 27,
+     "prompt_per_second": 102.18,
+     "predicted_n": 512,
+     "predicted_per_second": 15.2,
+     "draft_n": 564,
+     "draft_n_accepted": 146
+    }
+   }
+  },
+  {
+   "label": "hip-mxfp4-nomtp",
+   "conf": "SPEC=",
+   "result": {
+    "pp8k": {
+     "prompt_n": 6026,
+     "prompt_per_second": 324.0,
+     "predicted_n": 64,
+     "predicted_per_second": 17.52,
+     "draft_n": 0,
+     "draft_n_accepted": 0
+    },
+    "tg": {
+     "prompt_n": 27,
+     "prompt_per_second": 103.37,
+     "predicted_n": 512,
+     "predicted_per_second": 18.05,
+     "draft_n": 0,
+     "draft_n_accepted": 0
+    }
+   }
+  },
+  {
+   "label": "hip-q8-mtp",
+   "conf": "SPEC=draft-mtp MODEL=NemoChonk-Nano-trunkQ8.gguf",
+   "result": {
+    "pp8k": {
+     "prompt_n": 6026,
+     "prompt_per_second": 300.17,
+     "predicted_n": 64,
+     "predicted_per_second": 24.91,
+     "draft_n": 62,
+     "draft_n_accepted": 23
+    },
+    "tg": {
+     "prompt_n": 27,
+     "prompt_per_second": 132.69,
+     "predicted_n": 512,
+     "predicted_per_second": 26.52,
+     "draft_n": 524,
+     "draft_n_accepted": 194
+    }
+   }
+  },
+  {
+   "label": "hip-q4-mtp",
+   "conf": "SPEC=draft-mtp MODEL=NemoChonk-Nano-trunkQ4.gguf",
+   "result": {
+    "pp8k": {
+     "prompt_n": 6026,
+     "prompt_per_second": 312.32,
+     "predicted_n": 64,
+     "predicted_per_second": 29.56,
+     "draft_n": 64,
+     "draft_n_accepted": 24
+    },
+    "tg": {
+     "prompt_n": 27,
+     "prompt_per_second": 144.88,
+     "predicted_n": 512,
+     "predicted_per_second": 31.55,
+     "draft_n": 513,
+     "draft_n_accepted": 203
+    }
+   }
+  },
+  {
+   "label": "hip-q4-nomtp",
+   "conf": "SPEC= MODEL=NemoChonk-Nano-trunkQ4.gguf",
+   "result": {
+    "pp8k": {
+     "prompt_n": 6026,
+     "prompt_per_second": 315.77,
+     "predicted_n": 64,
+     "predicted_per_second": 33.69,
+     "draft_n": 0,
+     "draft_n_accepted": 0
+    },
+    "tg": {
+     "prompt_n": 27,
+     "prompt_per_second": 148.2,
+     "predicted_n": 512,
+     "predicted_per_second": 35.22,
+     "draft_n": 0,
+     "draft_n_accepted": 0
+    }
+   }
+  },
+  {
+   "label": "vk-q4-mtp",
+   "conf": "SPEC=draft-mtp MODEL=NemoChonk-Nano-trunkQ4.gguf RUNTIME=vulkan",
+   "result": {
+    "pp8k": {
+     "prompt_n": 6026,
+     "prompt_per_second": 602.61,
+     "predicted_n": 64,
+     "predicted_per_second": 25.19,
+     "draft_n": 52,
+     "draft_n_accepted": 31
+    },
+    "tg": {
+     "prompt_n": 27,
+     "prompt_per_second": 116.1,
+     "predicted_n": 512,
+     "predicted_per_second": 33.67,
+     "draft_n": 489,
+     "draft_n_accepted": 222
+    }
+   }
+  },
+  {
+   "label": "vk-mxfp4-mtp",
+   "conf": "SPEC=draft-mtp RUNTIME=vulkan",
+   "result": {
+    "pp8k": {
+     "prompt_n": 6026,
+     "prompt_per_second": 337.98,
+     "predicted_n": 64,
+     "predicted_per_second": 13.34,
+     "draft_n": 63,
+     "draft_n_accepted": 24
+    },
+    "tg": {
+     "prompt_n": 27,
+     "prompt_per_second": 68.8,
+     "predicted_n": 512,
+     "predicted_per_second": 14.87,
+     "draft_n": 581,
+     "draft_n_accepted": 132
+    }
+   }
+  },
+  {
+   "label": "vk-q4-nomtp",
+   "conf": "SPEC= MODEL=NemoChonk-Nano-trunkQ4.gguf RUNTIME=vulkan",
+   "result": {
+    "pp8k": {
+     "prompt_n": 6026,
+     "prompt_per_second": 625.37,
+     "predicted_n": 64,
+     "predicted_per_second": 30.59,
+     "draft_n": 0,
+     "draft_n_accepted": 0
+    },
+    "tg": {
+     "prompt_n": 27,
+     "prompt_per_second": 119.08,
+     "predicted_n": 512,
+     "predicted_per_second": 43.0,
+     "draft_n": 0,
+     "draft_n_accepted": 0
+    }
+   }
+  },
+  {
+   "label": "vk-q4-nomtp-kvq8",
+   "conf": "SPEC= MODEL=NemoChonk-Nano-trunkQ4.gguf RUNTIME=vulkan CTK=q8_0",
+   "result": {
+    "pp8k": {
+     "prompt_n": 6026,
+     "prompt_per_second": 633.42,
+     "predicted_n": 64,
+     "predicted_per_second": 30.5,
+     "draft_n": 0,
+     "draft_n_accepted": 0
+    },
+    "tg": {
+     "prompt_n": 27,
+     "prompt_per_second": 123.44,
+     "predicted_n": 512,
+     "predicted_per_second": 42.17,
+     "draft_n": 0,
+     "draft_n_accepted": 0
+    }
+   }
+  }
+ ],
+ "trunkRequants": "llama-quantize --allow-requantize: MXFP4_MOE (trunk Q8_0, 55.2 GB) and Q4_0 g32 with exps=mxfp4 (53.5 GB); expert tensors copied unchanged; 72 tiny hc_*_mix tensors fell back to f16. Deleted after the sweep (reproducible).",
+ "bestFound": "Vulkan + trunk Q4_0 + MTP off: 43 tok/s decode (prose), 625 tok/s prefill at 8K; HIP best 35 tok/s / 316 tok/s. MTP lowered prose decode in every pairing (low acceptance, ~25-45%). Not quality-checked (trunk requant is unvalidated) and not run on agent tasks.",
+ "notRun": "per-op profile, 8-task Copilot CLI tune, full 26 (parked first)",
+ "watch": "Recheck when Halogen, Lucebox or ds4 ship Nano support, or a Q8/INT4-trunk (E32-like) recipe runs on gfx1151 with quality evidence; start from Vulkan + trunk-Q4 without MTP.",
+ "window": "ai-02 Halogen stopped 2026-12-18T19:27:58Z, restored ~21:52Z (0.23.2, 4 slots, ctx 262144, pool 1048576, 59 tok/s check); Clanker outage approved, not repointed."
+}
