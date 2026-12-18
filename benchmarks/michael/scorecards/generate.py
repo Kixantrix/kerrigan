@@ -44,6 +44,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "qwen4-35b-a3b-mac-iq4xs-262k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-IQ4_XS, ctx 262K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-mac-q4kxl-131k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 131K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-lcpp-home-strix": "Qwen4-35B-A3B (home Strix, llama.cpp Vulkan UD-Q4_K_XL, ctx 65K, T=0, 8-task subset, split tools)",
+         "halogen-qwen3.8-flash-next-cli-byok-v30": "Qwen3.8-Flash-Next (home Strix ai-01, Halogen 0.21.0 standing, 4 x 256K; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
          "strixfold-dsv41-1214-cli-byok-v30": "DeepSeek-V4.1-Flash-1214 (home Strix, StrixFold TP2, 1M pool x 4 streams; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
          "strixfold-dsv41-1214-home-strix": "DeepSeek-V4.1-Flash-1214 (home Strix, TWO boxes, StrixFold TP2 over ONE USB4 cable, nixlab EXL3 2.91bpw @31507125 local lock, CONTEXT 256K / 4 streams, DSpark drafts, full 26)",
          "deepseek-v4-flash-ds4-twobox-home-strix": "DeepSeek V4 Flash (home Strix, TWO boxes, ds4 pipeline Q4 over USB4, 8-task subset, split tools)",
@@ -120,6 +121,7 @@ MODEL_BY_CONDITION = {"MB-R3/home-strix/ai01-qwen4-h0232-full": "halogen-qwen4-3
                       "MB-R3/home-strix/mac-qwen4-q4kxl": "qwen4-35b-a3b-mac-q4kxl-262k",
                       "MB-R3/home-strix/sf1214-256k-full": "strixfold-dsv41-1214",
                       "MB-R3/byok/v30-sf1214-1m": "strixfold-dsv41-1214-cli-byok-v30",
+                      "MB-R3/byok/v30-fn-ai01": "halogen-qwen3.8-flash-next-cli-byok-v30",
                       "MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
                       "MB-R3/home-strix/ai02-qwen4-lcpp": "qwen4-35b-a3b-lcpp",
                       "MB-R3/home-strix/ai02-luce-fn-abl": "qwen3.8-flash-next-luce-abliterated",
@@ -576,12 +578,19 @@ def scorecard(card, value, blind):
                        "local endpoint: session.create inference.providers [{name mb-local, type openai, wireApi completions, "
                        "baseUrl <endpoint>/v1}] and models [{id, maxPromptTokens 229,376, maxOutputTokens 32,768}], session "
                        "model mb-local/<id>; no API key. The CLI sends its own system prompt, tool schema and history and "
-                       "does its own compaction; it sends no reasoning_effort and no top_k (StrixFold then applies its "
-                       "default top_k 20 with the server's T/top_p). Offline mode with a fresh credential-free state dir; "
+                       "does its own compaction; it sends no reasoning_effort and no top_k (server-side defaults decide them; "
+                       "StrixFold uses top_k 20 with its T/top_p). Offline mode with a fresh credential-free state dir; "
                        "egress limited by seatbelt to the endpoint port; every model call reported isByok=true (a non-BYOK "
                        "call ends the attempt). Epoch v30: allowMultipleToolCalls omitted, so the CLI default (parallel "
                        "tool calls) applies; tool requests still reach the broker serially in arrival order and each "
                        "counts as one action. Never pooled with bench-client rows of the same model.")
+    if any("/byok/v30-fn-ai01" in c for c in card["conditions"]):
+        caveats.append("Flash-Next served by ai-01's standing Halogen 0.21.0 (4 slots x 262,144, 1M pool, MTP drafter), unchanged "
+                       "during the run. Disclosed unscored attempts: 10 slots of the first pass ran while the executor Mac slept "
+                       "(idle sleep on battery, then lid-closed clamshell sleep) and 1 hit a scratch-directory harness fault; all "
+                       "11 were rerun lid-open on AC under caffeinate (continuation root). orchestrate-sl-sim-phase-one's panel: "
+                       "gemini-4-neon took the gpt-5.6-sol seat (coordinator-approved) after gpt-5.6-sol twice exhausted its own "
+                       "action budget (judge-harness fault). Tune (8/8, exploratory), time split: MBR5-fn-byok.json.")
     if any("/byok/v30-sf1214" in c for c in card["conditions"]):
         caveats.append("StrixFold 1214 served at CONTEXT 1,048,527 / STREAMS 4 (about 256K per agent, matching Flash-Next's "
                        "4 x 256K over a 1M pool; Config 1 shared 262K across 4 streams), same pack/lock/inputs as the "

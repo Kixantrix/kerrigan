@@ -57,6 +57,20 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/anchors-v13:gpt-6.2-sol | cloud | Public anchor × medium | 6 | 6/6 (61.0%–100.0%) | 110.01 | 3,833,117 / 31,881 | 1.0609889000000001; unknown; unknown | none observed |
 | MB-R3/anchors-v13:mai-code-2 | cloud | Public anchor × large | 3 | 3/3 (43.9%–100.0%) | 74.30 | 442,850 / 6,192 | 0.054383400000000005; unknown; unknown | none observed |
 | MB-R3/anchors-v13:mai-code-2 | cloud | Public anchor × medium | 6 | 6/6 (61.0%–100.0%) | 127.20 | 2,072,956 / 37,152 | 0.23669240000000002; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Design × medium | 2 | 2/2 (34.2%–100.0%) | 453.61 | 1,117,975 / 72,596 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 314.20 | 507,488 / 26,227 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 346.05 | 480,897 / 28,095 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 172.07 | 195,696 / 13,574 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 360.67 | 2,797,091 / 156,026 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 161.77 | 323,064 / 38,293 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 472.28 | 485,148 / 35,948 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 74.06 | 71,922 / 5,030 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Orchestrate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 1,106,058 / 45,325 | 0.0; unknown; unknown | unsupported-defect-claim ×1; wrong-domain-rule ×1 |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 204.89 | 253,522 / 15,907 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 119.33 | 110,743 / 9,271 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Research × small | 2 | 1/2 (9.5%–90.5%) | 124.79 | 280,857 / 15,503 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 329.67 | 1,530,828 / 90,480 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 197.35 | 423,739 / 28,126 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Design × medium | 2 | 2/2 (34.2%–100.0%) | 1247.14 | 2,344,857 / 108,697 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 522.43 | 307,678 / 23,452 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 726.82 | 399,854 / 34,754 | 0.0; unknown; unknown | none observed |
