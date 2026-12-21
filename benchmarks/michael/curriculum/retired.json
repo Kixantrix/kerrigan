@@ -383,6 +383,33 @@
     "path": "benchmarks/michael/curriculum/MBR3-voice-v5-luce-home-ai01-v2-task-adjudication.json",
     "sha256": "70185282fe70626201b7a737aa396a9e37ae1b5e3ffab8022dece6f435a8cfb0"
    }
+  },
+  "kirkland-compose-adoption": {
+   "by": "executor task adjudication (round 5)",
+   "superseded_by": "kirkland-compose-adoption-v2",
+   "reason": "task-caused (ambiguous contract): importProject step 8 returned 'project' untyped while step 2 used project as a name and step 3 as a DiscoveredProject; the verifier reads the project name from the returned DiscoveredProject",
+   "evidence": [
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-kirkland-halogen-ink-sweep-n8-task-adjudication.json",
+     "sha256": "7b95b19a4ec0a99e6533c7b996e3e60a3336307ae3c25aa3083cce9d61e31752"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-kirkland-iq3xxs-gate-task-adjudication.json",
+     "sha256": "4bcec4f29b76925023ee38883561fe2bc76540934e66d75b2660c48e014e1a63"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-kirkland-q2kxl-131k-gate-task-adjudication.json",
+     "sha256": "60dafb7f02a52f35faf8ccaeb16940047e554bef84d54ece173ca30a70a6d245"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-kirkland-q2kxl-262k-gate-task-adjudication.json",
+     "sha256": "3d2b2fa6bd6bf2361fe114389b49f0c987f5177611195844479764cc6b1fc181"
+    },
+    {
+     "path": "benchmarks/michael/curriculum/MBR3-kirkland-q3kxl-qrec-task-adjudication.json",
+     "sha256": "29192a9b55b9771beac8c827348f3e4c7dac4328a3fccc224dad0f1eb4a84e54"
+    }
+   ]
   }
  },
  "note": "Retired v1 packages are preserved byte-for-byte for provenance and are never re-admitted or scored.",

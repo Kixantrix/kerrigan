@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://me-bench.dev/schemas/task-metadata/v1.json",
+  "title": "Me-bench task metadata",
+  "description": "Stored in a Harbor task's task.toml under [metadata.mebench]. Harbor treats [metadata] as free-form, so tasks stay plain Harbor tasks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "work_type",
+    "split",
+    "version",
+    "provenance"
+  ],
+  "properties": {
+    "work_type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Delegation-matrix bucket, e.g. 'implement', 'review', 'plan', 'research'."
+    },
+    "split": {
+      "enum": [
+        "train",
+        "dev",
+        "held-out"
+      ],
+      "description": "held-out tasks are never exported to training data (RL environments, SFT/preference records)."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "predecessor": {
+      "type": "string",
+      "description": "Task name (or directory name) this version supersedes; admitting this version retires it with evidence."
+    },
+    "privacy": {
+      "enum": [
+        "private",
+        "public"
+      ],
+      "default": "private"
+    },
+    "source": {
+      "enum": [
+        "mined",
+        "authored",
+        "public-eval",
+        "session"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_repo"
+      ],
+      "properties": {
+        "source_repo": {
+          "type": "string"
+        },
+        "base_ref": {
+          "type": "string"
+        },
+        "reference_ref": {
+          "type": "string"
+        },
+        "pull_request": {
+          "type": "string"
+        },
+        "adapter": {
+          "type": "string",
+          "description": "Harbor adapter for public-eval tasks."
+        },
+        "session": {
+          "type": "string",
+          "description": "source:session-id of the mined agent session."
+        }
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "provisional",
+            "admitted",
+            "admitted_with_findings",
+            "rejected",
+            "retired"
+          ]
+        },
+        "receipt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "kind": {
+      "enum": [
+        "harbor",
+        "inspect",
+        "rubric"
+      ],
+      "default": "harbor",
+      "description": "harbor: agentic Harbor task (admission-reviewed). inspect: non-agentic Inspect task file. rubric: judge-graded task from a session (rubric.json), disclosed as judge-graded."
+    },
+    "inspect_task": {
+      "type": "string",
+      "description": "Inspect task file relative to the task directory (kind = inspect)."
+    },
+    "multi_turn": {
+      "type": "boolean",
+      "description": "Replays with a simulated user from user/script.json and user/persona.md."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "inspect"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "inspect_task"
+        ]
+      }
+    }
+  ]
+}

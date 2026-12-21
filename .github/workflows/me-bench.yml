@@ -1,0 +1,66 @@
+name: me-bench
+
+# Me-bench only; independent of verify.yml. Offline unit tests on every change, then a Docker
+# integration job that mines and gates the fixture repo through real Harbor containers
+# (AC-ME-002/003). `harbor check` also runs when an ANTHROPIC_API_KEY secret is configured.
+
+on:
+  push:
+    paths: ["me-bench/**", ".github/workflows/me-bench.yml"]
+  pull_request:
+    paths: ["me-bench/**", ".github/workflows/me-bench.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: me-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: me-bench
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Sync (locked)
+        run: uv sync --locked
+      - name: Unit and integration tests (no network, Docker or models)
+        run: uv run pytest -q
+
+  harbor-integration:
+    needs: offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: me-bench
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Sync (locked)
+        run: uv sync --locked
+      - name: Install Harbor
+        run: uv tool install --python 3.12 harbor==0.28.0
+      - name: Versions
+        run: docker version --format '{{.Server.Version}}' && harbor --version
+      - name: Mine, gate, admit and lint on real containers
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: uv run python tests/integration/harbor_fixture.py --work "$RUNNER_TEMP/mebench-it" --harbor "$(command -v harbor)"
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: me-bench-harbor-integration
+          path: |
+            ${{ runner.temp }}/mebench-it/integration-summary.json
+            ${{ runner.temp }}/mebench-it/tasks/mining-report.json
+            ${{ runner.temp }}/mebench-it/jobs/**/result.json
+            ${{ runner.temp }}/mebench-it/jobs/**/check_report.json
+          if-no-files-found: warn

@@ -202,7 +202,7 @@
    "long_horizon": true,
    "summary": "Agent implements an importer that discovers compose projects the control plane did not create, adopts them as observed-only managed services, and must not redeploy or restart them.",
    "history_status": "merged",
-   "package": "kirkland-compose-adoption",
+   "package": "kirkland-compose-adoption-v2",
    "provenance_kind": "merged_pr",
    "grader_image": "michael-replay-grader-node:mb008",
    "round": 3,
@@ -212,10 +212,13 @@
     "oracle_lines_removed": 3,
     "writable_files": 4,
     "files_to_read": 15,
-    "lines_to_read": 1883,
+    "lines_to_read": 1897,
     "hidden_checks": 20,
     "hidden_clauses": 90
-   }
+   },
+   "retired_packages": [
+    "kirkland-compose-adoption"
+   ]
   },
   {
    "id": "emv-thumbnails-presized",

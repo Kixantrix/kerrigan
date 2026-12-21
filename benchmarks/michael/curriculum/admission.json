@@ -1606,6 +1606,93 @@
    }
   },
   "decision": {
+   "state": "retired",
+   "reasons": [
+    "task-caused (ambiguous contract): importProject step 8 returned 'project' untyped while step 2 used project as a name and step 3 as a DiscoveredProject; the verifier reads the project name from the returned DiscoveredProject"
+   ],
+   "superseded_by": "kirkland-compose-adoption-v2"
+  }
+ },
+ {
+  "task": "kixantrix/michael-kirkland-compose-adoption-v2",
+  "task_sha256": "d097d8105413141fda90131f37c285194e8424fb4bd81bb48cb914ae6bfbdf03",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "discover_passed": 5.0,
+    "discover_total": 5.0,
+    "import_passed": 10.0,
+    "import_total": 10.0,
+    "parse_passed": 3.0,
+    "parse_total": 3.0,
+    "preservation_passed": 2.0,
+    "preservation_total": 2.0,
+    "reward": 1.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "discover_passed": 0.0,
+    "discover_total": 5.0,
+    "import_passed": 0.0,
+    "import_total": 10.0,
+    "parse_passed": 0.0,
+    "parse_total": 3.0,
+    "preservation_passed": 2.0,
+    "preservation_total": 2.0,
+    "reward": 0.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/kirkland-compose-adoption-v2",
+      "task_sha256": "d097d8105413141fda90131f37c285194e8424fb4bd81bb48cb914ae6bfbdf03"
+     },
+     "request_sha256": "ff505b9e4e595279c72afe879b63edadf4d649670f37b4ae34fa053976004c63",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/kirkland-compose-adoption-v2",
+      "task_sha256": "d097d8105413141fda90131f37c285194e8424fb4bd81bb48cb914ae6bfbdf03"
+     },
+     "request_sha256": "131b5349e91cfc6bb33e151f7dcfd5d1cf738613aa93ef10064ea3360c9435d5",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/kirkland-compose-adoption-v2",
+     "task_sha256": "d097d8105413141fda90131f37c285194e8424fb4bd81bb48cb914ae6bfbdf03",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "4fdf3a132974702d16745a2a27a4dd1120a885434df2af8a8469aeac09a9dbb2",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
    "state": "provisional",
    "reasons": [
     "model gates pending executor"

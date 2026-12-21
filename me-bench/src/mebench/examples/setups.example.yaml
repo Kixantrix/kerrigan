@@ -1,0 +1,96 @@
+# Me-bench setups profile. Edit, then run `me-bench validate setups.yaml`.
+# Secrets never go in this file: name the environment variable that holds them.
+# Anything you leave out (a price, an energy meter) is reported as n/a, never zero.
+version: 1
+
+profile:
+  name: example-team
+  description: Cloud models vs a new on-prem GPU box, through the agent the team already uses.
+  currency: USD
+
+budgets:
+  max_cost_usd: 100
+  screening_repeats: 1
+  decision_repeats: 3
+
+admission:
+  auditors: [sonnet-claude-code, gpt-codex]   # plain model calls; two families
+  min_families: 2
+  flake_repeats: 2
+  harbor_lint: true
+  harbor_check: {enabled: true, model: anthropic/claude-sonnet-5.5, family: anthropic}
+
+attribution:
+  attributors: [sonnet-claude-code, gpt-codex]   # judges for model / task / harness; two families
+  min_confidence: 0.7
+
+hardware:
+  - id: gpu-box
+    kind: remote
+    description: On-prem workstation the team bought for local inference.
+    accelerator: NVIDIA GB300
+    memory_gb: 784
+    host: gpu-box.internal
+    exclusive: true
+    economics:
+      purchase_usd: 90000      # fill in your invoice
+      lifetime_years: 4
+      utilisation: 0.4
+      electricity_usd_per_kwh: 0.15
+    energy_meter:
+      kind: nvml
+      period_s: 1
+
+endpoints:
+  - id: anthropic
+    kind: cloud
+    api: anthropic
+    api_key_env: ANTHROPIC_API_KEY
+  - id: openai
+    kind: cloud
+    api: openai
+    api_key_env: OPENAI_API_KEY
+  - id: gpu-box-vllm
+    kind: local
+    api: openai-compatible
+    base_url: http://gpu-box.internal:8000/v1
+    hardware: gpu-box
+    runtime:
+      name: vllm
+      server_context_tokens: 262144
+      quiescence_probe: health
+
+harnesses:
+  - id: claude-code
+    runner: harbor
+    agent: claude-code
+  - id: codex
+    runner: harbor
+    agent: codex
+  - id: plain
+    runner: inspect
+
+setups:
+  - id: sonnet-claude-code
+    model: anthropic/claude-sonnet-5.5
+    family: anthropic
+    endpoint: anthropic
+    harness: claude-code
+    price: {mode: per-token, input_usd_per_mtok: 3, output_usd_per_mtok: 15, cached_input_usd_per_mtok: 0.3, source: "vendor price page (check before running)"}
+  - id: gpt-codex
+    model: openai/gpt-6.1-sol
+    family: openai
+    endpoint: openai
+    harness: codex
+  - id: qwen4-local-claude-code
+    model: qwen4-35b-a3b
+    endpoint: gpu-box-vllm
+    harness: claude-code
+    recipe:
+      id: qwen4-35b-a3b-fp8
+      base_model: Qwen/Qwen4-35B-A3B
+      quant: fp8
+    sampling_profile: model-card
+    sampling: {temperature: 0.6, top_p: 0.95, top_k: 20}
+    limits: {context_tokens: 262144, output_tokens: 32768}
+    price: {mode: hardware}
