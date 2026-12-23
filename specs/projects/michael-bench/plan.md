@@ -26,6 +26,17 @@ Status: contracts, bounded engine proof, ledger/report, and three calibrated rep
 - December 18 (user: park Nano, "not worth it yet"): Mistral 5 Nano (NemoChonk-Nano-95B-A7B, ggml-org MXFP4 GGUF) on llama.cpp b8cf501 on ai-02, exploratory only: 4 x 256K fits in 66 GiB, smoke OK, 240K depth 8/8, but the BF16-trunk HIP build decodes at 15 tok/s (24 on code) and prefills at 192 tok/s at depth. Best short-prompt result was Vulkan with a Q4_0 trunk requant and no MTP (43 tok/s decode, 625 tok/s 8K prefill), unvalidated for quality. No CLI tune or full 26 was run (MBR6-nano-exploratory.json). Watch: recheck when Halogen, Lucebox or ds4 ship Nano support, or a Q8/INT4-trunk recipe runs on gfx1151. Flash-Next on Halogen stays the standing default on both boxes.
 - December 21 (standing user rule): every test enables the model's shipped draft/MTP head by default (native MTP, DSpark, DFlash or the runtime's equivalent). It is turned off only for a stated, disclosed reason: measured slower on that configuration, a quality or correctness regression, or a runtime that cannot run it. Earlier rows that ran without a shipped head keep their recorded condition and are not rescored.
 - December 21 (user: "For AI PC I only want one model running at a time. Squeezing in multiple does nothing"): each Strix box (ai-01, ai-02) serves exactly one model. Don't propose or test co-resident models there, such as a second LLM or a drafter-sized sidecar beside Flash-Next. A model's own draft/MTP head is part of that one model.
+- December 23 (home-lab session, user-directed, 04:03Z): ai-01 Halogen :8731 now serves Qwen4-35B-A3B (`halogen-qwen4-35b-a3b`, Halogen 0.23.2, 6 slots x 65,536). Flash-Next is only on ai-02. Run any Flash-Next window against ai-02, and never restore Flash-Next on ai-01 after a window: ai-01's standing model is the home-lab session's call.
+
+## Standing state (as of December 23)
+
+| Host | Endpoint | Standing model | Runtime / config | Owner of the choice |
+|---|---|---|---|---|
+| ai-01 | 100.78.2.50:8731 | Qwen4-35B-A3B (`halogen-qwen4-35b-a3b`) | Halogen 0.23.2, 6 x 65,536 | home-lab session |
+| ai-02 | 100.102.141.104:8731 | Qwen3.8-Flash-Next (`halogen-qwen3.8-flash-next`) | Halogen 0.23.2, 4 x 262,144, 1M pool, MTP drafter | user (Dec 2 / Dec 16 default) |
+| Mac | 127.0.0.1:8090 | Qwen4-35B-A3B (`qwen4-35b-a3b`) | MTPLX 3.0.0, LaunchAgent `local.qwen4-mtplx` | user (Dec 13) |
+
+A window restores whatever its host was serving at the start; it never swaps a host's standing model.
 
 ## Executor host preflight (standing, December 17)
 
