@@ -42,12 +42,14 @@
   "read_only_root": true,
   "cap_drop": "ALL",
   "pids": 64,
-  "memory_native": "128m",
-  "memory_emulated": "768m (qemu-user translator counted in the container; disclosed per report)",
+  "memory_native": "256m (single-process Chromium needs ~200 MB across a run's page navigations; 128m held one page only)",
+  "memory_emulated": "1g (qemu-user translator counted in the container; disclosed per report)",
   "nofile": 256,
-  "fsize": 1048576,
+  "fsize": 16777216,
   "work_tmpfs": "16m noexec (Chromium profile via TMPDIR=HOME=/work; ~52 KB used)",
-  "nofile_note": "Chromium navigations fail at the default 64; 128 measured sufficient, 256 for margin"
+  "nofile_note": "Chromium navigations fail at the default 64; 128 measured sufficient, 256 for margin",
+  "fsize_note": "the /work tmpfs size; Chromium (--disable-dev-shm-usage) backs screenshot buffers with TMPDIR files over 1 MB",
+  "timeout_scale": "MB_TIMEOUT_SCALE=8 in the container and an 8x candidate deadline under emulation, 1 natively"
  },
  "images": {
   "amd64": {
@@ -57,7 +59,7 @@
    "docker_save_sha256": "bc4fb748fc8ef476f0829a22235658c8d3e5b51eaa300fd607eea35f36d2a5c5",
    "dpkg_lock": "browser/dpkg-amd64.lock",
    "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4",
-   "content_manifest_sha256": "ac5dddfc13b2bb9fb3f99ee73ebd4cd822e082f12e2b8bc737a930b6cf559272",
+   "content_manifest_sha256": "2b51a000b022948840a593d7a7c0ba376a695dac591a305140e11187f1e2a282",
    "tarball": {
     "file": "browser-r5-amd64.tar.gz",
     "command": "docker save michael-replay-grader-browser:r5-amd64 | gzip -n -6",
@@ -71,7 +73,7 @@
    "docker_save_sha256": "a3b68ec701e3da26242bcf7691d26892fe5c02f36eb69308cc30dd367d714a6c",
    "dpkg_lock": "browser/dpkg-arm64.lock",
    "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4",
-   "content_manifest_sha256": "7121210468e5a7ef7a1fce8ef3469adb7e3f7b5bb7a861cab5f552bcabe60544",
+   "content_manifest_sha256": "1bf5f52b8add2da8a7002ac2febf1180d3cc265b1ff556d5d0115ed867a84d2a",
    "tarball": {
     "file": "browser-r5-arm64.tar.gz",
     "command": "docker save michael-replay-grader-browser:r5-arm64 | gzip -n -6",
@@ -82,7 +84,8 @@
  "distribution": "Option C (coordinator): load the docker-save tarball (sha256 in images[arch].tarball) with docker/podman load. If the tarball cannot be transferred, build Dockerfile.browser on the host: the grader accepts any image whose content manifest (browser/manifest.sh, run with no network) equals images[arch].content_manifest_sha256, caching the attestation per image ID; any other image is refused.",
  "content_manifest": {
   "script": "browser/manifest.sh",
-  "script_sha256": "b87bab4b2f8df5c35712ee3a17f6972328a48e05b17c59ef2a4011a8c08aaed5",
-  "note": "Deterministic hash over every file's path, mode, size and sha256 (volatile build paths excluded), computed by api.attest_browser_image (sh -c, no mounts, no network). A no-cache amd64 rebuild produced a different image ID and the identical manifest."
- }
+  "script_sha256": "4811eb369618bdff2a709ed81d9ca36775c43fa1cd3fdf7028fd4aabec535c57",
+  "note": "Deterministic hash over every file's path, mode, size and sha256, computed by api.attest_browser_image (sh -c, no mounts, no network). Excluded: volatile build paths and the CA trust store / container-runtime markers that build hosts inject. Verified equal across three independent builds per arch: this host, ai-02 (podman, amd64) and the Mac (Colima, arm64), from the executor's per-file listings (kixantrix-michael-bench-local-executor-2 benchmarks/michael/executor/browser-grader)."
+ },
+ "dpkg_note": "dpkg_lock lists Package=Version without architecture; both arches resolve the same versions, so the two lists (and their sha256) are legitimately identical."
 }

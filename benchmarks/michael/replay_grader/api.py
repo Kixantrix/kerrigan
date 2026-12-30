@@ -221,7 +221,8 @@ def attest_browser_image(image):
 
 def browser_runtime(image):
     """Browser runtime limits: the pinned image for its architecture, 64 pids and 256 open files (Chromium page
-    loads need more than the default 64), and a /work profile dir.
+    loads need more than the default 64), a /work profile dir, and a 16 MB file-size limit (the /work tmpfs size;
+    Chromium backs screenshot buffers with TMPDIR files larger than the default 1 MB).
 
     Memory is the default 128m natively; when the host emulates the image's architecture (qemu-user), the
     translator's own memory counts against the container, so a disclosed 512m allowance applies."""
@@ -231,16 +232,19 @@ def browser_runtime(image):
     if not pinned or (pinned["id"] != image["Id"] and attest_browser_image(image) != pinned["content_manifest_sha256"]):
         raise GraderError("browser_image_not_pinned")
     emulated = arch != specs.host_arch()
-    return {"memory": "768m" if emulated else "128m", "pids": "64", "nofile": "256", "emulated": emulated, "arch": arch}
+    return {"memory": "1g" if emulated else "256m", "pids": "64", "nofile": "256", "fsize": "16777216",
+            "emulated": emulated, "arch": arch}
 
 
 def _create_default(spec, name, run_id, image_id, browser=None):
-    memory, pids, nofile = (browser["memory"], browser["pids"], browser["nofile"]) if browser else ("128m", "32", "64")
-    env = ["-e", "TMPDIR=/work", "-e", "HOME=/work"] if browser else []
+    memory, pids, nofile, fsize = ((browser["memory"], browser["pids"], browser["nofile"], browser["fsize"]) if browser
+                                   else ("128m", "32", "64", "1048576"))
+    env = (["-e", "TMPDIR=/work", "-e", "HOME=/work", "-e", f"MB_TIMEOUT_SCALE={8 if browser['emulated'] else 1}"]
+           if browser else [])
     docker("create", "-i", "--name", name, "--label", f"{LABEL}={run_id}", "--network", "none",
            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
            "--memory", memory, "--memory-swap", memory, "--cpus", "1", "--pids-limit", pids, *env,
-           "--ulimit", f"nofile={nofile}:{nofile}", "--ulimit", "fsize=1048576:1048576",
+           "--ulimit", f"nofile={nofile}:{nofile}", "--ulimit", f"fsize={fsize}:{fsize}",
            "--log-driver", "none", "--tmpfs", "/work:rw,noexec,nosuid,size=16m,mode=1777",
            "--user", "65534:65534", "--workdir", "/work", image_id,
            *(["python", "-I", "-B", "-c", (HERE / "bootstrap.py").read_text()]
@@ -299,6 +303,8 @@ def grade(source, directory, *, seconds=10, task="validator"):
         raise ValueError("candidate execution budget must be finite and <=30 seconds")
     # Harbor anchors run the task's own test suite; their package declares a larger floor.
     seconds = max(seconds, specs.spec(task).get("candidate_seconds", 0))
+    if specs.spec(task)["runtime"] == "browser" and specs.browser_arch() != specs.host_arch():
+        seconds *= 8  # qemu-user emulation of the browser image; disclosed in the report's "browser" block
     directory = Path(directory).resolve()
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     run_id = uuid.uuid4().hex
