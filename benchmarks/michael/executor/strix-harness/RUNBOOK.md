@@ -102,7 +102,7 @@ the root records `schedule-queue.json` (mode, order, basis, workers). Earlier ru
 Harness on one Strix box, model on the other, no Mac in the loop. Two separate layers:
 
 - Data path: mbench's nft egress on ai-02 also admits the ai-01 tailnet IP with exactly the bench-proxy ports
-  (`100.78.2.50 . {8761,8762,8771,8772,8781,8782}`; `egress.nft` `686e9146...`). Model servers stay bound to tailnet IPs (no
+  (`100.78.2.50 . {8761,8762,8771,8772,8781}`; `egress.nft` `686e9146...`). Model servers stay bound to tailnet IPs (no
   USB4 listeners); bench proxies bind the box's tailnet IP, Paiton binds 127.0.0.1:8751, Crucible binds the tailnet IP.
   Canary (ai-02 mbench, host sockets and rootless pasta): ai-01 proxy :8761 reachable; ai-01 :8731 (halogen-qwen4), Clanker
   :8766/:8792/:8888, ai-01 USB4 address, the Mac, the internet and loopback dropped.
@@ -130,7 +130,7 @@ Mirror of ai-02 with ai-01 cautions (home-lab constraints binding):
   devices; `user@1001.service` in the slice with OOMScoreAdjust 1000. mbench uid/gid 1001, subuid 165536:65536, linger.
 - Loop image `/srv/mbench.img` 60 GB sparse (keeps / > 150 GB free); disk watchdog stops mbench if / < **150 GB** or the image
   > 90%.
-- nft egress (`inet mbench_egress`, skuid 1001 only): **only** `100.102.141.104 . {8761,8762,8771,8772,8781,8782}` (ai-02
+- nft egress (`inet mbench_egress`, skuid 1001 only): **only** `100.102.141.104 . {8761,8762,8771,8772,8781}` (ai-02
   bench proxies and the queue server); nothing on ai-01 (no :8731/:8766/:8792/:8888, no loopback incl. 52625/52626), no v6.
   Canary from a separate timed SSH session: ai-02 proxy 200; ai-02 :8731, every ai-01 port above, loopback, the Mac and the
   internet dropped; rootless pasta likewise (skuid match).
@@ -150,7 +150,7 @@ Mirror of ai-02 with ai-01 cautions (home-lab constraints binding):
 - `mb_dispatch.py ALIAS MODEL PORT ORDER N --model-host H [--harness-host ai-01|ai-02|auto] [--split]` (operator side):
   auto = the box not hosting the model, falling back to the other only if it passes its gate (MemAvailable >= 12 GiB,
   load1 <= 16; ai-01 also the live-use gate above). `--split` divides N workers across both hosts.
-- All placements claim from `queue_server.py` on `100.102.141.104:8782` (ops; queues in `~ops/nc/queues`, claims with host and
+- All placements claim from `queue_server.py` on `100.102.141.104:8805` (ops; queues in `~ops/nc/queues`, claims with host and
   worker in `<alias>.claims.jsonl`). Each host writes `cohort-<host>.log`; the dispatcher pulls both hosts' roots into one
   alias on the Mac and records placement, gates, split and claims in `<alias>/dispatch.json` (the condition record).
   Verified: ai-02 and ai-01 mbench workers claimed disjoint tasks from one queue, then 204 when drained.
@@ -192,3 +192,14 @@ and root free; host MemAvailable; iGPU/R9700 GTT and VRAM in use; inference-cont
 - 2026-12-30 19:09:40–19:14:00Z (self-caused). The first egress rule (`meta skuid != 1001 accept` then drop) also dropped
   socketless kernel packets for every user (RST, some ACK/SYN-ACK, ICMPv6 MLD). Fixed to `meta skuid 1001 jump mbench`
   (only uid-1001-owned packets are filtered). Infra checked Halogen/Clanker logs: no client traffic in the window, no errors.
+
+### 2026-12-30: queue moved off the proxy range
+
+The claim server had been on `100.102.141.104:8782`, inside the bench-proxy range (8761-8782; an earlier Nano co-run proxy used
+:8782). It now runs on a dedicated port, **:8805** (unit `mb-queue`, ops on ai-02), which nothing listens on either box.
+- Both `egress.nft` files: 8782 was removed from `model_ep`, and a separate `queue_ep` set (`100.102.141.104 . 8805`) has its own
+  accept rule. sha256: ai-01 `a362dd40...`, ai-02 `d954e2e5...`. Prior files are kept as `egress.nft.pre-queue8805`.
+- `mb_dispatch.py` `QUEUE_URL` and `queue_server.py` were updated and synced to `/srv/mbench/controllers` on both hosts.
+- Canary, as mbench, from both hosts: :8805 connects, :8782 times out (dropped), and the Nano proxy :8771 still connects.
+- No run was using the server at the time; the Nano medium run uses the local file-lock queue.
+- Removal: `systemctl --user stop mb-queue` on ai-02; drop `queue_ep` and its rule from both `egress.nft`.

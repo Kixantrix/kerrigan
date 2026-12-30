@@ -10,7 +10,7 @@ usage: mb_dispatch.py ALIAS MODEL PROXY_PORT ORDER_JSON N --model-host ai-01|ai-
 import json, math, os, subprocess, sys, time
 SSH = ["ssh", "-i", os.path.expanduser("~/.ssh/homelab_ed25519"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=20"]
 TAIL = {"ai-01": "100.78.2.50", "ai-02": "100.102.141.104"}
-QUEUE_URL = "http://100.102.141.104:8782/claim"
+QUEUE_URL = "http://100.102.141.104:8805/claim"
 F = "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files"
 OWNED = "/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc"
 
@@ -58,7 +58,7 @@ def main():
     order = open(order_file).read()
     sh("ai-02", f"mkdir -p ~/nc/queues && cat > ~/nc/queues/{alias}.json && rm -f ~/nc/queues/{alias}.claims.jsonl; "
                 "systemctl --user is-active -q mb-queue || { systemctl --user reset-failed mb-queue 2>/dev/null; "
-                "systemd-run --user --unit mb-queue python3 /home/ops/nc/queue_server.py 100.102.141.104:8782; sleep 1; }", inp=order)
+                "systemd-run --user --unit mb-queue python3 /home/ops/nc/queue_server.py 100.102.141.104:8805; sleep 1; }", inp=order)
     record = {"alias": alias, "model": model, "modelHost": mhost, "proxy": f"{TAIL[mhost]}:{port}", "workers": plan,
               "mode": "cross-host-queue" if split else "queue-server", "queue": QUEUE_URL, "gates": gates,
               "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "extra": extra}
