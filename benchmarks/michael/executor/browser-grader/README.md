@@ -16,3 +16,19 @@ Source: `kixantrix-jubilant-waddle` @ `6809499`, `benchmarks/michael/replay_grad
   host's listing.
 - 128m native smoke (`browser/smoke.mjs`, exact command from the hand-off): `{"ok":true,"geo":{"inside":true,"right":true,
   "fill":"rgb(255, 106, 61)"},"ms":100,"arch":"arm64"}`, exit 0.
+
+## ai-02, rootless podman as `mbench` (amd64)
+
+- `podman build --platform linux/amd64 -f Dockerfile.browser -t michael-replay-grader-browser:r5-amd64 .` (podman 5.7.0;
+  build-time egress opened temporarily for 443 and, for Debian's port-80 mirror, 80, then closed).
+- Image `sha256:0e593888406c6afedcb37b1739f42a27589536e4d3495552f3908bae8aa626d6` (podman size 601,948,214 uncompressed;
+  pinned `30f176d4...`).
+- Attestation (`manifest.sh` run exactly as `attest_browser_image` does: read-only, no network, last line):
+  **`77ca9db97c568a6160bdf9627c77ead584aae8da11eb7e2d36a8e2904c6a0ce8`** — differs from the lock's
+  `ac5dddfc13b2bb9fb3f99ee73ebd4cd822e082f12e2b8bc737a930b6cf559272`.
+- `/opt/mbb/dpkg.lock` (`dpkg-amd64.built.lock`) is byte-identical to `browser/dpkg-amd64.lock` (`b81b9380...`).
+- `browser-r5-amd64.manifest.txt`: full per-file listing (9,287 entries) behind that attestation.
+- 128m smoke: `{"ok":true,"geo":{"inside":true,"right":true,"fill":"rgb(255, 106, 61)"},"ms":185,"arch":"x64"}`, exit 0.
+
+Both hosts' Debian package sets match the locks; the attestation differences are in non-dpkg content. Diff the listings
+against the pinning host's to see which files.
