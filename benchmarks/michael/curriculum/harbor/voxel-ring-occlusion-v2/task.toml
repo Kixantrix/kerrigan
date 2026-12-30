@@ -1,0 +1,35 @@
+schema_version = "1.4"
+artifacts = ["/app/prototype/js/renderer.js", "/app/prototype/js/scene.js"]
+
+[task]
+name = "kixantrix/michael-voxel-ring-occlusion-v2"
+version = "1.0.0"
+description = "Find and fix a rendering defect in a canvas renderer from a sequence of rendered frames (vision input)"
+keywords = ["michael-bench", "review-and-repair"]
+
+[metadata]
+family = "Review and repair"
+source_repo = "Kixantrix/voxel-solar-wallpaper"
+base_ref = "c7ca6dea8f39149b08266fe22d0ca357fe2ef50a"
+reference_ref = "86f0416983996fa77d415122bbfbb400e997e4ce"
+history_status = "merged"
+privacy = "public"
+outcome_evidence = "held_out_tests"
+estimated_agent_minutes = 25
+denominators = "{\"preservation\": 3, \"rings\": 4}"
+task_size = "{\"files_to_read\": 12, \"hidden_checks\": 7, \"hidden_clauses\": 48, \"lines_to_read\": 3380, \"oracle_files_changed\": 2, \"oracle_lines_added\": 23, \"oracle_lines_removed\": 7, \"writable_files\": 2}"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 3600.0
+user = "65534"
+network_mode = "no-network"
+
+[environment]
+cpus = 1
+memory_mb = 1024
+workdir = "/app"

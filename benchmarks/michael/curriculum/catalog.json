@@ -2054,7 +2054,7 @@
   {
    "id": "voxel-ring-occlusion",
    "family": "Review and repair",
-   "title": "Fix moons sliding across planetary rings in a canvas renderer, diagnosed from a rendered frame (vision input)",
+   "title": "Find and fix a rendering defect in a canvas renderer from a sequence of rendered frames (vision input)",
    "repo": "Kixantrix/voxel-solar-wallpaper",
    "visibility": "public",
    "source": {
@@ -2071,14 +2071,14 @@
    "grader_container_ok": true,
    "required_environment": "Browser Canvas 2D upstream; package replays frames headlessly under Node 24",
    "outcome_evidence": "held_out_tests",
-   "evidence_detail": "7 rows over 34 held-out frames: moon layer relative to far arc, body and near arc for unambiguous depths, ringless planets, rest of frame unchanged vs base. Base 5/7, reference 7/7; boundaries anywhere in the ring band pass.",
+   "evidence_detail": "7 rows over 34 held-out frames. Base 5/7 = no-image control (fails exactly the two defect rows), reference 7/7; boundaries anywhere in the ring band pass.",
    "privacy": "public",
    "privacy_note": "Public repo.",
    "estimated_agent_minutes": 25,
    "long_horizon": false,
-   "summary": "Vision input: a rendered frame shows a moon drawn over the far ring arc; fix the layering of moons with the planet and both ring arcs in the real JS prototype.",
+   "summary": "Vision input: four real preview frames of a ringed planet; TASK.md names no body, arc or rule. Fix what the frames show is rendered wrongly, in the real JS prototype.",
    "history_status": "merged",
-   "package": "voxel-ring-occlusion",
+   "package": "voxel-ring-occlusion-v2",
    "provenance_kind": "merged-commit",
    "grader_image": "michael-replay-grader-node:mb008",
    "round": 5,
@@ -2091,9 +2091,58 @@
     "oracle_lines_removed": 7,
     "writable_files": 2,
     "files_to_read": 12,
-    "lines_to_read": 2436,
+    "lines_to_read": 3380,
     "hidden_checks": 7,
     "hidden_clauses": 48
+   },
+   "retired_packages": [
+    "voxel-ring-occlusion"
+   ]
+  },
+  {
+   "id": "airball-shared-switch",
+   "family": "Review and repair",
+   "title": "Replace three inconsistent admin switches with one shared Svelte switch matching target screenshots (vision input, browser-graded)",
+   "repo": "Kixantrix/airball-dvr",
+   "visibility": "private",
+   "source": {
+    "kind": "pr",
+    "pr": 181,
+    "issue": null
+   },
+   "base_ref": "f722ad71988ac3ee2b85bc94e9d2fba20736b10c",
+   "reference_ref": "d49e7b2df3def0323934a36b2ec60739af5b2806",
+   "stack": [
+    "svelte",
+    "javascript"
+   ],
+   "toolchain": "browser runtime: pinned Chromium headless-shell + Svelte 5.60.2 compiled in-sandbox, no daemon",
+   "grader_container_ok": true,
+   "required_environment": "Vite + Playwright against the daemon upstream; package grades in the pinned browser runtime",
+   "outcome_evidence": "held_out_tests",
+   "evidence_detail": "14 rows: switch semantics, parent-owned clicks, refused change, disabled, pixel-read on/off look, focus ring; Picture quality states; App menu and Viewers reuse and saved values; preservation. Base 2/14, reference 14/14 (amd64); pseudo-element and flex knobs pass, self-flipping, static knob, no focus ring, editable Auto scale and kept old switches fail their rows.",
+   "privacy": "private-sanitized",
+   "privacy_note": "Private repo; screenshots cropped to the switch rows (no LAN address, QR code or GPU model).",
+   "estimated_agent_minutes": 30,
+   "long_horizon": false,
+   "summary": "Vision input: target screenshots of the switch in each screen; build one shared ui-kit Switch and use it for Auto, Start with this PC and the Viewers toggles.",
+   "history_status": "merged",
+   "package": "airball-shared-switch",
+   "provenance_kind": "merged-pr",
+   "grader_image": "michael-replay-grader-browser:r5",
+   "round": 5,
+   "modality": [
+    "image"
+   ],
+   "task_size": {
+    "oracle_files_changed": 5,
+    "oracle_lines_added": 48,
+    "oracle_lines_removed": 21,
+    "writable_files": 5,
+    "files_to_read": 43,
+    "lines_to_read": 2532,
+    "hidden_checks": 14,
+    "hidden_clauses": 63
    }
   }
  ],

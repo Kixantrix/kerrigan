@@ -512,7 +512,9 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 # --- MB-010c: harder, broader curriculum ------------------------------------------------
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
-CURRENT = {"sl-possession-model": "sl-possession-model-v4",
+CURRENT = {"kirkland-compose-adoption": "kirkland-compose-adoption-v2",
+           "voxel-ring-occlusion": "voxel-ring-occlusion-v2",
+           "sl-possession-model": "sl-possession-model-v4",
            "ga2-palette-conformance": "ga2-palette-conformance-v4",
            "research-cs-speech-stack-v2": "research-cs-speech-stack-v4",
            "research-cs-speech-stack-v3": "research-cs-speech-stack-v4",
@@ -1846,3 +1848,211 @@ def test_voice_v6_accepts_grouped_same_category_files(tmp_path):
         entry = next(d for d in ledger["defects"] if d["category"] == "requirement-dropped")
         entry["files"] = ["src/session.ts", "src/server.ts"]
     assert _failed(_json_reference(VOICE_V6, "INTEGRATION.json", widen), VOICE_V6, tmp_path) == []
+
+
+# --- Round 5: kirkland-compose-adoption v2 types the importProject result ----------------------
+
+KIRKLAND_V2 = "kirkland-compose-adoption-v2"
+KIRKLAND_ADOPT = "apps/control-plane/src/adoption/index.ts"
+
+
+def test_kirkland_v2_keeps_oracle_and_types_the_result():
+    assert curriculum.verifier_files(KIRKLAND_V2)["reference"] == curriculum.verifier_files(
+        "kirkland-compose-adoption")["reference"]
+    info = curriculum.meta(KIRKLAND_V2)
+    assert info["round"] == 5 and info["supersedes"] == "kirkland-compose-adoption"
+    evidence = curriculum.retired()["kirkland-compose-adoption"]["evidence"]
+    assert len(evidence) == 5 and all(e["path"].endswith("-task-adjudication.json") for e in evidence)
+    text = curriculum.agent_files(KIRKLAND_V2)["TASK.md"].decode()
+    assert "project: DiscoveredProject;" in text and "project: discovered," in text
+    assert "repos.services.get(project)" not in text
+
+
+def test_kirkland_v2_fails_only_the_result_clause_when_project_is_a_name(tmp_path):
+    name_only = _edited_reference(KIRKLAND_V2, KIRKLAND_ADOPT, "      project,\n", "      project: project.project,\n")
+    assert _failed(name_only, KIRKLAND_V2, tmp_path) == [
+        "importProject records an observed-only service keyed by the compose project with a consistent desired hash"]
+
+
+# --- Round 5 vision: voxel-ring-occlusion (image input; real merged JS prototype) ---------------
+
+RING = "voxel-ring-occlusion"
+RING_R, RING_S = "prototype/js/renderer.js", "prototype/js/scene.js"
+RING_MID = "    var ringMid = p.ring ? p.radius * (p.ringInner + p.ringOuter) * 0.5 : 0;\n"
+RING_ROWS = {
+    "far": "a moon beyond the far ring arc passes under it",
+    "near_inner": "a moon in front of the planet but behind the near ring arc passes under that arc",
+    "near_outer": "a moon nearer than the near ring arc is drawn over it",
+    "rest": "the rest of each frame is drawn exactly as before",
+}
+
+
+def test_ring_is_a_real_vision_package():
+    info = curriculum.meta(RING)
+    assert info["round"] == 5 and info["modality"]["agent_inputs"] == ["image"]
+    image = curriculum.agent_files(RING)["docs/ring-frame.png"]
+    assert image.startswith(b"\x89PNG") and len(image) < 32768
+    assert "docs/ring-frame.png" in curriculum.agent_files(RING)["TASK.md"].decode()
+    assert "docs/ring-frame.png" not in curriculum.sandbox_fixtures(RING)  # agent input only, never graded
+
+
+@pytest.mark.parametrize("before,after", [
+    (RING_MID, "    var ringMid = p.ring ? p.radius * p.ringInner : 0;\n"),
+    (RING_MID, "    var ringMid = p.ring ? p.radius * p.ringOuter : 0;\n"),
+    ("    for (var i = 0; i < p.moons.length; i++) {\n      var m = p.moons[i];\n",
+     "    for (var i = p.moons.length - 1; i >= 0; i--) {\n      var m = p.moons[i];\n"),
+])
+def test_ring_accepts_any_physically_correct_layering(before, after, tmp_path):
+    assert _failed(_edited_reference(RING, RING_R, before, after), RING, tmp_path) == []
+
+
+RING_ALL = [
+    "a moon beyond the far ring arc passes under it",
+    "a moon between the far ring arc and the planet is drawn over that arc and under the planet",
+    "a moon in front of the planet but behind the near ring arc passes under that arc",
+    "a moon nearer than the near ring arc is drawn over it",
+    "a ringless planet still hides moons behind it",
+    "a ringless planet still shows moons in front of it",
+    "the rest of each frame is drawn exactly as before",
+]
+
+
+@pytest.mark.parametrize("path,before,after,rows", [
+    # Moons nearer than the near arc are never drawn: they vanish from the frame.
+    (RING_R, "    this.drawMoons(ctx, cam, p, x, y, timeMs, ringMid, Infinity);\n",
+     "    this.drawMoons(ctx, cam, p, x, y, timeMs, Infinity, Infinity);\n", [3, 5, 6]),
+    # Depth sign flipped: every layer is mirrored.
+    (RING_S, "      depth: sinA * orbit\n", "      depth: -sinA * orbit\n", [0, 1, 2, 3, 4, 5]),
+    # A moon dropped from every frame.
+    (RING_R, "      var m = p.moons[i];\n", "      var m = p.moons[i];\n      if (i === 1) continue;\n", [0, 1, 2, 3, 5, 6]),
+    # Far moons drawn twice.
+    (RING_R, "    this.drawMoons(ctx, cam, p, x, y, timeMs, -Infinity, -ringMid);\n",
+     "    this.drawMoons(ctx, cam, p, x, y, timeMs, -Infinity, -ringMid);\n"
+     "    this.drawMoons(ctx, cam, p, x, y, timeMs, -Infinity, -ringMid);\n", [0, 4, 6]),
+])
+def test_ring_rejects_wrong_layerings(path, before, after, rows, tmp_path):
+    assert _failed(_edited_reference(RING, path, before, after), RING, tmp_path) == [RING_ALL[i] for i in rows]
+
+
+def test_ring_rejects_fixing_only_one_side(tmp_path):
+    first = "    this.drawMoons(ctx, cam, p, x, y, timeMs, 0, ringMid);\n"
+    only_far = _edited_reference(RING, RING_R, first, "    this.drawMoons(ctx, cam, p, x, y, timeMs, 0, Infinity);\n")
+    files = specs.unbundle(RING, only_far)
+    files[RING_R] = files[RING_R].replace(b"timeMs, ringMid, Infinity);", b"timeMs, Infinity, Infinity);")
+    assert _failed(specs.bundle(files), RING, tmp_path) == [RING_ROWS["near_outer"]]
+
+
+# --- Round 5 vision: airball-shared-switch (image input; browser runtime) ---------------------
+
+SWITCH = "airball-shared-switch"
+SW_PATH = "frontend/packages/ui-kit/src/components/Switch.svelte"
+SW_PQ = "frontend/apps/admin/src/routes/PictureQuality.svelte"
+SW_ROWS = [row["original_id"] for row in json.loads(
+    (curriculum.HERE / SWITCH / "hidden/rows.json").read_text())]
+SW_KNOB = "<span class=\"knob\" aria-hidden=\"true\"></span>"
+browser_image = pytest.mark.skipif(
+    subprocess.run(["docker", "image", "inspect", "michael-replay-grader-browser:r5-amd64"],
+                   capture_output=True).returncode != 0, reason="browser grader image not built on this host")
+
+
+def _sw_files(**edits):
+    files = specs.unbundle(SWITCH, specs.reference(SWITCH))
+    for path, (old, new) in edits.items():
+        text = files[path].decode()
+        assert old in text, old
+        files[path] = text.replace(old, new).encode()
+    return specs.bundle(files)
+
+
+def test_switch_is_a_browser_vision_package_without_other_airball_oracles():
+    info = curriculum.meta(SWITCH)
+    assert info["round"] == 5 and info["grader"]["runtime"] == "browser" and info["modality"]["agent_inputs"] == ["image"]
+    agent = curriculum.agent_files(SWITCH)
+    assert all(agent[p].startswith(b"\x89PNG") for p in info["modality"]["images"])
+    joined = b"".join(agent.values())
+    assert b"LayerVideo" not in joined and b"player-core" not in joined and b"./viewer" not in joined
+    assert not any("/viewer/" in path or path.startswith("frontend/apps/viewer") for path in agent)
+
+
+@browser_image
+@pytest.mark.parametrize("path,old,new", [
+    # The knob drawn as a pseudo-element instead of a child span.
+    (SW_PATH, SW_KNOB, ""),
+    # The knob placed by flex alignment instead of a transform.
+    (SW_PATH, ".ab-switch.on .knob { transform: translateX(18px); background: #fff; }",
+     ".ab-switch.on .knob { left: auto; right: 3px; background: #fff; }"),
+])
+def test_switch_accepts_other_markup_for_the_same_look(path, old, new, tmp_path):
+    edits = {path: (old, new)}
+    if new == "":
+        files = specs.unbundle(SWITCH, specs.reference(SWITCH))
+        text = files[SW_PATH].decode().replace(SW_KNOB, "").replace(".ab-switch.on .knob {", ".ab-switch.on::after {").replace(
+            ".knob {", ".ab-switch::after { content: '';")
+        files[SW_PATH] = text.encode()
+        assert _failed(specs.bundle(files), SWITCH, tmp_path) == []
+        return
+    assert _failed(_sw_files(**edits), SWITCH, tmp_path) == []
+
+
+@browser_image
+@pytest.mark.parametrize("path,old,new,rows", [
+    (SW_PATH, "onclick={() => onchange(!checked)}", "onclick={() => { checked = !checked; onchange(checked); }}", [2]),
+    (SW_PATH, ".ab-switch.on .knob { transform: translateX(18px); background: #fff; }",
+     ".ab-switch.on .knob { background: #fff; }", [4]),
+    (SW_PATH, ".ab-switch:focus-visible { outline: none; box-shadow: var(--ab-focus-ring); }",
+     ".ab-switch:focus-visible { outline: none; }", [5]),
+    (SW_PQ, "disabled={busy || !ready || !s.available || auto}", "disabled={busy || !ready || !s.available}", [6, 7]),
+])
+def test_switch_rejects_wrong_switches(path, old, new, rows, tmp_path):
+    assert _failed(_sw_files(**{path: (old, new)}), SWITCH, tmp_path) == [SW_ROWS[i] for i in rows]
+
+
+@browser_image
+@pytest.mark.parametrize("path,row", [
+    ("frontend/apps/admin/src/routes/AppMenu.svelte", 10), ("frontend/apps/admin/src/routes/Viewers.svelte", 11)])
+def test_switch_rejects_screens_that_keep_their_own_switch(path, row, tmp_path):
+    files = specs.unbundle(SWITCH, specs.reference(SWITCH))
+    files[path] = curriculum.agent_files(SWITCH)[path]
+    assert SW_ROWS[row] in _failed(specs.bundle(files), SWITCH, tmp_path)
+
+
+@browser_image
+def test_switch_no_image_control_fails_exactly_the_image_only_rows():
+    from benchmarks.michael.curriculum import vision_controls
+    receipt = vision_controls.run(SWITCH)
+    assert receipt["discriminates"], receipt["failed"]
+    committed = json.loads((ROOT / f"benchmarks/michael/curriculum/MBR5-{SWITCH}-vision-control.json").read_text())
+    assert committed["discriminates"] and committed["failed"] == receipt["failed"]
+
+
+def test_switch_text_leaves_screenshot_wording_to_the_images():
+    text = curriculum.agent_files(SWITCH)["TASK.md"].decode()
+    for wording in ("Auto: on", "you choose below", "Calibrate below", "--ab-brand", ": on`", ": off`"):
+        assert wording not in text, wording
+
+
+# --- Round 5 vision: voxel-ring-occlusion-v2 (defect identifiable only from the frames) ---------
+
+RING2 = "voxel-ring-occlusion-v2"
+
+
+def test_ring_v2_text_names_no_body_arc_or_rule():
+    info = curriculum.meta(RING2)
+    assert info["supersedes"] == RING and info["round"] == 5 and info["modality"]["images"] == ["docs/ring-frames.png"]
+    assert curriculum.verifier_files(RING2)["reference"] == curriculum.verifier_files(RING)["reference"]
+    text = curriculum.agent_files(RING2)["TASK.md"].decode().lower()
+    for word in ("moon", "arc", "behind", "in front", "occlu", "layer", "depth", "slide", "over the", "under"):
+        assert word not in text, word
+    assert curriculum.retired()[RING]["superseded_by"] == RING2
+
+
+def test_ring_v2_no_image_control_fails_exactly_the_image_only_rows(tmp_path):
+    from benchmarks.michael.curriculum import vision_controls
+    receipt = vision_controls.run(RING2)
+    assert receipt["discriminates"], receipt["failed"]
+    assert json.loads((ROOT / f"benchmarks/michael/curriculum/MBR5-{RING2}-vision-control.json").read_text())["discriminates"]
+
+
+def test_ring_v2_accepts_another_correct_boundary(tmp_path):
+    assert _failed(_edited_reference(RING2, RING_R, RING_MID, "    var ringMid = p.ring ? p.radius * p.ringOuter : 0;\n"),
+                   RING2, tmp_path) == []
