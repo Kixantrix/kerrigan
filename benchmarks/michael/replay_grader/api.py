@@ -203,6 +203,19 @@ def bindings(source, task="validator"):
             "policy_files_sha256": policy, "verifier_policy_sha256": sha(encoded(policy))}
 
 
+def _caps_exact(name, config, wanted):
+    """Capability containment. Docker reports --cap-drop ALL literally; rootless podman's Docker-compatible inspect lists the
+    dropped default capabilities instead and omits CapAdd (v31, harness host = Strix), so on Linux the container's actual
+    Effective and Bounding capability sets are read from podman and must equal exactly `wanted`."""
+    if not sys.platform.startswith("linux"):
+        added = sorted(cap.removeprefix("CAP_") for cap in config.get("CapAdd") or [])
+        return config["CapDrop"] == ["ALL"] and added == sorted(wanted)
+    out = subprocess.run(["podman", "inspect", "--format", "{{json .EffectiveCaps}}\t{{json .BoundingCaps}}", name],
+                         capture_output=True, text=True, timeout=30, check=True).stdout.strip().split("\t")
+    effective, bounding = (sorted(cap.removeprefix("CAP_") for cap in (json.loads(part) or [])) for part in out)
+    return effective == bounding == sorted(wanted)
+
+
 def _create_default(spec, name, run_id, image_id):
     docker("create", "-i", "--name", name, "--label", f"{LABEL}={run_id}", "--network", "none",
            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
@@ -218,7 +231,7 @@ def _create_default(spec, name, run_id, image_id):
     config = info["HostConfig"]
     if (info["Mounts"] or config["Binds"] or config["Privileged"]
             or config["NetworkMode"] != "none" or not config["ReadonlyRootfs"]
-            or config["CapDrop"] != ["ALL"]):
+            or not _caps_exact(name, config, [])):
         raise GraderError("containment_configuration_mismatch")
     return {key: config[key] for key in
             ("NetworkMode", "ReadonlyRootfs", "CapDrop", "SecurityOpt",
@@ -244,9 +257,8 @@ def _create_anchor(spec, name, run_id, image_id):
            spec["python"], "-I", "-B", "-c", (HERE / spec.get("bootstrap", "bootstrap.py")).read_text())
     info = json.loads(docker("inspect", name))[0]
     config = info["HostConfig"]
-    added = sorted(cap.removeprefix("CAP_") for cap in config["CapAdd"] or [])
     if (info["Mounts"] or config["Binds"] or config["Privileged"] or config["NetworkMode"] != "none"
-            or config["CapDrop"] != ["ALL"] or added != sorted(ANCHOR_CAPS)):
+            or not _caps_exact(name, config, ANCHOR_CAPS)):
         raise GraderError("containment_configuration_mismatch")
     return {key: config.get(key) for key in
             ("NetworkMode", "ReadonlyRootfs", "CapDrop", "CapAdd", "SecurityOpt",
