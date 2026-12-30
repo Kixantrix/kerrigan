@@ -14,6 +14,7 @@ import { translate } from "./linux_policy.mjs";
 const LINUX = process.platform === "linux";
 const EXECUTOR_MEMBER = LINUX ? "../../bin/x64/lxc-exec" : "../../bin/arm64/mxc-exec-mac";
 const PINS_FILE = LINUX ? "./runtime-linux.json" : "./runtime.json";
+const EXPECTED_LINUX_WARNING = /^WARNING: Bubblewrap pointed the sandbox at slirp's DNS forwarder 10\.0\.2\.3 because the host resolves through a loopback nameserver, but network\.egress does not admit UDP or TCP port 53 to it, so queries are dropped and names will not resolve\./;
 
 const config = JSON.parse(readFileSync(process.argv[2], "utf8"));
 // Optional split tool shape for cloud trials (same broker; see local_transport/README.md).
@@ -173,7 +174,12 @@ async function owned(kind, command, profile, payload, run = false, final = false
     });
     if (kind !== "cli") stdin.end(payload);
     const wait = child.wait().then(result => {
-        record.result = result; record.warnings = [...child.warnings]; record.reaped = true;
+        record.result = result; record.reaped = true;
+        // v31 Linux: MXC Bubblewrap reports that DNS cannot resolve because egress admits only the model endpoint (an IP).
+        // That is the intended no-DNS posture (macOS Seatbelt likewise admits only the endpoint port); record it as expected,
+        // every other warning still fails quiescence closed.
+        record.expectedWarnings = LINUX ? child.warnings.filter(w => EXPECTED_LINUX_WARNING.test(w)) : [];
+        record.warnings = child.warnings.filter(w => !record.expectedWarnings.includes(w));
         record.finishedMs = performance.now() - began;
         live.delete(child); child.dispose();
         if (record.warnings.length) stop("native_cleanup_warning");
