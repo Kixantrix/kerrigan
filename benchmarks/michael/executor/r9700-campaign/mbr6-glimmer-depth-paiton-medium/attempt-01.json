@@ -1,0 +1,39 @@
+{
+ "n": 1,
+ "kind": "retrieval",
+ "targetTokens": 120000,
+ "promptChars": 479467,
+ "promptSha256": "2ebdc3cd3c75065f5340ca8d046b55dff98febd9fcad8215d81111613392c3ef",
+ "healthBefore": {
+  "busy": null,
+  "in_flight": null,
+  "queued": null,
+  "slots": null
+ },
+ "reasoningChars": 0,
+ "ttftSeconds": 45.60662800000864,
+ "wallSeconds": 45.75763854201068,
+ "usage": {
+  "prompt_tokens": 111398,
+  "total_tokens": 111674,
+  "completion_tokens": 276,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "created_cache_tokens": 111360
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 177
+  }
+ },
+ "serverTimings": null,
+ "finishReason": "stop",
+ "score": {
+  "correct": 8,
+  "total": 8,
+  "accuracy": 1.0
+ },
+ "replySha256": "9a32647b13b6701d75b3244ded9f500730d55a07f2dcba7dd17776c1e65cb3b9",
+ "replyHead": "{\"vault-pebble-0\": \"560864\", \"vault-summit-1\": \"733842\", \"vault-anchor-2\": \"281251\", \"vault-hollow-3\": \"322993\", \"vault-lagoon-4\": \"007034\", \"vault-ridge-5\": \"361557\", \"vault-lagoon-6\": \"040129\", \"vault-canyon-7\": \"669835\"}",
+ "prefillTokPerSec": 2442.5835648270004,
+ "decodeTokPerSec": 1827.68697033264
+}

@@ -1,0 +1,46 @@
+{
+ "n": 2,
+ "kind": "code-edit",
+ "targetTokens": 120000,
+ "promptChars": 478944,
+ "promptSha256": "40d2c50754a215654d129f56e88f57f660ed656b9d1af0ef50fc19abdf45a09a",
+ "healthBefore": {
+  "busy": false,
+  "in_flight": null,
+  "queued": null,
+  "slots": null
+ },
+ "reasoningChars": 2450,
+ "ttftSeconds": 156.7025472499954,
+ "wallSeconds": 162.66641091697966,
+ "usage": {
+  "completion_tokens": 648,
+  "prompt_tokens": 139750,
+  "total_tokens": 140398,
+  "prompt_tokens_details": {
+   "cached_tokens": 145
+  }
+ },
+ "serverTimings": {
+  "cache_n": 145,
+  "prompt_n": 139605,
+  "prompt_ms": 156128.346,
+  "prompt_per_token_ms": 1.1183578381863113,
+  "prompt_per_second": 894.1681864739668,
+  "predicted_n": 648,
+  "predicted_ms": 6022.195,
+  "predicted_per_token_ms": 9.307874806800617,
+  "predicted_per_second": 107.43590999627213,
+  "draft_n": 1515,
+  "draft_n_accepted": 546
+ },
+ "finishReason": "stop",
+ "score": {
+  "parsed": true,
+  "exact": true
+ },
+ "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+ "replyHead": "```python\ndef compute_tariff(units, rate, discount):\n    subtotal = units * rate\n    reduced = subtotal - discount * 2\n    return max(round(reduced, 2), 0)\n```",
+ "prefillTokPerSec": 891.8170282008871,
+ "decodeTokPerSec": 108.6543952349726
+}

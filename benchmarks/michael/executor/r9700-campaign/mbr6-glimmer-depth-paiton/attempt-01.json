@@ -1,0 +1,39 @@
+{
+ "n": 1,
+ "kind": "retrieval",
+ "targetTokens": 120000,
+ "promptChars": 479467,
+ "promptSha256": "2ebdc3cd3c75065f5340ca8d046b55dff98febd9fcad8215d81111613392c3ef",
+ "healthBefore": {
+  "busy": null,
+  "in_flight": null,
+  "queued": null,
+  "slots": null
+ },
+ "reasoningChars": 0,
+ "ttftSeconds": null,
+ "wallSeconds": 114.37494541698834,
+ "usage": {
+  "prompt_tokens": 111398,
+  "total_tokens": 119590,
+  "completion_tokens": 8192,
+  "prompt_tokens_details": {
+   "cached_tokens": 128,
+   "created_cache_tokens": 111232
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 8189
+  }
+ },
+ "serverTimings": null,
+ "finishReason": "length",
+ "score": {
+  "correct": 0,
+  "total": 8,
+  "accuracy": 0.0
+ },
+ "replySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "replyHead": "",
+ "prefillTokPerSec": null,
+ "decodeTokPerSec": null
+}

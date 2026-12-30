@@ -1,0 +1,47 @@
+{
+ "n": 1,
+ "kind": "retrieval",
+ "targetTokens": 120000,
+ "promptChars": 479467,
+ "promptSha256": "2ebdc3cd3c75065f5340ca8d046b55dff98febd9fcad8215d81111613392c3ef",
+ "healthBefore": {
+  "busy": false,
+  "in_flight": null,
+  "queued": null,
+  "slots": null
+ },
+ "reasoningChars": 35147,
+ "ttftSeconds": 115.74673204202554,
+ "wallSeconds": 259.1259042080201,
+ "usage": {
+  "completion_tokens": 8192,
+  "prompt_tokens": 111398,
+  "total_tokens": 119590,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "serverTimings": {
+  "cache_n": 0,
+  "prompt_n": 111398,
+  "prompt_ms": 115510.887,
+  "prompt_per_token_ms": 1.0369206538717033,
+  "prompt_per_second": 964.3939449620882,
+  "predicted_n": 8192,
+  "predicted_ms": 143434.96,
+  "predicted_per_token_ms": 17.511287999023317,
+  "predicted_per_second": 57.10602213016966,
+  "draft_n": 37619,
+  "draft_n_accepted": 5680
+ },
+ "finishReason": "length",
+ "score": {
+  "correct": 0,
+  "total": 8,
+  "accuracy": 0.0
+ },
+ "replySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "replyHead": "",
+ "prefillTokPerSec": 962.4289000189949,
+ "decodeTokPerSec": 57.13521619803932
+}

@@ -1,0 +1,13 @@
+{
+ "endpoint": "http://100.102.141.104:8751/v1",
+ "model": "glimmer",
+ "seed": "mb-ctx-1",
+ "timeoutSeconds": 3600,
+ "probeSha256": "2dece7207bab33bb111917b13dc76ca8eedcd2c836c79909c28fd944d7a9a61e",
+ "concurrency": 1,
+ "energy": "unknown (not measured)",
+ "kinds": "retrieval,code-edit",
+ "omitReasoningEffort": true,
+ "codeCharsPerToken": 4.0,
+ "startedAt": "2026-12-30T03:29:19Z"
+}

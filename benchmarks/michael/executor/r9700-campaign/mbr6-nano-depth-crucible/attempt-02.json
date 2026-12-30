@@ -1,0 +1,14 @@
+{
+ "n": 2,
+ "kind": "code-edit",
+ "targetTokens": 240000,
+ "promptChars": 959005,
+ "promptSha256": "49669222567df149d01b781b5a0facd548d4c0427004e29d224c025c3f939ac0",
+ "healthBefore": {
+  "busy": null,
+  "in_flight": null,
+  "queued": null,
+  "slots": null
+ },
+ "error": "HTTPError: HTTP Error 400: Bad Request"
+}

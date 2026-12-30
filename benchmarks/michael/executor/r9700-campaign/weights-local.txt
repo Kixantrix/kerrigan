@@ -1,0 +1,8 @@
+ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91  Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2  dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+CACHEDIR.TAG
+blobs
+models--EliovpAI--Muse-Glimmer-1.5-30B-DFlash2-W4A8-Paiton-RDNA4
+models--EliovpAI--Muse-Glimmer-1.5-30B-W3A8-Paiton-RDNA4
+/srv/models/paiton-glimmer/hub/models--EliovpAI--Muse-Glimmer-1.5-30B-DFlash2-W4A8-Paiton-RDNA4 2853afb838c7545d761c763b72f9f367049824dc
+/srv/models/paiton-glimmer/hub/models--EliovpAI--Muse-Glimmer-1.5-30B-W3A8-Paiton-RDNA4 ce433403cce3a847ceb627da6cab5902498537eb

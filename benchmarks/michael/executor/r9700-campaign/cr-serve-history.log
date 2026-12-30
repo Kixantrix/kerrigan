@@ -1,0 +1,2 @@
+2026-12-30T04:21:19Z crucible v0.63.0 /models --trunk /trunk --host 0.0.0.0 --port 8790 --temperature 1.0 --top-p 1.0 --min-p 0.005 --ctx 262144 --streams 4
+2026-12-30T04:25:05Z crucible v0.63.0 /models --trunk /trunk --host 0.0.0.0 --port 8790 --temperature 1.0 --top-p 1.0 --min-p 0.005 --ctx 262144 --streams 4 --allowed-host 100.102.141.104:8790

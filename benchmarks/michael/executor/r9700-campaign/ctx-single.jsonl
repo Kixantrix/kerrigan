@@ -1,0 +1,8 @@
+{"n": 1, "ctx": 32000, "follow": false, "wall": 13.3, "ok": 1, "agg_decode_tps": 99.2, "per_stream_decode_tps": [99.2], "ttft": [10.74], "prompt": [32178], "cached": [128], "errors": []}
+{"n": 1, "ctx": 32000, "follow": true, "wall": 3.2, "ok": 1, "agg_decode_tps": 98.7, "per_stream_decode_tps": [98.7], "ttft": [0.6], "prompt": [33480], "cached": [32128], "errors": []}
+{"n": 1, "ctx": 128000, "follow": false, "wall": 58.0, "ok": 1, "agg_decode_tps": 238.9, "per_stream_decode_tps": [238.9], "ttft": [56.93], "prompt": [128178], "cached": [128], "errors": []}
+{"n": 1, "ctx": 128000, "follow": true, "wall": 2.2, "ok": 1, "agg_decode_tps": 238.8, "per_stream_decode_tps": [238.8], "ttft": [1.09], "prompt": [129479], "cached": [128128], "errors": []}
+{"n": 1, "ctx": 192000, "follow": false, "wall": 100.9, "ok": 1, "agg_decode_tps": 225.8, "per_stream_decode_tps": [225.8], "ttft": [99.73], "prompt": [192178], "cached": [128], "errors": []}
+{"n": 1, "ctx": 192000, "follow": true, "wall": 2.6, "ok": 1, "agg_decode_tps": 218.8, "per_stream_decode_tps": [218.8], "ttft": [1.44], "prompt": [193480], "cached": [192128], "errors": []}
+{"n": 1, "ctx": 256000, "follow": false, "wall": 152.6, "ok": 1, "agg_decode_tps": 223.6, "per_stream_decode_tps": [223.6], "ttft": [151.39], "prompt": [256178], "cached": [128], "errors": []}
+{"n": 1, "ctx": 256000, "follow": true, "wall": 3.1, "ok": 1, "agg_decode_tps": 203.8, "per_stream_decode_tps": [203.8], "ttft": [1.82], "prompt": [257479], "cached": [256128], "errors": []}
