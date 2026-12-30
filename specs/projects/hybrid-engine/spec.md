@@ -1,6 +1,6 @@
 # Hybrid engine
 
-A tuned fork of the best open MoE inference engine for the user's home cluster (two Strix Halo boxes, each with an iGPU and one Radeon AI PRO R9700). Our layer adds workload-derived expert placement across both GPUs in a box, a draft/MTP head tuned to the user's own sessions, agent-loop prefix caching and power-cap profiles.
+An experimental, tuned fork of the best open MoE inference engine for the user's home cluster (two Strix Halo boxes, each with an iGPU and one Radeon AI PRO R9700). Our layer adds workload-derived expert placement across both GPUs in a box, a draft/MTP head tuned to the user's own sessions, agent-loop prefix caching and power-cap profiles.
 
 User ask (Dec 29): "We have heterogeneous hardware to experiment with -- why can we not tune our own engine?" Approved: start the spec in parallel with the running engine bake-off. First model: Mistral 5 Nano. Next: "want to try the bigger mistral at quant" (Mistral 5 Flash, quantized).
 
@@ -8,7 +8,9 @@ Related: Michael Bench (measurement loop and standing rules, `specs/projects/mic
 
 ## Goal
 
-Serve Mistral 5 Nano on one Strix box (iGPU + R9700) at least **15% faster than the best published engine on the same hardware**, with no loss of correctness, measured on Michael Bench. If the margin isn't reached, drop the project and keep the published engine.
+Experiment with Mistral 5 Nano on one Strix box (ai-02: iGPU + R9700) and find where a tuned hybrid engine has real opportunities over the best published engine on the same hardware. Each idea is a hypothesis with a quick measurement and an opportunity estimate, and the next experiment is the one with the highest expected upside. Results are reported as opportunities, not pass/fail. Correctness and the safety/restore rules are the only hard guardrails.
+
+User (Dec 29): "I don't want to have hard metric milestones, just want you to experiment and see where we think there's opportunities."
 
 ## Problem
 
@@ -22,19 +24,45 @@ The user, their agents (Copilot CLI BYOK, Clanker) and Michael Bench windows, vi
 
 ## Scope
 
-Phase 1: Nano on one box (ai-02 proposed; see Open decisions).
+Phase 1: Nano on ai-02. Phase 2: Mistral 5 Flash, 2-bit quantized (144–158 GB), split across both boxes over the USB4 link. Phase 2 is just another set of hypotheses, taken up when its expected upside ranks highest.
 
-1. **Base engine.** Fork the bake-off winner at a pinned commit. Upstream behaviour stays reachable with our layer switched off.
-2. **Routing profiler.** Records per-layer expert selection while replaying the user's workload (Michael Bench tune tasks and Copilot session traces that `me-bench` already mines) and writes a routing-stats file.
-3. **Placement planner.** From routing stats and per-device memory budgets, decides what lives on the R9700 (trunk, KV, hot experts) and what lives on the iGPU, and predicts per-token time from a bandwidth model.
-4. **Hybrid execution.** One model spread across the iGPU and R9700 of one box (Michael Bench option B), following the planner's placement.
-5. **Router bias (lossy, optional).** Bias routing toward resident experts. It changes outputs, so it is gated on quality, not exactness.
-6. **Tuned draft/MTP head.** Fine-tune Nano's native MTP head (depth 3) or a small drafter on the user's sessions. On by default (standing rule).
-7. **Agent-loop prefix cache.** Reuse KV across turns of the same agent loop and across sessions sharing a system prompt/tool schema.
-8. **Power-cap profiles.** Named profiles (for example `quiet`, `balanced`, `max`) applied at runtime and restored afterwards, with energy per task measured.
-9. **Serving.** OpenAI-compatible `/v1/chat/completions` (streaming, tool calls) and `/health`, so Michael Bench and Copilot CLI BYOK run unchanged.
+**Base.** Fork the bake-off winner at a pinned commit (code in `Kixantrix/vhs-models`, `hybrid-engine/`). Upstream behaviour stays reachable with our changes switched off, and serves as the reference for every experiment.
 
-Phase 2 (after phase 1 passes its gates): Mistral 5 Flash, 2-bit quantized (144–158 GB), split across both boxes over the USB4 link. A link feasibility check comes first.
+**Hypotheses** (the living list, with results, is in `experiments.md`):
+
+- H1 trunk and KV on the R9700;
+- H2 workload-derived hot-expert placement on the R9700;
+- H3 a draft/MTP head tuned to the user's sessions;
+- H4 agent-loop prefix caching;
+- H5 R9700 power-cap profiles;
+- H6 router bias toward resident experts (lossy idea);
+- H7 trunk requant (lossy);
+- H8 Flash 2-bit split across both boxes over USB4.
+
+**Supporting tools:**
+
+- routing profiler (expert-selection stats from the user's workload);
+- placement planner and bandwidth/latency cost model (predicts the upside before building);
+- T=0 exactness comparator;
+- experiment receipt;
+- window guard and R9700 power tool;
+- OpenAI-compatible serving with a smoke test, so Michael Bench (tune mode) and Copilot CLI BYOK run unchanged.
+
+**Measurement:** use the cheapest measurement that can answer the question first (roofline, microbench, single probe, 8-task tune subset). Use a Michael Bench tune run only when an idea looks real. Run confirm only if the user wants a publishable row.
+
+## Guardrails
+
+- **Lossless changes** (placement, hybrid execution, draft/MTP, prefix cache, power caps) must keep T=0 greedy token identity against the base engine on the same weights.
+- **Lossy changes** (router bias, trunk requant) must report a Michael Bench tune pass-rate comparison against the unchanged configuration, labelled lossy.
+- **Standing user rules:**
+  - one model per GPU;
+  - draft/MTP on by default;
+  - the driver runs on the Mac, on AC with the lid open, under `caffeinate -i`;
+  - grading on the Mac only;
+  - no kernel, GTT, GRUB or BIOS changes;
+  - R9700-only power caps;
+  - restore the standing state after every window;
+  - announce ai-01 outages.
 
 ## Non-goals
 
@@ -44,36 +72,32 @@ Phase 2 (after phase 1 passes its gates): Mistral 5 Flash, 2-bit quantized (144�
 - Two co-resident models on one GPU (one model per GPU).
 - Grading on the home boxes (grading runs on the Mac only).
 - Training or modifying the base model's weights other than the draft/MTP head.
+- Hard speed targets or pass/fail milestones (user, Dec 29: "just want you to experiment and see where we think there's opportunities").
 - Upstreaming, packaging for other users, or other hardware. (Me-bench may consume results later.)
 - Replacing a host's standing model. That stays the user's or home-lab session's call.
 
 ## Acceptance criteria
 
-Phase 1 (Nano, one box):
+Minimal and verifiable. These cover recording and safety, not speed targets.
 
-- **AC-HE-001 Baseline frozen.** The bake-off winner, its commit, container image digest, weights hash, launch config and its Michael Bench tune numbers on the target box are recorded as the baseline. Our fork with every feature off matches that baseline to within noise (±3% decode tok/s).
-- **AC-HE-002 Exactness.** At T=0 on the fixed exactness prompt set, the fork's output is token-identical to the unmodified base engine with each lossless feature (placement, hybrid execution, draft/MTP, prefix cache, power profile) on, alone and all together.
-- **AC-HE-003 Routing profile.** The profiler turns a fixed replay set into a deterministic routing-stats file (same input → same file). Inputs come from the approved, redacted me-bench session set, and the Michael Bench scored tasks are held out.
-- **AC-HE-004 Placement plan.** For the measured budgets, the planner produces a placement that fits the R9700 with ≥2 GiB headroom and the iGPU within its GTT budget, reports the predicted hot-expert hit rate on held-out traces, and predicts decode time within 20% of measurement.
-- **AC-HE-005 Hybrid serving.** The engine serves Nano across the iGPU and R9700 on one box with no other model resident on either GPU, survives a 4-session concurrent tune run at 256K context each, and passes the server smoke.
-- **AC-HE-006 Draft/MTP head.** The tuned head's acceptance rate on held-out sessions beats the native head's, and end-to-end decode is faster. Outputs remain exact (AC-HE-002).
-- **AC-HE-007 Prefix cache.** On a replayed multi-turn agent loop, cached turns cut time to first token by ≥50% versus cache off, with identical outputs.
-- **AC-HE-008 Power profiles.** Each profile applies and restores cleanly, and the report gives tok/s and energy per passed task for each.
-- **AC-HE-009 Router bias quality.** If router bias is used, Michael Bench tune pass rate with bias is not lower than without (same tasks, same seeds), with the comparison disclosed as lossy. Otherwise router bias stays off.
-- **AC-HE-010 Performance gate.** In Michael Bench tune mode, on the same box, the full hybrid configuration beats the best published engine's best configuration by ≥15% on decode tok/s and on median time to verified completion, with no pass-rate loss. A Michael Bench confirm run (full 26) follows only for a publishable row. Missing the margin records a drop decision in `plan.md`.
-- **AC-HE-011 Standing state.** Every window restores the host's standing model and service, confirmed by `/health` and model id after the window; any ai-01 outage is announced before it starts.
+- **AC-HE-001 Experiment receipt.** Every experiment run writes a receipt with:
+  - hypothesis id;
+  - box;
+  - engine commit and image digest;
+  - weights hash;
+  - config (placement / draft head / profile hashes);
+  - reference config;
+  - measured numbers for both (decode and prefill tok/s, TTFT, and energy where metered);
+  - correctness check result.
 
-Phase 2 (Flash, two boxes), not started until AC-HE-010 passes:
+  A receipt missing any field is rejected.
+- **AC-HE-002 Lossless correctness.** A change labelled lossless has a T=0 token-identity result against the base engine on the fixed prompt set in its receipt. If identity fails, it isn't reported as a lossless opportunity.
+- **AC-HE-003 Lossy correctness.** A change labelled lossy has a Michael Bench tune pass-rate comparison against the unchanged configuration (same tasks) in its receipt.
+- **AC-HE-004 Experiment log.** `experiments.md` lists every hypothesis with its status, quick measurement, result (with a link to the receipt) and opportunity estimate. Each new experiment gets a one-line reason it was picked (expected upside).
+- **AC-HE-005 Standing state restored.** After every window, the host's `/health` and model id match the pre-window snapshot, and the R9700 `power1_cap` reads back as it was.
+- **AC-HE-006 Data hygiene.** Routing stats and draft-head training use only approved, redacted me-bench sessions. Michael Bench scored tasks are excluded. Draft-head weights, session data and model weights are never committed.
+- **AC-HE-007 Server smoke.** Every engine build that serves a bench run first passes the smoke (`/health`, `/v1/models`, chat, streamed chat, one tool call).
 
-- **AC-HE-012 Link feasibility.** A link microbenchmark (per-message latency and throughput for hidden-state-sized messages over thunderbolt0+1) and the planner's cost model predict Flash decode tok/s for a layer (pipeline) split versus an expert-parallel split. Go only if the prediction meets a threshold the user sets.
-- **AC-HE-013 Flash split serving.** Flash 2-bit serves across both boxes, passes the server smoke and exactness against the same quantized weights on one reference engine, and is measured in tune mode.
+## Decisions
 
-## Gates and kill criteria
-
-- **Exactness** (AC-HE-002): lossless features must keep greedy token identity at T=0. A feature that can't is either fixed or reclassified as lossy and quality-gated.
-- **Margin** (AC-HE-010): below 15% over the best published engine → drop. Don't maintain a fork for a small gain.
-- **Upstream catch-up:** if a published engine ships equivalent placement for R9700 + Strix with comparable speed, stop and adopt it.
-
-## Open decisions
-
-See `plan.md` → Open decisions.
+User decisions of Dec 29 are in `plan.md` → Decisions. Code lives in `Kixantrix/vhs-models` under `hybrid-engine/`.
