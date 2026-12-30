@@ -1,0 +1,2 @@
+{"n": 1, "aggregate_tps": 101.5, "sum_per_stream": 104.8, "per_stream_median": 104.8, "ttft_max": 0.16}
+{"n": 4, "aggregate_tps": 122.6, "sum_per_stream": 147.2, "per_stream_median": 37.4, "ttft_max": 0.38}

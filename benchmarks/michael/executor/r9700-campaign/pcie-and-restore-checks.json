@@ -1,0 +1,7 @@
+{
+ "pcie_r9700_ai02": {"measured_at": "2026-12-30", "method": "torch pinned host<->device copy_, 10 repeats after 3 warmups, Paiton image, HIP_VISIBLE_DEVICES=0",
+  "h2d_GBps": {"64MiB": 7.2, "512MiB": 7.2, "2048MiB": 7.2}, "d2h_GBps": {"64MiB": 6.9, "512MiB": 7.0, "2048MiB": 7.0},
+  "link": "pp_dpm_pcie 16.0GT/s x4 (Gen4 x4, ~7.88 GB/s theoretical, ~91% achieved); the 32GT/s x16 reported at 0000:c3:00.0 and its upstream c1/c2 bridges is the card-internal switch, not the host link"},
+ "mtplx_restore_recheck": {"service": "local.qwen4-mtplx (127.0.0.1:8090, model qwen4-35b-a3b)", "prompt": "ISO-8601 weekday parser with tests, 300 tokens, greedy, non-stream, end-to-end",
+  "tok_s_e2e": [104.2, 180.3, 181.5], "note": "the earlier 61 tok/s reading was a single cold first request; warm throughput is healthy. The process had restarted ~28 min before this check, not by this executor (launchd KeepAlive likely)."}
+}

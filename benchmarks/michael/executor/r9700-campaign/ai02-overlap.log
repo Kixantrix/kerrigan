@@ -1,0 +1,5 @@
+2026-12-30T07:36Z ai-02 overlap begins: owner-directed NPU VSR benchmark (NPU + capped/niced CPU reference/compile jobs; no GPU). Runs on ai-02 from here are 'overlapped' (disclosed). Stop time: pending.
+2026-12-30 correction from the NPU session: ai-02 shared-use window 07:36:00-09:42:43Z (last NPU timing 09:29:22Z, cleanup to 09:42:43Z); no GPU access. 08:02:00.6-08:02:11.3Z ORT calibration briefly used >4 CPUs (~11 s).
+Affected (overlapped): Nano high 8-task tasks 4-8 (from 07:36), Glimmer R9700 full-26 (08:03:36-08:16:35Z), Crucible Flash-Next 8-task (08:17-08:43Z).
+Task spanning 08:02:00-08:02:12Z: Nano high vhs-room-registry-sync-v2 (07:48:34-08:03:36Z).
+The 09:53Z stop of Crucible (cr-fn) and Paiton (pa-glimmer) on ai-02 was mine: start of the Flash-Next hybrid llama.cpp sweep.

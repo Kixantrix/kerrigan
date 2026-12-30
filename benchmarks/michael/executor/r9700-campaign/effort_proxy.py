@@ -13,8 +13,9 @@ class H(http.server.BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0)) if method == "POST" else None
         if method == "POST" and self.path.endswith("/chat/completions") and body:
             d = json.loads(body)
-            d.setdefault("reasoning_effort", effort)
-            d.setdefault("chat_template_kwargs", {}).setdefault("reasoning_effort", effort)
+            if effort != "none":
+                d.setdefault("reasoning_effort", effort)
+                d.setdefault("chat_template_kwargs", {}).setdefault("reasoning_effort", effort)
             if alias: d["model"] = alias
             body = json.dumps(d).encode()
         c = http.client.HTTPConnection(uh, int(up), timeout=7200)

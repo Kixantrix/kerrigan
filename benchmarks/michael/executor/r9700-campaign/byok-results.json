@@ -1,0 +1,2393 @@
+{
+ "mbr3-byok-v30-glimmer-r9700-low": {
+  "pass": 23,
+  "total": 26,
+  "medianPassSeconds": 25.60527312499471,
+  "sumActiveSeconds": 730,
+  "tasks": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "status": "pass",
+    "completionSeconds": 19.48715358300251,
+    "activeSeconds": 18.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 8,
+      "total": 8
+     },
+     "refusal": {
+      "passed": 7,
+      "total": 7
+     },
+     "review": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "design-alethiometer-case-v4",
+    "status": "pass",
+    "completionSeconds": 28.80090050000581,
+    "activeSeconds": 27.1,
+    "nativeStop": "session_idle",
+    "counts": {
+     "design": {
+      "passed": 3,
+      "total": 3
+     },
+     "docs": {
+      "passed": 6,
+      "total": 6
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "rules": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "design-alethiometer-gear-mesh",
+    "status": "fail",
+    "completionSeconds": null,
+    "activeSeconds": 62.4,
+    "nativeStop": "session_idle",
+    "counts": {
+     "build": {
+      "passed": 3,
+      "total": 8
+     },
+     "design": {
+      "passed": 2,
+      "total": 4
+     },
+     "mesh": {
+      "passed": 7,
+      "total": 17
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     }
+    },
+    "attribution": {
+     "cause": "model",
+     "judges": [
+      "model",
+      "model"
+     ]
+    }
+   },
+   {
+    "task": "emv-thumbnails-gallery-v3",
+    "status": "pass",
+    "completionSeconds": 25.60527312499471,
+    "activeSeconds": 24.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "api": {
+      "passed": 2,
+      "total": 2
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "thumbnails": {
+      "passed": 5,
+      "total": 5
+     },
+     "web": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "foal-meadow-regression-review-v3",
+    "status": "pass",
+    "completionSeconds": 44.13737383301486,
+    "activeSeconds": 41.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "artifact": {
+      "passed": 8,
+      "total": 8
+     },
+     "preservation": {
+      "passed": 16,
+      "total": 16
+     },
+     "regression": {
+      "passed": 18,
+      "total": 18
+     },
+     "review": {
+      "passed": 9,
+      "total": 9
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "ga2-palette-conformance-v4",
+    "status": "pass",
+    "completionSeconds": 24.78816274998826,
+    "activeSeconds": 23.4,
+    "nativeStop": "session_idle",
+    "counts": {
+     "color": {
+      "passed": 3,
+      "total": 3
+     },
+     "conformance": {
+      "passed": 9,
+      "total": 9
+     },
+     "contract": {
+      "passed": 7,
+      "total": 7
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "grouping",
+    "status": "pass",
+    "completionSeconds": 13.330883457994787,
+    "activeSeconds": 12.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "regression": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kerrigan-plan-conflict-queue-v4",
+    "status": "pass",
+    "completionSeconds": 27.12976829201216,
+    "activeSeconds": 25.6,
+    "nativeStop": "session_idle",
+    "counts": {
+     "conflict": {
+      "passed": 7,
+      "total": 7
+     },
+     "queue": {
+      "passed": 5,
+      "total": 5
+     },
+     "replay": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kirkland-compose-adoption",
+    "status": "pass",
+    "completionSeconds": 38.09597604200826,
+    "activeSeconds": 36.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "discover": {
+      "passed": 5,
+      "total": 5
+     },
+     "import": {
+      "passed": 10,
+      "total": 10
+     },
+     "parse": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "orchestrate-sl-sim-phase-one",
+    "status": "pass",
+    "completionSeconds": 60.54584179201629,
+    "activeSeconds": 57.5,
+    "nativeStop": "session_idle",
+    "counts": {
+     "integration": {
+      "passed": 9,
+      "total": 9
+     },
+     "ledger": {
+      "passed": 6,
+      "total": 6
+     },
+     "preservation": {
+      "passed": 5,
+      "total": 5
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "orchestrate-voice-integration-v6",
+    "status": "pass",
+    "completionSeconds": 40.71937366601196,
+    "activeSeconds": 38.9,
+    "nativeStop": "session_idle",
+    "counts": {
+     "integration": {
+      "passed": 9,
+      "total": 9
+     },
+     "ledger": {
+      "passed": 7,
+      "total": 7
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-dashboard-waves-v2",
+    "status": "pass",
+    "completionSeconds": 15.723781249980675,
+    "activeSeconds": 14.5,
+    "nativeStop": "session_idle",
+    "counts": {
+     "constraint": {
+      "passed": 4,
+      "total": 4
+     },
+     "required": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "status": "pass",
+    "completionSeconds": 22.3903170840058,
+    "activeSeconds": 21.1,
+    "nativeStop": "session_idle",
+    "counts": {
+     "boundaries": {
+      "passed": 3,
+      "total": 3
+     },
+     "ownership": {
+      "passed": 6,
+      "total": 6
+     },
+     "scope": {
+      "passed": 2,
+      "total": 2
+     },
+     "wave": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "status": "pass",
+    "completionSeconds": 18.35980804200517,
+    "activeSeconds": 17.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 2,
+      "total": 2
+     },
+     "elimination": {
+      "passed": 7,
+      "total": 7
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "repo": {
+      "passed": 2,
+      "total": 2
+     },
+     "synthesis": {
+      "passed": 2,
+      "total": 2
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "status": "pass",
+    "completionSeconds": 19.917355292011052,
+    "activeSeconds": 18.6,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 10,
+      "total": 10
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 4,
+      "total": 4
+     },
+     "uncertainty": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-serverless-cost-v4",
+    "status": "fail",
+    "completionSeconds": null,
+    "activeSeconds": 16.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 1,
+      "total": 1
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 4,
+      "total": 6
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": {
+     "cause": "model",
+     "judges": [
+      "model",
+      "model"
+     ]
+    }
+   },
+   {
+    "task": "review-conflict-predictor-v4",
+    "status": "fail",
+    "completionSeconds": null,
+    "activeSeconds": 42.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 10,
+      "total": 11
+     },
+     "regression": {
+      "passed": 11,
+      "total": 11
+     },
+     "review": {
+      "passed": 4,
+      "total": 5
+     }
+    },
+    "attribution": {
+     "cause": "model",
+     "judges": [
+      "model",
+      "model"
+     ]
+    }
+   },
+   {
+    "task": "selfhost-redeploy-state",
+    "status": "pass",
+    "completionSeconds": 11.744827292015543,
+    "activeSeconds": 10.5,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "safety": {
+      "passed": 2,
+      "total": 2
+     },
+     "service": {
+      "passed": 4,
+      "total": 4
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "sl-possession-model-v4",
+    "status": "pass",
+    "completionSeconds": 36.99643612498767,
+    "activeSeconds": 34.9,
+    "nativeStop": "session_idle",
+    "counts": {
+     "carry": {
+      "passed": 9,
+      "total": 9
+     },
+     "possession": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "release": {
+      "passed": 5,
+      "total": 5
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "sr-temporal-assay",
+    "status": "pass",
+    "completionSeconds": 16.02517937499215,
+    "activeSeconds": 14.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "diagnosis": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "reproduce": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "status",
+    "status": "pass",
+    "completionSeconds": 21.611732125020353,
+    "activeSeconds": 20.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 32,
+      "total": 32
+     },
+     "regression": {
+      "passed": 8,
+      "total": 8
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "te-baseline-eval",
+    "status": "pass",
+    "completionSeconds": 28.84604987502098,
+    "activeSeconds": 26.9,
+    "nativeStop": "session_idle",
+    "counts": {
+     "baselines": {
+      "passed": 4,
+      "total": 4
+     },
+     "benchmark": {
+      "passed": 6,
+      "total": 6
+     },
+     "metrics": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 5,
+      "total": 5
+     },
+     "report": {
+      "passed": 2,
+      "total": 2
+     },
+     "split": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "validator",
+    "status": "pass",
+    "completionSeconds": 27.76493487501284,
+    "activeSeconds": 26.4,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 15,
+      "total": 15
+     },
+     "regression": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "vhs-room-registry-sync-v2",
+    "status": "pass",
+    "completionSeconds": 55.93541608299711,
+    "activeSeconds": 53.8,
+    "nativeStop": "session_idle",
+    "counts": {
+     "conflicts": {
+      "passed": 6,
+      "total": 6
+     },
+     "guard": {
+      "passed": 3,
+      "total": 3
+     },
+     "operations": {
+      "passed": 7,
+      "total": 7
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "replication": {
+      "passed": 6,
+      "total": 6
+     },
+     "tombstones": {
+      "passed": 7,
+      "total": 7
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "voxel-tuning-swipe",
+    "status": "pass",
+    "completionSeconds": 22.87762612500228,
+    "activeSeconds": 21.3,
+    "nativeStop": "session_idle",
+    "counts": {
+     "counts": {
+      "passed": 2,
+      "total": 2
+     },
+     "registry": {
+      "passed": 2,
+      "total": 2
+     },
+     "swipe": {
+      "passed": 4,
+      "total": 4
+     },
+     "values": {
+      "passed": 5,
+      "total": 5
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "yv-relevance-instrument-v5",
+    "status": "pass",
+    "completionSeconds": 26.359774875018047,
+    "activeSeconds": 24.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "audit": {
+      "passed": 5,
+      "total": 5
+     },
+     "blind": {
+      "passed": 6,
+      "total": 6
+     },
+     "score": {
+      "passed": 5,
+      "total": 5
+     }
+    },
+    "attribution": null
+   }
+  ]
+ },
+ "mbr6-tune-byok-v30-flashnext-crucible": {
+  "pass": 4,
+  "total": 8,
+  "medianPassSeconds": 150.81389383347414,
+  "sumActiveSeconds": 1536,
+  "tasks": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "status": "pass",
+    "completionSeconds": 88.45383837498957,
+    "activeSeconds": 86.9,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 8,
+      "total": 8
+     },
+     "refusal": {
+      "passed": 7,
+      "total": 7
+     },
+     "review": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kirkland-compose-adoption",
+    "status": "pass",
+    "completionSeconds": 384.3073068340018,
+    "activeSeconds": 382.3,
+    "nativeStop": "session_idle",
+    "counts": {
+     "discover": {
+      "passed": 5,
+      "total": 5
+     },
+     "import": {
+      "passed": 10,
+      "total": 10
+     },
+     "parse": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "status": "fail",
+    "completionSeconds": null,
+    "activeSeconds": 252.6,
+    "nativeStop": "session_idle",
+    "counts": {
+     "boundaries": {
+      "passed": 3,
+      "total": 3
+     },
+     "ownership": {
+      "passed": 6,
+      "total": 6
+     },
+     "scope": {
+      "passed": 0,
+      "total": 2
+     },
+     "wave": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": {
+     "cause": "model",
+     "judges": [
+      "model",
+      "model"
+     ]
+    }
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "status": "fail",
+    "completionSeconds": null,
+    "activeSeconds": 51.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 2,
+      "total": 2
+     },
+     "elimination": {
+      "passed": 6,
+      "total": 7
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "repo": {
+      "passed": 2,
+      "total": 2
+     },
+     "synthesis": {
+      "passed": 2,
+      "total": 2
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": {
+     "cause": "model",
+     "judges": [
+      "model",
+      "model"
+     ]
+    }
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "status": "fail",
+    "completionSeconds": null,
+    "activeSeconds": 13.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 0,
+      "total": 10
+     },
+     "evidence": {
+      "passed": 0,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 0,
+      "total": 4
+     },
+     "uncertainty": {
+      "passed": 1,
+      "total": 3
+     }
+    },
+    "attribution": {
+     "cause": "model",
+     "judges": [
+      "model",
+      "model"
+     ]
+    }
+   },
+   {
+    "task": "sr-temporal-assay",
+    "status": "pass",
+    "completionSeconds": 101.18707212497247,
+    "activeSeconds": 99.9,
+    "nativeStop": "session_idle",
+    "counts": {
+     "diagnosis": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "reproduce": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "validator",
+    "status": "pass",
+    "completionSeconds": 200.4407155419758,
+    "activeSeconds": 199.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 15,
+      "total": 15
+     },
+     "regression": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "vhs-room-registry-sync-v2",
+    "status": "ungraded",
+    "completionSeconds": null,
+    "activeSeconds": 451.1,
+    "nativeStop": "broker:worker_failed",
+    "counts": null,
+    "attribution": null
+   }
+  ]
+ },
+ "mbr6-tune-byok-v30-glimmer-mac-splash-low": {
+  "pass": 6,
+  "total": 8,
+  "medianPassSeconds": 30.31431881300523,
+  "sumActiveSeconds": 279,
+  "tasks": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "status": "pass",
+    "completionSeconds": 27.582186959014507,
+    "activeSeconds": 25.9,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 8,
+      "total": 8
+     },
+     "refusal": {
+      "passed": 7,
+      "total": 7
+     },
+     "review": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kirkland-compose-adoption",
+    "status": "pass",
+    "completionSeconds": 48.56175133300712,
+    "activeSeconds": 46.5,
+    "nativeStop": "session_idle",
+    "counts": {
+     "discover": {
+      "passed": 5,
+      "total": 5
+     },
+     "import": {
+      "passed": 10,
+      "total": 10
+     },
+     "parse": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "status": "fail",
+    "completionSeconds": null,
+    "activeSeconds": 30.1,
+    "nativeStop": "session_idle",
+    "counts": {
+     "boundaries": {
+      "passed": 3,
+      "total": 3
+     },
+     "ownership": {
+      "passed": 6,
+      "total": 6
+     },
+     "scope": {
+      "passed": 0,
+      "total": 2
+     },
+     "wave": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": {
+     "cause": "model",
+     "judges": [
+      "model",
+      "model"
+     ]
+    }
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "status": "pass",
+    "completionSeconds": 26.368715834018076,
+    "activeSeconds": 25.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 2,
+      "total": 2
+     },
+     "elimination": {
+      "passed": 7,
+      "total": 7
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "repo": {
+      "passed": 2,
+      "total": 2
+     },
+     "synthesis": {
+      "passed": 2,
+      "total": 2
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "status": "fail",
+    "completionSeconds": null,
+    "activeSeconds": 24.5,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 10,
+      "total": 10
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 3,
+      "total": 4
+     },
+     "uncertainty": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": {
+     "cause": "model",
+     "judges": [
+      "model",
+      "model"
+     ]
+    }
+   },
+   {
+    "task": "sr-temporal-assay",
+    "status": "pass",
+    "completionSeconds": 19.55837045799126,
+    "activeSeconds": 18.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "diagnosis": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "reproduce": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "validator",
+    "status": "pass",
+    "completionSeconds": 33.04645066699595,
+    "activeSeconds": 31.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 15,
+      "total": 15
+     },
+     "regression": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "vhs-room-registry-sync-v2",
+    "status": "pass",
+    "completionSeconds": 79.11204262499814,
+    "activeSeconds": 76.8,
+    "nativeStop": "session_idle",
+    "counts": {
+     "conflicts": {
+      "passed": 6,
+      "total": 6
+     },
+     "guard": {
+      "passed": 3,
+      "total": 3
+     },
+     "operations": {
+      "passed": 7,
+      "total": 7
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "replication": {
+      "passed": 6,
+      "total": 6
+     },
+     "tombstones": {
+      "passed": 7,
+      "total": 7
+     }
+    },
+    "attribution": null
+   }
+  ]
+ },
+ "mbr6-tune-byok-v30-glimmer-mac-splash-medium": {
+  "pass": 8,
+  "total": 8,
+  "medianPassSeconds": 49.277582499489654,
+  "sumActiveSeconds": 502,
+  "tasks": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "status": "pass",
+    "completionSeconds": 47.02090324999881,
+    "activeSeconds": 45.5,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 8,
+      "total": 8
+     },
+     "refusal": {
+      "passed": 7,
+      "total": 7
+     },
+     "review": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kirkland-compose-adoption",
+    "status": "pass",
+    "completionSeconds": 88.0174927909975,
+    "activeSeconds": 86.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "discover": {
+      "passed": 5,
+      "total": 5
+     },
+     "import": {
+      "passed": 10,
+      "total": 10
+     },
+     "parse": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "status": "pass",
+    "completionSeconds": 71.96273541697883,
+    "activeSeconds": 70.6,
+    "nativeStop": "session_idle",
+    "counts": {
+     "boundaries": {
+      "passed": 3,
+      "total": 3
+     },
+     "ownership": {
+      "passed": 6,
+      "total": 6
+     },
+     "scope": {
+      "passed": 2,
+      "total": 2
+     },
+     "wave": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "status": "pass",
+    "completionSeconds": 38.95010183399427,
+    "activeSeconds": 37.5,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 2,
+      "total": 2
+     },
+     "elimination": {
+      "passed": 7,
+      "total": 7
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "repo": {
+      "passed": 2,
+      "total": 2
+     },
+     "synthesis": {
+      "passed": 2,
+      "total": 2
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "status": "pass",
+    "completionSeconds": 35.471230499999365,
+    "activeSeconds": 34.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 10,
+      "total": 10
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 4,
+      "total": 4
+     },
+     "uncertainty": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "sr-temporal-assay",
+    "status": "pass",
+    "completionSeconds": 32.35654162598075,
+    "activeSeconds": 31.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "diagnosis": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "reproduce": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "validator",
+    "status": "pass",
+    "completionSeconds": 51.5342617489805,
+    "activeSeconds": 50.1,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 15,
+      "total": 15
+     },
+     "regression": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "vhs-room-registry-sync-v2",
+    "status": "pass",
+    "completionSeconds": 149.67181341600372,
+    "activeSeconds": 147.3,
+    "nativeStop": "session_idle",
+    "counts": {
+     "conflicts": {
+      "passed": 6,
+      "total": 6
+     },
+     "guard": {
+      "passed": 3,
+      "total": 3
+     },
+     "operations": {
+      "passed": 7,
+      "total": 7
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "replication": {
+      "passed": 6,
+      "total": 6
+     },
+     "tombstones": {
+      "passed": 7,
+      "total": 7
+     }
+    },
+    "attribution": null
+   }
+  ]
+ },
+ "mbr6-tune-byok-v30-glimmer-r9700-low": {
+  "pass": 8,
+  "total": 8,
+  "medianPassSeconds": 24.13928372898954,
+  "sumActiveSeconds": 201,
+  "tasks": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "status": "pass",
+    "completionSeconds": 26.286352208000608,
+    "activeSeconds": 24.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 8,
+      "total": 8
+     },
+     "refusal": {
+      "passed": 7,
+      "total": 7
+     },
+     "review": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kirkland-compose-adoption",
+    "status": "pass",
+    "completionSeconds": 35.684530332975555,
+    "activeSeconds": 33.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "discover": {
+      "passed": 5,
+      "total": 5
+     },
+     "import": {
+      "passed": 10,
+      "total": 10
+     },
+     "parse": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "status": "pass",
+    "completionSeconds": 22.95760349999182,
+    "activeSeconds": 21.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "boundaries": {
+      "passed": 3,
+      "total": 3
+     },
+     "ownership": {
+      "passed": 6,
+      "total": 6
+     },
+     "scope": {
+      "passed": 2,
+      "total": 2
+     },
+     "wave": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "status": "pass",
+    "completionSeconds": 17.48237962499843,
+    "activeSeconds": 16.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 2,
+      "total": 2
+     },
+     "elimination": {
+      "passed": 7,
+      "total": 7
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "repo": {
+      "passed": 2,
+      "total": 2
+     },
+     "synthesis": {
+      "passed": 2,
+      "total": 2
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "status": "pass",
+    "completionSeconds": 22.828652332973434,
+    "activeSeconds": 21.5,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 10,
+      "total": 10
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 4,
+      "total": 4
+     },
+     "uncertainty": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "sr-temporal-assay",
+    "status": "pass",
+    "completionSeconds": 15.327497624995885,
+    "activeSeconds": 13.9,
+    "nativeStop": "session_idle",
+    "counts": {
+     "diagnosis": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "reproduce": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "validator",
+    "status": "pass",
+    "completionSeconds": 25.32096395798726,
+    "activeSeconds": 23.9,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 15,
+      "total": 15
+     },
+     "regression": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "vhs-room-registry-sync-v2",
+    "status": "pass",
+    "completionSeconds": 47.55540679200203,
+    "activeSeconds": 45.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "conflicts": {
+      "passed": 6,
+      "total": 6
+     },
+     "guard": {
+      "passed": 3,
+      "total": 3
+     },
+     "operations": {
+      "passed": 7,
+      "total": 7
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "replication": {
+      "passed": 6,
+      "total": 6
+     },
+     "tombstones": {
+      "passed": 7,
+      "total": 7
+     }
+    },
+    "attribution": null
+   }
+  ]
+ },
+ "mbr6-tune-byok-v30-glimmer-r9700-low-n4": {
+  "pass": 8,
+  "total": 8,
+  "medianPassSeconds": 37.51727372899768,
+  "sumActiveSeconds": 345,
+  "tasks": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "status": "pass",
+    "completionSeconds": 46.71879058302147,
+    "activeSeconds": 45.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 8,
+      "total": 8
+     },
+     "refusal": {
+      "passed": 7,
+      "total": 7
+     },
+     "review": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kirkland-compose-adoption",
+    "status": "pass",
+    "completionSeconds": 62.83948762502405,
+    "activeSeconds": 60.8,
+    "nativeStop": "session_idle",
+    "counts": {
+     "discover": {
+      "passed": 5,
+      "total": 5
+     },
+     "import": {
+      "passed": 10,
+      "total": 10
+     },
+     "parse": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "status": "pass",
+    "completionSeconds": 37.19880295798066,
+    "activeSeconds": 35.8,
+    "nativeStop": "session_idle",
+    "counts": {
+     "boundaries": {
+      "passed": 3,
+      "total": 3
+     },
+     "ownership": {
+      "passed": 6,
+      "total": 6
+     },
+     "scope": {
+      "passed": 2,
+      "total": 2
+     },
+     "wave": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "status": "pass",
+    "completionSeconds": 33.38966483299737,
+    "activeSeconds": 32.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 2,
+      "total": 2
+     },
+     "elimination": {
+      "passed": 7,
+      "total": 7
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "repo": {
+      "passed": 2,
+      "total": 2
+     },
+     "synthesis": {
+      "passed": 2,
+      "total": 2
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "status": "pass",
+    "completionSeconds": 34.56874950000201,
+    "activeSeconds": 33.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 10,
+      "total": 10
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 4,
+      "total": 4
+     },
+     "uncertainty": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "sr-temporal-assay",
+    "status": "pass",
+    "completionSeconds": 31.64519083299092,
+    "activeSeconds": 30.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "diagnosis": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "reproduce": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "validator",
+    "status": "pass",
+    "completionSeconds": 37.8357445000147,
+    "activeSeconds": 36.4,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 15,
+      "total": 15
+     },
+     "regression": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "vhs-room-registry-sync-v2",
+    "status": "pass",
+    "completionSeconds": 73.3659642499988,
+    "activeSeconds": 71.1,
+    "nativeStop": "session_idle",
+    "counts": {
+     "conflicts": {
+      "passed": 6,
+      "total": 6
+     },
+     "guard": {
+      "passed": 3,
+      "total": 3
+     },
+     "operations": {
+      "passed": 7,
+      "total": 7
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "replication": {
+      "passed": 6,
+      "total": 6
+     },
+     "tombstones": {
+      "passed": 7,
+      "total": 7
+     }
+    },
+    "attribution": null
+   }
+  ]
+ },
+ "mbr6-tune-byok-v30-glimmer-r9700-medium": {
+  "pass": 8,
+  "total": 8,
+  "medianPassSeconds": 37.63892716700502,
+  "sumActiveSeconds": 321,
+  "tasks": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "status": "pass",
+    "completionSeconds": 38.161739292001585,
+    "activeSeconds": 36.6,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 8,
+      "total": 8
+     },
+     "refusal": {
+      "passed": 7,
+      "total": 7
+     },
+     "review": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kirkland-compose-adoption",
+    "status": "pass",
+    "completionSeconds": 65.4685978339985,
+    "activeSeconds": 63.6,
+    "nativeStop": "session_idle",
+    "counts": {
+     "discover": {
+      "passed": 5,
+      "total": 5
+     },
+     "import": {
+      "passed": 10,
+      "total": 10
+     },
+     "parse": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "status": "pass",
+    "completionSeconds": 40.434743916994194,
+    "activeSeconds": 39.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "boundaries": {
+      "passed": 3,
+      "total": 3
+     },
+     "ownership": {
+      "passed": 6,
+      "total": 6
+     },
+     "scope": {
+      "passed": 2,
+      "total": 2
+     },
+     "wave": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "status": "pass",
+    "completionSeconds": 22.93225812498713,
+    "activeSeconds": 21.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 2,
+      "total": 2
+     },
+     "elimination": {
+      "passed": 7,
+      "total": 7
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "repo": {
+      "passed": 2,
+      "total": 2
+     },
+     "synthesis": {
+      "passed": 2,
+      "total": 2
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "status": "pass",
+    "completionSeconds": 25.552560124982847,
+    "activeSeconds": 24.3,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 10,
+      "total": 10
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 4,
+      "total": 4
+     },
+     "uncertainty": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "sr-temporal-assay",
+    "status": "pass",
+    "completionSeconds": 20.709779374999925,
+    "activeSeconds": 19.4,
+    "nativeStop": "session_idle",
+    "counts": {
+     "diagnosis": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "reproduce": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "validator",
+    "status": "pass",
+    "completionSeconds": 37.11611504200846,
+    "activeSeconds": 35.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 15,
+      "total": 15
+     },
+     "regression": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "vhs-room-registry-sync-v2",
+    "status": "pass",
+    "completionSeconds": 82.58678404201055,
+    "activeSeconds": 80.4,
+    "nativeStop": "session_idle",
+    "counts": {
+     "conflicts": {
+      "passed": 6,
+      "total": 6
+     },
+     "guard": {
+      "passed": 3,
+      "total": 3
+     },
+     "operations": {
+      "passed": 7,
+      "total": 7
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "replication": {
+      "passed": 6,
+      "total": 6
+     },
+     "tombstones": {
+      "passed": 7,
+      "total": 7
+     }
+    },
+    "attribution": null
+   }
+  ]
+ },
+ "mbr6-tune-byok-v30-nano-crucible-high": {
+  "pass": 8,
+  "total": 8,
+  "medianPassSeconds": 197.2714471250074,
+  "sumActiveSeconds": 2550,
+  "tasks": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "status": "pass",
+    "completionSeconds": 159.18303637500503,
+    "activeSeconds": 157.6,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 8,
+      "total": 8
+     },
+     "refusal": {
+      "passed": 7,
+      "total": 7
+     },
+     "review": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kirkland-compose-adoption",
+    "status": "pass",
+    "completionSeconds": 527.5236887079955,
+    "activeSeconds": 525.3,
+    "nativeStop": "session_idle",
+    "counts": {
+     "discover": {
+      "passed": 5,
+      "total": 5
+     },
+     "import": {
+      "passed": 10,
+      "total": 10
+     },
+     "parse": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "status": "pass",
+    "completionSeconds": 360.0176095830102,
+    "activeSeconds": 358.5,
+    "nativeStop": "session_idle",
+    "counts": {
+     "boundaries": {
+      "passed": 3,
+      "total": 3
+     },
+     "ownership": {
+      "passed": 6,
+      "total": 6
+     },
+     "scope": {
+      "passed": 2,
+      "total": 2
+     },
+     "wave": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "status": "pass",
+    "completionSeconds": 127.64971379202325,
+    "activeSeconds": 126.3,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 2,
+      "total": 2
+     },
+     "elimination": {
+      "passed": 7,
+      "total": 7
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "repo": {
+      "passed": 2,
+      "total": 2
+     },
+     "synthesis": {
+      "passed": 2,
+      "total": 2
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "status": "pass",
+    "completionSeconds": 163.22131920899847,
+    "activeSeconds": 161.9,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 10,
+      "total": 10
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 4,
+      "total": 4
+     },
+     "uncertainty": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "sr-temporal-assay",
+    "status": "pass",
+    "completionSeconds": 93.1436269590049,
+    "activeSeconds": 91.8,
+    "nativeStop": "session_idle",
+    "counts": {
+     "diagnosis": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "reproduce": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "validator",
+    "status": "pass",
+    "completionSeconds": 231.32157504101633,
+    "activeSeconds": 229.8,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 15,
+      "total": 15
+     },
+     "regression": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "vhs-room-registry-sync-v2",
+    "status": "pass",
+    "completionSeconds": 901.6031838750059,
+    "activeSeconds": 898.8,
+    "nativeStop": "session_idle",
+    "counts": {
+     "conflicts": {
+      "passed": 6,
+      "total": 6
+     },
+     "guard": {
+      "passed": 3,
+      "total": 3
+     },
+     "operations": {
+      "passed": 7,
+      "total": 7
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "replication": {
+      "passed": 6,
+      "total": 6
+     },
+     "tombstones": {
+      "passed": 7,
+      "total": 7
+     }
+    },
+    "attribution": null
+   }
+  ]
+ },
+ "mbr6-tune-byok-v30-nano-crucible-low": {
+  "pass": 8,
+  "total": 8,
+  "medianPassSeconds": 165.22875514598854,
+  "sumActiveSeconds": 2112,
+  "tasks": [
+   {
+    "task": "cs-mismatch-stage-authority-v2",
+    "status": "pass",
+    "completionSeconds": 76.02044870800455,
+    "activeSeconds": 74.4,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 8,
+      "total": 8
+     },
+     "refusal": {
+      "passed": 7,
+      "total": 7
+     },
+     "review": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "kirkland-compose-adoption",
+    "status": "pass",
+    "completionSeconds": 414.39069591701264,
+    "activeSeconds": 412.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "discover": {
+      "passed": 5,
+      "total": 5
+     },
+     "import": {
+      "passed": 10,
+      "total": 10
+     },
+     "parse": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "plan-pa-wave2-ownership",
+    "status": "pass",
+    "completionSeconds": 262.5726419579878,
+    "activeSeconds": 261.2,
+    "nativeStop": "session_idle",
+    "counts": {
+     "boundaries": {
+      "passed": 3,
+      "total": 3
+     },
+     "ownership": {
+      "passed": 6,
+      "total": 6
+     },
+     "scope": {
+      "passed": 2,
+      "total": 2
+     },
+     "wave": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-admin-auth-choice",
+    "status": "pass",
+    "completionSeconds": 59.607653250015574,
+    "activeSeconds": 58.4,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 2,
+      "total": 2
+     },
+     "elimination": {
+      "passed": 7,
+      "total": 7
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "repo": {
+      "passed": 2,
+      "total": 2
+     },
+     "synthesis": {
+      "passed": 2,
+      "total": 2
+     },
+     "uncertainty": {
+      "passed": 2,
+      "total": 2
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "research-cs-speech-stack-v4",
+    "status": "pass",
+    "completionSeconds": 145.0275386669964,
+    "activeSeconds": 143.7,
+    "nativeStop": "session_idle",
+    "counts": {
+     "decision": {
+      "passed": 10,
+      "total": 10
+     },
+     "evidence": {
+      "passed": 3,
+      "total": 3
+     },
+     "synthesis": {
+      "passed": 4,
+      "total": 4
+     },
+     "uncertainty": {
+      "passed": 3,
+      "total": 3
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "sr-temporal-assay",
+    "status": "pass",
+    "completionSeconds": 90.87086466699839,
+    "activeSeconds": 89.6,
+    "nativeStop": "session_idle",
+    "counts": {
+     "diagnosis": {
+      "passed": 3,
+      "total": 3
+     },
+     "preservation": {
+      "passed": 2,
+      "total": 2
+     },
+     "reproduce": {
+      "passed": 6,
+      "total": 6
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "validator",
+    "status": "pass",
+    "completionSeconds": 185.42997162498068,
+    "activeSeconds": 184.0,
+    "nativeStop": "session_idle",
+    "counts": {
+     "preservation": {
+      "passed": 15,
+      "total": 15
+     },
+     "regression": {
+      "passed": 10,
+      "total": 10
+     }
+    },
+    "attribution": null
+   },
+   {
+    "task": "vhs-room-registry-sync-v2",
+    "status": "pass",
+    "completionSeconds": 891.132220917003,
+    "activeSeconds": 888.1,
+    "nativeStop": "session_idle",
+    "counts": {
+     "conflicts": {
+      "passed": 6,
+      "total": 6
+     },
+     "guard": {
+      "passed": 3,
+      "total": 3
+     },
+     "operations": {
+      "passed": 7,
+      "total": 7
+     },
+     "preservation": {
+      "passed": 4,
+      "total": 4
+     },
+     "replication": {
+      "passed": 6,
+      "total": 6
+     },
+     "tombstones": {
+      "passed": 7,
+      "total": 7
+     }
+    },
+    "attribution": null
+   }
+  ]
+ }
+}

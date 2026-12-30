@@ -1,0 +1,8 @@
+#!/bin/bash
+# Deferred-grading Mac windows keep the grading VM off during inference. The native freeze only needs the grader image IDs, captured
+# from the real VM on 2026-12-30: answer exactly those queries; anything else fails loudly.
+case "$*" in
+  "image inspect --format {{.Id}} michael-replay-grader:mb006j") echo sha256:55bc2bda57625cdd36e7e0a82a0bad7db3b210a13e0a015df608daeba3b6c90d ;;
+  "image inspect --format {{.Id}} michael-replay-grader-node:mb008") echo sha256:22e5fbe1a54dbe8f3131bfeeea173f6c8cebee27a0c55959bb0ae8a352d515d5 ;;
+  *) echo "docker-shim: refused (VM off during a Mac inference window): $*" >&2; exit 97 ;;
+esac
