@@ -7,7 +7,7 @@ Code and tests live in `Kixantrix/vhs-models` under `hybrid-engine/`. See `accep
 - **Unit (cloud-linux):** receipt validator and experiment-log check, exactness comparator, routing-stats aggregation and privacy checks, placement planner, link cost model, prefix-key logic, draft evaluator, window guard, power tool against a fake sysfs tree. Synthetic fixtures only; no session data and no GPU.
 - **Integration (local-attested-strix-r9700):** fork with all flags off vs upstream on the box (parity); profiler hook → planner → executor round trip on a small prompt set.
 - **Smoke (local-attested-strix-r9700):** `hybrid-engine/smoke/smoke.sh <url>`: `/health`, `/v1/models` id, one short chat, one streamed chat, one tool call. Required before any tune run.
-- **Scenario (local-attested-strix-r9700, -strix-pair):** exactness on the box and standing-state restore (the guardrails). Experiments H1–H9 are not pass/fail tests; each writes a receipt and a log row.
+- **Scenario (local-attested-strix-r9700, -strix-pair):** exactness on the box and standing-state restore (the guardrails). Experiments H1–H10 are not pass/fail tests; each writes a receipt and a log row.
 - **E2E:** Michael Bench tune runs through Copilot CLI BYOK against the test endpoint once an idea looks real, and for the pass-rate check on lossy changes. Confirm runs only for publishable rows.
 
 ## Tooling

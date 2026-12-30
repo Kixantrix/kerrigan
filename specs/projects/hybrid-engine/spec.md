@@ -24,7 +24,7 @@ The user, their agents (Copilot CLI BYOK, Clanker) and Michael Bench windows, vi
 
 ## Scope
 
-Phase 1: Nano on ai-02. Phase 2: Mistral 5 Flash, 2-bit quantized (144–158 GB), split across both boxes over the USB4 link. Phase 2 is just another set of hypotheses, taken up when its expected upside ranks highest.
+Phase 1: Nano on ai-02. Phase 2: Mistral 5 Flash, 2-bit quantized (144–158 GB). The user paused Flash on off-the-shelf engines "until we build a custom inference setup for it" (Dec 30), so it is this project's phase-2 target. First a resident single-box iGPU + R9700 split on ai-02 (H10); the two-box split over USB4 (H8) only if one box can't hold it. Phase 2 is just another set of hypotheses, taken up when its expected upside ranks highest.
 
 **Base.** Fork the bake-off winner at a pinned commit (code in `Kixantrix/vhs-models`, `hybrid-engine/`). Upstream behaviour stays reachable with our changes switched off, and serves as the reference for every experiment.
 
@@ -38,7 +38,8 @@ Phase 1: Nano on ai-02. Phase 2: Mistral 5 Flash, 2-bit quantized (144–158 GB)
 - H6 router bias toward resident experts (lossy idea);
 - H7 trunk requant (lossy);
 - H8 Flash 2-bit split across both boxes over USB4;
-- H9 placement stability: how often the parked hot set would need to change across the user's workload.
+- H9 placement stability: how often the parked hot set would need to change across the user's workload;
+- H10 Flash Q2_K fully resident on one box (iGPU + R9700, parked hot set on the R9700), replacing SSD expert streaming.
 
 **Supporting tools:**
 

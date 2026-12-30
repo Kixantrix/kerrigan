@@ -42,6 +42,6 @@ The spec stays here in kerrigan, next to Michael Bench and me-bench, which it de
 3. **No hard metric milestones:** exploratory; findings reported as opportunities. Useful comparison axes are decode/prefill tok/s, TTFT, median time to verified completion and energy, always against H0.
 4. **Power:** R9700 caps only (hwmon `power1_cap`, runtime). No SoC/iGPU limits (`ryzenadj`).
 5. **Router bias:** an idea (H6) like any other, ranked by expected upside; lossy, so pass-rate checked.
-6. **Phase 2 (Flash over USB4):** hypothesis H8, no go threshold; ranked by expected upside.
+6. **Phase 2 (Flash):** the user paused Flash on off-the-shelf engines "until we build a custom inference setup for it" (Dec 30), so Flash is this project's phase-2 target. Single-box resident split first (H10), two-box over USB4 (H8) as the fallback. No go threshold; ranked by expected upside.
 7. **Windows:** "don't wait for me. test stuff". Box windows are approved once the bake-off picks the base engine; no per-window go. Standing rules (announce ai-01 outages, restore, Mac on AC) still apply.
 8. **Code layout:** `Kixantrix/vhs-models` (see Code layout). Spec stays in kerrigan.

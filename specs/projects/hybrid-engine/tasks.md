@@ -24,6 +24,7 @@ None dispatched. All code goes to `Kixantrix/vhs-models` under `hybrid-engine/` 
 | HE-E6 | H6 router bias (lossy). | AC-HE-001, 003 | R-local.device-io |
 | HE-E7 | H7 trunk requant (lossy). | AC-HE-001, 003 | R-local.device-io |
 | HE-E9 | H9 placement stability: from routing stats over approved replays, hit rate of one fixed hot set per time window/session/work type vs a per-window optimum, and how often re-placement would pay. | AC-HE-001, 006 | R-local.device-io (needs the profiler hook on the box) |
+| HE-E10 | H10 Flash Q2_K resident on ai-02: memory-fit plan (weights + KV + compute buffers within GTT 124 GiB + R9700 31.9 GiB), parked hot set on the R9700, cold experts on the iGPU, no SSD tier; compare with the SSD-streaming reference (H0-F). | AC-HE-001, 002, 005 | R-local.device-io |
 | HE-E8 | H8 Flash 2-bit over USB4: link microbench + cost model, then split. | AC-HE-001, 002, 005 | R-local.device-io (both boxes; announce ai-01) |
 
 Waves: HE-002 – HE-005 run in parallel (separate files). Box experiments run one window at a time.
