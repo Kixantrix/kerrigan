@@ -6018,5 +6018,83 @@
     "model gates pending executor"
    ]
   }
+ },
+ {
+  "task": "kixantrix/michael-voxel-ring-occlusion",
+  "task_sha256": "c738e3b9bcb5e74d60ef02d63e5bae44a08b2f85972d88177cbae15848e654f9",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "preservation_passed": 3.0,
+    "preservation_total": 3.0,
+    "reward": 1.0,
+    "rings_passed": 4.0,
+    "rings_total": 4.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "preservation_passed": 3.0,
+    "preservation_total": 3.0,
+    "reward": 0.0,
+    "rings_passed": 2.0,
+    "rings_total": 4.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/voxel-ring-occlusion",
+      "task_sha256": "c738e3b9bcb5e74d60ef02d63e5bae44a08b2f85972d88177cbae15848e654f9"
+     },
+     "request_sha256": "b96c95fce2153e2f2e2d7ee7bceb1fffbac42c3295cc3f1165cf7cc05af57a72",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/voxel-ring-occlusion",
+      "task_sha256": "c738e3b9bcb5e74d60ef02d63e5bae44a08b2f85972d88177cbae15848e654f9"
+     },
+     "request_sha256": "1484a7495384360051d759f76181d57adcb56600213d3124dffd39aa1413a519",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/voxel-ring-occlusion",
+     "task_sha256": "c738e3b9bcb5e74d60ef02d63e5bae44a08b2f85972d88177cbae15848e654f9",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "6e76f7c9ce99f9829a509c697b66987be9734d01e7a8ae938511f06cde54dbaa",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "provisional",
+   "reasons": [
+    "model gates pending executor"
+   ]
+  }
  }
 ]

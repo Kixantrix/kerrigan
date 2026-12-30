@@ -1871,3 +1871,71 @@ def test_kirkland_v2_fails_only_the_result_clause_when_project_is_a_name(tmp_pat
     name_only = _edited_reference(KIRKLAND_V2, KIRKLAND_ADOPT, "      project,\n", "      project: project.project,\n")
     assert _failed(name_only, KIRKLAND_V2, tmp_path) == [
         "importProject records an observed-only service keyed by the compose project with a consistent desired hash"]
+
+
+# --- Round 5 vision: voxel-ring-occlusion (image input; real merged JS prototype) ---------------
+
+RING = "voxel-ring-occlusion"
+RING_R, RING_S = "prototype/js/renderer.js", "prototype/js/scene.js"
+RING_MID = "    var ringMid = p.ring ? p.radius * (p.ringInner + p.ringOuter) * 0.5 : 0;\n"
+RING_ROWS = {
+    "far": "a moon beyond the far ring arc passes under it",
+    "near_inner": "a moon in front of the planet but behind the near ring arc passes under that arc",
+    "near_outer": "a moon nearer than the near ring arc is drawn over it",
+    "rest": "the rest of each frame is drawn exactly as before",
+}
+
+
+def test_ring_is_a_real_vision_package():
+    info = curriculum.meta(RING)
+    assert info["round"] == 5 and info["modality"]["agent_inputs"] == ["image"]
+    image = curriculum.agent_files(RING)["docs/ring-frame.png"]
+    assert image.startswith(b"\x89PNG") and len(image) < 32768
+    assert "docs/ring-frame.png" in curriculum.agent_files(RING)["TASK.md"].decode()
+    assert "docs/ring-frame.png" not in curriculum.sandbox_fixtures(RING)  # agent input only, never graded
+
+
+@pytest.mark.parametrize("before,after", [
+    (RING_MID, "    var ringMid = p.ring ? p.radius * p.ringInner : 0;\n"),
+    (RING_MID, "    var ringMid = p.ring ? p.radius * p.ringOuter : 0;\n"),
+    ("    for (var i = 0; i < p.moons.length; i++) {\n      var m = p.moons[i];\n",
+     "    for (var i = p.moons.length - 1; i >= 0; i--) {\n      var m = p.moons[i];\n"),
+])
+def test_ring_accepts_any_physically_correct_layering(before, after, tmp_path):
+    assert _failed(_edited_reference(RING, RING_R, before, after), RING, tmp_path) == []
+
+
+RING_ALL = [
+    "a moon beyond the far ring arc passes under it",
+    "a moon between the far ring arc and the planet is drawn over that arc and under the planet",
+    "a moon in front of the planet but behind the near ring arc passes under that arc",
+    "a moon nearer than the near ring arc is drawn over it",
+    "a ringless planet still hides moons behind it",
+    "a ringless planet still shows moons in front of it",
+    "the rest of each frame is drawn exactly as before",
+]
+
+
+@pytest.mark.parametrize("path,before,after,rows", [
+    # Moons nearer than the near arc are never drawn: they vanish from the frame.
+    (RING_R, "    this.drawMoons(ctx, cam, p, x, y, timeMs, ringMid, Infinity);\n",
+     "    this.drawMoons(ctx, cam, p, x, y, timeMs, Infinity, Infinity);\n", [3, 5, 6]),
+    # Depth sign flipped: every layer is mirrored.
+    (RING_S, "      depth: sinA * orbit\n", "      depth: -sinA * orbit\n", [0, 1, 2, 3, 4, 5]),
+    # A moon dropped from every frame.
+    (RING_R, "      var m = p.moons[i];\n", "      var m = p.moons[i];\n      if (i === 1) continue;\n", [0, 1, 2, 3, 5, 6]),
+    # Far moons drawn twice.
+    (RING_R, "    this.drawMoons(ctx, cam, p, x, y, timeMs, -Infinity, -ringMid);\n",
+     "    this.drawMoons(ctx, cam, p, x, y, timeMs, -Infinity, -ringMid);\n"
+     "    this.drawMoons(ctx, cam, p, x, y, timeMs, -Infinity, -ringMid);\n", [0, 4, 6]),
+])
+def test_ring_rejects_wrong_layerings(path, before, after, rows, tmp_path):
+    assert _failed(_edited_reference(RING, path, before, after), RING, tmp_path) == [RING_ALL[i] for i in rows]
+
+
+def test_ring_rejects_fixing_only_one_side(tmp_path):
+    first = "    this.drawMoons(ctx, cam, p, x, y, timeMs, 0, ringMid);\n"
+    only_far = _edited_reference(RING, RING_R, first, "    this.drawMoons(ctx, cam, p, x, y, timeMs, 0, Infinity);\n")
+    files = specs.unbundle(RING, only_far)
+    files[RING_R] = files[RING_R].replace(b"timeMs, ringMid, Infinity);", b"timeMs, Infinity, Infinity);")
+    assert _failed(specs.bundle(files), RING, tmp_path) == [RING_ROWS["near_outer"]]
