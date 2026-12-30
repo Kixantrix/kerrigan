@@ -2050,6 +2050,51 @@
     "hidden_checks": 14,
     "hidden_clauses": 37
    }
+  },
+  {
+   "id": "voxel-ring-occlusion",
+   "family": "Review and repair",
+   "title": "Fix moons sliding across planetary rings in a canvas renderer, diagnosed from a rendered frame (vision input)",
+   "repo": "Kixantrix/voxel-solar-wallpaper",
+   "visibility": "public",
+   "source": {
+    "kind": "commit",
+    "pr": null,
+    "issue": null
+   },
+   "base_ref": "c7ca6dea8f39149b08266fe22d0ca357fe2ef50a",
+   "reference_ref": "86f0416983996fa77d415122bbfbb400e997e4ce",
+   "stack": [
+    "javascript"
+   ],
+   "toolchain": "node 24, no deps (the repo's own ES5 browser preview run through a recording 2D context)",
+   "grader_container_ok": true,
+   "required_environment": "Browser Canvas 2D upstream; package replays frames headlessly under Node 24",
+   "outcome_evidence": "held_out_tests",
+   "evidence_detail": "7 rows over 34 held-out frames: moon layer relative to far arc, body and near arc for unambiguous depths, ringless planets, rest of frame unchanged vs base. Base 5/7, reference 7/7; boundaries anywhere in the ring band pass.",
+   "privacy": "public",
+   "privacy_note": "Public repo.",
+   "estimated_agent_minutes": 25,
+   "long_horizon": false,
+   "summary": "Vision input: a rendered frame shows a moon drawn over the far ring arc; fix the layering of moons with the planet and both ring arcs in the real JS prototype.",
+   "history_status": "merged",
+   "package": "voxel-ring-occlusion",
+   "provenance_kind": "merged-commit",
+   "grader_image": "michael-replay-grader-node:mb008",
+   "round": 5,
+   "modality": [
+    "image"
+   ],
+   "task_size": {
+    "oracle_files_changed": 2,
+    "oracle_lines_added": 23,
+    "oracle_lines_removed": 7,
+    "writable_files": 2,
+    "files_to_read": 12,
+    "lines_to_read": 2436,
+    "hidden_checks": 7,
+    "hidden_clauses": 48
+   }
   }
  ],
  "anchor_packages": {
