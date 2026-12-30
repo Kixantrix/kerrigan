@@ -3,7 +3,7 @@
   "as_of": "2026-12-30",
   "notes": [
     "Memory is GiB at the stated context x concurrency. 'gib' is a measured or reported footprint; 'floor_gib' is a lower bound from weights on disk when the resident size was never recorded; reserve 'device' means the engine preallocates the whole card.",
-    "null = not sourced (unmeasured). AA index is not recorded anywhere in the evidence, so it is null for every row until someone adds a sourced value.",
+    "null = not sourced (unmeasured). aa_index is per model (item), with the Artificial Analysis Intelligence Index version, source URL and date checked; rows on a different AA version than the leaderboard carry version_mismatch.",
     "bench[].key fields are byok-results.json run roots; tools/update_from_evidence.py refreshes those entries.",
     "Power: only the R9700 lane has measured watts (lane-power2.json). iGPU and Mac rows have GPU-package energy per task at best."
   ],
@@ -14,6 +14,7 @@
       "short": "Glimmer",
       "kind": "llm",
       "params": "30B",
+      "aa_index": {"value": 31, "index": "Artificial Analysis Intelligence Index", "url": "https://theopenweights.com/leaderboards/llm-intelligence", "version": "v5.1.1", "checked": "2026-12-29", "src": "theopenweights.com LLM intelligence leaderboard"},
       "variants": [
         {
           "id": "paiton-r9700",
@@ -25,7 +26,7 @@
           "config": "4 agents × 192K",
           "context": 196608,
           "concurrency": 4,
-          "memory": { "gib": null, "floor_gib": 17.7, "reserve": "device", "basis": "vLLM preallocates the card; exact use not recorded ('R9700 32 GB only'). Floor = 19 GB of weights.", "src": "executor/r9700-campaign/README.md (Comparison table)" },
+          "memory": { "gib": 29.5, "basis": "measured 29.5 GiB on the R9700 with Paiton's default 1.3M-token fp8 KV pool", "src": "executor report, 2026-12-29 (relayed by the Michael Bench coordinator 2026-12-30)" },
           "ssd": { "gb": 19, "on_disk": ["ai-02"], "src": "coordinator disk note 2026-12-30 (Paiton 19 GB on ai-02)" },
           "power": {
             "w": 239,
@@ -55,7 +56,6 @@
             { "suite": "task8", "pass": 8, "total": 8, "median_s": 38, "effort": "low", "concurrency": 4, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-glimmer-r9700-low-n4", "note": "111 s wall for all 8" },
             { "suite": "task8", "pass": 8, "total": 8, "median_s": 38, "effort": "medium", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-glimmer-r9700-medium" }
           ],
-          "aa_index": null,
           "notes": "Fast agent tier. No material interference with Flash-Next or Nano on the same box's iGPU (lane-interference*.json)."
         },
         {
@@ -77,7 +77,6 @@
             { "suite": "task8", "pass": 8, "total": 8, "median_s": 49, "effort": "medium", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-glimmer-mac-splash-medium" },
             { "suite": "task8", "pass": 6, "total": 8, "median_s": 30, "effort": "low", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-glimmer-mac-splash-low" }
           ],
-          "aa_index": null,
           "notes": "Parked for a later Mac revisit (user, Dec 30). MTPLX does not support Glimmer."
         }
       ]
@@ -88,6 +87,7 @@
       "short": "Nano",
       "kind": "llm",
       "params": "95B-A7B",
+      "aa_index": {"value": 34, "index": "Artificial Analysis Intelligence Index", "url": "https://theopenweights.com/leaderboards/llm-intelligence", "version": "v5.1.1", "checked": "2026-12-29", "src": "theopenweights.com LLM intelligence leaderboard"},
       "variants": [
         {
           "id": "crucible-igpu",
@@ -108,7 +108,6 @@
             { "suite": "task8", "pass": 8, "total": 8, "median_s": 165, "effort": "low", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-nano-crucible-low" },
             { "suite": "task8", "pass": 8, "total": 8, "median_s": 197, "effort": "high", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-nano-crucible-high" }
           ],
-          "aa_index": null,
           "notes": "240K depth 8/8 at low effort. KV is cheap (8 KV layers)."
         }
       ]
@@ -119,6 +118,7 @@
       "short": "Flash-Next",
       "kind": "llm",
       "params": "MoE",
+      "aa_index": {"value": 28.2, "index": "Artificial Analysis Intelligence Index", "version": "v5.0.2", "url": null, "checked": "2026-12-29", "src": "Mistral's model card (quotes AA v5.0.2)", "version_mismatch": "AA v5.0.2, not the v5.1.1 used for the other rows; not directly comparable"},
       "variants": [
         {
           "id": "halogen-igpu",
@@ -139,7 +139,6 @@
             { "suite": "full26", "pass": 24, "total": 26, "median_s": 214, "effort": "default", "concurrency": 1, "harness": "Copilot CLI BYOK v30" },
             { "suite": "task8", "pass": 8, "total": 8, "median_s": 189, "effort": "default", "concurrency": 1, "harness": "Copilot CLI BYOK v30" }
           ],
-          "aa_index": null,
           "notes": "Strongest local generalist. Bench-client full 26 was 26/26 (186 s median)."
         },
         {
@@ -160,7 +159,6 @@
           "bench": [
             { "suite": "task8", "pass": 4, "total": 8, "median_s": 151, "effort": "default", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-flashnext-crucible" }
           ],
-          "aa_index": null,
           "notes": "Faster microbench than Halogen but regressed on tasks (4/8). Not a replacement."
         }
       ]
@@ -171,6 +169,7 @@
       "short": "DeepSeek",
       "kind": "llm",
       "params": "MoE",
+      "aa_index": {"value": 40, "index": "Artificial Analysis Intelligence Index", "url": "https://theopenweights.com/leaderboards/llm-intelligence", "version": "v5.1.1", "checked": "2026-12-29", "src": "theopenweights.com LLM intelligence leaderboard"},
       "variants": [
         {
           "id": "strixfold-pair",
@@ -191,7 +190,6 @@
           "bench": [
             { "suite": "full26", "pass": 25, "total": 26, "median_s": 522, "effort": "medium", "concurrency": 1, "harness": "Copilot CLI BYOK v30" }
           ],
-          "aa_index": null,
           "notes": "Highest local pass rate but slowest. Wound down Dec 16; no standing service."
         }
       ]
@@ -202,6 +200,7 @@
       "short": "Qwen4",
       "kind": "llm",
       "params": "35B-A3B",
+      "aa_index": {"value": 24, "index": "Artificial Analysis Intelligence Index", "url": "https://theopenweights.com/leaderboards/llm-intelligence", "version": "v5.1.1", "checked": "2026-12-29", "src": "theopenweights.com LLM intelligence leaderboard"},
       "variants": [
         {
           "id": "halogen-igpu",
@@ -221,7 +220,6 @@
           "bench": [
             { "suite": "full26", "pass": 20, "total": 25, "median_s": 102, "effort": "medium", "concurrency": 1, "harness": "bench client (16-slot test config; 1 task excluded)" }
           ],
-          "aa_index": null,
           "notes": "Serves Clanker on ai-01 :8731. ai-01's standing model is the home-lab session's call."
         },
         {
@@ -243,7 +241,6 @@
             { "suite": "full26", "pass": 21, "total": 26, "median_s": 102, "effort": "medium", "concurrency": 1, "harness": "bench client" },
             { "suite": "task8", "pass": 6, "total": 8, "median_s": 93, "effort": "medium", "concurrency": 1, "harness": "bench client (not Copilot CLI)" }
           ],
-          "aa_index": null,
           "notes": "Mac standing model (user, Dec 13 and Dec 30)."
         }
       ]
@@ -254,6 +251,7 @@
       "short": "M5 Flash",
       "kind": "llm",
       "params": "large MoE",
+      "aa_index": {"value": 37, "index": "Artificial Analysis Intelligence Index", "url": "https://theopenweights.com/leaderboards/llm-intelligence", "version": "v5.1.1", "checked": "2026-12-29", "src": "theopenweights.com LLM intelligence leaderboard"},
       "variants": [
         {
           "id": "pending-pair",
@@ -272,7 +270,6 @@
           "link": { "uses": "usb4", "cables_used": 2, "prefill_util_pct": null, "decode_util_pct": null, "note": "Layer split over USB4 (hypothesis H8); per-step cross-box messages are the risk.", "src": "specs/projects/hybrid-engine/experiments.md (H8)" },
           "perf": { "decode_single": null, "decode_agg": null, "agg_n": null, "prefill": null, "ttft_followup_s": null },
           "bench": [],
-          "aa_index": null,
           "notes": "Pending tests (hybrid-engine phase 2)."
         }
       ]

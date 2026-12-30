@@ -37,15 +37,17 @@ test("two LLMs on one GPU breaks the one-model-per-GPU rule", () => {
   assert.ok(!codes(r).includes("OVER_CAPACITY")); // 42 + 57 GiB fits in 124 GiB GTT
 });
 
-test("Paiton reserves the whole R9700, so the decider no longer fits and would stream over PCIe", () => {
+test("Glimmer on Paiton (29.5 GiB) plus the decider overflows the R9700 and would stream over PCIe", () => {
   const r = evaluate(idx, preset([
     { item: "glimmer-1.5", variant: "paiton-r9700", device: "ai-01.r9700" },
     { item: "clanker-decider", variant: "r9700", device: "ai-01.r9700" },
   ]));
-  assert.equal(r.devices["ai-01.r9700"].used, 31.9 + 10);
+  assert.equal(r.devices["ai-01.r9700"].used, 29.5 + 10);
   assert.ok(codes(r).includes("OVER_CAPACITY"));
   assert.ok(codes(r).includes("PCIE_STREAM"));
   assert.ok(!codes(r).includes("MULTI_LLM_GPU")); // the decider is a service, not an LLM
+  const alone = evaluate(idx, preset([{ item: "glimmer-1.5", variant: "paiton-r9700", device: "ai-02.r9700" }]));
+  assert.equal(alone.summary.counts.error, 0);
 });
 
 test("a 2-box model occupies both iGPUs, uses the link and trips ai-01's RAM watch", () => {
