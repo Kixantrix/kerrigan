@@ -25,8 +25,9 @@ def round_three_policy(name, *, active_seconds=None):
     policy["scratchDirectory"] = SCRATCH_DIRECTORY
     # v31-image-view: tasks whose task.json declares modality.agent_inputs "image" expose their declared images to the
     # broker's view_image op (must be on the read allowlist). Tasks without image modality are unchanged.
-    if name != "validator":
-        modality = json.loads((tasks.package_dir(name) / "task.json").read_bytes()).get("modality") or {}
+    descriptor = tasks.package_dir(name) / "task.json" if name != "validator" else None
+    if descriptor is not None and descriptor.is_file():
+        modality = json.loads(descriptor.read_bytes()).get("modality") or {}
         if "image" in modality.get("agent_inputs", []):
             images = list(modality.get("images", []))
             if not images or not set(images) <= set(policy["read"]) or not all(
