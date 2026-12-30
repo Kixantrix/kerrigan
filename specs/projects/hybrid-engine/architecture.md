@@ -2,7 +2,9 @@
 
 ## Overview
 
-A thin layer on a forked open engine. Offline tools decide *where* weights live and *what* to draft from the user's own workload. The forked engine executes that plan across the two GPUs of one box (phase 1) and later across both boxes (phase 2). Michael Bench measures everything from the Mac.
+Code: `Kixantrix/vhs-models` `hybrid-engine/` (engine subtree + tools). This repo holds the spec only.
+
+A thin layer on a forked open engine. Offline tools decide *where* weights live and *what* to draft from the user's own workload. The forked engine executes that plan across the two GPUs of one box (phase 1) and later across both boxes (phase 2). Each idea is an experiment measured against the reference engine (H0); Michael Bench (tune mode) measures from the Mac once an idea looks real.
 
 ```mermaid
 flowchart LR
@@ -41,7 +43,7 @@ flowchart LR
 | iGPU-only roofline (BF16 trunk) | ~10 GB / 256 GB/s ≈ 40 ms → ~25 tok/s | Before MTP. |
 | Hybrid roofline | trunk + hot experts on R9700 (~15 ms) ‖ cold experts on iGPU (~2 ms) + per-layer sync | ~50–60 tok/s before MTP if the hit rate is high and sync is cheap. |
 
-Crucible reports 85–92 tok/s on the iGPU alone, which implies ≤2.8 GB read per token, so it must use a quantized trunk. The baseline comparison must therefore use the same weights on both sides (see `plan.md` Open decisions, "Reference weights").
+Crucible reports 85–92 tok/s on the iGPU alone, which implies ≤2.8 GB read per token, so it must use a quantized trunk. The baseline comparison must therefore use the same weights on both sides (see `plan.md` Decisions, "Reference weights").
 
 ## Components & interfaces
 
@@ -51,13 +53,14 @@ Crucible reports 85–92 tok/s on the iGPU alone, which implies ≤2.8 GB read p
 | Routing profiler | Box (engine hook) | approved replay set → `routing-stats.json` | Schema: model id, weights hash, source-set hash, per-layer expert counts, top co-activation pairs. Deterministic. Contains counts only, no text. |
 | Placement planner | Anywhere (pure Python) | `routing-stats.json` + `budgets.yaml` (measured free memory, bandwidths, PCIe and sync latencies) → `placement.yaml` | `placement.yaml`: tensor → device map, per-device bytes, predicted hit rate on a held-out split, predicted ms/token. Greedy by bytes-weighted access frequency, then local search. |
 | Hybrid executor | Box | `placement.yaml` → loaded model | Trunk, KV and hot experts on the R9700; cold experts on the iGPU (GTT). Per layer: route, split tokens by expert residency, run both devices concurrently, combine. The R9700 reads iGPU-resident buffers as host memory over PCIe; actual link speed (Gen5 x16 vs Gen4 x4) is measured first. |
-| Router bias (optional, lossy) | Box | bias vector per layer | Small logit bonus to resident experts. Off by default; quality-gated (AC-HE-009). |
+| Router bias (idea H6, lossy) | Box | bias vector per layer | Small logit bonus to resident experts. Off by default; pass-rate checked (AC-HE-003). |
 | Draft/MTP tuner | ai-02 R9700 (container, torch+ROCm) | approved sessions (train split) → head weights + eval report | Fine-tunes the native MTP head (depth 3) first; small separate drafter only if MTP tuning stalls. Exact by construction (verifier rejects bad drafts). |
 | Prefix cache | Box | token-prefix hash → KV blocks | Shares KV for common system prompt/tool schemas and earlier agent-loop turns. RAM tier first; NVMe tier later only if measured worthwhile. |
-| Power profile tool | Box host (small script, sudo) | `profiles.yaml` → applied caps; snapshot → restore | R9700 via hwmon `power1_cap` (runtime, not persistent). iGPU/SoC limits only with user approval (Open decisions). |
+| Power profile tool | Box host (small script, sudo) | `profiles.yaml` → applied caps; snapshot → restore | R9700 via hwmon `power1_cap` (runtime, not persistent). No iGPU/SoC limits (user decision). |
 | Server | Box, container | OpenAI `/v1/chat/completions` (stream, tools), `/v1/models`, `/health` | Same shape as the standing Halogen endpoint so Michael Bench and Copilot CLI BYOK need only a URL. Test port, not :8731. |
 | Window guard | Mac (driver) + box | preflight → run → restore | Reuses Michael Bench window rules: refuse if another model server is resident, Mac on battery/lid closed; announce ai-01 outages; always restore the standing state. |
-| Link microbench + cost model (phase 2) | Both boxes | message size sweep → latency/throughput → predicted tok/s per split | Decides pipeline vs expert-parallel split before any build. |
+| Link microbench + cost model (H8) | Both boxes | message size sweep → latency/throughput → predicted tok/s per split | Estimates pipeline vs expert-parallel upside before any build. |
+| Experiment receipt + log | vhs-models `hybrid-engine/receipts/`, kerrigan `experiments.md` | run → receipt JSON → log row | Every result is recorded with config, commit, weights hash and numbers vs H0 (AC-HE-001, 004). |
 
 ## Tradeoffs
 
