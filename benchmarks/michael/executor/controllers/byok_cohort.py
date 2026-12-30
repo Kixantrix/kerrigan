@@ -1,7 +1,7 @@
 """Copilot CLI BYOK -> local endpoint condition (client/native epoch v29): the cloud native route (pinned CLI + MXC,
 mb_action broker, same tasks/budgets/grading) with the model served by a local OpenAI-compatible endpoint.
 
-usage: byok_cohort.py ROOT_ALIAS MODEL BASE_URL|- EGRESS|- TASKS_JSON [--defer] [--max-prompt N] [--max-output N]
+usage: byok_cohort.py ROOT_ALIAS MODEL BASE_URL|- EGRESS|- TASKS_JSON [--defer] [--max-prompt N] [--max-output N] [--vision MAX_IMAGES]
 ROOT_ALIAS under the owned dir; MODEL is the provider's model id; EGRESS is the seatbelt remote (e.g. '*:18080' or
 'localhost:8092'); BASE_URL '-' runs the cloud native route (GitHub-routed model). One fresh session per task, sequential, frozen order from TASKS_JSON.
 """
@@ -22,6 +22,10 @@ alias, model, base_url, egress, task_file = args[:5]
 defer = "--defer" in sys.argv
 opt = lambda name, default: int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 max_prompt, max_output = opt("--max-prompt", 229376), opt("--max-output", 32768)
+vision_images = opt("--vision", 0)
+# Shared work queue (coordinator, 2026-12-30): N workers each claim the next unclaimed task from an ordered list
+# (longest-expected-first from the model's own prior per-task times) instead of pre-split lanes.
+queue_file = sys.argv[sys.argv.index("--queue") + 1] if "--queue" in sys.argv else None
 root = OWNED / alias
 root.mkdir(exist_ok=True)
 proof = json.loads((OWNED / os.environ.get("MB_BYOK_SAFETY", "mbr5-v29-byok-safety") / "safety.json").read_bytes())
@@ -37,10 +41,15 @@ def say(*a):
 
 def policy(name):
     p = native.round_three_policy(name, active_seconds=10800 if name in tasks.PACKAGES and tasks.meta(name).get("long_horizon") else 3600)
+    if "--no-images" in sys.argv:  # v31-image-view control: image modality withheld (no view_image op)
+        p.pop("images", None)
     if base_url == "-":  # cloud native row (no BYOK provider), e.g. the v30 parallel-tools anchor rerun
         return p
     p["byok"] = {"baseUrl": base_url, "model": model, "maxPromptTokens": max_prompt, "maxOutputTokens": max_output,
                  "egress": egress}
+    if vision_images:  # v31-image-view: declare the endpoint vision-capable (engine's real per-request image limit)
+        p["byok"]["vision"] = {"supported_media_types": ["image/png", "image/jpeg"], "max_prompt_images": vision_images,
+                               "max_prompt_image_size": 4194304}
     return p
 
 
@@ -86,12 +95,34 @@ if refusal:
 if not any(sleep_asserted() or time.sleep(1) for _ in range(5)):  # the assertion registers ~1 s after launch
     print("refusing to start: no caffeinate -i idle-sleep assertion in this driver's process chain", file=sys.stderr)
     sys.exit(4)
-say("byok cohort start", alias, model, base_url, egress, "tasks", len(names), "defer", defer)
+say("byok cohort start", alias, model, base_url, egress, "tasks", len(names), "defer", defer, "queue", bool(queue_file))
+if queue_file:
+    schedule = root / "schedule-queue.json"
+    if not schedule.exists():
+        schedule.write_text(json.dumps({"mode": "shared-queue", "order": json.loads(Path(queue_file).read_text()),
+            "basis": os.environ.get("MB_QUEUE_BASIS", "unspecified"), "workers": os.environ.get("MB_QUEUE_WORKERS")}, indent=1))
+
+
+def claimed():
+    import fcntl
+    order = json.loads(Path(queue_file).read_text())
+    with (root / "queue.lock").open("a+") as lock:
+        while True:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            claims = (root / "queue.claims").read_text().split() if (root / "queue.claims").exists() else []
+            nxt = next((n for n in order if n not in claims), None)
+            if nxt:
+                with (root / "queue.claims").open("a") as f: f.write(nxt + "\n")
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            if nxt is None:
+                return
+            say("claimed", nxt)
+            yield nxt
 cloud = base_url == "-"
 if cloud:  # cloud native layout (publish_cloud_v3): trials/<task>/repeat-1, schedule.json and safety.json at the root
     (root / "schedule.json").write_text(json.dumps([{"task": n, "repeat": 1, "models": [model]} for n in names]))
     (root / "safety.json").write_bytes(json.dumps(proof).encode())
-for index, name in enumerate(names):
+for index, name in enumerate(claimed() if queue_file else names):
     batch = (root / "trials" if cloud else root) / name / "repeat-1"
     if (batch / model / "outcome.json").exists() or (batch / model / "deferred-outcome.json").exists():
         say("skip done", name)

@@ -1,0 +1,1 @@
+{"code": {"prompt": 43, "out": 768, "ttft": 4.89, "prefill_tps": 8.8, "decode_tps": 11.2}, "prose": {"prompt": 28, "out": 768, "ttft": 2.35, "prefill_tps": 11.9, "decode_tps": 11.5}, "pp8k": {"prompt": 8035, "out": 32, "ttft": 55.73, "prefill_tps": 144.2, "decode_tps": 7.7}, "pp32k": {"prompt": 32035, "out": 32, "ttft": 217.75, "prefill_tps": 147.1, "decode_tps": 5.6}}

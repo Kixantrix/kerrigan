@@ -1,0 +1,7 @@
+    url, model, effort, temp = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]); reps = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+                                                         ~~~~~~~~^^^
+IndexError: list index out of range
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request
+{"code": {"prompt": 43, "out": 768, "ttft": 5.46, "prefill_tps": 7.9, "decode_tps": 10.6}, "prose": {"prompt": 28, "out": 768, "ttft": 2.82, "prefill_tps": 9.9, "decode_tps": 11.0}, "pp8k": {"prompt": 8034, "out": 32, "ttft": 78.96, "prefill_tps": 101.7, "decode_tps": 7.2}, "pp32k": {"prompt": 32034, "out": 32, "ttft": 305.93, "prefill_tps": 104.7, "decode_tps": 5.5}}

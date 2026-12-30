@@ -1,0 +1,36 @@
+#!/bin/bash
+# Michael Bench peer control (forced command for the per-direction ops->ops key; no shell, no forwarding).
+# Verbs (SSH_ORIGINAL_COMMAND):  status UNIT | stop UNIT | start UNIT | serve NAME | drop-caches | health NAME | metrics NAME
+#   UNIT  must be listed in /etc/mb-peer-ctl/units (exact names; "standing" units need an announced window)
+#   NAME  serve: an executable in /usr/local/lib/mb-peer-ctl/serve.d/ ; health/metrics: a line "NAME URL" in /etc/mb-peer-ctl/endpoints
+# Standing units (the box's brain/Flash server) may be stopped/started only while /etc/mb-peer-ctl/window holds a future
+# UTC end time; on ai-01 stopping halogen-qwen4 additionally requires clanker-voice /healthz calls:0. Every call is logged.
+set -u
+export XDG_RUNTIME_DIR=/run/user/$(id -u) PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+CONF=/etc/mb-peer-ctl; LOG=$HOME/.local/state/mb-peer-ctl.log; mkdir -p "$(dirname "$LOG")"
+CMD=${SSH_ORIGINAL_COMMAND:-}
+log(){ printf '%s client=%s cmd=%q result=%s\n' "$(date -u +%FT%TZ)" "${SSH_CLIENT%% *}" "$CMD" "$1" >> "$LOG"; }
+deny(){ log "DENIED:$1"; echo "denied: $1" >&2; exit 2; }
+[[ "$CMD" =~ ^[a-z-]+( [A-Za-z0-9_.@-]+)?$ ]] || deny "malformed"
+read -r verb arg <<< "$CMD"
+unit_kind(){ awk -v u="$1" '$1==u {print $2}' "$CONF/units"; }
+window_open(){ [ -f "$CONF/window" ] && [ "$(date -u +%s)" -lt "$(date -u -d "$(head -1 "$CONF/window")" +%s 2>/dev/null || echo 0)" ]; }
+case "$verb" in
+  status) k=$(unit_kind "$arg"); [ -n "$k" ] || deny "unit not allowed"
+          out=$(systemctl --user is-active "$arg" 2>&1); log "ok:$out"; echo "$arg $out" ;;
+  stop|start)
+          k=$(unit_kind "$arg"); [ -n "$k" ] || deny "unit not allowed"
+          if [ "$k" = standing ]; then
+            window_open || deny "standing unit outside an announced window"
+            if [ "$verb" = stop ] && [ -x "$CONF/precheck-$arg" ]; then "$CONF/precheck-$arg" || deny "precheck failed for $arg"; fi
+          fi
+          systemctl --user "$verb" "$arg"; rc=$?; log "rc=$rc"; echo "$verb $arg rc=$rc"; exit $rc ;;
+  serve)  s=/usr/local/lib/mb-peer-ctl/serve.d/$arg; [ -x "$s" ] && [ "$(stat -c %U "$s")" = root ] || deny "serve entry not allowed"
+          "$s" > "$HOME/.local/state/mb-peer-ctl-serve-$arg.log" 2>&1; rc=$?; log "rc=$rc"; tail -2 "$HOME/.local/state/mb-peer-ctl-serve-$arg.log"; exit $rc ;;
+  drop-caches) [ -z "${arg:-}" ] || deny "no argument allowed"; sync; echo 3 | sudo -n tee /proc/sys/vm/drop_caches >/dev/null; rc=$?; log "rc=$rc"; echo "drop-caches rc=$rc" ;;
+  health|metrics)
+          url=$(awk -v n="$arg" '$1==n {print $2}' "$CONF/endpoints"); [ -n "$url" ] || deny "endpoint not allowed"
+          [ "$verb" = metrics ] && url="${url%/health}/metrics"
+          out=$(curl -s -m 10 "$url" | head -c 200000); rc=$?; log "rc=$rc bytes=${#out}"; printf '%s\n' "$out" ;;
+  *) deny "verb not allowed" ;;
+esac
