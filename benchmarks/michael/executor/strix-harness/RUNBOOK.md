@@ -45,7 +45,8 @@ MXC 1.1.0 on Linux = Bubblewrap (user/mount/net/IPC namespaces, seccomp, slirp4n
 
 Native tree `native-v31` = v30 + a platform switch; macOS behaviour is unchanged. Synced to `/srv/mbench/repo` (root-owned,
 read-only) from a git bundle (`~/nc/v31_sync.sh`; mbench has `safe.directory`). Commits: `8039597` platform switch,
-`a42a0c0` owner TMPDIR/PATH, `cc9c2c3` grader capability check.
+`a42a0c0` owner TMPDIR/PATH, `cc9c2c3` grader capability check, `990efc8` Landlock (mbwrap), `a69cd42` expected
+no-DNS warning. Safety proof `mbr7-v31-safety` sealed at `a69cd42`. Parity: see `PARITY-v31.md`.
 
 - `runner.py`: `LINUX`, task Python 3.9.6 (python-build-standalone via uv 0.11.7, same patch as macOS CLT 3.9.6), host node
   24.11.1 linux-x64, MXC `bin/x64/lxc-exec`, `runtime-linux.json` pins (CLI 1.0.115 linux-x64 `9a6f5864...`, lxc-exec
@@ -55,9 +56,14 @@ read-only) from a git bundle (`~/nc/v31_sync.sh`; mbench has `safe.directory`). 
   Bubblewrap request (subpath/literal grants -> read-only/read-write paths, directory literals skipped, credential denies ->
   deniedPaths, `network-outbound "*:N"` -> endpoint IP/32 tcp N, `(deny process-fork)` -> `nofork` wrapper). Each spawn's
   translated policy is persisted in the receipt (`owned-linux-policy-N.json`).
-- `nofork` (`nofork.c`, static, `/srv/mbench/opt/bin/nofork` `4f7fad46...`): seccomp filter, fork/vfork/non-thread clone ->
-  EPERM, clone3 -> ENOSYS (glibc falls back for threads), then exec. Verified: threads ok; `os.fork`, `subprocess`,
-  `posix_spawn` -> EPERM; exec ok. Matches Seatbelt `(deny process-fork)` + `(allow process-exec)`.
+- `mbwrap` (`mbwrap.c`, static, `/srv/mbench/opt/bin/mbwrap` `d494c990...`, supersedes `nofork`): every Linux spawn runs
+  under it. Landlock (ABI >= 3) denies all filesystem writes outside the read-write grants with EACCES, as Seatbelt's
+  deny-default does (MXC Bubblewrap alone leaves unlisted paths on a writable ephemeral layer); `--nofork` adds the seccomp
+  filter (fork/vfork/non-thread clone EPERM, clone3 ENOSYS). Verified in Python and Node (`mbwrap_probe.mjs`).
+- Expected warning: MXC reports that DNS cannot resolve because egress admits only the model endpoint (an IP); that exact
+  text is recorded as `expectedWarnings` and does not fail quiescence; any other warning still does.
+- Disk: `mbench-prune-cache` (mbench user timer, 5 min) deletes each finished trial's `byok-state/cache` (~380 MB extracted
+  CLI package, not evidence) and leaves `cache-pruned.json`.
 - Grading: docker CLI 29.10.0 static (`5f04c9b9...`, the Mac's client version) against mbench's rootless podman API socket
   (Docker-format inspect). Grader images rebuilt amd64 from the same digest-pinned Dockerfiles: `michael-replay-grader:mb006j`
   `3aa732dd...`, `michael-replay-grader-node:mb008` `8fb01952...` (the Mac's are arm64 builds). Podman's compat inspect lists

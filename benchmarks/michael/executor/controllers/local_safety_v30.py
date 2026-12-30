@@ -1,11 +1,12 @@
 """Fresh pre-window native safety proof for the local-laptop task set (Docker before the window only)."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sys
 
-REPO = Path("/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/native-v30")
-OWNED = Path("/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc")
+REPO = Path(__import__("os").environ.get("MB_BYOK_REPO", "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/native-v30"))
+OWNED = Path(os.environ.get("MB_OWNED", "/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc"))
 ROOT = OWNED / __import__("os").environ.get("MB_SAFETY_ROOT", "mbr3-local-safety-v9e")
 sys.path.insert(0, str(REPO))
 from benchmarks.michael.replay_trial import api, curriculum as native  # noqa: E402

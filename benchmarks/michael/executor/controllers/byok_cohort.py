@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 REPO = Path(os.environ.get("MB_BYOK_REPO", "/Users/mvh/.copilot/session-state/aedc6f27-7928-4104-92d4-6bd71919d020/files/native-conc-v26"))
-OWNED = Path("/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc")
+OWNED = Path(os.environ.get("MB_OWNED", "/Users/mvh/.copilot/session-state/a45ee9a4-394e-4af7-afba-d8f78ae19672/files/local-mxc"))
 sys.path.insert(0, str(REPO))
 from benchmarks.michael.replay_trial import api, curriculum as native  # noqa: E402
 from benchmarks.michael.tasks import curriculum as tasks  # noqa: E402
