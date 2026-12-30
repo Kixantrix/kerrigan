@@ -441,9 +441,9 @@ def test_browser_runtime_refuses_unpinned_images_and_discloses_emulation(monkeyp
     lock = json.loads((ROOT / "benchmarks/michael/replay_grader/browser-image.lock.json").read_text())
     monkeypatch.setattr(specs, "host_arch", lambda: "amd64")
     native = api.browser_runtime({"Id": lock["images"]["amd64"]["id"], "Architecture": "amd64"})
-    assert native == {"memory": "128m", "pids": "64", "nofile": "256", "emulated": False, "arch": "amd64"}
+    assert native == {"memory": "256m", "pids": "64", "nofile": "256", "fsize": "16777216", "emulated": False, "arch": "amd64"}
     emulated = api.browser_runtime({"Id": lock["images"]["arm64"]["id"], "Architecture": "arm64"})
-    assert emulated["emulated"] and emulated["memory"] == "768m"
+    assert emulated["emulated"] and emulated["memory"] == "1g"
     rebuilt = {"Id": "sha256:" + "1" * 64, "Architecture": "amd64"}
     monkeypatch.setattr(api, "attest_browser_image", lambda image: lock["images"]["amd64"]["content_manifest_sha256"])
     assert api.browser_runtime(rebuilt)["arch"] == "amd64"  # a rebuild with identical content is accepted
