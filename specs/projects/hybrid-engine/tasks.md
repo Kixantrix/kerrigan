@@ -16,13 +16,14 @@ None dispatched. All code goes to `Kixantrix/vhs-models` under `hybrid-engine/` 
 
 | ID | Experiment | AC | Routing |
 |---|---|---|---|
-| HE-E1 | H1 trunk + KV on R9700: PCIe microbench, roofline with measured numbers; build only if upside looks real. | AC-HE-001, 002, 005 | R-local.device-io |
+| HE-E1 | H1 parked hot set on R9700: microbench small-message (4–64 KB) iGPU↔R9700 round-trip latency and per-layer sync cost, many times per step; roofline with measured numbers; build only if upside looks real. Bulk bandwidth only for load time. | AC-HE-001, 002, 005 | R-local.device-io |
 | HE-E2 | H2 hot-expert placement: routing skew from approved replays, then placement build. | AC-HE-001, 002, 006 | R-local.device-io |
 | HE-E3 | H3 tuned MTP head: native acceptance first, then tuning on the train split. | AC-HE-001, 002, 006 | R-local.device-io |
 | HE-E4 | H4 agent-loop prefix cache: offline reuse analysis, then cache. | AC-HE-001, 002 | R-local.device-io (trace analysis on the Mac over approved sessions, then the box) |
 | HE-E5 | H5 R9700 power-cap sweep. | AC-HE-001, 005 | R-local.device-io |
 | HE-E6 | H6 router bias (lossy). | AC-HE-001, 003 | R-local.device-io |
 | HE-E7 | H7 trunk requant (lossy). | AC-HE-001, 003 | R-local.device-io |
+| HE-E9 | H9 placement stability: from routing stats over approved replays, hit rate of one fixed hot set per time window/session/work type vs a per-window optimum, and how often re-placement would pay. | AC-HE-001, 006 | R-local.device-io (needs the profiler hook on the box) |
 | HE-E8 | H8 Flash 2-bit over USB4: link microbench + cost model, then split. | AC-HE-001, 002, 005 | R-local.device-io (both boxes; announce ai-01) |
 
 Waves: HE-002 – HE-005 run in parallel (separate files). Box experiments run one window at a time.
