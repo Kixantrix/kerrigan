@@ -28,7 +28,7 @@ The spec stays here in kerrigan, next to Michael Bench and me-bench, which it de
 
 ## Risks
 
-- **PCIe handoff latency.** Weights are parked on the R9700 (architecture.md, design principle), so decode depends on small-message round-trip latency and per-layer sync over 72 sublayers, not on bulk bandwidth. Gen5 x16 vs Gen4 x4 only affects load time. H1 measures this first.
+- **PCIe handoff latency.** Weights are parked on the R9700 (architecture.md, design principle), so decode depends on small-message round-trip latency and per-layer sync over 72 sublayers, not on bulk bandwidth. The link is measured at Gen4 x4 (7.2 / 7.0 GB/s H2D / D2H on ai-02, Dec 30; the sysfs Gen5 x16 reading was misleading), which only affects load time. H1 measures this first.
 - **Mixed-arch process.** One process driving gfx1151 and gfx1201 needs a ROCm container that supports both. Check before building on it.
 - **Base engine fit.** The winner may lack a gfx1201 path (Crucible) or Nano support may be preview-quality. The bake-off result decides how much executor work H1/H2 need.
 - **Baseline moves.** Published engines improve quickly. Re-measure H0 before reporting any opportunity rather than reusing old numbers.
