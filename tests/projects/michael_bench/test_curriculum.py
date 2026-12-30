@@ -2082,3 +2082,63 @@ def test_layers_rejects_implementations_breaking_a_stated_rule(old, new, row, tm
     source = curriculum.verifier_files(LAYERS)["reference"].decode()
     assert source.count(old) == 1, old
     assert _failed(source.replace(old, new).encode(), LAYERS, tmp_path) == [LROW[row]]
+
+
+# --- Round 5 vision: airball-connect-previs (#62 design previs; browser-graded layout) ---------
+
+CONNECT = "airball-connect-previs"
+CN_DIR = "specs/projects/airball-dvr/previs/"
+CN_ROWS = [row["original_id"] for row in json.loads((curriculum.HERE / CONNECT / "hidden/rows.json").read_text())]
+
+
+def _cn(html=(), css=()):
+    files = specs.unbundle(CONNECT, specs.reference(CONNECT))
+    for path, edits in ((CN_DIR + "connect.html", html), (CN_DIR + "connect.css", css)):
+        text = files[path].decode()
+        for old, new in edits:
+            assert old in text, old
+            text = text.replace(old, new)
+        files[path] = text.encode()
+    return specs.bundle(files)
+
+
+def test_connect_text_leaves_wording_and_layout_to_the_screenshots():
+    text = curriculum.agent_files(CONNECT)["TASK.md"].decode()
+    for wording in ("Pick a PC", "Ask the owner", "You're in", "said no", "4821", "4 8 2 1", "Local network only",
+                    "460", "centre", "center", "card", "badge", "green", "red"):
+        assert not re.search(rf"\b{re.escape(wording)}\b", text, re.IGNORECASE), wording
+    assert not any(path.endswith("README.md") for path in curriculum.agent_files(CONNECT))
+
+
+@browser_image
+def test_connect_accepts_different_markup_for_the_same_screens(tmp_path):
+    bundle = _cn(html=[('class="pcs"', 'class="pc-list"'), ('class="code"', 'class="pin"')],
+                 css=[(".pcs {", ".pc-list {"), (".code {", ".pin {"), (".code span {", ".pin span {"),
+                      (".connect .wrap { flex: 1; display: grid; place-items: center;",
+                       ".connect .wrap { flex: 1; display: flex; justify-content: center; align-items: center;")])
+    assert _failed(bundle, CONNECT, tmp_path) == []
+
+
+@browser_image
+@pytest.mark.parametrize("html,css,rows", [
+    ([], [(".connect .col { width: min(100%, 460px); display: flex; flex-direction: column; gap: var(--ab-s-5); text-align: center; align-items: center; }",
+           ".connect .col { width: min(100%, 460px); margin-right: auto; display: flex; flex-direction: column; gap: var(--ab-s-5); text-align: center; align-items: center; }"),
+          (".connect .wrap { flex: 1; display: grid; place-items: center;", ".connect .wrap { flex: 1; display: block;")], None),
+    ([], [("border-radius: var(--ab-r-md); background: var(--ab-ink-2); box-shadow: var(--ab-e-1); font-size: var(--ab-fs-xl);",
+           "border-radius: var(--ab-r-md); box-shadow: var(--ab-e-1); font-size: var(--ab-fs-xl);")], [9, 10]),
+    ([], [(".big-ico { width: 88px; height: 88px; border-radius: 50%;", ".big-ico { width: 88px; height: 88px; border-radius: 4px;")], [11, 12]),
+    ([("<h1>You're in</h1>", "<h1>Approved</h1>")], [], [4]),
+])
+def test_connect_rejects_screens_that_differ_from_the_screenshots(html, css, rows, tmp_path):
+    failed = _failed(_cn(html=html, css=css), CONNECT, tmp_path)
+    if rows is None:  # left-aligned column: every centring row fails, the contract rows still pass
+        assert failed and not set(failed) & {CN_ROWS[0], CN_ROWS[1]} and CN_ROWS[7] in failed
+    else:
+        assert failed == [CN_ROWS[i] for i in rows]
+
+
+@browser_image
+def test_connect_no_image_control_fails_exactly_the_image_only_rows():
+    from benchmarks.michael.curriculum import vision_controls
+    receipt = vision_controls.run(CONNECT)
+    assert receipt["discriminates"], receipt["failed"]

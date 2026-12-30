@@ -18,7 +18,9 @@ HERE = Path(__file__).resolve().parent
 # path -> [(oracle text, text-only replacement)] per task, or BASE when the frames are the only information about
 # what to fix (a text-only implementer has nothing to change, so the control is the unfixed base).
 BASE = "base"
+FILES = "files"  # whole candidate files from vision-controls/<task>/ (a plausible page written from TASK.md alone)
 CONTROLS = {
+    "airball-connect-previs": FILES,
     "voxel-ring-occlusion-v2": BASE,
     "airball-shared-switch": {
         "frontend/apps/admin/src/routes/PictureQuality.svelte": [
@@ -38,6 +40,9 @@ def control(task: str) -> bytes:
     if CONTROLS[task] == BASE:
         agent = curriculum.agent_files(task)
         return specs.bundle({path: agent[path] for path in specs.candidate_files(task)})
+    if CONTROLS[task] == FILES:
+        return specs.bundle({path: (HERE / "vision-controls" / task / Path(path).name).read_bytes()
+                             for path in specs.candidate_files(task)})
     files = specs.unbundle(task, specs.reference(task))
     for path, edits in CONTROLS[task].items():
         text = files[path].decode()
@@ -56,7 +61,7 @@ def run(task: str) -> dict:
     return {"task": task, "phase": "no_image_control", "status": report["status"], "counts": report["counts"],
             "failed": failed, "image_only_rows": expected, "discriminates": report["status"] == "graded"
             and sorted(failed) == sorted(expected), "image_id": report.get("image_id"), "browser": report.get("browser"),
-            "edits": (BASE if CONTROLS[task] == BASE else
+            "edits": (CONTROLS[task] if CONTROLS[task] in (BASE, FILES) else
                       {path: [list(edit) for edit in edits] for path, edits in CONTROLS[task].items()})}
 
 

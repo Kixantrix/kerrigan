@@ -6347,5 +6347,87 @@
     "model gates pending executor"
    ]
   }
+ },
+ {
+  "task": "kixantrix/michael-airball-connect-previs",
+  "task_sha256": "73c39f293af3de1c0592d5af6e69c2fd6647bcf3cf09f6a97cc1cae7fc46eec5",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "contract_passed": 2.0,
+    "contract_total": 2.0,
+    "layout_passed": 8.0,
+    "layout_total": 8.0,
+    "reward": 1.0,
+    "ungraded": 0.0,
+    "wording_passed": 4.0,
+    "wording_total": 4.0
+   },
+   "base_reward": {
+    "contract_passed": 0.0,
+    "contract_total": 2.0,
+    "layout_passed": 0.0,
+    "layout_total": 8.0,
+    "reward": 0.0,
+    "ungraded": 0.0,
+    "wording_passed": 0.0,
+    "wording_total": 4.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs",
+      "task_sha256": "73c39f293af3de1c0592d5af6e69c2fd6647bcf3cf09f6a97cc1cae7fc46eec5"
+     },
+     "request_sha256": "af1ac663f9a32a81f7051ad06227106e1aa1f945234ebe4ac59af84f013c4766",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs",
+      "task_sha256": "73c39f293af3de1c0592d5af6e69c2fd6647bcf3cf09f6a97cc1cae7fc46eec5"
+     },
+     "request_sha256": "3077248b27fff78aca5dcfb16a6ff5411d997bc55aafd01fabe0cacfefad2810",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs",
+     "task_sha256": "73c39f293af3de1c0592d5af6e69c2fd6647bcf3cf09f6a97cc1cae7fc46eec5",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "8d7ae795af95fe7df13515af4a6b27f55da59b2a2b9ab3ff36d6a12a76bc582a",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "provisional",
+   "reasons": [
+    "model gates pending executor"
+   ]
+  }
  }
 ]
