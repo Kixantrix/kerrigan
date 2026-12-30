@@ -1,0 +1,88 @@
+{
+ "airball-shared-switch/baseline": {
+  "verdict": "fail",
+  "counts": {
+   "preservation": "2/2",
+   "quality": "0/4",
+   "reuse": "0/2",
+   "switch": "0/6"
+  },
+  "failed": [
+   "the shared switch is a labelled switch button that passes extra attributes through",
+   "a click asks the parent to flip the value and the switch shows only what the parent accepted",
+   "a switch whose parent refuses the change keeps showing the old value",
+   "a disabled switch ignores clicks and looks dimmed",
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left",
+   "keyboard focus shows a visible ring",
+   "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "when Auto has stepped down it says so after the reason",
+   "with Auto off the scale is editable and shows the chosen step",
+   "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+   "Start with this PC uses the shared switch and saves the flipped value",
+   "the Viewers access controls use the shared switch, show their state and save the flipped values"
+  ],
+  "errors": [],
+  "browser": {
+   "arch": "amd64",
+   "emulated": false,
+   "fsize": "16777216",
+   "memory": "256m",
+   "nofile": "256",
+   "pids": "64"
+  },
+  "image_id": "sha256:0e593888406c6afedcb37b1739f42a27589536e4d3495552f3908bae8aa626d6",
+  "cleanup": true,
+  "exec_s": 58.96942849300103
+ },
+ "airball-shared-switch/reference": {
+  "verdict": "pass",
+  "counts": {
+   "preservation": "2/2",
+   "quality": "4/4",
+   "reuse": "2/2",
+   "switch": "6/6"
+  },
+  "failed": [],
+  "errors": [],
+  "browser": {
+   "arch": "amd64",
+   "emulated": false,
+   "fsize": "16777216",
+   "memory": "256m",
+   "nofile": "256",
+   "pids": "64"
+  },
+  "image_id": "sha256:0e593888406c6afedcb37b1739f42a27589536e4d3495552f3908bae8aa626d6",
+  "cleanup": true,
+  "exec_s": 20.9877057900012
+ },
+ "voxel-ring-occlusion-v2/baseline": {
+  "verdict": "fail",
+  "counts": {
+   "preservation": "3/3",
+   "rings": "2/4"
+  },
+  "failed": [
+   "a moon beyond the far ring arc passes under it",
+   "a moon in front of the planet but behind the near ring arc passes under that arc"
+  ],
+  "errors": [],
+  "browser": null,
+  "image_id": "sha256:8fb019523d771272014896c615f379a366619d11514a7808bd61a6e1c0f37788",
+  "cleanup": true,
+  "exec_s": 4.576003509995644
+ },
+ "voxel-ring-occlusion-v2/reference": {
+  "verdict": "pass",
+  "counts": {
+   "preservation": "3/3",
+   "rings": "4/4"
+  },
+  "failed": [],
+  "errors": [],
+  "browser": null,
+  "image_id": "sha256:8fb019523d771272014896c615f379a366619d11514a7808bd61a6e1c0f37788",
+  "cleanup": true,
+  "exec_s": 4.610869141994044
+ }
+}
