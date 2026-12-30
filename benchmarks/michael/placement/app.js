@@ -164,6 +164,13 @@ function memText(v, device) {
   return "?";
 }
 
+function aaText(it, long = false) {
+  const a = it.aa_index;
+  if (!a || a.value == null) return long ? "unmeasured" : null;
+  if (!long) return `AA ${a.value}${a.version_mismatch ? "*" : ""}`;
+  return `${a.value} (${a.index} ${a.version}; ${a.src}${a.url ? `, ${a.url}` : ""}; checked ${a.checked})${a.version_mismatch ? ` — ${a.version_mismatch}` : ""}`;
+}
+
 function bestBench(v) {
   const b = v.bench || [];
   const full = b.find((x) => x.suite === "full26");
@@ -192,7 +199,7 @@ function renderTray() {
         aria-label="${esc(it.name)}, ${it.kind === "llm" ? "model" : "service"}${n ? `, placed ${n}` : ""}. Press Enter to place, I for details.">
       <div class="card-head">
         <span class="mono-badge" aria-hidden="true">${esc(initials(it))}</span>
-        <div><div class="card-title">${esc(it.name)}</div><div class="card-meta">${esc([it.params, it.kind === "llm" ? "LLM" : "service"].filter(Boolean).join(" · "))}</div></div>
+        <div><div class="card-title">${esc(it.name)}</div><div class="card-meta"${it.aa_index?.version_mismatch ? ` title="${esc(it.aa_index.version_mismatch)}"` : ""}>${esc([it.params, it.kind === "llm" ? "LLM" : "service", aaText(it)].filter(Boolean).join(" · "))}</div></div>
         <div class="card-actions">
           ${n ? `<span class="placed-count" title="Placed in this preset">×${n}</span>` : ""}
           <button type="button" class="icon-btn" data-act="inspect" data-item="${esc(it.id)}" aria-label="Details for ${esc(it.name)}" tabindex="-1">i</button>
@@ -382,7 +389,7 @@ function renderInspector() {
       ["Aggregate", perf.decode_agg != null ? `${fmt(ep?.decode_agg ?? perf.decode_agg)} tok/s at N=${perf.agg_n}${perf.agg_note ? ` — ${perf.agg_note}` : ""}` : it.kind === "llm" ? "unmeasured" : null],
       ["Prefill", perf.prefill != null ? `${fmtInt(ep?.prefill ?? perf.prefill)} tok/s` : it.kind === "llm" ? "unmeasured" : null],
       ["Follow-up TTFT", perf.ttft_followup_s != null ? `${perf.ttft_followup_s} s` : null],
-      ["AA index", it.kind === "llm" ? (v.aa_index ?? "unmeasured (not in the evidence)") : null],
+      ["AA index", it.kind === "llm" ? aaText(it, true) : null],
       ["USB4", v.link ? v.link.note : null],
       ["Notes", v.notes],
     ].filter(([, val]) => val != null && val !== "");

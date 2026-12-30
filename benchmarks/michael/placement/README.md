@@ -27,7 +27,7 @@ It needs HTTP (not `file://`) because it fetches the JSON files.
 
 | Indicator | How it is computed |
 |---|---|
-| Device bar | Sum of placed footprints (GiB) against the device's memory. Solid = measured or reported; hatched = lower bound from weights on disk (resident size never recorded); striped = engine reserves the whole card (Paiton/vLLM). |
+| Device bar | Sum of placed footprints (GiB) against the device's memory. Solid = measured or reported; hatched = lower bound from weights on disk (resident size never recorded); striped = engine reserves the whole card (`reserve: "device"`; none today). |
 | Host RAM | iGPU GTT + CPU/NPU items, against 128 GiB (GTT is system RAM). The amber tick on ai-01 is the ~100 GiB line where it has had GPU-queue evictions. |
 | SSD | Free space from the latest disk notes, minus downloads for weights not already on that disk. |
 | Power | Measured watts only: the R9700 lane at its cap, plus ~20 W per idle R9700. Other lanes are counted as "unmeasured", never guessed. |
@@ -38,7 +38,7 @@ Warnings: over capacity (device, host RAM, SSD, CPU), weights that would stream 
 ## Data
 
 - `data/hardware.json`: hosts, devices, capacities, link, SSD free space. Every value has a `src`.
-- `data/models.json`: cards, each with variants per device/engine: memory at context × concurrency, SSD, power, decode/aggregate/prefill, bench pass rates and medians, AA index, engine, quant, status and sources. Unsourced fields are `null` and show as "unmeasured". The AA index isn't in any evidence yet, so it is `null` everywhere.
+- `data/models.json`: cards, each with variants per device/engine: memory at context × concurrency, SSD, power, decode/aggregate/prefill, bench pass rates and medians, AA index, engine, quant, status and sources. Unsourced fields are `null` and show as "unmeasured". `aa_index` is per model, with the Artificial Analysis version, source URL and date checked (theopenweights.com, AA v5.1.1, 2026-12-29). Flash-Next's 28.2 comes from Mistral's model card on AA v5.0.2 and is flagged `version_mismatch` (shown as `AA 28.2*`).
 - `presets/*.json`: the shipped starters (`current-standing`, `general-use-proposed`, `evals-testing`, `deepseek-both-boxes`), listed in `presets/index.json`.
 
 Sources: `scorecards/r9700-campaign-summary.md`, `executor/r9700-campaign/` (README, `byok-results.json`, `lane-power2.json`, `pcie-and-restore-checks.json`, concurrency JSONL), `scorecards/overview.md` and per-model scorecards, `specs/projects/michael-bench/plan.md`, `specs/projects/hybrid-engine/`, and the Dec 30 home-lab and coordinator notes (SSD free space, ai-01 eviction history, service ports, harness caps).
