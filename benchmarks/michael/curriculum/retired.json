@@ -410,6 +410,12 @@
      "sha256": "29192a9b55b9771beac8c827348f3e4c7dac4328a3fccc224dad0f1eb4a84e54"
     }
    ]
+  },
+  "voxel-ring-occlusion": {
+   "by": "executor vision-discrimination run (round 5)",
+   "superseded_by": "voxel-ring-occlusion-v2",
+   "reason": "task-caused (no vision discrimination): TASK.md named the moon, the far arc and the layering intent, so models passed 7/7 with the image absent",
+   "evidence_pending": "executor receipt for the image-absent (c1) runs of voxel-ring-occlusion (not yet pushed)"
   }
  },
  "note": "Retired v1 packages are preserved byte-for-byte for provenance and are never re-admitted or scored.",
