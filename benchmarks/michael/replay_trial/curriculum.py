@@ -179,6 +179,13 @@ def prepare(owned, directory, name, *, diagnostics=(), seconds=3600, files=None,
         state = run / "byok-state"
         for part in ("home", "tmp", "cli", "cache"):
             (state / part).mkdir(parents=True, exist_ok=True)
+        if api.runner.LINUX:
+            shared = Path(owned).resolve() / api.runner.SHARED_CLI_PACKAGE
+            pin = json.loads((api.runner.HERE / api.runner.PINS).read_bytes())["shared_cli_package"]
+            if (api.sha((shared / "MANIFEST.sha256").read_bytes()) != pin["manifest_sha256"]
+                    or not (shared / pin["marker"]).is_file()):
+                raise api.TrialError("shared CLI package missing or modified")
+            (state / "cache/pkg").symlink_to(shared / "pkg")
         credential = Path(owned).resolve() / "access-only"
         config["environment"] = {**api.runner.byok_environment(state, byok),
             "SSL_CERT_FILE": str(Path(owned) / "trust/cacert.pem"), "NODE_EXTRA_CA_CERTS": str(Path(owned) / "trust/cacert.pem")}

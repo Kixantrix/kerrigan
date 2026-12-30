@@ -28,6 +28,9 @@ PYTHON = (str(MBENCH / "opt/python/cpython-3.9.6-linux-x86_64-gnu/bin/python3.9"
 HOST_NODE = MBENCH / "owned/node24/node-v24.11.1-linux-x64/bin/node" if LINUX else Path("/opt/homebrew/bin/node")
 EXECUTOR_MEMBER = "bin/x64/lxc-exec" if LINUX else "bin/arm64/mxc-exec-mac"
 PINS = "runtime-linux.json" if LINUX else "runtime.json"
+# v31: trials share one pre-extracted, root-owned read-only Copilot CLI package (pinned by its manifest digest) instead of
+# extracting ~380 MB per trial; all writable CLI state stays fresh per trial.
+SHARED_CLI_PACKAGE = "pkg-shared"
 CLI_FLAGS = ("--headless --stdio --sandbox --no-auto-update --disable-builtin-mcps "
              "--no-ask-user --disallow-temp-dir --sync-session=off --log-level=none")
 FROZEN_APPROVAL = HERE / "mb006f-authorization.json"
@@ -93,6 +96,8 @@ def byok_profile(task, credential, state, egress):
         f'(subpath "{state / "tmp"}") (subpath "{state / "home"}"))',
         "(allow system-socket)", f'(allow network-outbound (remote ip "{egress}"))',
     ])
+    if LINUX:
+        rules.append(f'(allow file-read* (subpath "{credential.parent / SHARED_CLI_PACKAGE}"))')
     return "\n".join(rules) + "\n"
 
 
