@@ -271,9 +271,15 @@ def prepare(owned, path, *, seconds=10, diagnostics=(), model=None, approval=Non
 
 def launch(run):
     run = Path(run)
+    env = environment(run)
+    if LINUX:
+        # MXC Bubblewrap (lxc-exec) writes its seccomp filter under the owner's TMPDIR and resolves unshare/bwrap/slirp4netns
+        # from the owner's PATH: give the owner a private tmp and the scoped unshare first (workload environments unchanged).
+        (run / "tmp").mkdir(mode=0o700, exist_ok=True)
+        env["PATH"] = f"{MBENCH / 'opt/bin'}:{env['PATH']}"
     return subprocess.Popen([str(HOST_NODE), str(HERE / "owner.mjs"), str(run / "config.json")],
             stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=(run / "receipt/owner-stderr").open("xb"),
-            env=environment(run), start_new_session=True)
+            env=env, start_new_session=True)
 
 
 def recovery(run):
