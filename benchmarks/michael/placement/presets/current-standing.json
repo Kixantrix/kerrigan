@@ -1,0 +1,20 @@
+{
+  "schema": "placement-preset/v1",
+  "id": "current-standing",
+  "name": "Current standing",
+  "purpose": "general",
+  "description": "What is running on Dec 30: ai-01 serves Clanker (Qwen4 Halogen, decider on the R9700, voice, ASR, SearXNG); ai-02 serves Flash-Next on Halogen with its R9700 idle at stock 300 W; the Mac runs Qwen4 on MTPLX.",
+  "placements": [
+    { "item": "qwen4-35b-a3b", "variant": "halogen-igpu", "device": "ai-01.igpu" },
+    { "item": "clanker-decider", "variant": "r9700", "device": "ai-01.r9700" },
+    { "item": "npu-asr", "variant": "npu", "device": "ai-01.npu" },
+    { "item": "clanker-voice", "variant": "cpu", "device": "ai-01.cpu" },
+    { "item": "searxng", "variant": "cpu", "device": "ai-01.cpu" },
+    { "item": "qwen3.8-flash-next", "variant": "halogen-igpu", "device": "ai-02.igpu" },
+    { "item": "qwen4-35b-a3b", "variant": "mtplx-mac", "device": "mac.gpu" }
+  ],
+  "settings": {
+    "ai-01.r9700": { "power_cap_w": 300 },
+    "ai-02.r9700": { "power_cap_w": 300 }
+  }
+}

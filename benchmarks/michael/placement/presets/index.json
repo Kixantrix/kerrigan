@@ -1,0 +1,4 @@
+{
+  "schema": "placement-preset-index/v1",
+  "presets": ["current-standing.json", "general-use-proposed.json", "evals-testing.json", "deepseek-both-boxes.json"]
+}

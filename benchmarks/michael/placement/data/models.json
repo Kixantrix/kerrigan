@@ -1,0 +1,387 @@
+{
+  "schema": "placement-models/v1",
+  "as_of": "2026-12-30",
+  "notes": [
+    "Memory is GiB at the stated context x concurrency. 'gib' is a measured or reported footprint; 'floor_gib' is a lower bound from weights on disk when the resident size was never recorded; reserve 'device' means the engine preallocates the whole card.",
+    "null = not sourced (unmeasured). AA index is not recorded anywhere in the evidence, so it is null for every row until someone adds a sourced value.",
+    "bench[].key fields are byok-results.json run roots; tools/update_from_evidence.py refreshes those entries.",
+    "Power: only the R9700 lane has measured watts (lane-power2.json). iGPU and Mac rows have GPU-package energy per task at best."
+  ],
+  "items": [
+    {
+      "id": "glimmer-1.5",
+      "name": "Muse Glimmer 1.5",
+      "short": "Glimmer",
+      "kind": "llm",
+      "params": "30B",
+      "variants": [
+        {
+          "id": "paiton-r9700",
+          "label": "Paiton · R9700",
+          "engine": "Paiton (vLLM 0.33 + paiton plugin, ROCm 10)",
+          "quant": "W3A8 + DFlash2 W4A8 drafter",
+          "target": { "host_kind": "strix", "device_kind": "r9700" },
+          "status": "tested",
+          "config": "4 agents × 192K",
+          "context": 196608,
+          "concurrency": 4,
+          "memory": { "gib": null, "floor_gib": 17.7, "reserve": "device", "basis": "vLLM preallocates the card; exact use not recorded ('R9700 32 GB only'). Floor = 19 GB of weights.", "src": "executor/r9700-campaign/README.md (Comparison table)" },
+          "ssd": { "gb": 19, "on_disk": ["ai-02"], "src": "coordinator disk note 2026-12-30 (Paiton 19 GB on ai-02)" },
+          "power": {
+            "w": 239,
+            "basis": "measured decode average at the chosen cap",
+            "profiles": {
+              "300": { "w": 299, "decode": 271, "prefill": 3521, "j_per_tok": 1.10, "junction_c": 82, "agg": null },
+              "270": { "w": 269, "decode": 268, "prefill": 3409, "j_per_tok": 1.00, "junction_c": 76, "agg": null },
+              "240": { "w": 239, "decode": 264, "prefill": 3270, "j_per_tok": 0.90, "junction_c": 72, "agg": 374 },
+              "210": { "w": 209, "decode": 256, "prefill": 3038, "j_per_tok": 0.80, "junction_c": 68, "agg": 299, "agg_basis": "derived: README says 210 W costs ~20% aggregate at N=4" }
+            },
+            "src": "executor/r9700-campaign/lane-power2.json (single-stream); README (aggregate at N=4)"
+          },
+          "cpu_cores": null,
+          "perf": {
+            "decode_single": 264,
+            "decode_single_prose": 118,
+            "decode_agg": 374,
+            "agg_n": 4,
+            "agg_note": "4 agents × 192K at 240 W; 8 × 128K reaches 461 tok/s. 210 W costs ~20% aggregate.",
+            "prefill": 3270,
+            "ttft_followup_s": 3.9,
+            "src": "scorecards/r9700-campaign-summary.md; executor/r9700-campaign/README.md"
+          },
+          "bench": [
+            { "suite": "full26", "pass": 23, "total": 26, "median_s": 26, "effort": "low", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr3-byok-v30-glimmer-r9700-low" },
+            { "suite": "task8", "pass": 8, "total": 8, "median_s": 24, "effort": "low", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-glimmer-r9700-low" },
+            { "suite": "task8", "pass": 8, "total": 8, "median_s": 38, "effort": "low", "concurrency": 4, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-glimmer-r9700-low-n4", "note": "111 s wall for all 8" },
+            { "suite": "task8", "pass": 8, "total": 8, "median_s": 38, "effort": "medium", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-glimmer-r9700-medium" }
+          ],
+          "aa_index": null,
+          "notes": "Fast agent tier. No material interference with Flash-Next or Nano on the same box's iGPU (lane-interference*.json)."
+        },
+        {
+          "id": "splash-mac",
+          "label": "Splash · Mac",
+          "engine": "Splash 1.9.3",
+          "quant": "INT4 GGUF + DFlash-2",
+          "target": { "host_kind": "mac", "device_kind": "mac-gpu" },
+          "status": "parked",
+          "config": "1 agent",
+          "context": 131072,
+          "concurrency": 1,
+          "memory": { "gib": null, "floor_gib": 16.8, "basis": "resident size not recorded; floor = the 18 GB INT4 + drafter GGUFs", "src": "executor/r9700-campaign/README.md (Mac Glimmer bake-off); coordinator disk note (llama.cpp Glimmer GGUFs 18 GB)" },
+          "ssd": { "gb": 18, "on_disk": ["mac"], "src": "same GGUFs as the llama.cpp reference (18 GB)" },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": null,
+          "perf": { "decode_single": 175, "decode_single_prose": 66, "decode_agg": null, "agg_n": 1, "prefill": 1265, "ttft_followup_s": 2.4, "src": "executor/r9700-campaign/README.md (Mac Glimmer bake-off)" },
+          "bench": [
+            { "suite": "task8", "pass": 8, "total": 8, "median_s": 49, "effort": "medium", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-glimmer-mac-splash-medium" },
+            { "suite": "task8", "pass": 6, "total": 8, "median_s": 30, "effort": "low", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-glimmer-mac-splash-low" }
+          ],
+          "aa_index": null,
+          "notes": "Parked for a later Mac revisit (user, Dec 30). MTPLX does not support Glimmer."
+        }
+      ]
+    },
+    {
+      "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano",
+      "short": "Nano",
+      "kind": "llm",
+      "params": "95B-A7B",
+      "variants": [
+        {
+          "id": "crucible-igpu",
+          "label": "Crucible · iGPU",
+          "engine": "Crucible v0.63.0",
+          "quant": "EXL3 (k54)",
+          "target": { "host_kind": "strix", "device_kind": "igpu" },
+          "status": "tested",
+          "config": "4 agents × 262K",
+          "context": 262144,
+          "concurrency": 4,
+          "memory": { "gib": 57, "basis": "reported ~57 GiB GTT at 4 × 262K", "src": "executor/r9700-campaign/README.md (Comparison table)" },
+          "ssd": { "gb": 61, "on_disk": ["ai-02"], "src": "coordinator disk note 2026-12-30 (Nano 61 GB)" },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": null,
+          "perf": { "decode_single": 95, "decode_agg": 172, "agg_n": 4, "agg_note": "short-prompt aggregate (nano-short-conc.jsonl)", "prefill": 2840, "ttft_followup_s": null, "src": "scorecards/r9700-campaign-summary.md; executor/r9700-campaign/nano-short-conc.jsonl" },
+          "bench": [
+            { "suite": "task8", "pass": 8, "total": 8, "median_s": 165, "effort": "low", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-nano-crucible-low" },
+            { "suite": "task8", "pass": 8, "total": 8, "median_s": 197, "effort": "high", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-nano-crucible-high" }
+          ],
+          "aa_index": null,
+          "notes": "240K depth 8/8 at low effort. KV is cheap (8 KV layers)."
+        }
+      ]
+    },
+    {
+      "id": "qwen3.8-flash-next",
+      "name": "Qwen3.8 Flash-Next",
+      "short": "Flash-Next",
+      "kind": "llm",
+      "params": "MoE",
+      "variants": [
+        {
+          "id": "halogen-igpu",
+          "label": "Halogen · iGPU",
+          "engine": "Halogen 0.23.2 + MTP drafter",
+          "quant": "Halogen checkpoint",
+          "target": { "host_kind": "strix", "device_kind": "igpu" },
+          "status": "standing",
+          "config": "4 agents × 256K",
+          "context": 262144,
+          "concurrency": 4,
+          "memory": { "gib": 42, "basis": "reported ~42 GiB (home-lab note; 77.5 GiB host memory still free)", "src": "home-lab note 2026-12-30; scorecards/overview.md (min free memory 77.5 GiB)" },
+          "ssd": { "gb": null, "on_disk": ["ai-02"], "note": "Weights size not recorded. Its SSD prompt cache uses 128 GB of a 200 GiB cap on ai-02.", "src": "coordinator note 2026-12-30" },
+          "power": { "w": null, "basis": "unmeasured; GPU-package energy 27.7 kJ per task (0.21.0 bench-client row)", "energy_kj_per_task": 27.7 },
+          "cpu_cores": null,
+          "perf": { "decode_single": 94.7, "decode_agg": 103.1, "agg_n": 4, "agg_note": "agent workload, 4 × 256K (overview.md, Halogen 0.23.2 on ai-02)", "prefill": 957, "ttft_followup_s": null, "src": "scorecards/overview.md" },
+          "bench": [
+            { "suite": "full26", "pass": 24, "total": 26, "median_s": 214, "effort": "default", "concurrency": 1, "harness": "Copilot CLI BYOK v30" },
+            { "suite": "task8", "pass": 8, "total": 8, "median_s": 189, "effort": "default", "concurrency": 1, "harness": "Copilot CLI BYOK v30" }
+          ],
+          "aa_index": null,
+          "notes": "Strongest local generalist. Bench-client full 26 was 26/26 (186 s median)."
+        },
+        {
+          "id": "crucible-igpu",
+          "label": "Crucible · iGPU",
+          "engine": "Crucible v0.63.0",
+          "quant": "EXL3 4.05 bpw",
+          "target": { "host_kind": "strix", "device_kind": "igpu" },
+          "status": "rejected",
+          "config": "4 agents",
+          "context": 262144,
+          "concurrency": 4,
+          "memory": { "gib": 60, "basis": "reported ~60 GiB", "src": "executor/r9700-campaign/README.md (Comparison table)" },
+          "ssd": { "gb": 110, "on_disk": [], "note": "Deleted from ai-02 on Dec 30 (reported as 101-110 GB).", "src": "coordinator notes 2026-12-30" },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": null,
+          "perf": { "decode_single": 105, "decode_single_prose": 61, "decode_agg": 122.6, "agg_n": 4, "agg_note": "short prompts", "prefill": 2000, "ttft_followup_s": null, "src": "executor/r9700-campaign/README.md; cr-fn-short-conc.jsonl" },
+          "bench": [
+            { "suite": "task8", "pass": 4, "total": 8, "median_s": 151, "effort": "default", "concurrency": 1, "harness": "Copilot CLI BYOK v30", "key": "mbr6-tune-byok-v30-flashnext-crucible" }
+          ],
+          "aa_index": null,
+          "notes": "Faster microbench than Halogen but regressed on tasks (4/8). Not a replacement."
+        }
+      ]
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "short": "DeepSeek",
+      "kind": "llm",
+      "params": "MoE",
+      "variants": [
+        {
+          "id": "strixfold-pair",
+          "label": "StrixFold · both iGPUs",
+          "engine": "StrixFold TP2 (12e6aaa + local lock 976e601)",
+          "quant": "nixlab EXL3 2.91 bpw",
+          "target": { "host_kind": "strix", "device_kind": "igpu", "span": "pair" },
+          "status": "parked",
+          "config": "4 agents × 256K (1M pool)",
+          "context": 262144,
+          "concurrency": 4,
+          "memory": { "gib": 104.1, "per_device": true, "basis": "GTT flat at 104.1 GiB per box during the ~240K retrieval gate", "src": "scorecards/strixfold-dsv41-1214-home-strix.md" },
+          "ssd": { "gb": null, "on_disk": ["ai-01", "ai-02"], "note": "Assets (image, pack, lock) stay on disk; size not recorded. Prompt cache 128 GiB disk when serving.", "src": "specs/projects/michael-bench/plan.md (Dec 16 wind-down)" },
+          "power": { "w": null, "basis": "unmeasured; ai-02 GPU-package energy 63.6 kJ per task, ai-01 unmeasured", "energy_kj_per_task": 63.6 },
+          "cpu_cores": null,
+          "link": { "uses": "usb4", "cables_used": 1, "prefill_util_pct": 80, "decode_util_pct": 15, "note": "Prefill saturates one cable (~80% mean, ~100% peak of 9 Gb/s); decode is latency-bound (~15%). A second cable or H2H helps prefill, not decode.", "src": "curriculum/MBR5-sf1214-byok.json (reading)" },
+          "perf": { "decode_single": 48.6, "decode_agg": 58.4, "agg_n": 4, "agg_note": "bench-client sweep, 65K per agent", "prefill": 1042, "ttft_followup_s": null, "src": "curriculum/MBR5-sf1214-byok.json; scorecards/overview.md" },
+          "bench": [
+            { "suite": "full26", "pass": 25, "total": 26, "median_s": 522, "effort": "medium", "concurrency": 1, "harness": "Copilot CLI BYOK v30" }
+          ],
+          "aa_index": null,
+          "notes": "Highest local pass rate but slowest. Wound down Dec 16; no standing service."
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4-35B-A3B",
+      "short": "Qwen4",
+      "kind": "llm",
+      "params": "35B-A3B",
+      "variants": [
+        {
+          "id": "halogen-igpu",
+          "label": "Halogen · iGPU",
+          "engine": "Halogen 0.23.2 ht4 + drafter-v2",
+          "quant": "Halogen ht4 checkpoint",
+          "target": { "host_kind": "strix", "device_kind": "igpu" },
+          "status": "standing",
+          "config": "6 slots × 64K (Clanker)",
+          "context": 65536,
+          "concurrency": 6,
+          "memory": { "gib": 37.5, "basis": "deliberately sized to stop GPU-queue evictions (home-lab note)", "src": "home-lab note 2026-12-30" },
+          "ssd": { "gb": 18.4, "on_disk": ["ai-01"], "src": "scorecards/halogen-qwen4-35b-a3b-0232-home-strix.md (checkpoint 18.4 GB)" },
+          "power": { "w": null, "basis": "unmeasured; GPU-package energy 14.7 kJ per task (bench-client row)", "energy_kj_per_task": 14.7 },
+          "cpu_cores": null,
+          "perf": { "decode_single": 176.7, "decode_agg": 182.1, "agg_n": 4, "agg_note": "agent workload on the 16-slot test config; the standing 6 × 64K config was not swept", "prefill": 1877, "ttft_followup_s": null, "src": "scorecards/overview.md (Qwen4 Halogen 0.23.2 sweep)" },
+          "bench": [
+            { "suite": "full26", "pass": 20, "total": 25, "median_s": 102, "effort": "medium", "concurrency": 1, "harness": "bench client (16-slot test config; 1 task excluded)" }
+          ],
+          "aa_index": null,
+          "notes": "Serves Clanker on ai-01 :8731. ai-01's standing model is the home-lab session's call."
+        },
+        {
+          "id": "mtplx-mac",
+          "label": "MTPLX · Mac",
+          "engine": "MTPLX 3.0.0",
+          "quant": "Bare-Speed pack (MTP depth 3)",
+          "target": { "host_kind": "mac", "device_kind": "mac-gpu" },
+          "status": "standing",
+          "config": "1 agent × 262K",
+          "context": 262144,
+          "concurrency": 1,
+          "memory": { "gib": null, "floor_gib": 33.2, "basis": "resident size not recorded; floor = the ~35.7 GB pack", "src": "scorecards/qwen4-35b-a3b-mac-mtplx300-bare-speed-home-strix.md" },
+          "ssd": { "gb": 35.7, "on_disk": ["mac"], "note": "Plus an SSD session cache.", "src": "scorecards/qwen4-35b-a3b-mac-mtplx300-bare-speed-home-strix.md" },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": null,
+          "perf": { "decode_single": 163, "decode_agg": null, "agg_n": 1, "agg_note": "181 tok/s warm recheck (pcie-and-restore-checks.json)", "prefill": 2008, "ttft_followup_s": 0.33, "src": "scorecards/overview.md" },
+          "bench": [
+            { "suite": "full26", "pass": 21, "total": 26, "median_s": 102, "effort": "medium", "concurrency": 1, "harness": "bench client" },
+            { "suite": "task8", "pass": 6, "total": 8, "median_s": 93, "effort": "medium", "concurrency": 1, "harness": "bench client (not Copilot CLI)" }
+          ],
+          "aa_index": null,
+          "notes": "Mac standing model (user, Dec 13 and Dec 30)."
+        }
+      ]
+    },
+    {
+      "id": "mistral-5-flash",
+      "name": "Mistral 5 Flash",
+      "short": "M5 Flash",
+      "kind": "llm",
+      "params": "large MoE",
+      "variants": [
+        {
+          "id": "pending-pair",
+          "label": "2-bit · both iGPUs (pending)",
+          "engine": "hybrid engine phase 2 (not built)",
+          "quant": "2-bit, 144-158 GB",
+          "target": { "host_kind": "strix", "device_kind": "igpu", "span": "pair" },
+          "status": "pending",
+          "config": "untested",
+          "context": null,
+          "concurrency": null,
+          "memory": { "gib": null, "floor_gib": 67, "per_device": true, "basis": "untested; floor = half of 144 GB of weights per box", "src": "specs/projects/hybrid-engine/spec.md (Phase 2)" },
+          "ssd": { "gb": null, "on_disk": [], "note": "144-158 GB quantized in total; per-box share depends on the split.", "src": "specs/projects/hybrid-engine/spec.md" },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": null,
+          "link": { "uses": "usb4", "cables_used": 2, "prefill_util_pct": null, "decode_util_pct": null, "note": "Layer split over USB4 (hypothesis H8); per-step cross-box messages are the risk.", "src": "specs/projects/hybrid-engine/experiments.md (H8)" },
+          "perf": { "decode_single": null, "decode_agg": null, "agg_n": null, "prefill": null, "ttft_followup_s": null },
+          "bench": [],
+          "aa_index": null,
+          "notes": "Pending tests (hybrid-engine phase 2)."
+        }
+      ]
+    },
+    {
+      "id": "clanker-voice",
+      "name": "Clanker voice (TTS)",
+      "short": "Voice",
+      "kind": "service",
+      "variants": [
+        {
+          "id": "cpu",
+          "label": "Kokoro TTS · CPU",
+          "engine": "Kokoro TTS (clanker-voice :8766)",
+          "target": { "host_kind": "strix", "device_kind": "cpu" },
+          "status": "standing",
+          "config": "live voice calls",
+          "memory": { "gib": null, "basis": "unmeasured" },
+          "ssd": { "gb": null, "on_disk": ["ai-01"] },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": null,
+          "latency_sensitive": true,
+          "notes": "Degrades under heavy CPU load: keep busy harness slices off this box during voice hours."
+        }
+      ]
+    },
+    {
+      "id": "clanker-decider",
+      "name": "Clanker decider",
+      "short": "Decider",
+      "kind": "service",
+      "variants": [
+        {
+          "id": "r9700",
+          "label": "PyTorch · R9700",
+          "engine": "PyTorch (clanker-decider :8792)",
+          "target": { "host_kind": "strix", "device_kind": "r9700" },
+          "status": "standing",
+          "config": "always on",
+          "memory": { "gib": 10, "basis": "reported ~10 GB", "src": "coordinator kickoff 2026-12-30" },
+          "ssd": { "gb": null, "on_disk": ["ai-01"] },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": null,
+          "notes": "Uses ai-01's R9700. Putting Glimmer on ai-01's R9700 means moving the decider."
+        }
+      ]
+    },
+    {
+      "id": "npu-asr",
+      "name": "NPU ASR",
+      "short": "ASR",
+      "kind": "service",
+      "variants": [
+        {
+          "id": "npu",
+          "label": "flm · NPU",
+          "engine": "FastFlowLM (flm), loopback :52625/:52626",
+          "target": { "host_kind": "strix", "device_kind": "npu" },
+          "status": "standing",
+          "config": "speech-to-text for Clanker",
+          "memory": { "gib": null, "basis": "unmeasured" },
+          "ssd": { "gb": null, "on_disk": ["ai-01"] },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": null,
+          "notes": "Only NPU user today."
+        }
+      ]
+    },
+    {
+      "id": "searxng",
+      "name": "SearXNG",
+      "short": "SearXNG",
+      "kind": "service",
+      "variants": [
+        {
+          "id": "cpu",
+          "label": "Search · CPU",
+          "engine": "SearXNG :8888",
+          "target": { "host_kind": "strix", "device_kind": "cpu" },
+          "status": "standing",
+          "config": "web search for agents",
+          "memory": { "gib": null, "basis": "unmeasured" },
+          "ssd": { "gb": null, "on_disk": ["ai-01"] },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": null,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "eval-harness",
+      "name": "Eval harness slice",
+      "short": "Harness",
+      "kind": "service",
+      "variants": [
+        {
+          "id": "cpu",
+          "label": "systemd slice · CPU",
+          "engine": "task driver + Copilot CLI sandboxes + podman graders (mbench user)",
+          "target": { "host_kind": "strix", "device_kind": "cpu" },
+          "status": "planned",
+          "config": "8 cores, 16 GiB hard cap, low CPU/IO weight",
+          "memory": { "gib": 16, "basis": "hard cap (MemoryMax=16G)", "src": "specs/projects/michael-bench/plan.md (Dec 30 harness move)" },
+          "ssd": { "gb": 70, "on_disk": [], "note": "Capped loopback ext4 image for mbench home + podman storage (60-80 GB proposed).", "src": "home-lab review 2026-12-30; coordinator kickoff" },
+          "power": { "w": null, "basis": "unmeasured" },
+          "cpu_cores": 8,
+          "notes": "Prefer the box not under test; disclose co-location. No /dev/kfd, /dev/dri or /dev/accel."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "placement-preset/v1",
+  "id": "general-use-proposed",
+  "name": "General use (proposed)",
+  "purpose": "general",
+  "description": "Campaign layout 1: ai-02 runs Glimmer on the R9700 at 240 W as the fast agent tier plus Flash-Next on the iGPU for harder tasks (no measured interference). ai-01 and the Mac are unchanged. Swap Flash-Next for Nano on ai-02's iGPU to compare.",
+  "placements": [
+    { "item": "qwen4-35b-a3b", "variant": "halogen-igpu", "device": "ai-01.igpu" },
+    { "item": "clanker-decider", "variant": "r9700", "device": "ai-01.r9700" },
+    { "item": "npu-asr", "variant": "npu", "device": "ai-01.npu" },
+    { "item": "clanker-voice", "variant": "cpu", "device": "ai-01.cpu" },
+    { "item": "searxng", "variant": "cpu", "device": "ai-01.cpu" },
+    { "item": "glimmer-1.5", "variant": "paiton-r9700", "device": "ai-02.r9700" },
+    { "item": "qwen3.8-flash-next", "variant": "halogen-igpu", "device": "ai-02.igpu" },
+    { "item": "qwen4-35b-a3b", "variant": "mtplx-mac", "device": "mac.gpu" }
+  ],
+  "settings": {
+    "ai-01.r9700": { "power_cap_w": 300 },
+    "ai-02.r9700": { "power_cap_w": 240 }
+  }
+}
