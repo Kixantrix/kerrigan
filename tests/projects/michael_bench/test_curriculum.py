@@ -2056,3 +2056,29 @@ def test_ring_v2_no_image_control_fails_exactly_the_image_only_rows(tmp_path):
 def test_ring_v2_accepts_another_correct_boundary(tmp_path):
     assert _failed(_edited_reference(RING2, RING_R, RING_MID, "    var ringMid = p.ring ? p.radius * p.ringOuter : 0;\n"),
                    RING2, tmp_path) == []
+
+
+# --- Round 5: airball-scene-layers (#165 recast as a non-vision Implement package) -------------
+
+LAYERS = "airball-scene-layers"
+LROW = [row["original_id"] for row in json.loads((curriculum.HERE / LAYERS / "hidden/rows.json").read_text())]
+
+
+def test_layers_accepts_an_independent_implementation_from_the_text(tmp_path):
+    alternative = (Path(__file__).parent / "fixtures/airball_layers_alt.js").read_bytes()
+    assert _failed(alternative, LAYERS, tmp_path) == []
+
+
+@pytest.mark.parametrize("old,new,row", [
+    ("const host = url.hostname.toLowerCase().replace(/\\.$/, '');", "const host = url.hostname.toLowerCase();", 3),
+    ("if (DRM_MARKERS.test(`${url.pathname}?${url.search}`)) return '';", "if (DRM_MARKERS.test(url.href)) return '';", 4),
+    ("const list = Array.isArray(payload?.layers) ? payload.layers.slice(0, MAX_LAYERS) : [];",
+     "const list = Array.isArray(payload?.layers) ? payload.layers : [];", 11),
+    ("Number(b.owner) - Number(a.owner) || ", "", 10),
+    ("b.rect.w * b.rect.h - a.rect.w * a.rect.h", "a.rect.w * a.rect.h - b.rect.w * b.rect.h", 10),
+    ("level: Math.min(1, Math.max(0, num(entry.layer.audio?.level, 0))),", "level: Math.min(1, Math.max(0, num(entry.layer.audio?.level, 1))),", 7),
+])
+def test_layers_rejects_implementations_breaking_a_stated_rule(old, new, row, tmp_path):
+    source = curriculum.verifier_files(LAYERS)["reference"].decode()
+    assert source.count(old) == 1, old
+    assert _failed(source.replace(old, new).encode(), LAYERS, tmp_path) == [LROW[row]]

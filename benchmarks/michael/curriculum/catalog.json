@@ -2147,6 +2147,48 @@
     "hidden_checks": 14,
     "hidden_clauses": 63
    }
+  },
+  {
+   "id": "airball-scene-layers",
+   "family": "Implement",
+   "title": "Implement a pure scene-layer planner (stream allow-list, DRM/host exclusions, layer cap, decode budget, fallbacks) for a video player",
+   "repo": "Kixantrix/airball-dvr",
+   "visibility": "private",
+   "source": {
+    "kind": "pr",
+    "pr": 165,
+    "issue": null
+   },
+   "base_ref": "02a7d31d3c0326b06004aa1d3f4e46887382d341",
+   "reference_ref": "7063f0b66cda3d25bf3c58638fc567f8f93afb69",
+   "stack": [
+    "javascript"
+   ],
+   "toolchain": "node 24, no deps",
+   "grader_container_ok": true,
+   "required_environment": "node --test upstream; package grades the module under Node 24",
+   "outcome_evidence": "held_out_tests",
+   "evidence_detail": "12 rows porting layers.test.js plus held-out inputs per stated rule. Base 0/12, reference 12/12; an independent implementation written from TASK.md passes; six single-rule mutations fail exactly their rows.",
+   "privacy": "private-sanitized",
+   "privacy_note": "Private repo; only the new pure module is exported.",
+   "estimated_agent_minutes": 25,
+   "long_horizon": false,
+   "summary": "Implement planLayers/layerStreamUrl/decodeBudget for AC-036 scene layers: https only, DRM and protected-host exclusions, at most 8 layers, a decode budget, and fallback notes.",
+   "history_status": "merged",
+   "package": "airball-scene-layers",
+   "provenance_kind": "merged-pr",
+   "grader_image": "michael-replay-grader-node:mb008",
+   "round": 5,
+   "task_size": {
+    "oracle_files_changed": 1,
+    "oracle_lines_added": 107,
+    "oracle_lines_removed": 1,
+    "writable_files": 1,
+    "files_to_read": 3,
+    "lines_to_read": 85,
+    "hidden_checks": 12,
+    "hidden_clauses": 12
+   }
   }
  ],
  "anchor_packages": {
