@@ -15,6 +15,7 @@ See `architecture.md`.
 | ID | Config | Box | Result | Receipt |
 |---|---|---|---|---|
 | H0 | Bake-off winner, best published config, draft/MTP on | ai-02 | pending bake-off | — |
+| H0-F | Flash reference (executor, Dec 30): Q2_K (147 GiB, kept on ai-02) on the iGPU with SSD expert streaming, 131K context, 60 GB expert cache, MTP on. ds4 (antirez) is single-GPU only under ROCm, so it can't split across iGPU + R9700. | ai-02 | Decode 10.6 / 11.0 tok/s (code / prose), prefill ~100–105 tok/s. TQ2: decode 11.2 / 11.5, prefill ~145, 8K TTFT 56–79 s. 262K context with an 82 GB cache fails a fixed 38.7 GB allocation. | executor evidence (Michael Bench) |
 
 ## Hypotheses
 
@@ -28,6 +29,7 @@ See `architecture.md`.
 | H6 | Router bias toward resident experts | no (lossy) | Hit-rate gain vs bias strength offline, then tune pass rate | Unknown: only interesting if H2's hit rate is low. | open | — | — |
 | H7 | Trunk requant (e.g. Q8/INT4) | no (lossy) | Bytes per token and tok/s on a probe, then tune pass rate vs the BF16 trunk | Medium–high speed; quality is the question. May already be what H0 does. | open | — | — |
 | H8 | Flash 2-bit, layer (pipeline) split across both boxes over USB4 | yes vs a single reference engine on the same weights | USB4 message latency/throughput microbench for hidden-state-sized messages; cost model for pipeline vs expert-parallel split | Unknown. Pipeline ≈ one message per boundary per step (~2 ms/step); expert-parallel ≈ ~95 per step (~75 ms). Opens a bigger model rather than a speedup. | open | — | — |
+| H10 | Flash Q2_K fully resident on ai-02: iGPU + R9700 (~156 GiB), parked hot set on the R9700 (trunk, shared expert, hot experts, MTP head), cold experts on the iGPU, no SSD streaming; only activations cross the 7 GB/s link | yes vs H0-F on the same Q2_K weights | Memory-fit plan first: 147 GiB of weights leaves ~9 GiB across both devices for KV, compute buffers and runtime overhead. Find the largest context that fits; then decode/prefill vs H0-F. | High if it fits: H0-F is SSD-bound (~11 tok/s decode, ~100–145 prefill). Resident weights remove the SSD path. A roofline of ~8 GB read per token at iGPU bandwidth is ~30 tok/s before MTP, or ~3x H0-F, and more with the parked set on the R9700. Prefill should improve most. Main risk is fit: context may be limited, as the 262K/38.7 GB failure hints. | open | — | — |
 | H9 | Placement stability: one fixed hot set covers most calls | n/a (measurement) | From routing stats over approved replays: hit rate of a single fixed hot set vs a per-window, per-session and per-work-type optimum; how often re-placement would pay for its reload time | Decides whether H1/H2's parked set can stay fixed. If coverage is stable, it is a simple startup placement; if not, scheduled re-placement by work type. | open (needs the profiler hook) | — | — |
 
 ## H4 result (Dec 29, offline, aggregates only)
