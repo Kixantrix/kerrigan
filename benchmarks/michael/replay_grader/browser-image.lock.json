@@ -1,0 +1,71 @@
+{
+ "schema_version": 1,
+ "base_image": "node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
+ "dockerfile_sha256": "31ec2c1dfdefa1f53279baeac7dc90e171b9aad737ad06180d150bb44169041b",
+ "npm": {
+  "package_json_sha256": "552eced7c17c8531e9107e7027a99d5c54b89b64fdbed6bae5a5a0109a8eaa87",
+  "package_lock_sha256": "1dbf5cd86d504ff0dee71fdaa0d317811f2b51e914c6cb89d29f13def7db52ee",
+  "playwright-core": "1.57.0",
+  "svelte": "5.60.2"
+ },
+ "chromium": {
+  "product": "chromium-headless-shell",
+  "revision": "1200",
+  "version": "143.0.7499.4",
+  "zips": {
+   "amd64": {
+    "url": "https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1200/chromium-headless-shell-linux.zip",
+    "sha256": "a9a525cb3832d59a810f78f8ba6c5ed3592a6a488984627f5d827c2a365c8a5a"
+   },
+   "arm64": {
+    "url": "https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1200/chromium-headless-shell-linux-arm64.zip",
+    "sha256": "2321e3d1d497b21b79aa822d6c9e13c5b155249a9df7cf028f009f1159907c75"
+   }
+  },
+  "executable": "/opt/chromium/headless-shell",
+  "flags": [
+   "--no-sandbox",
+   "--no-zygote",
+   "--single-process",
+   "--disable-dev-shm-usage",
+   "--disable-gpu",
+   "--disable-crash-reporter",
+   "--disable-breakpad",
+   "--disable-extensions",
+   "--no-first-run"
+  ]
+ },
+ "debian": "bookworm packages from the base image's sources (snapshot.debian.org unreachable from the build host); installed versions recorded per arch in dpkg_lock",
+ "containment": {
+  "network": "none",
+  "user": "65534:65534",
+  "read_only_root": true,
+  "cap_drop": "ALL",
+  "pids": 64,
+  "memory_native": "128m",
+  "memory_emulated": "768m (qemu-user translator counted in the container; disclosed per report)",
+  "nofile": 256,
+  "fsize": 1048576,
+  "work_tmpfs": "16m noexec (Chromium profile via TMPDIR=HOME=/work; ~52 KB used)",
+  "nofile_note": "Chromium navigations fail at the default 64; 128 measured sufficient, 256 for margin"
+ },
+ "images": {
+  "amd64": {
+   "tag": "michael-replay-grader-browser:r5-amd64",
+   "id": "sha256:30f176d4855e39d545d25000af50ebebba376429a8e0ebdd38570c96e0d6a4f0",
+   "size_bytes": 224703260,
+   "docker_save_sha256": "bc4fb748fc8ef476f0829a22235658c8d3e5b51eaa300fd607eea35f36d2a5c5",
+   "dpkg_lock": "browser/dpkg-amd64.lock",
+   "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4"
+  },
+  "arm64": {
+   "tag": "michael-replay-grader-browser:r5-arm64",
+   "id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
+   "size_bytes": 231138845,
+   "docker_save_sha256": "a3b68ec701e3da26242bcf7691d26892fe5c02f36eb69308cc30dd367d714a6c",
+   "dpkg_lock": "browser/dpkg-arm64.lock",
+   "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4"
+  }
+ },
+ "distribution": "Build from Dockerfile.browser (pinned inputs) or load the identical image with docker load; the grader refuses any image whose ID differs from images[arch].id."
+}
