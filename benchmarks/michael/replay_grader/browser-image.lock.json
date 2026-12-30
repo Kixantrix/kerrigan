@@ -56,7 +56,13 @@
    "size_bytes": 224703260,
    "docker_save_sha256": "bc4fb748fc8ef476f0829a22235658c8d3e5b51eaa300fd607eea35f36d2a5c5",
    "dpkg_lock": "browser/dpkg-amd64.lock",
-   "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4"
+   "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4",
+   "content_manifest_sha256": "ac5dddfc13b2bb9fb3f99ee73ebd4cd822e082f12e2b8bc737a930b6cf559272",
+   "tarball": {
+    "file": "browser-r5-amd64.tar.gz",
+    "command": "docker save michael-replay-grader-browser:r5-amd64 | gzip -n -6",
+    "sha256": "35f45e8e8afe205708edd172d87608e66e5f0889454567c15e9c273c7b163d33"
+   }
   },
   "arm64": {
    "tag": "michael-replay-grader-browser:r5-arm64",
@@ -64,8 +70,19 @@
    "size_bytes": 231138845,
    "docker_save_sha256": "a3b68ec701e3da26242bcf7691d26892fe5c02f36eb69308cc30dd367d714a6c",
    "dpkg_lock": "browser/dpkg-arm64.lock",
-   "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4"
+   "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4",
+   "content_manifest_sha256": "7121210468e5a7ef7a1fce8ef3469adb7e3f7b5bb7a861cab5f552bcabe60544",
+   "tarball": {
+    "file": "browser-r5-arm64.tar.gz",
+    "command": "docker save michael-replay-grader-browser:r5-arm64 | gzip -n -6",
+    "sha256": "dfb5b6109f8978832b8d3d69dd42c7928d01dc74552ca47b7713a6213b4db099"
+   }
   }
  },
- "distribution": "Build from Dockerfile.browser (pinned inputs) or load the identical image with docker load; the grader refuses any image whose ID differs from images[arch].id."
+ "distribution": "Option C (coordinator): load the docker-save tarball (sha256 in images[arch].tarball) with docker/podman load. If the tarball cannot be transferred, build Dockerfile.browser on the host: the grader accepts any image whose content manifest (browser/manifest.sh, run with no network) equals images[arch].content_manifest_sha256, caching the attestation per image ID; any other image is refused.",
+ "content_manifest": {
+  "script": "browser/manifest.sh",
+  "script_sha256": "b87bab4b2f8df5c35712ee3a17f6972328a48e05b17c59ef2a4011a8c08aaed5",
+  "note": "Deterministic hash over every file's path, mode, size and sha256 (volatile build paths excluded), computed by api.attest_browser_image (sh -c, no mounts, no network). A no-cache amd64 rebuild produced a different image ID and the identical manifest."
+ }
 }
