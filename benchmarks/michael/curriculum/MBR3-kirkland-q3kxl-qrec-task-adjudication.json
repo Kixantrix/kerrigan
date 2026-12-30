@@ -1,0 +1,31 @@
+{
+ "cause": "task",
+ "collectedArtifactsSha256": "4b331584be368f2a389bed27ea6bb23910c810bcb86969105de742366a4ff97e",
+ "counts_as_model_failure": false,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-12-08",
+ "decisionSource": {
+  "messageToolCallId": "toolu_01YKmy6QZonPrgQpApXUMhv6",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failed clause: import path_equal(projectName, 'photos'), observed null; all other checks pass (import 9/10, discover/parse/preservation all pass).",
+  "The agent's AdoptionResult declares project: string and returns project.project (the compose project name); the verifier expects a DiscoveredProject object (as in ReadoptionResult.project) and reads result.project.project.",
+  "TASK.md step 8 says only 'Return { service, deploymentId, mode: \"imported\", project, rehydrated, warnings }' without typing project, and steps 2 and 3 use the bare 'project' both as a string and as a DiscoveredProject, so a string is a defensible reading (coordinator ruling (a)); other runs passing shows the spec is satisfiable, not unambiguous."
+ ],
+ "evidence_root": "mbr3-home-mac-q3kxl-256k-qrec",
+ "failure_modes": [
+  "task-caused"
+ ],
+ "graderReportSha256": "3a18508eb39d2e33c5dfb9a91e818e6b46e55286b2c3752e442d010eed847559",
+ "kind": "task-adjudication",
+ "label": "untyped-adoption-result-project",
+ "model": "qwen4-35b-a3b",
+ "originalPanelSha256": "33e310077bbe1a6a978ce85af0d75105bb64d1f196ac7be744fc05c1874327ae",
+ "outcomeSha256": "7c0c85f903e1d61eafdd8fd9b505f8b87355e1bfdf25dd925c46b9c3097176bf",
+ "publicationScope": "Excluded from the denominator and disclosed as task fault; artifacts, grader report and any split panel unchanged.",
+ "repeat": 1,
+ "roundFourKnownIssue": "kirkland-compose TASK.md step 8 must type AdoptionResult.project as DiscoveredProject (curriculum successor requested by the coordinator).",
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "kirkland-compose-adoption"
+}
