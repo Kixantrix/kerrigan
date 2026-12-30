@@ -203,11 +203,27 @@ def bindings(source, task="validator"):
             "policy_files_sha256": policy, "verifier_policy_sha256": sha(encoded(policy))}
 
 
-def _create_default(spec, name, run_id, image_id):
+def browser_runtime(image):
+    """Browser runtime limits: the pinned image for its architecture, 64 pids and 256 open files (Chromium page
+    loads need more than the default 64), and a /work profile dir.
+
+    Memory is the default 128m natively; when the host emulates the image's architecture (qemu-user), the
+    translator's own memory counts against the container, so a disclosed 512m allowance applies."""
+    lock = json.loads((HERE / "browser-image.lock.json").read_text())
+    arch = image["Architecture"]
+    if lock["images"].get(arch, {}).get("id") != image["Id"]:
+        raise GraderError("browser_image_not_pinned")
+    emulated = arch != specs.host_arch()
+    return {"memory": "768m" if emulated else "128m", "pids": "64", "nofile": "256", "emulated": emulated, "arch": arch}
+
+
+def _create_default(spec, name, run_id, image_id, browser=None):
+    memory, pids, nofile = (browser["memory"], browser["pids"], browser["nofile"]) if browser else ("128m", "32", "64")
+    env = ["-e", "TMPDIR=/work", "-e", "HOME=/work"] if browser else []
     docker("create", "-i", "--name", name, "--label", f"{LABEL}={run_id}", "--network", "none",
            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
-           "--memory", "128m", "--memory-swap", "128m", "--cpus", "1", "--pids-limit", "32",
-           "--ulimit", "nofile=64:64", "--ulimit", "fsize=1048576:1048576",
+           "--memory", memory, "--memory-swap", memory, "--cpus", "1", "--pids-limit", pids, *env,
+           "--ulimit", f"nofile={nofile}:{nofile}", "--ulimit", "fsize=1048576:1048576",
            "--log-driver", "none", "--tmpfs", "/work:rw,noexec,nosuid,size=16m,mode=1777",
            "--user", "65534:65534", "--workdir", "/work", image_id,
            *(["python", "-I", "-B", "-c", (HERE / "bootstrap.py").read_text()]
@@ -342,6 +358,9 @@ def _grade(source, directory, *, seconds=10):
         name = f"mb-replay-{run_id}"
         if spec["runtime"] == "harbor":
             report["containment"] = _create_anchor(spec, name, run_id, image["Id"])
+        elif spec["runtime"] == "browser":
+            report["browser"] = browser_runtime(image)
+            report["containment"] = _create_default(spec, name, run_id, image["Id"], report["browser"])
         else:
             report["containment"] = _create_default(spec, name, run_id, image["Id"])
         report["timings"][phase] = time.monotonic() - begin

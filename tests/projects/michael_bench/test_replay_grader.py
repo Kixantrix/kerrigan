@@ -411,3 +411,37 @@ def test_typescript_archive_carries_no_assertions(monkeypatch, tmp_path):
     for row in specs.spec("status")["rows"]():
         assert row["original_id"].encode() not in payload
     assert b"path_equal" not in payload and b"clauses" not in payload
+
+
+# --- Browser runtime (round 5 vision): pinned per-arch image, Chromium limits ------------------
+
+import hashlib  # noqa: E402
+
+ROOT = Path(api.__file__).resolve().parents[3]
+
+def test_browser_image_lock_matches_committed_inputs():
+    here = ROOT / "benchmarks/michael/replay_grader"
+    lock = json.loads((here / "browser-image.lock.json").read_text())
+    digest = lambda p: hashlib.sha256((here / p).read_bytes()).hexdigest()  # noqa: E731
+    assert lock["dockerfile_sha256"] == digest("Dockerfile.browser")
+    assert lock["npm"]["package_lock_sha256"] == digest("browser/package-lock.json")
+    assert lock["npm"]["package_json_sha256"] == digest("browser/package.json")
+    assert set(lock["images"]) == {"amd64", "arm64"} and set(lock["chromium"]["zips"]) == {"amd64", "arm64"}
+    dockerfile = (here / "Dockerfile.browser").read_text()
+    for arch, image in lock["images"].items():
+        assert lock["chromium"]["zips"][arch]["sha256"] in dockerfile
+        assert image["dpkg_lock_sha256"] == digest(image["dpkg_lock"]) and image["id"].startswith("sha256:")
+    assert lock["base_image"] in dockerfile and "USER 65534:65534" in dockerfile
+
+
+def test_browser_runtime_refuses_unpinned_images_and_discloses_emulation(monkeypatch):
+    lock = json.loads((ROOT / "benchmarks/michael/replay_grader/browser-image.lock.json").read_text())
+    monkeypatch.setattr(specs, "host_arch", lambda: "amd64")
+    native = api.browser_runtime({"Id": lock["images"]["amd64"]["id"], "Architecture": "amd64"})
+    assert native == {"memory": "128m", "pids": "64", "nofile": "256", "emulated": False, "arch": "amd64"}
+    emulated = api.browser_runtime({"Id": lock["images"]["arm64"]["id"], "Architecture": "arm64"})
+    assert emulated["emulated"] and emulated["memory"] == "768m"
+    with pytest.raises(api.GraderError, match="browser_image_not_pinned"):
+        api.browser_runtime({"Id": "sha256:" + "0" * 64, "Architecture": "amd64"})
+    monkeypatch.setenv("MB_BROWSER_PLATFORM", "arm64")
+    assert specs.BROWSER_IMAGES[specs.browser_arch()].endswith("r5-arm64")
