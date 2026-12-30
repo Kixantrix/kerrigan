@@ -9,6 +9,11 @@ import { PROTOCOL, Protocol } from "./protocol.mjs";
 import { SCAN, SCRATCH, scratchState, discardScratch } from "./scratch.mjs";
 import { taskPathState } from "./path_probe.mjs";
 import { localWindow } from "./local_window.mjs";
+import { translate, NOFORK } from "./linux_policy.mjs";
+
+const LINUX = process.platform === "linux";
+const EXECUTOR_MEMBER = LINUX ? "../../bin/x64/lxc-exec" : "../../bin/arm64/mxc-exec-mac";
+const PINS_FILE = LINUX ? "./runtime-linux.json" : "./runtime.json";
 
 const config = JSON.parse(readFileSync(process.argv[2], "utf8"));
 // Optional split tool shape for cloud trials (same broker; see local_transport/README.md).
@@ -121,10 +126,14 @@ async function owned(kind, command, profile, payload, run = false, final = false
     const id = records.length;
     persist(`owned-start-${id}`, { kind, command, startedMs: performance.now() - began, profile });
     spawning++;
+    // v31: on Linux the same SBPL is translated to an MXC Bubblewrap request (linux_policy.mjs); macOS is unchanged.
+    const linux = LINUX ? translate(profile, config.byok ? new URL(config.byok.baseUrl).hostname : "127.0.0.1") : null;
+    if (linux) persist(`owned-linux-policy-${id}`, linux);
     const child = await spawn({
-        command, workingDirectory: config.task,
-        containment: { type: "seatbelt", config: { profileOverride: profile,
-            nestedPty: false, keychainAccess: false } },
+        command: linux?.nofork ? `${NOFORK} ${command}` : command, workingDirectory: config.task,
+        ...(linux ? { containment: { type: "bubblewrap" }, filesystem: linux.filesystem, network: linux.network } :
+            { containment: { type: "seatbelt", config: { profileOverride: profile,
+            nestedPty: false, keychainAccess: false } } }),
         timeoutMs: Math.max(1, Math.min(Math.floor(expires - performance.now()),
             final ? TASK_VALIDATOR.finalReadSeconds * 1000 :
                 run ? TASK_VALIDATOR.runSeconds * 1000 : Infinity)),
@@ -419,7 +428,7 @@ try {
         state.auth?.git !== false || state.auth?.gh !== false ||
         state.userPolicy?.network?.allowOutbound !== false ||
         state.userPolicy?.network?.allowLocalNetwork !== false ||
-        state.userPolicy?.seatbelt?.keychainAccess !== false ||
+        (!LINUX && state.userPolicy?.seatbelt?.keychainAccess !== false) ||
         state.allowDevToolAccess !== false || sandbox.autoApproveBypass !== false ||
         ((config.validatorReplay || config.validatorTask) &&
             !state.userPolicy?.filesystem?.readonlyPaths?.includes(config.support)) ||
@@ -432,10 +441,10 @@ try {
     gate = true;
     persist("ready", { nativePrompts: 0, gate: "strict actual inventory/policy" });
     if (config.transportProbe || config.model) {
-        const pins = JSON.parse(readFileSync(new URL("./runtime.json", import.meta.url)));
+        const pins = JSON.parse(readFileSync(new URL(PINS_FILE, import.meta.url)));
         const runtime = {
             cliSha256: hash(readFileSync(config.command.split(" ")[0])),
-            mxcSha256: hash(readFileSync(new URL("../../bin/arm64/mxc-exec-mac", pathToFileURL(config.sdk)))),
+            mxcSha256: hash(readFileSync(new URL(EXECUTOR_MEMBER, pathToFileURL(config.sdk)))),
             mxcVersion: JSON.parse(readFileSync(new URL("../../package.json", pathToFileURL(config.sdk)))).version,
             nodeVersion: process.version, nodeSha256: hash(readFileSync(process.execPath))
         };

@@ -31,7 +31,7 @@ export function admission(config) {
         JSON.stringify(canonical(seal.source)) !== JSON.stringify(canonical(seal.frozen.source)))
         throw new Error("validator_approval_stale");
     const runtime = {cli: config.command.split(" ")[0], sdk: config.sdk,
-        executor: config.sdk.replace("dist/v1/index.js", "bin/arm64/mxc-exec-mac"),
+        executor: config.sdk.replace("dist/v1/index.js", process.platform === "linux" ? "bin/x64/lxc-exec" : "bin/arm64/mxc-exec-mac"),
         node: process.execPath, taskPython: config.python};
     for (const [name, path] of Object.entries(runtime))
         if (hash(readFileSync(path)) !== seal.frozen.runtime[name])

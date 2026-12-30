@@ -12,7 +12,9 @@ from benchmarks.michael.tasks import curriculum as tasks
 
 NAMES = ("validator", "grouping", "status", *tasks.PACKAGES, *tasks.ANCHORS)
 NODE_VERSION = "24.11.1"
-NODE_SHA256 = "4255a388254ca4319e2f95f1da375d5deaddf25baf9c7c85070b67f9543b15d0"
+NODE_SHA256 = ("5796fd9700e83170bc7ddfdf7f18858c794a9f91cb39dd6f9e95060b292f2563" if api.runner.LINUX else
+               "4255a388254ca4319e2f95f1da375d5deaddf25baf9c7c85070b67f9543b15d0")
+NODE_PLATFORM = "linux-x64" if api.runner.LINUX else "darwin-arm64"
 AUTH = validator.AUTHORIZATION_SOURCE
 CONDITION = "MB-010r"
 SCRATCH_DIRECTORY = ".scratch"
@@ -33,7 +35,7 @@ def condition(policy):
 
 
 def node_path(owned):
-    path = Path(owned).resolve() / f"node24/node-v{NODE_VERSION}-darwin-arm64/bin/node"
+    path = Path(owned).resolve() / f"node24/node-v{NODE_VERSION}-{NODE_PLATFORM}/bin/node"
     if not path.is_file() or api.sha(path.read_bytes()) != NODE_SHA256:
         raise api.TrialError("official pinned Node 24 runtime missing or modified")
     return path
@@ -222,9 +224,9 @@ def prepare(owned, directory, name, *, diagnostics=(), seconds=3600, files=None,
 
 def runtime_files(owned):
     owned = Path(owned).resolve()
-    paths = [owned / "install/copilot", Path("/opt/homebrew/bin/node"), Path(api.runner.PYTHON),
+    paths = [owned / "install/copilot", api.runner.HOST_NODE, Path(api.runner.PYTHON),
         owned / "sdk/node_modules/@microsoft/mxc-sdk/dist/v1/index.js",
-        owned / "sdk/node_modules/@microsoft/mxc-sdk/bin/arm64/mxc-exec-mac",
+        owned / "sdk/node_modules/@microsoft/mxc-sdk" / api.runner.EXECUTOR_MEMBER,
         owned / "trust/cacert.pem", node_path(owned)]
     return {str(path): api.sha(path.read_bytes()) for path in paths}
 

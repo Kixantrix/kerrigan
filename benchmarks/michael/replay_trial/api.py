@@ -28,8 +28,8 @@ def runtime(owned):
     owned = Path(owned).resolve()
     paths = {"cli": owned / "install/copilot",
              "sdk": owned / "sdk/node_modules/@microsoft/mxc-sdk/dist/v1/index.js",
-             "executor": owned / "sdk/node_modules/@microsoft/mxc-sdk/bin/arm64/mxc-exec-mac",
-             "node": Path("/opt/homebrew/bin/node"), "taskPython": Path(runner.PYTHON)}
+             "executor": owned / "sdk/node_modules/@microsoft/mxc-sdk" / runner.EXECUTOR_MEMBER,
+             "node": runner.HOST_NODE, "taskPython": Path(runner.PYTHON)}
     return {key: sha(path.read_bytes()) if path.is_file() else None for key, path in paths.items()}
 
 
@@ -101,7 +101,7 @@ def setup(owned, directory, source, *, seconds=20, hold=False):
         "nativeRuntime": runtime(owned), "ownedInstallation": str(Path(owned).resolve()),
         "setupSeconds": time.monotonic() - started,
     }
-    pins = json.loads((runner.HERE / "runtime.json").read_bytes())
+    pins = json.loads((runner.HERE / runner.PINS).read_bytes())
     if binding["nativeRuntime"]["executor"] not in (None, pins["mxc_executor"]["executable_sha256"]):
         raise TrialError("native MXC executor pin mismatch")
     grader.persist(run / "trial-start.json", binding)

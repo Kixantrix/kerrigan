@@ -4,6 +4,7 @@ import re
 import json
 from pathlib import Path
 import subprocess
+import sys
 import uuid
 
 if __package__:
@@ -13,12 +14,20 @@ else:
 
 HERE = Path(__file__).resolve().parent
 SOURCES = ("owner.mjs", "worker.py", "runner.py", "proof.py", "limits.mjs",
-           "protocol.mjs", "budgets.json", "runtime.json", "package.json",
+           "protocol.mjs", "budgets.json", "runtime.json", "runtime-linux.json", "package.json",
            "validator-policy.json", "validator_worker.py", "validator-task-policy.json",
            "task_worker.py", "validator_admission.mjs", "curriculum_admission.mjs",
            "scratch.mjs", "scratch_scan.py", "path_probe.mjs", "path_probe.py",
            "local_inference.mjs", "local_window.mjs", "local_trial.py")
-PYTHON = "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3"
+# v31 (harness host = Strix): the same pinned versions on Linux x86_64. Task Python 3.9.6 (python-build-standalone,
+# matching the macOS CLT 3.9.6), node 24.11.1 linux-x64 for the owner and JS tasks, MXC lxc-exec (Bubblewrap).
+LINUX = sys.platform.startswith("linux")
+MBENCH = Path("/srv/mbench")
+PYTHON = (str(MBENCH / "opt/python/cpython-3.9.6-linux-x86_64-gnu/bin/python3.9") if LINUX else
+          "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3")
+HOST_NODE = MBENCH / "owned/node24/node-v24.11.1-linux-x64/bin/node" if LINUX else Path("/opt/homebrew/bin/node")
+EXECUTOR_MEMBER = "bin/x64/lxc-exec" if LINUX else "bin/arm64/mxc-exec-mac"
+PINS = "runtime-linux.json" if LINUX else "runtime.json"
 CLI_FLAGS = ("--headless --stdio --sandbox --no-auto-update --disable-builtin-mcps "
              "--no-ask-user --disallow-temp-dir --sync-session=off --log-level=none")
 FROZEN_APPROVAL = HERE / "mb006f-authorization.json"
@@ -140,7 +149,7 @@ def bound_transport(value, expected, owned):
     runtime = witness.get("runtime")
     if not all(isinstance(item, dict) for item in (config, response, request, runtime)):
         return False
-    pins = json.loads((HERE / "runtime.json").read_text())
+    pins = json.loads((HERE / PINS).read_text())
     encoded = json.dumps(config, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
     env = config.get("environment", {})
     credential = Path(owned) / "access-only"
@@ -150,8 +159,8 @@ def bound_transport(value, expected, owned):
     if (Path(owned) / "install/copilot").exists():
         if (runtime.get("cliSha256") != digest(Path(owned) / "install/copilot")
                 or runtime.get("mxcSha256") != digest(
-                    Path(owned) / "sdk/node_modules/@microsoft/mxc-sdk/bin/arm64/mxc-exec-mac")
-                or runtime.get("nodeSha256") != digest(Path("/opt/homebrew/bin/node"))):
+                    Path(owned) / "sdk/node_modules/@microsoft/mxc-sdk" / EXECUTOR_MEMBER)
+                or runtime.get("nodeSha256") != digest(HOST_NODE)):
             return False
     return (
         witness.get("transportReady") is True and witness.get("nativePrompts") == 0
@@ -196,7 +205,7 @@ def prepare(owned, path, *, seconds=10, diagnostics=(), model=None, approval=Non
     if (corrected_condition or live_condition) and (model is None or seconds != 180 or diagnostics
                                 or hold or duplicate_ids or transport_probe):
         raise ProofError("exact frozen canary condition required")
-    pins = json.loads((HERE / "runtime.json").read_text())
+    pins = json.loads((HERE / PINS).read_text())
     if (owned / "install/copilot").exists():
         if digest(owned / "install/copilot") != pins["copilot"]["executable_sha256"]:
             raise ProofError("CLI pin mismatch")
@@ -262,7 +271,7 @@ def prepare(owned, path, *, seconds=10, diagnostics=(), model=None, approval=Non
 
 def launch(run):
     run = Path(run)
-    return subprocess.Popen(["/opt/homebrew/bin/node", str(HERE / "owner.mjs"), str(run / "config.json")],
+    return subprocess.Popen([str(HOST_NODE), str(HERE / "owner.mjs"), str(run / "config.json")],
             stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=(run / "receipt/owner-stderr").open("xb"),
             env=environment(run), start_new_session=True)
 
