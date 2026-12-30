@@ -6,14 +6,16 @@
 //        macOS, so it is skipped (bwrap creates parents of mounted children; their other contents stay invisible)
 //   (deny file-read* ... (subpath|literal P))           -> deniedPaths P
 //   (allow network-outbound (remote ip "*:N"|"localhost:N")) -> egress allow endpointHost/32 tcp N (deny default)
-//   (deny process-fork)                                 -> command wrapped with the seccomp nofork exec wrapper
+//   (deny process-fork)                                 -> mbwrap --nofork (seccomp: fork/vfork/non-thread clone EPERM)
+// Seatbelt denies writes by default (EPERM); MXC Bubblewrap leaves unlisted locations on a writable ephemeral layer, so
+// every spawn runs under mbwrap, whose Landlock ruleset denies all filesystem writes (EACCES) outside the read-write grants.
 // macOS-only system paths (/System, /Library, /private, mach, iokit, keychain) have no Linux meaning and are dropped; the
 // Linux base set below is read-only.
 import { statSync } from "node:fs";
 // Linux counterparts of the macOS system grants (/usr, CLT Python): the pinned task Python 3.9.6 tree and the nofork wrapper.
 export const LINUX_BASE_READONLY = ["/usr", "/etc/ssl", "/etc/ca-certificates", "/etc/localtime", "/etc/ld.so.cache", "/etc/alternatives",
-    "/srv/mbench/opt/python/cpython-3.9.6-linux-x86_64-gnu", "/srv/mbench/opt/bin/nofork"];
-export const NOFORK = "/srv/mbench/opt/bin/nofork";
+    "/srv/mbench/opt/python/cpython-3.9.6-linux-x86_64-gnu", "/srv/mbench/opt/bin/mbwrap"];
+export const MBWRAP = "/srv/mbench/opt/bin/mbwrap";
 const MAC_ONLY = /^\/(System|Library|private|dev\/tty|dev\/ptmx)(\/|$)|^\/(bin|usr\/bin|usr\/lib|usr\/share)$/;
 
 function paths(rule) {
@@ -44,6 +46,7 @@ export function translate(profile, endpointHost) {
     for (const p of rw) ro.delete(p);
     return {
         nofork,
+        wrap: [MBWRAP, ...(nofork ? ["--nofork"] : []), ...[...rw].sort().flatMap(p => ["--rw", p]), "--"].join(" "),
         filesystem: { readwritePaths: [...rw].sort(), readonlyPaths: [...ro].sort(), deniedPaths: [...denied].sort() },
         network: { egress: { default: "deny", ...(allow.length ? { allow } : {}) }, ingress: { default: "deny", hostLoopback: "deny" } },
     };

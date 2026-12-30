@@ -9,7 +9,7 @@ import { PROTOCOL, Protocol } from "./protocol.mjs";
 import { SCAN, SCRATCH, scratchState, discardScratch } from "./scratch.mjs";
 import { taskPathState } from "./path_probe.mjs";
 import { localWindow } from "./local_window.mjs";
-import { translate, NOFORK } from "./linux_policy.mjs";
+import { translate } from "./linux_policy.mjs";
 
 const LINUX = process.platform === "linux";
 const EXECUTOR_MEMBER = LINUX ? "../../bin/x64/lxc-exec" : "../../bin/arm64/mxc-exec-mac";
@@ -130,7 +130,7 @@ async function owned(kind, command, profile, payload, run = false, final = false
     const linux = LINUX ? translate(profile, config.byok ? new URL(config.byok.baseUrl).hostname : "127.0.0.1") : null;
     if (linux) persist(`owned-linux-policy-${id}`, linux);
     const child = await spawn({
-        command: linux?.nofork ? `${NOFORK} ${command}` : command, workingDirectory: config.task,
+        command: linux ? `${linux.wrap} ${command}` : command, workingDirectory: config.task,
         ...(linux ? { containment: { type: "bubblewrap" }, filesystem: linux.filesystem, network: linux.network } :
             { containment: { type: "seatbelt", config: { profileOverride: profile,
             nestedPty: false, keychainAccess: false } } }),
