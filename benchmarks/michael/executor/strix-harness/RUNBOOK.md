@@ -45,7 +45,7 @@ MXC 1.1.0 on Linux = Bubblewrap (user/mount/net/IPC namespaces, seccomp, slirp4n
 
 ```sh
 sudo systemctl stop user@1001.service; sudo loginctl disable-linger mbench
-sudo rm /etc/apparmor.d/mbench-unshare.tmp 2>/dev/null; sudo apparmor_parser -R /etc/apparmor.d/mbench-unshare && sudo rm /etc/apparmor.d/mbench-unshare
+sudo apparmor_parser -R /etc/apparmor.d/mbench-unshare && sudo rm /etc/apparmor.d/mbench-unshare
 sudo rm /srv/mbench/opt/bin/unshare
 sudo systemctl disable --now mbench-diskwatch.timer mbench-egress.service
 sudo nft delete table inet mbench_egress
