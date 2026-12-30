@@ -1,0 +1,20 @@
+{
+  "schema": "placement-preset/v1",
+  "id": "deepseek-both-boxes",
+  "name": "DeepSeek both boxes",
+  "purpose": "hard work",
+  "description": "DeepSeek V4.1 Flash 1214 on StrixFold across both iGPUs (25/26, slowest), with Glimmer on ai-02's R9700 as the fast tier. Clanker's LLM loses its iGPU in this layout, and ai-01's host RAM goes past the eviction line.",
+  "placements": [
+    { "item": "deepseek-v4.1-flash-1214", "variant": "strixfold-pair", "device": "ai-01.igpu" },
+    { "item": "clanker-decider", "variant": "r9700", "device": "ai-01.r9700" },
+    { "item": "npu-asr", "variant": "npu", "device": "ai-01.npu" },
+    { "item": "clanker-voice", "variant": "cpu", "device": "ai-01.cpu" },
+    { "item": "searxng", "variant": "cpu", "device": "ai-01.cpu" },
+    { "item": "glimmer-1.5", "variant": "paiton-r9700", "device": "ai-02.r9700" },
+    { "item": "qwen4-35b-a3b", "variant": "mtplx-mac", "device": "mac.gpu" }
+  ],
+  "settings": {
+    "ai-01.r9700": { "power_cap_w": 300 },
+    "ai-02.r9700": { "power_cap_w": 240 }
+  }
+}

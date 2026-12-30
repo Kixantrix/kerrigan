@@ -1,0 +1,141 @@
+{
+  "schema": "placement-hardware/v1",
+  "as_of": "2026-12-30",
+  "units": {
+    "memory": "GiB",
+    "ssd": "GB (decimal, as df/notes report)",
+    "power": "W",
+    "bandwidth": "GB/s unless suffixed Gb/s"
+  },
+  "hosts": [
+    {
+      "id": "ai-01",
+      "label": "ai-01",
+      "kind": "strix",
+      "role": "Clanker host: Qwen4 Halogen :8731, voice :8766, decider :8792, SearXNG :8888, NPU ASR (loopback)",
+      "board": "Framework Desktop, Ryzen AI Max+ 395, BIOS 3.06",
+      "host_ram": {
+        "total_gib": 128,
+        "pressure_watch_gib": 100,
+        "pressure_note": "ai-01 has a history of Halogen GPU-queue evictions (halogen:gpu_queues_evicted_seconds_total) under host-memory pressure; Qwen4 was deliberately sized to 37.5 GiB to stop them. The planner warns above ~100 GiB resident.",
+        "src": "home-lab note relayed 2026-12-30 (harness-move review); coordinator kickoff 2026-12-30"
+      },
+      "ssd": {
+        "free_gb": 257,
+        "used_pct": 86,
+        "min_free_gb": 50,
+        "min_free_note": "Planner threshold, not a measurement: root is one ext4 shared with models and Halogen's SSD prompt cache; a full / would take Halogen down.",
+        "src": "home-lab disk report 2026-12-30 (ai-01 257 GB free, 86% used)"
+      },
+      "cpu": { "cores": 16, "threads": 32, "arch": "Zen 5" },
+      "devices": [
+        {
+          "id": "ai-01.igpu",
+          "kind": "igpu",
+          "label": "Strix Halo iGPU",
+          "arch": "gfx1151 (8060S)",
+          "mem_gib": 124,
+          "mem_label": "GTT",
+          "mem_shared_with_host": true,
+          "bw_gbs": 256,
+          "src": "specs/projects/hybrid-engine/architecture.md; scorecards/r9700-campaign-summary.md"
+        },
+        {
+          "id": "ai-01.r9700",
+          "kind": "r9700",
+          "label": "Radeon AI PRO R9700",
+          "arch": "gfx1201",
+          "mem_gib": 31.9,
+          "mem_label": "VRAM",
+          "bw_gbs": 640,
+          "host_link": { "type": "PCIe Gen4 x4", "h2d_gbs": 7.2, "d2h_gbs": 7.0, "src": "executor/r9700-campaign/pcie-and-restore-checks.json (measured on ai-02; same card and slot on ai-01)" },
+          "power": { "min_w": 210, "max_w": 300, "recommended_w": 240, "idle_w": 20, "src": "executor/r9700-campaign/lane-power2.json (idle 19-21 W)" }
+        },
+        { "id": "ai-01.npu", "kind": "npu", "label": "XDNA NPU", "arch": "XDNA", "mem_gib": null, "mem_label": "host RAM" },
+        { "id": "ai-01.cpu", "kind": "cpu", "label": "CPU", "arch": "16 Zen 5 cores / 32 threads", "mem_gib": null, "mem_label": "host RAM" }
+      ]
+    },
+    {
+      "id": "ai-02",
+      "label": "ai-02",
+      "kind": "strix",
+      "role": "Bench box: Flash-Next Halogen :8731; R9700 test lanes",
+      "board": "Framework Desktop, Ryzen AI Max+ 395, BIOS 3.06",
+      "host_ram": {
+        "total_gib": 128,
+        "pressure_watch_gib": null,
+        "src": "home-lab note 2026-12-30 (load ~0, 78 GiB available with Flash-Next resident)"
+      },
+      "ssd": {
+        "free_gb": 248,
+        "used_pct": 87,
+        "min_free_gb": 50,
+        "min_free_note": "Planner threshold, not a measurement. Halogen's SSD prompt cache holds 128 GB of its 200 GiB cap on this disk.",
+        "src": "coordinator report 2026-12-30 after the approved cleanup (248 GB free, 87% used)"
+      },
+      "cpu": { "cores": 16, "threads": 32, "arch": "Zen 5" },
+      "devices": [
+        {
+          "id": "ai-02.igpu",
+          "kind": "igpu",
+          "label": "Strix Halo iGPU",
+          "arch": "gfx1151 (8060S)",
+          "mem_gib": 124,
+          "mem_label": "GTT",
+          "mem_shared_with_host": true,
+          "bw_gbs": 256,
+          "src": "specs/projects/hybrid-engine/architecture.md"
+        },
+        {
+          "id": "ai-02.r9700",
+          "kind": "r9700",
+          "label": "Radeon AI PRO R9700",
+          "arch": "gfx1201",
+          "mem_gib": 31.9,
+          "mem_label": "VRAM",
+          "bw_gbs": 640,
+          "host_link": { "type": "PCIe Gen4 x4", "h2d_gbs": 7.2, "d2h_gbs": 7.0, "src": "executor/r9700-campaign/pcie-and-restore-checks.json" },
+          "power": { "min_w": 210, "max_w": 300, "recommended_w": 240, "idle_w": 20, "src": "executor/r9700-campaign/lane-power2.json (idle 19-21 W)" }
+        },
+        { "id": "ai-02.npu", "kind": "npu", "label": "XDNA NPU", "arch": "XDNA", "mem_gib": null, "mem_label": "host RAM" },
+        { "id": "ai-02.cpu", "kind": "cpu", "label": "CPU", "arch": "16 Zen 5 cores / 32 threads", "mem_gib": null, "mem_label": "host RAM" }
+      ]
+    },
+    {
+      "id": "mac",
+      "label": "Mac",
+      "kind": "mac",
+      "role": "Michael's Mac: MTPLX :8090; bench driver",
+      "board": "Apple M5 Max, 18 CPU / 40 GPU cores",
+      "host_ram": { "total_gib": 64, "pressure_watch_gib": null, "src": "specs/projects/michael-bench/plan.md (pilot receipt: 64 GiB unified)" },
+      "ssd": { "free_gb": null, "used_pct": null, "min_free_gb": null, "src": "unmeasured" },
+      "cpu": { "cores": 18, "threads": 18, "arch": "Apple M5 Max" },
+      "devices": [
+        {
+          "id": "mac.gpu",
+          "kind": "mac-gpu",
+          "label": "M5 Max GPU",
+          "arch": "Metal / MLX",
+          "mem_gib": 64,
+          "mem_label": "unified",
+          "mem_shared_with_host": true,
+          "bw_gbs": null,
+          "src": "specs/projects/michael-bench/plan.md"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "usb4",
+      "label": "USB4 host-to-host",
+      "between": ["ai-01", "ai-02"],
+      "cables": 2,
+      "gbps_per_cable": 9,
+      "gbps_total": 19,
+      "ping_ms": [0.7, 1.0],
+      "note": "TCP only, no RDMA. Capped by AMD's host-to-host DMA path until Framework ships the USB4 H2H BIOS setting (not in 3.06).",
+      "src": "specs/projects/michael-bench/plan.md (USB4 throughput); specs/projects/hybrid-engine/plan.md (Phase 2 link)"
+    }
+  ]
+}

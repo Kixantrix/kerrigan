@@ -9,6 +9,7 @@ The contracts alone provide no runtime attestation. Neither the proof nor this
 API is a general runner, live telemetry,
 or scored model trial.
 See the [plan](../../specs/projects/michael-bench/plan.md).
+The [placement planner](placement/README.md) maps models and services onto the home hardware (ai-01, ai-02, the Mac) with saved presets.
 
 ## Public offline CLI (MB-005)
 

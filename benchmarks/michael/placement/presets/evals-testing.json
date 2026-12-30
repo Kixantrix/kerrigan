@@ -1,0 +1,21 @@
+{
+  "schema": "placement-preset/v1",
+  "id": "evals-testing",
+  "name": "Evals / testing",
+  "purpose": "evals",
+  "description": "The harness slice (8 cores, 16 GiB, 70 GB image) runs on ai-02, away from Clanker's voice on ai-01. The model under test sits on another device: here Glimmer on the Mac (its parked revisit). To test an ai-02 lane instead, drag the model under test there and disclose co-location, or move the harness to ai-01 outside voice hours.",
+  "placements": [
+    { "item": "qwen4-35b-a3b", "variant": "halogen-igpu", "device": "ai-01.igpu" },
+    { "item": "clanker-decider", "variant": "r9700", "device": "ai-01.r9700" },
+    { "item": "npu-asr", "variant": "npu", "device": "ai-01.npu" },
+    { "item": "clanker-voice", "variant": "cpu", "device": "ai-01.cpu" },
+    { "item": "searxng", "variant": "cpu", "device": "ai-01.cpu" },
+    { "item": "eval-harness", "variant": "cpu", "device": "ai-02.cpu" },
+    { "item": "qwen3.8-flash-next", "variant": "halogen-igpu", "device": "ai-02.igpu" },
+    { "item": "glimmer-1.5", "variant": "splash-mac", "device": "mac.gpu" }
+  ],
+  "settings": {
+    "ai-01.r9700": { "power_cap_w": 300 },
+    "ai-02.r9700": { "power_cap_w": 240 }
+  }
+}
