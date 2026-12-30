@@ -22,6 +22,15 @@ if scratch:
     policy = {**policy, "read": [*policy["read"], name],
               "write": [*policy["write"], name], "run": [*policy["run"], name]}
     files.POLICY = policy
+if op == "view_image":
+    # v31-image-view: one declared PNG/JPEG image, raw bytes to stdout (the owner returns it to the model as image content).
+    if name not in policy.get("images", []) or set(args) != {"op", "path"}:
+        raise ValueError("image denied")
+    data = files.read_source(".", name, policy={**policy, "bytes": max(policy["bytes"], policy.get("readonlySizes", {}).get(name, 0))})
+    if not (data.startswith(b"\x89PNG\r\n\x1a\n") or data.startswith(b"\xff\xd8\xff")) or len(data) > 4194304:
+        raise ValueError("not a PNG/JPEG image within 4 MiB")
+    sys.stdout.buffer.write(data)
+    sys.exit(0)
 if set(args) != ({"op", "path", "data"} if op == "write" else
                  {"op", "path", "offset"} if op == "read" and "offset" in args else {"op", "path"}):
     raise ValueError("action fields denied")

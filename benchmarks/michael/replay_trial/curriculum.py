@@ -23,6 +23,16 @@ SCRATCH_DIRECTORY = ".scratch"
 def round_three_policy(name, *, active_seconds=None):
     policy = material(name)[1]
     policy["scratchDirectory"] = SCRATCH_DIRECTORY
+    # v31-image-view: tasks whose task.json declares modality.agent_inputs "image" expose their declared images to the
+    # broker's view_image op (must be on the read allowlist). Tasks without image modality are unchanged.
+    if name != "validator":
+        modality = json.loads((tasks.package_dir(name) / "task.json").read_bytes()).get("modality") or {}
+        if "image" in modality.get("agent_inputs", []):
+            images = list(modality.get("images", []))
+            if not images or not set(images) <= set(policy["read"]) or not all(
+                    p.lower().endswith((".png", ".jpg", ".jpeg")) for p in images):
+                raise api.TrialError("image modality without allowlisted PNG/JPEG images")
+            policy["images"] = images
     if active_seconds is not None:
         if not 0 < active_seconds <= 10800:
             raise ValueError("invalid round-three ceiling")
@@ -191,6 +201,9 @@ def prepare(owned, directory, name, *, diagnostics=(), seconds=3600, files=None,
             "SSL_CERT_FILE": str(Path(owned) / "trust/cacert.pem"), "NODE_EXTRA_CA_CERTS": str(Path(owned) / "trust/cacert.pem")}
         config["cliProfile"] = api.runner.byok_profile(task, credential, state, byok["egress"])
         config["byok"] = {k: byok[k] for k in ("baseUrl", "model", "maxPromptTokens", "maxOutputTokens", "egress")}
+        if byok.get("vision"):
+            # v31-image-view: the endpoint is declared vision-capable to the CLI (disclosed condition).
+            config["byok"]["vision"] = dict(byok["vision"])
     grant = f'(allow file-read* file-write* (subpath "{task}"))'
     if config["taskProfile"].count(grant) != 1:
         raise api.TrialError("profile closure mismatch")

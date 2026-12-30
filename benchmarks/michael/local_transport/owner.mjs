@@ -245,6 +245,22 @@ const protocol = new Protocol(message => {
                             throw new Error("tool_denied");
                         data.arguments = SPLIT ? { op: SPLIT_OPS[data.toolName], ...data.arguments } : data.arguments;
                         const result = await action(data.toolCallId, data.arguments);
+                        if (data.arguments.op === "view_image") {
+                            // v31-image-view: the image goes to the model as tool-result image content (binaryResultsForLlm).
+                            const bytes = Buffer.from(result.stdout || "", "base64");
+                            const image = result.exitCode === 0 ? imageInfo(bytes) : null;
+                            const meta = image ? { path: data.arguments.path, ...image, bytes: bytes.length,
+                                sha256: createHash("sha256").update(bytes).digest("hex") } : null;
+                            persist(`image-view-${data.toolCallId}`, { meta, exitCode: result.exitCode });
+                            await rpc("session.tools.handlePendingToolCall", {
+                                sessionId: config.sessionId, requestId: data.requestId,
+                                result: image ? { textResultForLlm: JSON.stringify({ exitCode: 0, image: meta }), resultType: "success",
+                                    binaryResultsForLlm: [{ type: "image", data: bytes.toString("base64"), mimeType: image.mimeType,
+                                        description: `${data.arguments.path} (${image.width}x${image.height})` }] } :
+                                    JSON.stringify({ exitCode: result.exitCode, feedback: result.feedback,
+                                        stderrText: Buffer.from(result.stderr || "", "base64").toString() }) });
+                            return;
+                        }
                         const delivered = config.curriculumTask ? {
                             exitCode: result.exitCode, timedOut: result.timedOut, feedback: result.feedback,
                             stdoutText: Buffer.from(result.stdout, "base64").toString(),
@@ -282,6 +298,20 @@ const protocol = new Protocol(message => {
             }
             return !stopping;
 });
+function imageInfo(bytes) {
+    if (bytes.length > 24 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))
+        return { mimeType: "image/png", width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+    if (bytes.length > 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+        for (let i = 2; i + 9 < bytes.length;) {
+            if (bytes[i] !== 0xff) return null;
+            const marker = bytes[i + 1], size = bytes.readUInt16BE(i + 2);
+            if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
+                return { mimeType: "image/jpeg", width: bytes.readUInt16BE(i + 7), height: bytes.readUInt16BE(i + 5) };
+            i += 2 + size;
+        }
+    }
+    return null;
+}
 function parse(bytes) {
     try { protocol.feed(bytes); } catch (error) { stop(`protocol:${error.message}`); }
 }
@@ -309,7 +339,8 @@ async function action(id, args, final = false) {
                 !(scratchRoot && args.path.startsWith(SCRATCH.directory + "/")) ||
                 args?.op === "run" && !TASK_VALIDATOR.run.includes(args.path) &&
                 !(scratchRoot && args.path.startsWith(SCRATCH.directory + "/")) ||
-                !["read", "write", "run"].includes(args?.op)))
+                args?.op === "view_image" && !TASK_VALIDATOR.images?.includes(args.path) ||
+                !["read", "write", "run", ...(TASK_VALIDATOR.images?.length ? ["view_image"] : [])].includes(args?.op)))
                 feedback = "action_operation_feedback";
         }
         payload = validateAction(id, args, budget, config.curriculumTask ? TASK_VALIDATOR :
@@ -394,11 +425,13 @@ try {
         tools: { availableTools: TOOL_NAMES, definitions: toolDefinitions({
             name: "mb_action", description: config.validatorTask ?
                 `Closed validator read/write/run; write your own self-tests at ${TASK_VALIDATOR.scratch}; ` +
+                (TASK_VALIDATOR.images?.length ? `view_image(op,path) shows you an image itself (not its bytes) for: ` +
+                    `${TASK_VALIDATOR.images.join(", ")}; ` : "") +
                 `maximum ${TASK_VALIDATOR.actions} actions. Runnable artifact paths: ` +
                 `${(TASK_VALIDATOR.run || TASK_VALIDATOR.write).join(", ")}.` :
                 "No-network no-fork confined Python/file action. Maximum 8 actions.",
             hasHandler: true, parameters: { type: "object", additionalProperties: false,
-                properties: { op: { enum: ["read", "write", "run"] },
+                properties: { op: { enum: TASK_VALIDATOR.images?.length ? ["read", "write", "run", "view_image"] : ["read", "write", "run"] },
                     path: scratchRoot ? { type: "string", description:
                         "An explicitly allowed artifact path or a relative .scratch/ path; no parent traversal." } :
                         { enum: config.validatorTask ? TASK_VALIDATOR.read :
@@ -419,7 +452,8 @@ try {
         inference: { ...(config.byok ? {
             providers: [{ name: "mb-local", type: "openai", baseUrl: config.byok.baseUrl, wireApi: "completions" }],
             models: [{ id: config.byok.model, provider: "mb-local", maxPromptTokens: config.byok.maxPromptTokens,
-                maxOutputTokens: config.byok.maxOutputTokens }] } : {}) },
+                maxOutputTokens: config.byok.maxOutputTokens,
+                ...(config.byok.vision ? { capabilities: { supports: { vision: true }, limits: { vision: config.byok.vision } } } : {}) }] } : {}) },
         enableConfigDiscovery: false, interaction: { requestUserInput: false } });
     await rpc("session.tools.initializeAndValidate", { sessionId });
     const metadata = await rpc("session.tools.getCurrentMetadata", { sessionId });
