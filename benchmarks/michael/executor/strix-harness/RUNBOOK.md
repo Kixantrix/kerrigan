@@ -41,12 +41,42 @@ MXC 1.1.0 on Linux = Bubblewrap (user/mount/net/IPC namespaces, seccomp, slirp4n
 - External termination: `kill()` ends the workload in ~1 s; no leftover process.
 - Rootless podman (grading): `--network=none` gives loopback only; pasta traffic also matches skuid (canary).
 
+## Harness port (branch `kixantrix-mb-native-v31`, epoch v31: harness host = Strix)
+
+Native tree `native-v31` = v30 + a platform switch; macOS behaviour is unchanged. Synced to `/srv/mbench/repo` (root-owned,
+read-only) from a git bundle (`~/nc/v31_sync.sh`; mbench has `safe.directory`). Commits: `8039597` platform switch,
+`a42a0c0` owner TMPDIR/PATH, `cc9c2c3` grader capability check.
+
+- `runner.py`: `LINUX`, task Python 3.9.6 (python-build-standalone via uv 0.11.7, same patch as macOS CLT 3.9.6), host node
+  24.11.1 linux-x64, MXC `bin/x64/lxc-exec`, `runtime-linux.json` pins (CLI 1.0.115 linux-x64 `9a6f5864...`, lxc-exec
+  `1c0ef66e...`, same CA `427c0642...`). The owner gets a private TMPDIR and `/srv/mbench/opt/bin` first on its own PATH
+  (MXC writes its seccomp filter under TMPDIR and resolves `unshare` from PATH); workload environments are unchanged.
+- `linux_policy.mjs`: the harness's Seatbelt profiles stay the single source of truth; on Linux each is translated to an MXC
+  Bubblewrap request (subpath/literal grants -> read-only/read-write paths, directory literals skipped, credential denies ->
+  deniedPaths, `network-outbound "*:N"` -> endpoint IP/32 tcp N, `(deny process-fork)` -> `nofork` wrapper). Each spawn's
+  translated policy is persisted in the receipt (`owned-linux-policy-N.json`).
+- `nofork` (`nofork.c`, static, `/srv/mbench/opt/bin/nofork` `4f7fad46...`): seccomp filter, fork/vfork/non-thread clone ->
+  EPERM, clone3 -> ENOSYS (glibc falls back for threads), then exec. Verified: threads ok; `os.fork`, `subprocess`,
+  `posix_spawn` -> EPERM; exec ok. Matches Seatbelt `(deny process-fork)` + `(allow process-exec)`.
+- Grading: docker CLI 29.10.0 static (`5f04c9b9...`, the Mac's client version) against mbench's rootless podman API socket
+  (Docker-format inspect). Grader images rebuilt amd64 from the same digest-pinned Dockerfiles: `michael-replay-grader:mb006j`
+  `3aa732dd...`, `michael-replay-grader-node:mb008` `8fb01952...` (the Mac's are arm64 builds). Podman's compat inspect lists
+  dropped capabilities instead of `["ALL"]` and omits CapAdd, so on Linux the grader verifies the container's actual
+  Effective and Bounding capability sets (empty, or exactly the 8 anchor caps).
+- Controller venv: Python 3.12.12 with the Mac venv's exact package set (`/srv/mbench/opt/validation-venv`).
+- CLI state: `owned/access-only/{home,tmp,cli,cache}` exist and are empty — there is no sign-in on Linux (BYOK runs offline
+  with fresh per-trial state; AI judges stay on the Mac).
+- Run wrapper `mb_run.sh`: starts the command through mbench's user manager (slice) and the 1 Hz recorder (`/srv/mbench/rec`).
+- Smoke and calibration: Linux offline grading matches the Mac calibration exactly so far (validator base 15/15 + 7/10,
+  reference 15/15 + 10/10; grouping and plan-pa-wave2-ownership identical).
+
 ## Removal (reverse order)
 
 ```sh
 sudo systemctl stop user@1001.service; sudo loginctl disable-linger mbench
 sudo apparmor_parser -R /etc/apparmor.d/mbench-unshare && sudo rm /etc/apparmor.d/mbench-unshare
 sudo rm /srv/mbench/opt/bin/unshare
+sudo rm -rf /srv/mbench/opt /srv/mbench/owned /srv/mbench/repo /srv/mbench/controllers   # (inside the loop image anyway)
 sudo systemctl disable --now mbench-diskwatch.timer mbench-egress.service
 sudo nft delete table inet mbench_egress
 sudo rm -r /etc/mbench /usr/local/sbin/mbench-egress /usr/local/sbin/mbench-diskwatch /etc/systemd/system/mbench-* \
