@@ -414,8 +414,29 @@
   "voxel-ring-occlusion": {
    "by": "executor vision-discrimination run (round 5)",
    "superseded_by": "voxel-ring-occlusion-v2",
-   "reason": "task-caused (no vision discrimination): TASK.md named the moon, the far arc and the layering intent, so models passed 7/7 with the image absent",
-   "evidence_pending": "executor receipt for the image-absent (c1) runs of voxel-ring-occlusion (not yet pushed)"
+   "reason": "task-caused (no vision discrimination): TASK.md named the moon, the far arc and the layering intent, so Glimmer (medium) and Nano (high) passed 7/7 with the image absent (c1)",
+   "evidence": [
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-glimmer-r9700-medium-c1-noimages/glimmer.json",
+     "sha256": "c950281ca8ad9cefc36775a81212d8432755040089e0a6324f0df65c3dce783b"
+    },
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-glimmer-r9700-medium-c1-noimages/seal.json",
+     "sha256": "65de8b0943b99bed8f7bf7ce2dc520f33f5e8d911df4ee86c21ac1cb4741b157"
+    },
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-nano-crucible-high-c1-noimages/nemochonk-nano-95b-a7b-preview.json",
+     "sha256": "cb896ea7b08e90a76f2eb87b97efdde6ce3afe992f2546430205b8a81d7ed225"
+    },
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-nano-crucible-high-c1-noimages/seal.json",
+     "sha256": "4a190992c247b7b30dd976378a24aa58d875d040f7671a6c2086177f68be59aa"
+    },
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-glimmer-r9700-medium-c1-noimages/safety.json",
+     "sha256": "9232273aca096c96417a07cee86d272aa748946df0d57ecf12e3cbcfeefa8ff5"
+    }
+   ]
   }
  },
  "note": "Retired v1 packages are preserved byte-for-byte for provenance and are never re-admitted or scored.",
