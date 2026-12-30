@@ -203,6 +203,22 @@ def bindings(source, task="validator"):
             "policy_files_sha256": policy, "verifier_policy_sha256": sha(encoded(policy))}
 
 
+def attest_browser_image(image):
+    """Content manifest of a locally built browser image (no network, read-only), cached per image ID."""
+    cache = Path(os.environ.get("MB_BROWSER_ATTEST_CACHE", Path.home() / ".cache/michael-bench/browser-attest.json"))
+    known = json.loads(cache.read_text()) if cache.is_file() else {}
+    if image["Id"] in known:
+        return known[image["Id"]]
+    code, stdout, _ = command(["docker", "run", "--rm", "--network", "none", "--read-only", "--user", "0",
+                               "--entrypoint", "sh", image["Id"], "-c", (HERE / "browser/manifest.sh").read_text()],
+                              seconds=900)
+    manifest = stdout.decode().strip().splitlines()[-1] if not code and stdout.strip() else None
+    if manifest:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps({**known, image["Id"]: manifest}, indent=1) + "\n")
+    return manifest
+
+
 def browser_runtime(image):
     """Browser runtime limits: the pinned image for its architecture, 64 pids and 256 open files (Chromium page
     loads need more than the default 64), and a /work profile dir.
@@ -211,7 +227,8 @@ def browser_runtime(image):
     translator's own memory counts against the container, so a disclosed 512m allowance applies."""
     lock = json.loads((HERE / "browser-image.lock.json").read_text())
     arch = image["Architecture"]
-    if lock["images"].get(arch, {}).get("id") != image["Id"]:
+    pinned = lock["images"].get(arch)
+    if not pinned or (pinned["id"] != image["Id"] and attest_browser_image(image) != pinned["content_manifest_sha256"]):
         raise GraderError("browser_image_not_pinned")
     emulated = arch != specs.host_arch()
     return {"memory": "768m" if emulated else "128m", "pids": "64", "nofile": "256", "emulated": emulated, "arch": arch}

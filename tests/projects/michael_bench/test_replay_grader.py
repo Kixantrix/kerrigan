@@ -432,6 +432,9 @@ def test_browser_image_lock_matches_committed_inputs():
         assert lock["chromium"]["zips"][arch]["sha256"] in dockerfile
         assert image["dpkg_lock_sha256"] == digest(image["dpkg_lock"]) and image["id"].startswith("sha256:")
     assert lock["base_image"] in dockerfile and "USER 65534:65534" in dockerfile
+    assert lock["content_manifest"]["script_sha256"] == digest("browser/manifest.sh")
+    assert all(len(image["content_manifest_sha256"]) == 64 and len(image["tarball"]["sha256"]) == 64
+               for image in lock["images"].values())
 
 
 def test_browser_runtime_refuses_unpinned_images_and_discloses_emulation(monkeypatch):
@@ -441,6 +444,13 @@ def test_browser_runtime_refuses_unpinned_images_and_discloses_emulation(monkeyp
     assert native == {"memory": "128m", "pids": "64", "nofile": "256", "emulated": False, "arch": "amd64"}
     emulated = api.browser_runtime({"Id": lock["images"]["arm64"]["id"], "Architecture": "arm64"})
     assert emulated["emulated"] and emulated["memory"] == "768m"
+    rebuilt = {"Id": "sha256:" + "1" * 64, "Architecture": "amd64"}
+    monkeypatch.setattr(api, "attest_browser_image", lambda image: lock["images"]["amd64"]["content_manifest_sha256"])
+    assert api.browser_runtime(rebuilt)["arch"] == "amd64"  # a rebuild with identical content is accepted
+    monkeypatch.setattr(api, "attest_browser_image", lambda image: "0" * 64)
+    with pytest.raises(api.GraderError, match="browser_image_not_pinned"):
+        api.browser_runtime(rebuilt)
+    monkeypatch.setattr(api, "attest_browser_image", lambda image: None)
     with pytest.raises(api.GraderError, match="browser_image_not_pinned"):
         api.browser_runtime({"Id": "sha256:" + "0" * 64, "Architecture": "amd64"})
     monkeypatch.setenv("MB_BROWSER_PLATFORM", "arm64")
