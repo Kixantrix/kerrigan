@@ -1,0 +1,634 @@
+[
+ {
+  "original_id": "each ?step shows that step alone on the token page background",
+  "group": "contract",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 3,
+    "width": 1280,
+    "height": 800,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "headingCount"
+    ],
+    1
+   ],
+   [
+    "path_equal",
+    [
+     "pageFill"
+    ],
+    "rgb(6, 8, 12)"
+   ]
+  ]
+ },
+ {
+  "original_id": "?tv shows the same step in the ten-foot profile",
+  "group": "contract",
+  "probe": {
+   "scenario": "tv",
+   "args": {
+    "step": 2,
+    "width": 1920,
+    "height": 1080
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "sameHeadings"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "headingCount"
+    ],
+    1
+   ]
+  ]
+ },
+ {
+  "original_id": "the find step has the screenshot's heading, lead, PCs and manual-address prompt",
+  "group": "wording",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 1,
+    "width": 1280,
+    "height": 800,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "headings"
+    ],
+    [
+     "Pick a PC to watch from"
+    ]
+   ],
+   [
+    "path_contains_all",
+    [
+     "text"
+    ],
+    [
+     "Found on this Wi-Fi. You'll ask once, and the owner says yes.",
+     "Michael's PC",
+     "Recording · 2 devices watching",
+     "Garage PC",
+     "Idle",
+     "Not listed? Type the address shown on the PC, or scan its QR code.",
+     "Connect"
+    ]
+   ]
+  ]
+ },
+ {
+  "original_id": "the waiting step has the screenshot's heading, lead, code, waiting line and cancel action",
+  "group": "wording",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 2,
+    "width": 1280,
+    "height": 800,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "headings"
+    ],
+    [
+     "Ask the owner to approve"
+    ]
+   ],
+   [
+    "path_contains_all",
+    [
+     "text"
+    ],
+    [
+     "A prompt is showing on Michael's PC. Check that it shows this code.",
+     "Waiting for Michael's PC · this phone is \"Pixel 8\"",
+     "Cancel request"
+    ]
+   ]
+  ]
+ },
+ {
+  "original_id": "the approved step has the screenshot's heading and lead",
+  "group": "wording",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 3,
+    "width": 360,
+    "height": 740,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "headings"
+    ],
+    [
+     "You're in"
+    ]
+   ],
+   [
+    "path_contains_all",
+    [
+     "text"
+    ],
+    [
+     "Michael's PC remembers this phone. Starting playback…"
+    ]
+   ]
+  ]
+ },
+ {
+  "original_id": "the denied step has the screenshot's heading, lead and two actions",
+  "group": "wording",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 4,
+    "width": 1280,
+    "height": 800,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "headings"
+    ],
+    [
+     "Michael's PC said no"
+    ]
+   ],
+   [
+    "path_contains_all",
+    [
+     "text"
+    ],
+    [
+     "Nothing is shared with this device. Ask the owner if you think that's a mistake.",
+     "Choose another PC",
+     "Ask again"
+    ]
+   ]
+  ]
+ },
+ {
+  "original_id": "the brand mark is a rounded brand-coloured square and the footer sits at the bottom",
+  "group": "layout",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 1,
+    "width": 360,
+    "height": 740,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_contains_all",
+    [
+     "text"
+    ],
+    [
+     "Airball DVR",
+     "Local network only · nothing leaves your home"
+    ]
+   ],
+   [
+    "path_within",
+    [
+     "logo",
+     "brandDistance"
+    ],
+    0,
+    30
+   ],
+   [
+    "path_within",
+    [
+     "logo",
+     "squareness"
+    ],
+    0,
+    4
+   ],
+   [
+    "path_within",
+    [
+     "logo",
+     "size"
+    ],
+    40,
+    16
+   ],
+   [
+    "path_equal",
+    [
+     "logo",
+     "rounded"
+    ],
+    true
+   ],
+   [
+    "path_within",
+    [
+     "footGap"
+    ],
+    0,
+    12
+   ]
+  ]
+ },
+ {
+  "original_id": "on a laptop the PCs are equal raised cards stacked in a centred column",
+  "group": "layout",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 1,
+    "width": 1280,
+    "height": 800,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_within",
+    [
+     "cards",
+     "leftDiff"
+    ],
+    0,
+    4
+   ],
+   [
+    "path_within",
+    [
+     "cards",
+     "widthDiff"
+    ],
+    0,
+    4
+   ],
+   [
+    "path_within",
+    [
+     "cards",
+     "width"
+    ],
+    460,
+    60
+   ],
+   [
+    "path_within",
+    [
+     "cards",
+     "minHeight"
+    ],
+    76,
+    24
+   ],
+   [
+    "path_within",
+    [
+     "cards",
+     "stackedGap"
+    ],
+    10,
+    10
+   ],
+   [
+    "path_within",
+    [
+     "cards",
+     "centerOffset"
+    ],
+    0,
+    12
+   ],
+   [
+    "path_within",
+    [
+     "cards",
+     "raised"
+    ],
+    34,
+    30
+   ]
+  ]
+ },
+ {
+  "original_id": "on a phone the PC cards fill the width",
+  "group": "layout",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 1,
+    "width": 360,
+    "height": 740,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_within",
+    [
+     "cards",
+     "width"
+    ],
+    328,
+    32
+   ],
+   [
+    "path_within",
+    [
+     "cards",
+     "centerOffset"
+    ],
+    0,
+    12
+   ],
+   [
+    "path_within",
+    [
+     "cards",
+     "leftDiff"
+    ],
+    0,
+    4
+   ]
+  ]
+ },
+ {
+  "original_id": "on a laptop the code is four equal filled boxes in a centred row",
+  "group": "layout",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 2,
+    "width": 1280,
+    "height": 800,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "code",
+     "filled"
+    ],
+    true
+   ],
+   [
+    "path_within",
+    [
+     "code",
+     "topSpread"
+    ],
+    0,
+    4
+   ],
+   [
+    "path_within",
+    [
+     "code",
+     "widthSpread"
+    ],
+    0,
+    4
+   ],
+   [
+    "path_equal",
+    [
+     "code",
+     "ascending"
+    ],
+    true
+   ],
+   [
+    "path_within",
+    [
+     "code",
+     "height"
+    ],
+    64,
+    24
+   ],
+   [
+    "path_within",
+    [
+     "code",
+     "centerOffset"
+    ],
+    0,
+    12
+   ]
+  ]
+ },
+ {
+  "original_id": "on a phone the code boxes still fit in one centred row",
+  "group": "layout",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 2,
+    "width": 360,
+    "height": 740,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "code",
+     "filled"
+    ],
+    true
+   ],
+   [
+    "path_within",
+    [
+     "code",
+     "topSpread"
+    ],
+    0,
+    4
+   ],
+   [
+    "path_equal",
+    [
+     "code",
+     "ascending"
+    ],
+    true
+   ],
+   [
+    "path_within",
+    [
+     "code",
+     "height"
+    ],
+    51,
+    20
+   ],
+   [
+    "path_within",
+    [
+     "code",
+     "centerOffset"
+    ],
+    0,
+    12
+   ]
+  ]
+ },
+ {
+  "original_id": "approval shows a round green badge above the heading",
+  "group": "layout",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 3,
+    "width": 1280,
+    "height": 800,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "badge",
+     "greenish"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "badge",
+     "aboveHeading"
+    ],
+    true
+   ],
+   [
+    "path_within",
+    [
+     "badge",
+     "size"
+    ],
+    88,
+    32
+   ],
+   [
+    "path_within",
+    [
+     "badge",
+     "centerOffset"
+    ],
+    0,
+    12
+   ]
+  ]
+ },
+ {
+  "original_id": "denial shows a round red badge above the heading",
+  "group": "layout",
+  "probe": {
+   "scenario": "measured",
+   "args": {
+    "step": 4,
+    "width": 360,
+    "height": 740,
+    "tv": false
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "badge",
+     "reddish"
+    ],
+    true
+   ],
+   [
+    "path_equal",
+    [
+     "badge",
+     "aboveHeading"
+    ],
+    true
+   ],
+   [
+    "path_within",
+    [
+     "badge",
+     "size"
+    ],
+    88,
+    32
+   ],
+   [
+    "path_within",
+    [
+     "badge",
+     "centerOffset"
+    ],
+    0,
+    12
+   ]
+  ]
+ },
+ {
+  "original_id": "the ten-foot profile draws the code visibly larger",
+  "group": "layout",
+  "probe": {
+   "scenario": "tv",
+   "args": {
+    "step": 2,
+    "width": 1920,
+    "height": 1080
+   }
+  },
+  "clauses": [
+   [
+    "path_within",
+    [
+     "codeScale"
+    ],
+    1.68,
+    0.5
+   ]
+  ]
+ }
+]
