@@ -30,14 +30,15 @@ Phase 1: Nano on ai-02. Phase 2: Mistral 5 Flash, 2-bit quantized (144–158 GB)
 
 **Hypotheses** (the living list, with results, is in `experiments.md`):
 
-- H1 trunk and KV on the R9700;
-- H2 workload-derived hot-expert placement on the R9700;
+- H1 a parked hot set on the R9700 (trunk, KV, shared expert, MTP head), with only activations crossing PCIe;
+- H2 workload-derived hot routed experts added to that parked set;
 - H3 a draft/MTP head tuned to the user's sessions;
 - H4 agent-loop prefix caching;
 - H5 R9700 power-cap profiles;
 - H6 router bias toward resident experts (lossy idea);
 - H7 trunk requant (lossy);
-- H8 Flash 2-bit split across both boxes over USB4.
+- H8 Flash 2-bit split across both boxes over USB4;
+- H9 placement stability: how often the parked hot set would need to change across the user's workload.
 
 **Supporting tools:**
 
