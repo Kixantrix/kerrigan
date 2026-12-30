@@ -26,11 +26,14 @@ vision_images = opt("--vision", 0)
 # Shared work queue (coordinator, 2026-12-30): N workers each claim the next unclaimed task from an ordered list
 # (longest-expected-first from the model's own prior per-task times) instead of pre-split lanes.
 queue_file = sys.argv[sys.argv.index("--queue") + 1] if "--queue" in sys.argv else None
+# Cross-host queue (2026-12-30): workers on either harness host claim from one queue server (queue_server.py).
+queue_url = sys.argv[sys.argv.index("--queue-url") + 1] if "--queue-url" in sys.argv else None
+harness_host = os.environ.get("MB_HARNESS_HOST") or os.uname().nodename
 root = OWNED / alias
 root.mkdir(exist_ok=True)
 proof = json.loads((OWNED / os.environ.get("MB_BYOK_SAFETY", "mbr5-v29-byok-safety") / "safety.json").read_bytes())
 names = json.loads(Path(task_file).read_text())
-log = (root / "cohort.log").open("a")
+log = (root / (f"cohort-{os.environ.get('MB_HARNESS_HOST') or os.uname().nodename}.log" if "--queue-url" in sys.argv else "cohort.log")).open("a")
 
 
 def say(*a):
@@ -95,7 +98,8 @@ if refusal:
 if not any(sleep_asserted() or time.sleep(1) for _ in range(5)):  # the assertion registers ~1 s after launch
     print("refusing to start: no caffeinate -i idle-sleep assertion in this driver's process chain", file=sys.stderr)
     sys.exit(4)
-say("byok cohort start", alias, model, base_url, egress, "tasks", len(names), "defer", defer, "queue", bool(queue_file))
+say("byok cohort start", alias, model, base_url, egress, "tasks", len(names), "defer", defer, "queue", bool(queue_file),
+    "queue_url", queue_url, "harness_host", harness_host)
 if queue_file:
     schedule = root / "schedule-queue.json"
     if not schedule.exists():
@@ -122,7 +126,20 @@ cloud = base_url == "-"
 if cloud:  # cloud native layout (publish_cloud_v3): trials/<task>/repeat-1, schedule.json and safety.json at the root
     (root / "schedule.json").write_text(json.dumps([{"task": n, "repeat": 1, "models": [model]} for n in names]))
     (root / "safety.json").write_bytes(json.dumps(proof).encode())
-for index, name in enumerate(claimed() if queue_file else names):
+def claimed_remote():
+    import urllib.request, urllib.parse
+    worker = os.environ.get("MB_QUEUE_WORKER", str(os.getpid()))
+    while True:
+        u = queue_url + "?" + urllib.parse.urlencode({"alias": alias, "host": harness_host, "worker": worker})
+        with urllib.request.urlopen(u, timeout=30) as r:
+            if r.status == 204:
+                return
+            nxt = r.read().decode()
+        say("claimed", nxt, "from", queue_url, "host", harness_host)
+        yield nxt
+
+
+for index, name in enumerate(claimed_remote() if queue_url else claimed() if queue_file else names):
     batch = (root / "trials" if cloud else root) / name / "repeat-1"
     if (batch / model / "outcome.json").exists() or (batch / model / "deferred-outcome.json").exists():
         say("skip done", name)

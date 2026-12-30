@@ -123,6 +123,39 @@ Harness on one Strix box, model on the other, no Mac in the loop. Two separate l
   stanzas; `rm -r /etc/mb-peer-ctl /usr/local/lib/mb-peer-ctl /usr/local/sbin/mb-peer-ctl`; drop the `100.78.2.50` elements
   from `/etc/mbench/egress.nft` and `mbench-egress apply`.
 
+## ai-01 harness install (user, 2026-12-30: "let's have it on both in case")
+
+Mirror of ai-02 with ai-01 cautions (home-lab constraints binding):
+- Slice `mb-harness.slice`: MemoryHigh 8G, MemoryMax 10G, no swap, **CPUQuota 400%**, **CPUWeight 20**, IOWeight 20, closed
+  devices; `user@1001.service` in the slice with OOMScoreAdjust 1000. mbench uid/gid 1001, subuid 165536:65536, linger.
+- Loop image `/srv/mbench.img` 60 GB sparse (keeps / > 150 GB free); disk watchdog stops mbench if / < **150 GB** or the image
+  > 90%.
+- nft egress (`inet mbench_egress`, skuid 1001 only): **only** `100.102.141.104 . {8761,8762,8771,8772,8781,8782}` (ai-02
+  bench proxies and the queue server); nothing on ai-01 (no :8731/:8766/:8792/:8888, no loopback incl. 52625/52626), no v6.
+  Canary from a separate timed SSH session: ai-02 proxy 200; ai-02 :8731, every ai-01 port above, loopback, the Mac and the
+  internet dropped; rootless pasta likewise (skuid match).
+- Runtime: `/srv/mbench/{opt,repo,controllers}` and the owned runtime copied from ai-02; combined sha256 over every file is
+  identical on both hosts (`2882544b...`), owners/modes too. bubblewrap 0.11.1 and the scoped `mbench-unshare` AppArmor
+  profile installed the same way. Grader images moved with `podman save | load` (IDs preserved: mb006j `3aa732dd`, mb008
+  `8fb01952`, browser r5-amd64 `0e593888`); browser attestation `2b51a000...` = lock, 256m smoke exit 0. The v31 safety
+  seal (same source tree) is shared. Containment probe (`mbwrap_probe.mjs`) identical to ai-02 (EACCES outside grants,
+  fork EPERM, Node spawn blocked).
+- Live-use gate for ai-01 (home-lab): clanker-voice `calls:0` **and** Halogen `/health in_flight 0` **and** no growth of
+  `halogen:gpu_queues_evicted_seconds_total` (exposed after a 1-token warm-up; baseline 0). Baseline first-token time on
+  halogen-qwen4: 13-93 ms (`ai01-ttft-baseline.jsonl`); measure it during every ai-01 harness run (page cache shared with
+  Qwen4's n-gram table; loop-image I/O may not be charged to the slice).
+
+## Harness placement and cross-host queue (2026-12-30)
+
+- `mb_dispatch.py ALIAS MODEL PORT ORDER N --model-host H [--harness-host ai-01|ai-02|auto] [--split]` (operator side):
+  auto = the box not hosting the model, falling back to the other only if it passes its gate (MemAvailable >= 12 GiB,
+  load1 <= 16; ai-01 also the live-use gate above). `--split` divides N workers across both hosts.
+- All placements claim from `queue_server.py` on `100.102.141.104:8782` (ops; queues in `~ops/nc/queues`, claims with host and
+  worker in `<alias>.claims.jsonl`). Each host writes `cohort-<host>.log`; the dispatcher pulls both hosts' roots into one
+  alias on the Mac and records placement, gates, split and claims in `<alias>/dispatch.json` (the condition record).
+  Verified: ai-02 and ai-01 mbench workers claimed disjoint tasks from one queue, then 204 when drained.
+- Both hosts carry identical v31 runtime/image locks, so pass rates are interchangeable; timings are compared within a host.
+
 ## Security fix: StrixFold key removed (2026-12-30)
 
 ai-02's `~ops/.ssh/authorized_keys` carried an options-free `strixfold` ed25519 key (`SHA256:Xt+smXmS...`), i.e. a full
