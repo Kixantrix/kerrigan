@@ -1,4 +1,4 @@
-"""Michael Bench cross-host work queue (runs as ops on the queue host's tailnet IP, port 8782, reachable by both hosts'
+"""Michael Bench cross-host work queue (runs as ops on the queue host's tailnet IP, port 8805 (dedicated, outside the 876x-878x bench-proxy range), reachable by both hosts'
 mbench through their egress allowlists). GET /claim?alias=A&host=H&worker=W -> 200 next task name | 204 queue drained.
 Queues: ~/nc/queues/<alias>.json (ordered task list, longest-expected-first); claims: ~/nc/queues/<alias>.claims.jsonl."""
 import http.server, json, os, re, socketserver, sys, threading, time, urllib.parse
