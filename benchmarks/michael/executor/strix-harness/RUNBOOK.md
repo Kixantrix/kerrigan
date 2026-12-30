@@ -8,7 +8,7 @@ credentials on the boxes). Constraints from the home-lab conflict check are bind
 
 | Item | Path | sha256 |
 |---|---|---|
-| Slice (16G hard, no swap, 800% CPU, CPUWeight 30, IOWeight 20, closed devices + tun/fuse/pts) | `/etc/systemd/system/mb-harness.slice` | `e6085944...05aed` |
+| Slice (MemoryHigh 8G / MemoryMax 10G after sizing — was 16G; no swap, 800% CPU, CPUWeight 30, IOWeight 20, closed devices + tun/fuse/pts) | `/etc/systemd/system/mb-harness.slice` | `b3dce43d...ab56a` |
 | mbench user manager in the slice, OOMScoreAdjust 1000 | `/etc/systemd/system/user@1001.service.d/mb-harness.conf` | `de674156...8258a` |
 | Per-uid egress (nft `inet mbench_egress`) | `/etc/mbench/egress.nft` | `f23ba7b3...cf7d7e` |
 | Egress helper (`apply`, `setup-open`, `setup-close`, `status`) | `/usr/local/sbin/mbench-egress` | `a30ffe82...e72cc` |
@@ -76,6 +76,61 @@ no-DNS warning. Safety proof `mbr7-v31-safety` sealed at `a69cd42`. Parity: see 
 - Smoke and calibration: Linux offline grading matches the Mac calibration exactly so far (validator base 15/15 + 7/10,
   reference 15/15 + 10/10; grouping and plan-pa-wave2-ownership identical).
 
+## Harness sizing (2026-12-30, Glimmer low on the R9700, 8-task, shared CLI package, inline podman grading)
+
+From the 1 Hz recorder (`/srv/mbench/rec/memrec-size-n{1,4,8}.jsonl`); slice memory is the run's own maximum.
+
+| Concurrency | Slice max | Slice p95 | Anon max | CPU cores mean / p95 / max | pids max | Memory PSI |
+|---|---|---|---|---|---|---|
+| N=1 | 3.40 GiB | 3.19 GiB | 0.56 GiB | 0.75 / 1.12 / 1.48 | 118 | 0 |
+| N=4 | 4.38 GiB | 3.94 GiB | 1.97 GiB | 1.85 / 2.76 / 4.76 | 370 | 0 |
+| N=8 | 7.12 GiB | 5.38 GiB | 4.32 GiB | 3.02 / 5.15 / 8.13 | 689 | 0 |
+
+Per-agent marginal memory is ~0.5 GiB anon (CLI + broker + sandboxes); the rest is reclaimable page cache. Grader
+containers peak at ~35-50 MiB each; grading-only work (the 32-task safety proof) peaks at ~1.7 GiB and ~1.2 cores. Reserve
+on a box whose model fills most memory: ~4 GiB for N<=4 agents, ~7.5 GiB for N=8. The slice was tightened to
+`MemoryHigh=8G`, `MemoryMax=10G` (N=8 max + ~40%); CPUQuota stays 800% (N=8 touches it at peaks).
+
+## Scheduling (2026-12-30)
+
+Concurrent runs use a shared work queue (`lanes.sh` with `queue-<ALIAS>.json`; `byok_cohort.py --queue`): N workers each
+claim the next unclaimed task under a file lock, ordered longest-expected-first from the model's own prior per-task times;
+the root records `schedule-queue.json` (mode, order, basis, workers). Earlier runs used pre-split LPT lanes (recorded).
+
+## Peer driving (user-confirmed, scoped; 2026-12-30)
+
+Harness on one Strix box, model on the other, no Mac in the loop. Two separate layers:
+
+- Data path: mbench's nft egress on ai-02 also admits the ai-01 tailnet IP with exactly the bench-proxy ports
+  (`100.78.2.50 . {8761,8762,8771,8772,8781,8782}`; `egress.nft` `686e9146...`). Model servers stay bound to tailnet IPs (no
+  USB4 listeners); bench proxies bind the box's tailnet IP, Paiton binds 127.0.0.1:8751, Crucible binds the tailnet IP.
+  Canary (ai-02 mbench, host sockets and rootless pasta): ai-01 proxy :8761 reachable; ai-01 :8731 (halogen-qwen4), Clanker
+  :8766/:8792/:8888, ai-01 USB4 address, the Mac, the internet and loopback dropped.
+- Control path: one ops->ops key per direction (`~ops/.ssh/mbpeer_ai01` on ai-02, `SHA256:v7PdwFCo...`;
+  `~ops/.ssh/mbpeer_ai02` on ai-01, `SHA256:PZC8KnnH...`), authorized on the peer as
+  `restrict,from="<client USB4 IPs>",command="/usr/local/sbin/mb-peer-ctl"`; client Host stanzas `mbpeer-ai01` /
+  `mbpeer-ai02` pin the USB4 source with `BindAddress`. mbench cannot read ops' keys.
+  `mb-peer-ctl` (`512aa345...`, root-owned, logs every call to `~ops/.local/state/mb-peer-ctl.log`): `status|stop|start
+  UNIT` (exact names in `/etc/mb-peer-ctl/units`; `standing` units — ai-02 `halogen`, ai-01 `halogen-qwen4` — only inside an
+  announced window `/etc/mb-peer-ctl/window`, and on ai-01 only after `precheck-halogen-qwen4` sees clanker-voice
+  `calls:0`), `serve NAME` (root-owned launchers in `/usr/local/lib/mb-peer-ctl/serve.d`: ai-02 `pa-glimmer-240`,
+  `pa-glimmer-240-vision`, `cr-nano-4x262k`; ai-01 `proxy-qwen4`), `drop-caches`, `health|metrics NAME`
+  (`/etc/mb-peer-ctl/endpoints`). Never clanker-*, flm-*, searxng or `/srv/cache/amphion-exp/restore-halogen.sh`.
+  Proven: status/health ok; standing stop outside a window, non-listed units, arbitrary commands, `;` injection, empty
+  sessions, `serve` of unknown names, port forwarding ("administratively prohibited") and use from the tailnet address
+  (`from=`) are all refused; both USB4 links work.
+- Removal: delete the `mbpeer` lines from both `~ops/.ssh/authorized_keys`, `~ops/.ssh/mbpeer_ai0*` and `~ops/.ssh/config`
+  stanzas; `rm -r /etc/mb-peer-ctl /usr/local/lib/mb-peer-ctl /usr/local/sbin/mb-peer-ctl`; drop the `100.78.2.50` elements
+  from `/etc/mbench/egress.nft` and `mbench-egress apply`.
+
+## Security fix: StrixFold key removed (2026-12-30)
+
+ai-02's `~ops/.ssh/authorized_keys` carried an options-free `strixfold` ed25519 key (`SHA256:Xt+smXmS...`), i.e. a full
+shell (and, with ops' NOPASSWD sudo, root) for ai-01 on ai-02. Removed (matched by exact public key); ai-01's
+`~ops/.ssh/strixfold` (+.pub, shredded) and its `Host node0` stanza (10.40.0.1:2222; nothing listened on 2222) deleted. The
+admin Mac key is untouched. Verified: ai-01 gets "Permission denied (publickey)" on every ai-02 address. StrixFold can be
+re-keyed with a restricted key if it is ever revived.
+
 ## Removal (reverse order)
 
 ```sh
@@ -98,6 +153,8 @@ memory PSI, cpu.stat usage, pids; peaks of every leaf cgroup under the slice (tr
 and root free; host MemAvailable; iGPU/R9700 GTT and VRAM in use; inference-container memory (current, anon).
 
 ## Incident log
+
+- 2026-12-30: an unrestricted StrixFold peer key was found and removed (see above); no misuse observed.
 
 - 2026-12-30 19:09:40–19:14:00Z (self-caused). The first egress rule (`meta skuid != 1001 accept` then drop) also dropped
   socketless kernel packets for every user (RST, some ACK/SYN-ACK, ICMPv6 MLD). Fixed to `meta skuid 1001 jump mbench`
