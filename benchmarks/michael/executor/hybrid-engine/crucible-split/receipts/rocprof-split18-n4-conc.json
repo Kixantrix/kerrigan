@@ -1,0 +1,1 @@
+{"n": 4, "ok": 4, "aggregate_decode_tps": 189.8, "per_stream_decode_tps": [50.3, 48.7, 48.4, 47.3], "ttft_s": [0.03, 0.03, 0.03, 0.03], "prompt_tokens": [1534, 1533, 1534, 1533], "errors": []}

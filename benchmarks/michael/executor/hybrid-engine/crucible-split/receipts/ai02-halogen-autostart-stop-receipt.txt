@@ -1,0 +1,3 @@
+Halogen auto-start stop receipt: ai-02 rebooted 18:56Z by user; unit halogen.service (container halogen) auto-started at boot; ai-02 is to stay idle (coordinator: no Halogen restore); stopped for the mb-split experiment.
+before 2026-12-31T19:17:30Z: iGPU gtt_used=42485MiB MemAvailable=79GiB; enabled=generated
+after 2026-12-31T19:18:53Z: iGPU gtt_used=17MiB MemAvailable=123GiB; active=inactive

@@ -68,7 +68,7 @@ def watch(name, floor):
         time.sleep(1)
 
 
-BENCH_CONTAINERS = ("crucible-nano", "paiton-glimmer", "m5l", "m5v", "h8", "h8-rpc", "ta-srv", "ta-vk", "hy-llama", "crucible-fn")
+BENCH_CONTAINERS = ("crucible-nano", "paiton-glimmer", "m5l", "m5v", "h8", "h8-rpc", "ta-srv", "ta-vk", "hy-llama", "crucible-fn", "crucible-split", "mb-crbuild-crsplit")
 
 
 def watch_all(floor):

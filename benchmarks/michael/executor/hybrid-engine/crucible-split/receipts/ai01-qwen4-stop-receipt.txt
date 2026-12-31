@@ -1,0 +1,7 @@
+Qwen4 Halogen stop receipt (coordinator relay of user direction 2026-12-31 10:32 PST: build the Nano split engine on ai-01; no restore until the user picks ai-01 model)
+before 2026-12-31T18:34:24Z: iGPU gtt=20346MiB vram=185MiB; R9700 vram=57MiB; MemAvailable=75GiB
+health: {"status":"ok","model":"halogen-qwen4-35b-a3b","endpoints":["/v1/chat/completions","/v1/co
+halogen-qwen4: active=active enabled=generated
+after 2026-12-31T18:35:50Z: iGPU gtt=17MiB vram=147MiB; R9700 vram=57MiB; MemAvailable=118GiB
+halogen-qwen4: active=inactive enabled=generated (left enabled: it will start at next boot unless disabled)
+listeners: 127.0.0.1:52626 127.0.0.1:52625 100.78.2.50:8888 

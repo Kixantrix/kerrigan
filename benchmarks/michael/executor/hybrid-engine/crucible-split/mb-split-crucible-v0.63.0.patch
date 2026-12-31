@@ -1,0 +1,674 @@
+ engine/model/nemochonk/remote_wmma_trap.h |  12 +
+ engine/model/nemochonk/weights.h          |  45 ++++
+ 9 files changed, 551 insertions(+), 1 deletion(-)
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 38a086f3..ac5c5638 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -11,6 +11,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
+ 
+ set(ROCM_PATH "/opt/rocm" CACHE PATH "ROCm installation root")
+ set(GPU_ARCH "gfx1151" CACHE STRING "Target AMDGPU offload architecture")
++set(MB_SPLIT_ARCH "gfx1201" CACHE STRING "mb-split expert device architecture")
+ set(HIPCC "${ROCM_PATH}/bin/hipcc" CACHE FILEPATH "Path to hipcc driver")
+ set(CRUCIBLE_HIP_FLAGS "-O3" CACHE STRING "Optimization flags for HIP TUs")
+ option(QWEN4_MODEL_TARGET "Compile engine TUs with Qwen4-35B-A3B geometry and native FP8/BF16 kernels" OFF)
+@@ -1394,7 +1395,12 @@ foreach(tool IN ITEMS capture encode)
+   add_custom_target(${name} DEPENDS "${bin}")
+ endforeach()
+ # The scalar HIP operators above are parity controls. Only the fused TU and DFlash2 TU run in the plugin.
+-set(NEMO_OBJECTS "${NEMO_FORWARD}" "${NEMO_DFLASH2}")
++set(_mb_split_arch "${GPU_ARCH}")
++set(GPU_ARCH "${MB_SPLIT_ARCH}")
++add_hip_tu_in(nemochonk_remote engine/model/nemochonk/remote_experts.hip NEMO_REMOTE "hip_objs_remote"
++  "${CRUCIBLE_MODEL_DEFS}" -x hip)
++set(GPU_ARCH "${_mb_split_arch}")
++set(NEMO_OBJECTS "${NEMO_FORWARD}" "${NEMO_DFLASH2}" "${NEMO_REMOTE}")
+ add_hip_tu(nemochonk_dflash2_check tests/nemochonk/test_dflash2_gpu.hip NEMO_DFLASH2_TEST_OBJ)
+ set(NEMO_DFLASH2_GPU "${CMAKE_BINARY_DIR}/bin/nemochonk_dflash2_gpu")
+ add_custom_command(OUTPUT "${NEMO_DFLASH2_GPU}"
+diff --git a/engine/model/nemochonk/decode_forward.h b/engine/model/nemochonk/decode_forward.h
+index baba746a..3376a75f 100644
+--- a/engine/model/nemochonk/decode_forward.h
++++ b/engine/model/nemochonk/decode_forward.h
+@@ -42,6 +42,10 @@ inline void Network::DecodeGdp(const RecurrentWeights& w,int m,int layer,const E
+   // Unlike the prompt layout, decay/beta and routing are live together.
+   static_assert(std::size_t(gpu::kFusedRows)*kernels::kGdpLogits<=kExactChunk*72);
+   static_assert(kPattern.find("MM")==std::string_view::npos && kPattern.find("*M")==std::string_view::npos);
++  // mb-split: a mirrored next layer starts on the expert device now (shortcut is pre-mixer).
++  if (next && !dflash_wide_verify_ && !DynamicRouted(m) && m<=gpu::kFusedRows)
++    if (void* remote=mbrx_find(next->table))
++      mbrx_launch_early(remote,a_->shortcut,&next->gate.q8,&next->down.q8,UniformBiasPtr(*next,m),m);
+   const auto* input=m>6 ? a_->gpu.prepared : a_->x;
+   gpu::InputGrid grid{input,a_->x,a_->shortcut,{w.input,a_->expert_mid},{},{},{w.logits,a_->beta},{},{}};
+   if (next) {
+diff --git a/engine/model/nemochonk/forward.h b/engine/model/nemochonk/forward.h
+index 21ad5b28..21dbdf53 100644
+--- a/engine/model/nemochonk/forward.h
++++ b/engine/model/nemochonk/forward.h
+@@ -397,6 +397,9 @@ class Network final : public Model {
+     InitAblationArena();
+     InitRouterBias();
+     route_dump_.OpenFromEnv();
++#ifdef __HIPCC__
++    mbrx_bind(a_->weights,a_->mixture);
++#endif
+ #ifdef __HIPCC__
+     if (vision) vision_ws_.Init();
+     if (!exact_) {
+@@ -1697,6 +1700,10 @@ class Network final : public Model {
+     if (next) {
+       const bool draft=layer==kDsa;
+       const bool routed=!draft && DynamicRouted(m);
++      // mb-split: a mirrored next layer starts on the expert device now (shortcut is pre-mixer).
++      if (!draft && !routed && !dflash_wide_verify_ && m<=gpu::kFusedRows)
++        if (void* remote=mbrx_find(next->table))
++          mbrx_launch_early(remote,a_->shortcut,&next->gate.q8,&next->down.q8,UniformBiasPtr(*next,m,false),m);
+       gpu::InputGrid grid{a_->gpu.prepared,a_->x,a_->shortcut,{w.q.q8,a_->q},{w.k.q8,a_->k},
+                           {w.v.q8,a_->v},{w.ik.q8,a_->ik},{next->gate.q8,a_->routing},{next->down.q8,a_->down}};
+       auto project=[&] {
+diff --git a/engine/model/nemochonk/fused_decode.h b/engine/model/nemochonk/fused_decode.h
+index df823ff7..0f03bed3 100644
+--- a/engine/model/nemochonk/fused_decode.h
++++ b/engine/model/nemochonk/fused_decode.h
+@@ -298,6 +298,48 @@ __global__ void __launch_bounds__(k::sparse::kSparseThreads) SparseProjection(Ex
+ 
+ template<int Bits,bool Down>
+ inline void ProjectExperts(ExpertGrid e,Projection p,const float* x,int rows) {
++#ifndef MB_REMOTE_TU
++  // mb-split: a mirrored layer runs its routed experts on the expert device.
++  // W1 time launches W1, W2 and the mix there; the fused dense projection
++  // (attention/GDP out or shared W1) keeps its waves here with zero expert groups.
++  if (void* layer=mbsplit::bypass ? nullptr : mbrx_find(e.table); layer) {
++    if constexpr (!Down) {
++      mbrx_launch(layer,e.ids,e.x,rows);
++      mbrx_note_mid(layer,e.y);
++      if (mbrx_shadow()==2 && rows==1) {
++        static float* tmp=nullptr;
++        if (!tmp) HIP_OK(hipMalloc(&tmp,size_t(kFusedRows)*kTop*kInner*sizeof(float)));
++        mbsplit::bypass=true;
++        ProjectExperts<Bits,false>(ExpertGrid{e.table,e.ids,e.x,tmp,e.scratch},Projection{},nullptr,rows);
++        mbsplit::bypass=false;
++        mbrx_note_main_mid(layer,tmp);
++      }
++      mbsplit::pending=layer;
++    }
++  }
++  struct SnapAfter {
++    void* layer; const float* y; int rows;
++    ~SnapAfter() {
++      if (!layer) return;
++      static float* snap=nullptr;
++      if (!snap) HIP_OK(hipMalloc(&snap,size_t(kFusedRows)*kTop*kInner*sizeof(float)));
++      HIP_OK(hipMemcpyAsync(snap,y,size_t(rows)*kTop*kInner*sizeof(float),hipMemcpyDeviceToDevice,nullptr));
++      mbrx_note_snap(layer,snap);
++    }
++  } snap_after{(!Down && !mbsplit::bypass && mbrx_shadow()==2 && rows==1) ? mbrx_find(e.table) : nullptr,e.y,rows};
++  if (void* layer=mbsplit::bypass ? nullptr : mbrx_find(e.table); layer && !mbrx_shadow()) {
++    if (!p.w.n) return;
++    DecodeWidth(rows,[&]<int R>() {
++      constexpr int waves=Down ? k::sparse::kSparseWaves : k::linear::kWaves;
++      constexpr int blocks=Down ? k::w2::kLines : kInner/(waves*2);
++      const int extra=p.w.n/(waves*k::g64::kLowCols<Bits,R>);
++      const dim3 grid(blocks,(extra+blocks-1)/blocks);
++      if constexpr (Down) SparseProjection<R,Bits><<<grid,k::sparse::kSparseThreads>>>(e,p,x,rows,0);
++      else ExpertProjection<R,Bits><<<grid,k::linear::kNemoThreads>>>(e,p,x,rows,0);
++    });
++    return;
++  }
++#endif
+   DecodeWidth(rows,[&]<int R>() {
+     constexpr int waves=Down ? k::sparse::kSparseWaves : k::linear::kWaves;
+     constexpr int blocks=Down ? k::w2::kLines : kInner/(waves*2);
+diff --git a/engine/model/nemochonk/fused_mixture.h b/engine/model/nemochonk/fused_mixture.h
+index b41873fc..fb686518 100644
+--- a/engine/model/nemochonk/fused_mixture.h
++++ b/engine/model/nemochonk/fused_mixture.h
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: Apache-2.0
+ #pragma once
++#include "remote_experts.h"
+ 
+ namespace crucible::nemochonk::gpu {
+ __device__ __forceinline__ float WaveMax(float value) {
+@@ -95,6 +96,27 @@ __global__ void MixNorm(float* out,const float* x,const float* weights,const uin
+ 
+ inline void MixAndNormalize(float* out,const float* x,const float* weights,const uint16_t* gain,int m,
+                             float* shared=nullptr,uint16_t* packed=nullptr) {
++#ifndef MB_REMOTE_TU
++  // mb-split: the routed mixture of a remote layer arrives from the expert
++  // device. Only the shared activation blocks run here, then join.
++  if (void* layer=mbsplit::pending) {
++    mbsplit::pending=nullptr;
++    if (mbrx_shadow()) {
++      const int blocks=m+(shared ? m*kInner/vector_ops::kNormThreads : 0);
++      MixNorm<<<blocks,vector_ops::kNormThreads>>>(out,x,weights,gain,m,shared,packed);
++      HIP_OK(hipGetLastError());
++      mbrx_shadow_stages(layer,x,weights,m);
++      mbrx_shadow_compare(layer,out,m);
++      return;
++    }
++    if (shared) {
++      MixNorm<<<m*kInner/vector_ops::kNormThreads,vector_ops::kNormThreads>>>(out,x,weights,gain,0,shared,packed);
++      HIP_OK(hipGetLastError());
++    }
++    mbrx_join(layer,out,m);
++    return;
++  }
++#endif
+   const int blocks=m+(shared ? m*kInner/vector_ops::kNormThreads : 0);
+   MixNorm<<<blocks,vector_ops::kNormThreads>>>(out,x,weights,gain,m,shared,packed);
+   HIP_OK(hipGetLastError());
+diff --git a/engine/model/nemochonk/remote_experts.h b/engine/model/nemochonk/remote_experts.h
+new file mode 100644
+index 00000000..7b5a0b7a
+--- /dev/null
++++ b/engine/model/nemochonk/remote_experts.h
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: Apache-2.0
++// mb-split (Michael Bench hybrid-engine experiment): whole routed-expert layers
++// mirrored on a second HIP device (R9700, gfx1201). Fused decode passes run those
++// layers' W1, W2 and mix/norm there, overlapped with the iGPU mixer and shared
++// expert. The iGPU keeps every expert, so prefill and wide passes are unchanged.
++#pragma once
++#include <cstddef>
++#include <cstdint>
++extern "C" {
++// Returns the remote device id, or -1 when MB_SPLIT_LAYERS is unset.
++int mbrx_init();
++int mbrx_mirror(const void* local_table, const uint8_t* const* host_ptrs, const size_t* sizes,
++                const void* gain_local, int group);
++void mbrx_bind(float* weights_local, float* mixture_local);
++void* mbrx_find(const void* local_table);
++void mbrx_launch(void* layer, const int* ids_local, const float* down_local, int rows);
++int mbrx_launch_early(void* layer, const float* shortcut_local, const void* gate_local, const void* down_local,
++                      const float* bias_local, int rows);
++void mbrx_join(void* layer, float* out, int rows);
++int mbrx_shadow();
++void mbrx_note_mid(void* layer, const float* mid);
++void mbrx_note_main_mid(void* layer, const float* mid);
++void mbrx_note_snap(void* layer, const float* mid);
++void mbrx_shadow_stages(void* layer, const float* x_stock, const float* weights_stock, int rows);
++void mbrx_shadow_compare(void* layer, const float* out, int rows);
++}
++#ifndef MB_REMOTE_TU
++namespace crucible::nemochonk::mbsplit {
++inline thread_local void* pending = nullptr;
++inline thread_local bool bypass = false;
++}
++#endif
+diff --git a/engine/model/nemochonk/remote_experts.hip b/engine/model/nemochonk/remote_experts.hip
+new file mode 100644
+index 00000000..39ee6e0b
+--- /dev/null
++++ b/engine/model/nemochonk/remote_experts.hip
+@@ -0,0 +1,380 @@
++// SPDX-License-Identifier: Apache-2.0
++// mb-split remote expert TU: compiled for the expert device only (gfx1201).
++// The crucible namespace is renamed so kernel stubs never merge with the
++// gfx1151 TU's instantiations of the same templates.
++#define MODULAR_SKIP_SHARED_GLOBALS 1
++#define MB_REMOTE_TU 1
++#include "remote_wmma_trap.h"
++#define crucible crucible_mbrx
++#include "../../layers/numerics.h"
++#include "gpu_forward.h"
++#undef crucible
++#include "remote_experts.h"
++#include <cmath>
++#include <cstdio>
++#include <cstdlib>
++#include <string>
++#include <unordered_map>
++#include <vector>
++
++namespace {
++namespace g = crucible_mbrx::nemochonk::gpu;
++constexpr int kTop = 10, kLatent = 768, kInner = 4096, kRows = 16;
++struct Layer {
++  const uint8_t* const* table_r = nullptr;
++  const uint16_t* gain_r = nullptr;
++  hipEvent_t ev_in = nullptr, ev_out = nullptr;
++  int group = -1;
++  const float* down_seen = nullptr;
++  const float* mid_seen = nullptr;
++  const float* main_mid = nullptr;
++  const float* snap = nullptr;
++  hipEvent_t a0[2]{}, h0[2]{}, h1[2]{};  // home: launch point, before join wait, after join copy
++  hipEvent_t r0[2]{}, r1[2]{};           // remote: chain start (after wait-in), chain end
++  int rows_at[2]{0, 0};
++  bool armed[2]{false, false};
++  int slot = 0;
++  crucible_mbrx::nemochonk::kernels::g64::Matrix gate_r{}, down_r{};
++  bool early = false;
++};
++struct Prof { double remote = 0, window = 0, stall = 0; long n = 0; };
++Prof g_prof[17];
++long g_prof_calls = 0;
++bool g_prof_on = false;
++int g_dev = -1, g_home = 0;
++std::unordered_map<const void*, Layer*> g_map;
++float *g_weights0 = nullptr, *g_mix0 = nullptr, *g_stage0 = nullptr;
++struct Bufs {
++  int* ids;
++  float *weights, *down, *mid, *out, *mix;
++  g::Scratch* scratch;
++  float *sc, *logits, *bias;
++};
++Bufs b{};
++size_t g_bytes = 0;
++bool g_sync = false;
++
++void Check(hipError_t e, const char* what) {
++  if (e != hipSuccess) {
++    std::fprintf(stderr, "[mb-split] %s: %s\n", what, hipGetErrorString(e));
++    std::abort();
++  }
++}
++template <class T> T* Alloc(size_t n) {
++  void* p = nullptr;
++  Check(hipMalloc(&p, n * sizeof(T)), "hipMalloc remote");
++  g_bytes += n * sizeof(T);
++  return static_cast<T*>(p);
++}
++// One launch pulls the routed inputs across PCIe (peer reads) instead of three SDMA copies.
++__global__ void MbGather(const int* ids0, const float* w0, const float* down0, int* ids, float* w, float* down, int rows) {
++  const int i = blockIdx.x * blockDim.x + threadIdx.x;
++  const int nr = rows * kTop, nd = rows * kLatent;
++  if (i < nr) { ids[i] = ids0[i]; w[i] = w0[i]; }
++  if (i < nd) down[i] = down0[i];
++}
++__global__ void MbGatherEarly(const float* sc0, const float* bias0, float* sc, float* bias, int rows) {
++  const int i = blockIdx.x * blockDim.x + threadIdx.x;
++  if (i < rows * 3072) sc[i] = sc0[i];
++  if (i < 512) bias[i] = bias0[i];
++}
++bool g_sdma = false, g_early_off = false;
++}  // namespace
++
++extern "C" int mbrx_init() {
++  if (g_dev >= 0) return g_dev;
++  const char* layers = std::getenv("MB_SPLIT_LAYERS");
++  if (!layers || !*layers) return -1;
++  const char* dev = std::getenv("MB_SPLIT_DEV");
++  g_sync = std::getenv("MB_SPLIT_SYNC") != nullptr;
++  g_sdma = std::getenv("MB_SPLIT_SDMA") != nullptr;
++  g_prof_on = std::getenv("MB_SPLIT_PROF") != nullptr;
++  g_early_off = std::getenv("MB_SPLIT_NO_EARLY") != nullptr;
++  Check(hipGetDevice(&g_home), "hipGetDevice");
++  const int d = dev ? std::atoi(dev) : 1;
++  hipDeviceProp_t p{};
++  Check(hipGetDeviceProperties(&p, d), "props remote");
++  hipDeviceProp_t h{};
++  Check(hipGetDeviceProperties(&h, g_home), "props home");
++  std::fprintf(stderr, "[mb-split] home=%d (%s) remote=%d (%s, %zu MiB)\n", g_home, h.gcnArchName, d,
++               p.gcnArchName, size_t(p.totalGlobalMem >> 20));
++  if (d != g_home) {  // d == home is the plumbing control (remote TU built for the home arch)
++    int can01 = 0, can10 = 0;
++    hipDeviceCanAccessPeer(&can01, g_home, d);
++    hipDeviceCanAccessPeer(&can10, d, g_home);
++    if (!can01 || !can10) {
++      std::fprintf(stderr, "[mb-split] no peer access %d %d\n", can01, can10);
++      std::abort();
++    }
++    Check(hipDeviceEnablePeerAccess(d, 0), "peer home->remote");
++    Check(hipSetDevice(d), "set remote");
++    Check(hipDeviceEnablePeerAccess(g_home, 0), "peer remote->home");
++  }
++  Check(hipSetDevice(d), "set remote");
++  b.ids = Alloc<int>(kRows * kTop);
++  b.weights = Alloc<float>(kRows * kTop);
++  b.down = Alloc<float>(kRows * kLatent);
++  b.mid = Alloc<float>(size_t(kRows) * kTop * kInner);
++  b.out = Alloc<float>(size_t(kRows) * kTop * kLatent);
++  b.mix = Alloc<float>(kRows * kLatent);
++  b.sc = Alloc<float>(size_t(kRows) * 3072);
++  b.logits = Alloc<float>(size_t(kRows) * 512);
++  b.bias = Alloc<float>(512);
++  b.scratch = reinterpret_cast<g::Scratch*>(Alloc<uint8_t>(sizeof(g::Scratch)));
++  Check(hipMemset(b.scratch, 0, sizeof(g::Scratch)), "memset scratch");
++  Check(hipDeviceSynchronize(), "sync remote");
++  Check(hipSetDevice(g_home), "set home");
++  // Workspace::mixture shares the phase arena with mixer scratch, so the
++  // remote result lands in a private home buffer and moves at the join.
++  Check(hipMalloc(&g_stage0, kRows * kLatent * sizeof(float)), "stage alloc");
++  std::fprintf(stderr, "[mb-split] remote buffers %zu MiB (Scratch %zu MiB)%s\n", g_bytes >> 20,
++               sizeof(g::Scratch) >> 20, g_sync ? " sync-debug" : "");
++  g_dev = d;
++  return d;
++}
++
++extern "C" int mbrx_mirror(const void* local_table, const uint8_t* const* host_ptrs, const size_t* sizes,
++                           const void* gain_local, int group) {
++  if (g_dev < 0) return -1;
++  constexpr int n = 4 * 512;
++  size_t total = kLatent * sizeof(uint16_t);
++  total = (total + 255) & ~size_t(255);
++  std::vector<size_t> off(n);
++  for (int i = 0; i < n; ++i) {
++    off[i] = total;
++    total += (sizes[i] + 255) & ~size_t(255);
++  }
++  Check(hipSetDevice(g_dev), "set remote");
++  auto* arena = Alloc<uint8_t>(total);
++  Check(hipMemcpy(arena, gain_local, kLatent * sizeof(uint16_t), hipMemcpyDefault), "gain copy");
++  std::vector<const uint8_t*> ptrs(n);
++  for (int i = 0; i < n; ++i) {
++    Check(hipMemcpy(arena + off[i], host_ptrs[i], sizes[i], hipMemcpyDefault), "expert copy");
++    ptrs[i] = arena + off[i];
++  }
++  auto* table = Alloc<const uint8_t*>(n);
++  Check(hipMemcpy(table, ptrs.data(), n * sizeof(void*), hipMemcpyHostToDevice), "table copy");
++  auto* L = new Layer;
++  L->table_r = table;
++  L->gain_r = reinterpret_cast<const uint16_t*>(arena);
++  L->group = group;
++  Check(hipEventCreateWithFlags(&L->ev_out, hipEventDisableTiming), "ev_out");
++  if (g_prof_on)
++    for (int k = 0; k < 2; ++k) { Check(hipEventCreate(&L->r0[k]), "r0"); Check(hipEventCreate(&L->r1[k]), "r1"); }
++  Check(hipDeviceSynchronize(), "mirror sync");
++  Check(hipSetDevice(g_home), "set home");
++  Check(hipEventCreateWithFlags(&L->ev_in, hipEventDisableTiming), "ev_in");
++  if (g_prof_on)
++    for (int k = 0; k < 2; ++k) {
++      Check(hipEventCreate(&L->a0[k]), "a0"); Check(hipEventCreate(&L->h0[k]), "h0"); Check(hipEventCreate(&L->h1[k]), "h1");
++    }
++  if (g_dev == g_home && std::getenv("MB_SPLIT_USE_LOCAL")) {  // bisect control: skip the mirrored bytes
++    L->table_r = static_cast<const uint8_t* const*>(local_table);
++    L->gain_r = static_cast<const uint16_t*>(gain_local);
++  }
++  g_map[local_table] = L;
++  std::fprintf(stderr, "[mb-split] group %d mirrored: %zu MiB (remote total %zu MiB)\n", group, total >> 20,
++               g_bytes >> 20);
++  return 0;
++}
++
++extern "C" void mbrx_bind(float* weights_local, float* mixture_local) {
++  g_weights0 = weights_local;
++  g_mix0 = mixture_local;
++}
++
++extern "C" void* mbrx_find(const void* local_table) {
++  if (g_map.empty()) return nullptr;
++  auto it = g_map.find(local_table);
++  return it == g_map.end() ? nullptr : it->second;
++}
++
++namespace {
++using G64 = crucible_mbrx::nemochonk::kernels::g64::Matrix;
++G64 Mirror(const void* m_local) {
++  G64 m = *static_cast<const G64*>(m_local);  // the host struct is layout-identical across the renamed namespace
++  const size_t vb = size_t(m.n) * m.k * m.bits / 8, sb = size_t(m.n) * (m.k / 64) * sizeof(uint16_t);
++  auto* v = Alloc<uint8_t>(vb);
++  auto* sc = Alloc<uint16_t>(sb / sizeof(uint16_t));
++  Check(hipMemcpy(v, m.values, vb, hipMemcpyDefault), "mirror q8 values");
++  Check(hipMemcpy(sc, m.scales, sb, hipMemcpyDefault), "mirror q8 scales");
++  m.values = v; m.scales = sc;
++  return m;
++}
++// Profiling prologue and the hand-off event on the home null stream. Returns the profiling slot or -1.
++int Begin(Layer* L, int rows) {
++  int ps = -1;
++  if (g_prof_on) {
++    ps = L->slot ^= 1;
++    if (L->armed[ps]) {
++      Check(hipEventSynchronize(L->h1[ps]), "prof sync");
++      float rem = 0, win = 0, st = 0;
++      hipEventElapsedTime(&rem, L->r0[ps], L->r1[ps]);
++      hipEventElapsedTime(&win, L->a0[ps], L->h0[ps]);
++      hipEventElapsedTime(&st, L->h0[ps], L->h1[ps]);
++      auto& P = g_prof[L->rows_at[ps]];
++      P.remote += rem; P.window += win; P.stall += st; ++P.n;
++      if (++g_prof_calls % 4000 == 0) {
++        std::fprintf(stderr, "[mb-split] prof after %ld mirrored-layer calls:", g_prof_calls);
++        for (int r = 1; r <= 16; ++r)
++          if (g_prof[r].n)
++            std::fprintf(stderr, " rows%d(n=%ld remote=%.3fms igpu_window=%.3fms igpu_stall=%.3fms)", r, g_prof[r].n,
++                         g_prof[r].remote / g_prof[r].n, g_prof[r].window / g_prof[r].n, g_prof[r].stall / g_prof[r].n);
++        std::fprintf(stderr, "\n");
++      }
++    }
++    L->rows_at[ps] = rows; L->armed[ps] = true;
++    Check(hipEventRecord(L->a0[ps], nullptr), "a0");
++  }
++  Check(hipEventRecord(L->ev_in, nullptr), "record in");
++  Check(hipSetDevice(g_dev), "set remote");
++  Check(hipStreamWaitEvent(nullptr, L->ev_in, 0), "wait in");
++  if (ps >= 0) Check(hipEventRecord(L->r0[ps], nullptr), "r0");
++  return ps;
++}
++void Chain(Layer* L, int rows, int ps) {
++  g::ProjectExperts<6, false>({L->table_r, b.ids, b.down, b.mid, b.scratch}, g::Projection{}, nullptr, rows);
++  // Fused decode MX-rounds the routed W1 activations in place before W2 (verified bit-exact in shadow mode).
++  Check(crucible_mbrx::nemochonk::kernels::PrepareInput(b.mid, b.mid, size_t(rows) * kTop * kInner, true, nullptr),
++        "prepare mid");
++  g::ProjectExperts<6, true>({L->table_r, b.ids, b.mid, b.out, b.scratch}, g::Projection{}, nullptr, rows);
++  if (g_sdma) {
++    g::MixAndNormalize(b.mix, b.out, b.weights, L->gain_r, rows);
++    Check(hipMemcpyAsync(g_stage0, b.mix, size_t(rows) * kLatent * sizeof(float), hipMemcpyDefault, nullptr),
++          "mix back");
++  } else {
++    g::MixAndNormalize(g_stage0, b.out, b.weights, L->gain_r, rows);  // peer write into the home stage
++  }
++  if (ps >= 0) Check(hipEventRecord(L->r1[ps], nullptr), "r1");
++  Check(hipEventRecord(L->ev_out, nullptr), "record out");
++  if (g_sync) Check(hipDeviceSynchronize(), "remote sync");
++  Check(hipSetDevice(g_home), "set home");
++}
++}  // namespace
++
++// Early start at the top of the mixer: the shortcut MoE reads only pre-mixer streams, so the expert device
++// projects gate/down itself, routes (same RouteRow as ScanRoute) and runs the experts while the iGPU runs the mixer.
++extern "C" int mbrx_launch_early(void* layer, const float* shortcut_local, const void* gate_local,
++                                 const void* down_local, const float* bias_local, int rows) {
++  auto* L = static_cast<Layer*>(layer);
++  if (g_early_off || rows < 1 || rows > kRows || !bias_local) return 0;
++  if (!L->gate_r.values) {
++    Check(hipSetDevice(g_dev), "set remote");
++    L->gate_r = Mirror(gate_local);
++    L->down_r = Mirror(down_local);
++    Check(hipDeviceSynchronize(), "mirror q8 sync");
++    Check(hipSetDevice(g_home), "set home");
++  }
++  const int ps = Begin(L, rows);
++  MbGatherEarly<<<(rows * 3072 + 255) / 256, 256>>>(shortcut_local, bias_local, b.sc, b.bias, rows);
++  Check(hipGetLastError(), "gather early");
++  g::InputGrid grid{};
++  grid.shortcut = b.sc;
++  grid.gate = {L->gate_r, b.logits};
++  grid.down = {L->down_r, b.down};
++  g::ProjectInput<4, 8>(grid, rows);
++  g::RouteAndPrepare(b.ids, b.weights, b.logits, b.bias, b.down, rows);
++  Chain(L, rows, ps);
++  L->early = true;
++  return 1;
++}
++
++extern "C" void mbrx_launch(void* layer, const int* ids_local, const float* down_local, int rows) {
++  auto* L = static_cast<Layer*>(layer);
++  if (rows < 1 || rows > kRows || !g_weights0) {
++    std::fprintf(stderr, "[mb-split] bad launch rows=%d bound=%d\n", rows, g_weights0 != nullptr);
++    std::abort();
++  }
++  L->down_seen = down_local;
++  if (L->early) {  // already running since the top of the mixer
++    L->early = false;
++    return;
++  }
++  const int ps = Begin(L, rows);
++  if (g_sdma) {
++    Check(hipMemcpyAsync(b.ids, ids_local, size_t(rows) * kTop * sizeof(int), hipMemcpyDefault, nullptr), "ids");
++    Check(hipMemcpyAsync(b.weights, g_weights0, size_t(rows) * kTop * sizeof(float), hipMemcpyDefault, nullptr),
++          "weights");
++    Check(hipMemcpyAsync(b.down, down_local, size_t(rows) * kLatent * sizeof(float), hipMemcpyDefault, nullptr),
++          "down");
++  } else {
++    MbGather<<<(rows * kLatent + 255) / 256, 256>>>(ids_local, g_weights0, down_local, b.ids, b.weights, b.down, rows);
++    Check(hipGetLastError(), "gather");
++  }
++  Chain(L, rows, ps);
++}
++
++extern "C" void mbrx_join(void* layer, float* out, int rows) {
++  auto* L = static_cast<Layer*>(layer);
++  if (g_prof_on) Check(hipEventRecord(L->h0[L->slot], nullptr), "h0");
++  Check(hipStreamWaitEvent(nullptr, L->ev_out, 0), "wait out");
++  Check(hipMemcpyAsync(out, g_stage0, size_t(rows) * kLatent * sizeof(float), hipMemcpyDeviceToDevice, nullptr),
++        "stage to mixture");
++  if (g_prof_on) Check(hipEventRecord(L->h1[L->slot], nullptr), "h1");
++}
++
++// Debug: MB_SPLIT_SHADOW=1 runs the stock path too and logs the max |remote - stock| mixture difference.
++extern "C" void mbrx_note_mid(void* layer, const float* mid) { static_cast<Layer*>(layer)->mid_seen = mid; }
++extern "C" void mbrx_note_main_mid(void* layer, const float* mid) { static_cast<Layer*>(layer)->main_mid = mid; }
++extern "C" void mbrx_note_snap(void* layer, const float* mid) { static_cast<Layer*>(layer)->snap = mid; }
++extern "C" int mbrx_shadow() {
++  static const int v = std::getenv("MB_SPLIT_SHADOW") ? std::atoi(std::getenv("MB_SPLIT_SHADOW")) : 0;
++  return v;
++}
++static void Diff(const char* tag, int call, const float* local, const float* remote, size_t n) {
++  std::vector<float> a(n), r(n);
++  Check(hipMemcpy(a.data(), local, n * sizeof(float), hipMemcpyDefault), "diff a");
++  Check(hipMemcpy(r.data(), remote, n * sizeof(float), hipMemcpyDefault), "diff r");
++  float md = 0, mx = 0; size_t bad = 0;
++  for (size_t i = 0; i < n; ++i) {
++    const float d = std::fabs(a[i] - r[i]);
++    md = d > md ? d : md; mx = std::fabs(a[i]) > mx ? std::fabs(a[i]) : mx; bad += a[i] != r[i];
++  }
++  std::fprintf(stderr, "[mb-split] shadow call=%d %s maxdiff=%g maxabs=%g mismatched=%zu/%zu\n", call, tag, md, mx, bad, n);
++}
++extern "C" void mbrx_shadow_stages(void* layer, const float* x_stock, const float* weights_stock, int rows) {
++  static int calls = 0;
++  Check(hipDeviceSynchronize(), "stages sync");
++  if (calls++ >= 12) return;
++  Diff("down(mix-time vs W1-time copy)", calls, static_cast<Layer*>(layer)->down_seen, b.down, size_t(rows) * kLatent);
++  auto* L = static_cast<Layer*>(layer);
++  if (L->mid_seen) Diff("w1 stock vs remote", calls, L->mid_seen, b.mid, size_t(rows) * kTop * kInner);
++  if (L->main_mid && rows == 1) {
++    Diff("w1 stock vs mainTU-recompute", calls, L->mid_seen, L->main_mid, size_t(rows) * kTop * kInner);
++    Diff("w1 mainTU-recompute vs remote", calls, L->main_mid, b.mid, size_t(rows) * kTop * kInner);
++    if (L->snap) {
++      Diff("w1 stock-right-after-W1 vs recompute", calls, L->snap, L->main_mid, size_t(rows) * kTop * kInner);
++      Diff("w1 stock-right-after-W1 vs stock-at-mix", calls, L->snap, L->mid_seen, size_t(rows) * kTop * kInner);
++      static float* prep = nullptr;
++      const size_t n = size_t(rows) * kTop * kInner;
++      if (!prep) Check(hipMalloc(&prep, size_t(kRows) * kTop * kInner * sizeof(float)), "prep alloc");
++      Check(crucible_mbrx::nemochonk::kernels::PrepareInput(L->snap, prep, n, true, nullptr), "prep mx");
++      Check(hipDeviceSynchronize(), "prep sync");
++      Diff("MXprep(after-W1) vs stock-at-mix", calls, prep, L->mid_seen, n);
++      Check(crucible_mbrx::nemochonk::kernels::PrepareInput(L->snap, prep, n, false, nullptr), "prep bf");
++      Check(hipDeviceSynchronize(), "prep sync");
++      Diff("BFprep(after-W1) vs stock-at-mix", calls, prep, L->mid_seen, n);
++    }
++  }
++  Diff("weights(mix-time vs W1-time copy)", calls, weights_stock, b.weights, size_t(rows) * kTop);
++  Diff("w2-out", calls, x_stock, b.out, size_t(rows) * kTop * kLatent);
++}
++extern "C" void mbrx_shadow_compare(void* layer, const float* out, int rows) {
++  static int calls = 0;
++  auto* L = static_cast<Layer*>(layer);
++  Check(hipStreamWaitEvent(nullptr, L->ev_out, 0), "wait out");
++  Check(hipDeviceSynchronize(), "shadow sync");
++  if (calls++ >= 400) return;
++  std::vector<float> a(size_t(rows) * kLatent), r(size_t(rows) * kLatent);
++  Check(hipMemcpy(a.data(), out, a.size() * sizeof(float), hipMemcpyDefault), "shadow a");
++  Check(hipMemcpy(r.data(), g_stage0, r.size() * sizeof(float), hipMemcpyDefault), "shadow r");
++  float md = 0, mx = 0; int bad = 0;
++  for (size_t i = 0; i < a.size(); ++i) {
++    const float d = std::fabs(a[i] - r[i]);
++    if (d > md) md = d;
++    if (std::fabs(a[i]) > mx) mx = std::fabs(a[i]);
++    bad += a[i] != r[i];
++  }
++  std::fprintf(stderr, "[mb-split] shadow call=%d group=%d rows=%d maxdiff=%g maxabs=%g mismatched=%d/%zu\n", calls, L->group,
++               rows, md, mx, bad, a.size());
++}
+diff --git a/engine/model/nemochonk/remote_wmma_trap.h b/engine/model/nemochonk/remote_wmma_trap.h
+new file mode 100644
+index 00000000..fbfad8dd
+--- /dev/null
++++ b/engine/model/nemochonk/remote_wmma_trap.h
+@@ -0,0 +1,12 @@
++// SPDX-License-Identifier: Apache-2.0
++// mb-split: the gfx12 expert device only runs routed-expert decode kernels.
++// gfx11 WMMA builtins in shared headers trap there instead of failing to compile.
++#pragma once
++#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
++template<class A,class B,class C> __device__ inline C MbWmmaTrap3(A,B,C c){ __builtin_trap(); return c; }
++template<class A,class B,class C,class... R> __device__ inline C MbWmmaTrapIu(bool,A,bool,B,C c,R...){ __builtin_trap(); return c; }
++#define __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(...) MbWmmaTrap3(__VA_ARGS__)
++#define __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(...) MbWmmaTrap3(__VA_ARGS__)
++#define __builtin_amdgcn_wmma_i32_16x16x16_iu8_w32(...) MbWmmaTrapIu(__VA_ARGS__)
++#define __builtin_amdgcn_wmma_i32_16x16x16_iu4_w32(...) MbWmmaTrapIu(__VA_ARGS__)
++#endif
+diff --git a/engine/model/nemochonk/weights.h b/engine/model/nemochonk/weights.h
+index 0ef8ca47..7d775460 100644
+--- a/engine/model/nemochonk/weights.h
++++ b/engine/model/nemochonk/weights.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "remote_experts.h"
+ #include "draft_loader.h"
+ #include "../../switches.h"
+ #include "loader.h"
+@@ -329,6 +330,7 @@ class Weights {
+       HIP_OK(hipGetLastError());
+     } else ReorderW2();
+     StackFilters();
++    MirrorExperts();
+ #endif
+   }
+   const uint16_t* Bf(const std::string& key) const {
+@@ -758,9 +760,52 @@ class Weights {
+     auto* dest=scale_slabs_.back().Data()+scale_free_;
+     Buffer::Upload(dest,words.data(),words.size_bytes());
+     address_.emplace(key,dest);
++    scale_bytes_[key]=words.size_bytes();
+   }
+   std::deque<Buffer> scale_slabs_;
+   size_t scale_free_=0;
++  std::unordered_map<std::string,size_t> scale_bytes_;
++  // mb-split: MB_SPLIT_LAYERS selects MoE groups (0..27) as "N" (first N),
++  // "a-b", or a comma list. The MTP group is never mirrored.
++  void MirrorExperts() {
++    if (exact_ || mbrx_init()<0) return;
++    std::vector<std::string> prefixes;
++    for (size_t i=1;i<kPattern.size();++i)
++      if (kPattern[i]=='E') prefixes.push_back("layers."+std::to_string(i-1));
++    const int mtp_group=int(prefixes.size());
++    prefixes.push_back("mtp_layers.0");  // group 28: the MTP draft experts (token "mtp")
++    const std::string spec=std::getenv("MB_SPLIT_LAYERS");
++    std::vector<int> groups;
++    if (spec.find_first_of(",-")==std::string::npos && spec!="mtp") {
++      for (int g=0;g<std::stoi(spec) && g<mtp_group;++g) groups.push_back(g);
++    } else {
++      size_t pos=0;
++      while (pos<spec.size()) {
++        const size_t end=std::min(spec.find(',',pos),spec.size());
++        const std::string part=spec.substr(pos,end-pos);
++        if (part=="mtp") { groups.push_back(mtp_group); pos=end+1; continue; }
++        const size_t dash=part.find('-');
++        const int a=std::stoi(part.substr(0,dash));
++        const int b=dash==std::string::npos ? a : std::stoi(part.substr(dash+1));
++        for (int g=a;g<=b;++g) groups.push_back(g);
++        pos=end+1;
++      }
++    }
++    for (int g : groups) {
++      Require(g>=0 && g<int(prefixes.size()),"MB_SPLIT_LAYERS group out of range");
++      std::vector<const uint8_t*> ptrs;
++      std::vector<size_t> sizes;
++      for (const std::string name : {".w1.weight",".w1.weight_scale",".w2.weight",".w2.weight_scale"})
++        for (int i=0;i<kExperts;++i) {
++          const auto key=prefixes[g]+".experts."+std::to_string(i)+name;
++          ptrs.push_back(address_.at(key));
++          sizes.push_back(name.ends_with("_scale") ? scale_bytes_.at(key)
++                                                   : (name==".w1.weight" ? size_t(4096)*384 : size_t(768)*2048));
++        }
++      Require(mbrx_mirror(Experts(g),ptrs.data(),sizes.data(),
++                          address_.at(prefixes[g]+".routed_expert_norm.weight"),g)==0,"mb-split mirror failed");
++    }
++  }
+   Buffer grouped_arena_;
+   std::unordered_map<std::string,kernels::g64::Matrix> grouped_;
+   Buffer native_gdp_arena_;

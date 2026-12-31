@@ -1,0 +1,153 @@
+{
+ "window_s": 4.0,
+ "agents": {
+  "Agent 2": {
+   "name": [
+    "AMD",
+    "GPU"
+   ],
+   "kernels": 71343,
+   "busy_frac": 0.907,
+   "idle_ms_per_s": 92.6,
+   "gaps_n": 56727,
+   "gap_p50_us": 4.9,
+   "gap_p95_us": 9.2,
+   "top": [
+    [
+     "FrontDecode",
+     195.8,
+     13026
+    ],
+    [
+     "FrontDecodeGdp",
+     164.7,
+     3721
+    ],
+    [
+     "ExpertProjection",
+     118.6,
+     1553
+    ],
+    [
+     "FastMqaDecodeKernel",
+     90.1,
+     1082
+    ],
+    [
+     "InputProjections",
+     85.8,
+     5859
+    ],
+    [
+     "Coarse",
+     61.3,
+     117
+    ],
+    [
+     "OutputPair",
+     55.4,
+     4118
+    ],
+    [
+     "SparseProjection",
+     46.9,
+     1553
+    ],
+    [
+     "ScanRoute",
+     36.8,
+     2706
+    ],
+    [
+     "FrontWmmaSplit",
+     33.0,
+     2128
+    ],
+    [
+     "FrontWmmaSplitGdp",
+     24.1,
+     608
+    ],
+    [
+     "CoarseWmma",
+     22.7,
+     19
+    ],
+    [
+     "scan",
+     22.2,
+     1624
+    ],
+    [
+     "BatchDecode",
+     18.5,
+     221
+    ]
+   ]
+  },
+  "Agent 1": {
+   "name": [
+    "AMD",
+    "GPU"
+   ],
+   "kernels": 25308,
+   "busy_frac": 0.193,
+   "idle_ms_per_s": 806.9,
+   "gaps_n": 25307,
+   "gap_p50_us": 4.0,
+   "gap_p95_us": 311.1,
+   "top": [
+    [
+     "ExpertProjection",
+     86.5,
+     2565
+    ],
+    [
+     "SparseProjection",
+     55.2,
+     2565
+    ],
+    [
+     "WideQueueKernel",
+     11.4,
+     2394
+    ],
+    [
+     "InputProjections",
+     10.4,
+     2565
+    ],
+    [
+     "",
+     9.4,
+     2565
+    ],
+    [
+     "GroupedDecodeKernel",
+     7.4,
+     2394
+    ],
+    [
+     "RoutePrepared",
+     5.4,
+     2565
+    ],
+    [
+     "InputKernel",
+     3.7,
+     2565
+    ],
+    [
+     "MixNorm",
+     1.9,
+     2565
+    ],
+    [
+     "GroupKernel",
+     1.9,
+     2565
+    ]
+   ]
+  }
+ }
+}

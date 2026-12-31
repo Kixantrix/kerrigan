@@ -285,3 +285,58 @@ reuse.
 - **Fix:** `ttm_drain.sh` reads the debugfs `page_pool_shrink` until empty (32 s for 62.5 GiB). It is a read-only shrinker with
   no configuration change, and now runs in `cr_serve.sh` after `drop_caches`.
 - This may also explain H0-F's earlier "29–33 GiB usable / 38.7 GiB allocation" failures.
+
+## Split engine build: Crucible mod (Dec 31, user direction "focus on nano split … crucible mod")
+
+**What:** Crucible v0.63.0 (the release behind our iGPU baselines, image `f56b6e3a`) with an `mb-split` NemoChonk plugin. Whole routed-expert layers are mirrored on the R9700 (gfx1201), and fused decode passes (≤16 rows, covering N=4 with MTP-3) run those layers' experts there. The iGPU keeps every expert, so prefill and wider passes are unchanged. Patch, tools and receipts: `benchmarks/michael/executor/hybrid-engine/crucible-split/`.
+
+**Lossless:** every reported configuration gives byte-identical greedy output to stock on the probe prompts, at N=1 (MTP-5) and N=4 (MTP-3, fused multi-row). Per-layer shadow mode also showed bit-exact mixtures for decode widths 1–6.
+
+**Box:** ai-02 (ai-01 was down during the build, then fetching weights). Same hardware class: Strix Halo 8060S plus R9700 on PCIe Gen4 x4. Client: `conc_bench.py` (2K-token prompts, 512-token decode, temperature 0), ctx 262144, streams 4.
+
+| Config | R9700 VRAM | N=1 | N=4 none | N=4 high | Prefill 12K / 48K |
+|---|---|---|---|---|---|
+| Stock (same plugin, split off) | 0 | 88.6 | 136.8 | 161.7 | 2,978 / 2,865 |
+| v1: 18 layers, SDMA copies, launch at W1 | 28.1 GiB | 100.4 | 155.9 | 189.2 | 2,929 / 2,823 |
+| v2: 18 layers, peer-gather and direct peer write | 28.1 GiB | 101.4 | 158.0 | 192.7 | – |
+| v3 "early start": 12 layers | 19.0 GiB | 99.5 | 193.2 | 194.3 | – |
+| v3: 18 layers | 28.1 GiB | 105.4 | 211.2 | 212.0 | – |
+| **v3: 19 layers (max fit), 3 reps** | 29.7 GiB | **105.9–106.4** | **215.2–215.4** | **215.1–215.9** | ≈ stock (by design) |
+| v3: 18 layers + MTP draft experts | 29.8 GiB | 104.6 | 171.6 | 212.9 | – |
+
+**What each step did:**
+- **v1 bug, found and fixed.** Fused decode MX-rounds the routed W1 activations in place, inside a mixer kernel, before W2. The remote pipeline originally skipped this, giving 1–2 ulp differences that changed greedy trajectories.
+  - Bisection steps: stage-wise shadow diffs (down, weights, W1, W2), then a main-TU recompute, then a post-W1 snapshot. `MXprep(W1)` matched stock bit for bit.
+  - The R9700 path now runs `PrepareInput(mx)` between W1 and W2.
+  - An earlier hypothesis, an aliasing race on the phase-arena `mixture`, was wrong. Its staging fix was kept because it's harmless.
+- **v3 "early start" (overlap).**
+  - The shortcut MoE reads only pre-mixer streams. At the top of each mixer, the R9700 gathers the shortcut, runs gate/down with mirrored Q8 weights (same `InputProjections` code), routes with the same `RouteRow` as `ScanRoute`, then runs W1 → MX prep → W2 → MixNorm. The result is written into an iGPU stage over peer access.
+  - The iGPU joins only before the up-projection.
+  - Timeline: the iGPU overlap window grew from 0.11–0.15 ms to 0.30–0.50 ms per mirrored layer, and stalls fell from 0.03–0.34 ms to 0.01–0.08 ms.
+- **MTP draft experts on the R9700 don't help.** Draft steps are sequential, with no early-start window.
+- **Correction:** an earlier "0–19" sweep row was refused by `mb_guard` (31.2 GiB > 31 GiB), and the previous 19-layer server answered. That row is invalid and is not shown here.
+
+**GPU use** (rocprofv3 kernel trace, union of kernel intervals, 4 s steady N=4 decode window):
+
+| Config | iGPU busy | iGPU idle | R9700 busy | Notes |
+|---|---|---|---|---|
+| v2, 18 layers | 81.9% | 181 ms/s | 14% | iGPU stalls on the join |
+| v3, 19 layers | 90.7% | 93 ms/s | 19% | Remaining iGPU idle is launch gaps: ~18K kernels/s, p50 gap 4.9 µs, p95 9.2 µs |
+
+- v3 iGPU time (ms/s): k54 trunk FrontDecode 196 + FrontDecodeGdp 165, ExpertProjection 119 (9 local layers, MTP draft, fused dense projections), FastMqa 90, InputProjections 86, head screen Coarse 61, OutputPair 55, SparseProjection 47.
+- v3 R9700 time (ms/s): experts 142, gate/down/route ~16.
+- Profiling instrumentation itself costs about 20% at N=4, so all throughput numbers are unprofiled.
+- `gpu_busy_percent` reads about 99% on the iGPU even while it stalls, so it isn't a useful idle measure.
+
+**Against targets:** N=4 is ~216 tok/s (+58% none, +34% high over Crucible on the iGPU alone), 77–90% of the 240–280 roofline band. N=1 is 106 versus ~150. The iGPU's non-expert work now dominates, and more R9700 experts don't fit (19 × 1,564 MiB).
+
+**Prefill on the R9700 (step 3) is blocked under the lossless rule.**
+- A bitwise micro-test (`tools/wmma_cmp.hip`, 8,192 random 16×16×16 BF16 tiles) compared the two architectures.
+- gfx1151 and gfx1201 WMMA results are each within ~2e-3 of a float64 reference, but 46.9% of output elements differ bitwise between the two architectures.
+- So a gfx12 port of the prefill expert panels cannot be byte-identical to stock prefill. Prefill stays on the iGPU.
+
+**Operational notes:**
+- Qwen4 Halogen was stopped on ai-01 at 18:35Z with a receipt.
+- ai-02's Halogen Flash-Next auto-started after the user reboot and held 41 GiB of GTT; it was stopped at 19:17Z with a receipt.
+- mb-guard is now an enabled, persistent user service on both boxes.
+- ai-01's 18:56Z shutdown completed as a power-off, not a hang.
