@@ -1,0 +1,86 @@
+{
+ "alias": "mbr7-v31r5-aismoke-fn-ai02",
+ "model": "halogen-qwen3.8-flash-next",
+ "modelHost": "ai-02",
+ "proxy": "100.102.141.104:8781",
+ "workers": {
+  "ai-01": 2
+ },
+ "mode": "queue-server",
+ "queue": "http://100.102.141.104:8805/claim",
+ "gates": {
+  "ai-01": {
+   "host": "ai-01",
+   "memAvailableGiB": 84.5,
+   "load1": 0.04,
+   "voiceCalls": 0,
+   "halogenInFlight": 0,
+   "evictionGrowth": 0.0,
+   "ok": true
+  },
+  "ai-02": {
+   "host": "ai-02",
+   "memAvailableGiB": 76.3,
+   "load1": 0.03,
+   "ok": true
+  }
+ },
+ "started": "2026-12-31T04:16:05Z",
+ "extra": [],
+ "hostResults": {
+  "ai-01": [
+   "2026-12-31T04:41:21Z mb_run mbr7-v31r5-aismoke-fn-ai02-ai-01 rc=0"
+  ]
+ },
+ "claims": [
+  {
+   "t": 1798690565.65,
+   "task": "validator",
+   "host": "ai-01",
+   "worker": "ai-01-0"
+  },
+  {
+   "t": 1798690565.65,
+   "task": "sr-temporal-assay",
+   "host": "ai-01",
+   "worker": "ai-01-1"
+  },
+  {
+   "t": 1798690766.61,
+   "task": "research-cs-speech-stack-v4",
+   "host": "ai-01",
+   "worker": "ai-01-1"
+  },
+  {
+   "t": 1798690910.39,
+   "task": "plan-pa-wave2-ownership",
+   "host": "ai-01",
+   "worker": "ai-01-0"
+  },
+  {
+   "t": 1798690955.89,
+   "task": "research-admin-auth-choice",
+   "host": "ai-01",
+   "worker": "ai-01-1"
+  },
+  {
+   "t": 1798691129.61,
+   "task": "cs-mismatch-stage-authority-v2",
+   "host": "ai-01",
+   "worker": "ai-01-1"
+  },
+  {
+   "t": 1798691266.87,
+   "task": "kirkland-compose-adoption",
+   "host": "ai-01",
+   "worker": "ai-01-0"
+  },
+  {
+   "t": 1798691394.65,
+   "task": "vhs-room-registry-sync-v2",
+   "host": "ai-01",
+   "worker": "ai-01-1"
+  }
+ ],
+ "finished": "2026-12-31T04:41:21Z"
+}

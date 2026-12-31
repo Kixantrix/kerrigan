@@ -1,0 +1,32 @@
+{
+ "samples": 1516,
+ "seconds": 1515,
+ "slicePeakGiB": 3.13,
+ "sliceP95GiB": 2.39,
+ "sliceMedianGiB": 2.27,
+ "anonMaxGiB": 1.04,
+ "fileMaxGiB": 1.88,
+ "psiSomeAvg10Max": 0.0,
+ "cpuCoresMean": 0.95,
+ "cpuCoresP95": 1.16,
+ "cpuCoresMax": 2.12,
+ "pidsMax": 200,
+ "loopUsedGiB": 5.3,
+ "rootFreeMinGiB": 251,
+ "hostMemAvailableMinGiB": 83.0,
+ "gpuGiB": {
+  "r9700": {
+   "gtt": 0.0,
+   "vram": 9.7
+  },
+  "igpu": {
+   "gtt": 19.9,
+   "vram": 0.1
+  }
+ },
+ "servers": {},
+ "topChildrenMiB": {
+  "mb-mbr7-v31r5-aismoke-fn-ai02-ai-01.service": 1630,
+  "container": 39
+ }
+}

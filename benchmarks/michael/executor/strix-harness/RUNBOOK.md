@@ -203,3 +203,19 @@ The claim server had been on `100.102.141.104:8782`, inside the bench-proxy rang
 - Canary, as mbench, from both hosts: :8805 connects, :8782 times out (dropped), and the Nano proxy :8771 still connects.
 - No run was using the server at the time; the Nano medium run uses the local file-lock queue.
 - Removal: `systemctl --user stop mb-queue` on ai-02; drop `queue_ep` and its rule from both `egress.nft`.
+
+### 2026-12-31: ai-01 harness smoke (`ai01-smoke/`)
+
+- **Command:** `mb_dispatch.py mbr7-v31r5-aismoke-fn-ai02 halogen-qwen3.8-flash-next 8781 sweep8.json 2 --model-host ai-02 --harness-host ai-01`
+- **Placement:** harness on ai-01 (N=2), claiming from the queue server on ai-02 :8805. Model: ai-02's standing Halogen Flash-Next,
+  reached through a pass-through proxy (`effort_proxy_v2 ... none`, logging only) on 100.102.141.104:8781.
+- **Source:** native-v31 158692a0. Safety proof `mbr7-v31r5j-safety`, copied byte-identical to ai-01 (sha256 `8664da66...`).
+  `mb_dispatch.py` now takes the safety root from `MB_DISPATCH_SAFETY`; the default is `mbr7-v31r5j-safety`.
+- **Result:** 8/8 pass, 04:16:05-04:41:21Z (25 min). All 8 claims came from the cross-host queue (`dispatch.json`).
+- **ai-01 slice (memrec):** peak 3.13 GiB (p95 2.39), anon max 1.04 GiB, CPU mean 0.95 cores (max 2.12, under the 400% quota),
+  PSI 0, loop image 5.3 GiB used, / free >= 251 GiB, host MemAvailable >= 83 GiB.
+- **ai-01 live use** (`smoke_monitor.py`, 30 s): during the run (49 samples), the halogen-qwen4 1-token first-token time had a
+  median of 12 ms (max 14 ms) against a 14 ms baseline. The eviction counter stayed at 0, `in_flight` stayed at 0, clanker-voice
+  calls stayed at 0, and load1 peaked at 1.43. No measurable effect on Clanker.
+- **Disclosed:** the first monitor version wrote malformed JSON lines. It is kept as `smoke-monitor-a1-malformed.jsonl` and was
+  replaced within 2 minutes, before the run started.
