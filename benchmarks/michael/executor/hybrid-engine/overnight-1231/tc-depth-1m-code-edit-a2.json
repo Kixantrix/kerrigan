@@ -1,0 +1,14 @@
+{
+ "n": 1,
+ "kind": "code-edit",
+ "targetTokens": 1000000,
+ "promptChars": 3998905,
+ "promptSha256": "3606e5ea144cd57e94f91a0065c8153718da04a762ae4f69494ff671652787a5",
+ "healthBefore": {
+  "busy": null,
+  "in_flight": null,
+  "queued": null,
+  "slots": null
+ },
+ "error": "HTTPError: HTTP Error 503: Service Unavailable"
+}

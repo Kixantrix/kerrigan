@@ -73,3 +73,202 @@ See `architecture.md`.
 | Dec 29 | H4 offline trace analysis | Offline, no hardware, minutes of work, largest roofline upside. | 91.2% measured / 98.6% ideal reuse; median delta 1.3K tokens; the next H4 step is to check H0's cache behaviour and measure retention on the box. |
 | Dec 30 | H1 bulk link check (executor, ai-02) | Precondition for the parked-set design. | Gen4 x4, 7.2 / 7.0 GB/s: per-token streaming is out; parking confirmed. |
 | next | H1 handoff-latency microbench | Biggest decode upside; cheap once the hardware slot opens. | — |
+
+## Overnight Dec 30–31 (executor, tune mode, user direction "experiment overnight")
+
+All numbers are measured unless marked as a roofline. Receipts are in
+`benchmarks/michael/executor/hybrid-engine/overnight-1231/`: scripts, raw JSONL and tool sources. Boxes:
+- ai-01: Clanker stopped (user, plan.md bff3b5f3). Qwen4 Halogen stayed on its iGPU, and its R9700 was free.
+- ai-02: Flash-Next Halogen stopped for the night.
+
+Unauthenticated servers bound to 127.0.0.1. The one cross-box RPC server bound to the USB4 address only and was torn down
+after each config.
+
+### H1: iGPU ↔ R9700 handoff latency (ai-01, measured)
+
+HIP microbench `h1_handoff.cpp`, ROCm 10.1 (strixfold-rocm image). Peer access between the R9700 and the 8060S iGPU is
+available (`hipDeviceCanAccessPeer` true both ways).
+
+| Measure | 4 KB | 8 KB | 16 KB | 32 KB | 64 KB |
+|---|---|---|---|---|---|
+| Peer round trip + host sync | 30.6 µs | 31.2 | 32.5 | 36.7 | 45.4 |
+| Host-staged round trip (no P2P) | 85.7 | 85.8 | 85.8 | 49.8 | 59.0 |
+| One pipeline boundary (kernel → peer copy → event wait → kernel → sync) | 38.5 | 38.7 | 39.6 | 41.4 | 46.0 |
+| **Chained handoff, one host sync per step** (K=64) | — | **12.5 µs** | — | — | **22.0 µs** |
+
+The launch+sync floor is 24.5 µs on the R9700 and 7.4 µs on the iGPU; a chained kernel alone costs 2–3 µs.
+
+**Nano implication.** Nano has 72 layers, but only its **28 MoE layers** need a split. Its routed experts use a 768-wide
+latent, so a token's handoff is about 1.5 KB at N=1 and about 6 KB at N=4. With 2 handoffs per MoE layer that is
+56 × 12.5 µs ≈ **0.7 ms per decode step**, about 6% of today's ~11 ms step. The spec's 3–7 ms estimate was pessimistic.
+
+### H2: Nano routing skew (ai-01, measured; result: **no useful skew**)
+
+**Method.**
+- `h2_route.cpp` uses a libllama eval callback on `ffn_moe_topk-<layer>` (llama.cpp 2bbde6cd1 HIP).
+- Model: ggml-org MXFP4 GGUF @f3fb9c7e, on the iGPU.
+- Corpus: Nano's own agent sessions from the Dec 30 full-26 runs (low and high effort). The token stream is the user prompt,
+  Nano's reasoning, answers and tool calls (`gen`), and tool results (`ctx`).
+- Split by task hash: 26 trials to fit the hot set, 26 held out. 12,000 tokens per trial in 16K teacher-forced windows.
+- Train: 124K gen + 176K ctx tokens. Test: 106K gen + 203K ctx tokens.
+
+**Results.**
+- Each MoE layer selects exactly 10 of 512 experts per token, and per-layer totals check out. Layers are uncorrelated
+  (r ≈ 0.03).
+- **The routing is nearly flat:**
+  - a layer's top 10% of experts take 11.2% of its routed reads; its top 25% take 28%;
+  - every expert is used, with a common floor of about 1,650 selections per layer on the test split;
+  - the coefficient of variation is 0.11. This is the signature of the load-balancing bias (`use_load_balancing_bias`).
+- **Expert size** (from the GGUF): 3.19 MiB per expert (MXFP4 up+down), 1.6 GiB per layer, 44.6 GiB across 28 layers.
+
+Fixed hot set fitted on train, measured on held-out generated tokens:
+
+| R9700 hot-set budget | Experts | Share of experts | Hit rate (held-out gen) | Uniform | Oracle (fitted on test) |
+|---|---|---|---|---|---|
+| 14 GiB | 4,497 | 31.4% | 35.0% | 31.4% | 35.0% |
+| 20 GiB | 6,425 | 44.8% | **49.7%** | 44.8% | 49.7% |
+| 24 GiB | 7,710 | 53.8% | **59.2%** | 53.8% | 59.2% |
+| 26 GiB | 8,352 | 58.3% | 63.8% | 58.3% | 63.8% |
+
+**Reading.**
+- A fixed hot set beats a random one by only about 5 points, and fitting on the test set itself gains nothing more.
+- For Nano, "hot experts" reduces to a **capacity split**: the R9700's share of routed reads ≈ its share of experts + ~5 points.
+- H6 (router bias toward resident experts) and H9 (placement stability) are moot for Nano. Placement can be static and
+  arbitrary, for example whole layers.
+
+### Track A: Nano split across iGPU + R9700 (ai-01, measured with llama.cpp; Crucible is single-GPU)
+
+**Setup.** llama.cpp 2bbde6cd1 HIP with the same MXFP4 GGUF. llama.cpp keeps each layer's 512 experts in one tensor, so `-ot`
+places whole MoE layers' experts. The trunk is small: 5.1 GiB of non-expert tensors.
+
+**N=1** (`llama-bench`, pp2048/tg128, fa on, no MTP):
+
+| Config | Prefill (tok/s) | Decode (tok/s) |
+|---|---|---|
+| A0: iGPU only | 826 | 31.1 |
+| A1: trunk on R9700, all experts on iGPU | 1,343 | 45.0 |
+| A2: + 13 expert layers on R9700 (22 GiB) | 1,736 | 52.1 |
+| **A3: + 15 expert layers on R9700 (26 GiB)** | **1,797** | **53.3** |
+
+**N=4** (llama-server, 4 slots × 32K, 512-token decode, `conc_bench.py`):
+
+| Config | Aggregate decode | Per stream |
+|---|---|---|
+| A0 | 70.0 tok/s | 17.6–21.7 |
+| A3 | **118.8 tok/s** | 29.8–35.3 |
+
+**Gains:** +71% decode at N=1, +70% at N=4, +118% prefill.
+
+**Not measured:** llama.cpp + MTP. The separate MTP GGUF fails to load as a draft model in this build.
+
+**Same client against Crucible** (ai-02 iGPU, 4 × 262K, MTP on): N=1 90 tok/s; N=4 140 tok/s (effort none) / 164 tok/s (high).
+
+**Roofline for a Crucible-class engine with the split** (not measured):
+- Applying llama.cpp's measured split ratios (×1.7 decode, ×2.2 prefill) to Crucible's iGPU numbers gives about
+  **150 tok/s at N=1, 240–280 tok/s aggregate at N=4, and about 6,000 tok/s prefill**, against today's 90 / 140–164 / ~2,840.
+- A bandwidth roofline agrees to within ~15%:
+  - 1.9 GB of trunk on the R9700: ~3.4 ms per step;
+  - 0.9 GB of routed reads per token, 59% from the R9700 and 41% from the iGPU, in parallel: ~1.8 ms;
+  - handoffs (H1): 0.7 ms;
+  - total ≈ 5.9 ms per token, or ~170 tok/s before MTP.
+- **This needs a split-capable engine.** Crucible is single-device and llama.cpp's iGPU kernels are about 3× slower than
+  Crucible's.
+
+### H10 / Track B: Mistral 5 Flash resident on one box (ai-02, measured)
+
+**Weights:** Xylolabs IQ2_XS @4ff9d767 (128.72 GiB, sha256-verified). It is **112.2 GiB of routed experts plus 16.5 GiB
+dense**, across 36 MoE layers of ~3.1 GiB each, and it has **no MTP tensors**. Disclosed: the draft/MTP-on default is not
+possible with this GGUF; and IQ2_XS rather than Q2_K, because the 147 GiB Q2_K cannot be fully resident in one box's 124 GiB
+GTT + 32 GB VRAM.
+
+**Engine:** llama.cpp 2bbde6cd1 HIP, 131,072 context, 1 slot, `gen_bench`.
+
+| Config | R9700 VRAM | iGPU GTT | Decode (code / prose) | 8K prefill | 32K prefill (TTFT) | Decode at 32K |
+|---|---|---|---|---|---|---|
+| Original sweep A/B/C (experts on iGPU) | — | — | **OOM**: a 127.2 GiB iGPU buffer exceeds the 126,976 MiB GTT | | | |
+| D0: dense on R9700, experts on iGPU | 18.5 GB | 115.3 GB | 18.3 / 18.3 tok/s | 275 tok/s | 156 tok/s (205 s) | 10.2 |
+| D2: + 2 expert layers on R9700 | 26.7 GB | 107.0 GB | 18.6 / 18.6 | 278 | 156 (205 s) | 10.9 |
+| D3: + 3 expert layers on R9700 | 30.9 GB | 102.9 GB | 18.8 | — | — | — |
+
+**Against H0-F** (ds4, SSD streaming): decode **+70%** (18.8 vs ~11) and 8K prefill **+90–170%**. It still misses the standing
+Flash rule (≥ ~20 tok/s), so the 8-task was **not run**. Decode at 32K depth falls to ~11 tok/s.
+
+### H8: Flash across both boxes over USB4 (measured)
+
+**Link** (ai-02 → ai-01, ICMP, 8 KB): RTT avg **0.25 ms** on 10.40.0.x, 0.33 ms on 10.40.1.x (min 0.16 ms), 40 Gb/s per link.
+That is roughly 15–20× an in-box handoff (H1). Per-layer expert exchange across boxes is ruled out (~28 ms per step for
+Flash); a pipeline split costs one hop per boundary.
+
+E1 config: llama.cpp RPC, `ggml-rpc-server` on ai-01's R9700, bound to 10.40.0.2. Layer split: ai-02 R9700 → ai-01 R9700 →
+ai-02 iGPU (`-ts 26,24,78`, `-ub 256`), 2 USB4 hops per token.
+- Earlier attempts E1 and E1b ran out of compute-buffer memory on the R9700s (all attempts are preserved).
+- E1c result:
+  - decode **12.2 tok/s** (one-box D3: 18.8);
+  - 8K prefill 226 tok/s; 32K prefill 145 tok/s; decode at 32K 7.2 tok/s;
+  - load time 70 s, sending ~24 GiB of weights over USB4.
+- Reading: on llama.cpp, a pipeline split across boxes **costs** single-stream speed. Layers still run in sequence, the iGPU
+  still holds 78 GiB, and RPC synchronises per graph split. Multi-box buys **capacity** (a bigger quant or longer context), not
+  decode speed.
+- Teardown: the RPC unit stop did not stop its container. `:50052` (USB4 address only) stayed up about 8 minutes past the end
+  of the config, until the container was stopped explicitly. Fixed in the scripts: stop the container itself.
+
+### Vulkan backend (llama.cpp server-vulkan b13741, RADV)
+
+- **Nano on ai-01:**
+
+  | Config | N=1 | N=4 aggregate |
+  |---|---|---|
+  | A0v: iGPU only | 32.7 tok/s | 66.6 tok/s |
+  | A3v: split | 45.6 | 104.1 |
+
+  HIP is better for the split: A3 reached 53.3 / 118.8.
+- **Flash on ai-02 (V3/V0, same placement as D3/D0): the box hung.** ai-02 has been unreachable on all interfaces since about
+  10:12Z, most likely host-RAM exhaustion: Vulkan reports the iGPU as 127.5 GiB on a 125 GiB host. **Rule:** no Vulkan iGPU
+  load above ~100 GiB on these boxes. A power cycle has been requested. No result.
+
+### Track C: Nano KV capacity and long context (ai-02 iGPU, Crucible 0.63.0, measured)
+
+**KV per token.** Native maximum context is **1,048,576**. Eight fresh ~152K-token sessions each added **~810 MiB of GTT, about
+5.5–6 KB per token** (8 fp8 attention layers plus the DSA indexer; GDP/Mamba state is fixed per slot). 1M tokens of KV is
+about 5.5 GB. Crucible's `cache_bytes` (~20 KB per token) counts more than KV.
+
+**Capacity frontier** (`--fit off`; the KV pool is paged and allocated on use):
+- Every layout started: 1×1M, 2×1M, 4×512K, 4×1M, 4×262K, 6×262K, 8×262K, 12×262K, 16×262K and 8×512K.
+- Each slot adds about **248 MiB** of fixed state (GTT at start: 58.6 GB for 1 slot, 62.3 GB for 16).
+- The real limit is total live tokens: about 124 GiB of GTT − ~59 GiB of weights and state ≈ **64 GiB ≈ 11M tokens of KV**, for
+  example 4 × 1M live with room to spare, or 16 × 262K ≈ 4.2M.
+
+**Depth** (MBR5 context-depth probe, sequential; effort `medium`, which renders as high):
+
+| Depth (prompt tokens) | Retrieval | Code edit | Prefill | Decode |
+|---|---|---|---|---|
+| 32K | 8/8 | exact | 2,917 / 2,800 tok/s | 107–109 tok/s |
+| 128K | 8/8 | exact | 2,681 | 101 |
+| 256K | 8/8 | exact | 2,379 | 98 |
+| 512K | 8/8 | exact | 2,180 / 2,091 | 84–86 |
+| **~1M (989,493)** | **8/8** | not scored | **1,835 (539 s)** | **79** |
+
+The 1M code edit was refused twice at admission with HTTP 503 ("batch request queue is full"). Its prompt very likely exceeds
+the 1,048,576-token context (code tokenizes denser than the probe's 4 chars/token estimate). Not scored; both attempts are kept.
+
+**Retention** (H4's open question):
+- Eight distinct ~152K-token sessions on a 4-slot server: twice the slots, 1.22M tokens.
+- All eight stayed warm in the paged pool. Re-sending each resumed **fully cached in 20 ms** (cold: 57 s).
+- GTT grew 7.3 GB for 1.22M tokens.
+- In spare GTT (~64 GiB), that is about **50 idle sessions of the H4 median (188K)** kept warm, with no SSD tier needed.
+
+**Answer to "have we reached Nano's KV limits?":**
+- No. The bench's 25K–134K prompts use a small fraction.
+- Nano holds 1M-token contexts with perfect retrieval, and decode only falls from ~107 to ~79 tok/s.
+- The box can keep about 11M tokens of KV warm.
+- The binding constraint at depth is prefill time (539 s for 1M cold), which H4-style retention removes.
+
+### Operational finding: the TTM page pool hides freed GPU memory (both boxes)
+
+After a large-GTT server exits, the kernel's TTM page pool keeps up to `ttm.pages_limit` pages (16.39M pages, **~62.5 GiB**) for
+reuse.
+- `drop_caches` doesn't free them, and MemAvailable doesn't count them.
+- The next engine's memory fit then fails. Crucible refused a 4×262K start with a "46.2 GiB budget" after the Flash runs.
+- **Fix:** `ttm_drain.sh` reads the debugfs `page_pool_shrink` until empty (32 s for 62.5 GiB). It is a read-only shrinker with
+  no configuration change, and now runs in `cr_serve.sh` after `drop_caches`.
+- This may also explain H0-F's earlier "29–33 GiB usable / 38.7 GiB allocation" failures.

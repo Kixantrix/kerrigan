@@ -1,0 +1,3 @@
+2026-12-31T09:23:06Z H8: ggml-rpc-server on 10.40.0.2:50052 (ai-01 R9700 only), unauthenticated, USB4 address only; torn down after the config
+2026-12-31T10:00:36Z H8: ggml-rpc-server on 10.40.0.2:50052 torn down
+2026-12-31T10:02:20Z H8: rpc container h8-rpc stopped+removed (unit stop had not stopped it); :50052 closed

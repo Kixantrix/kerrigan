@@ -1,0 +1,28 @@
+{"device":0,"name":"AMD Radeon AI PRO R9700","arch":"gfx1201","integrated":0}
+{"device":1,"name":"AMD Radeon 8060S Graphics","arch":"gfx1151","integrated":1}
+{"peer_access":true}
+{"mode":"floor_devA","bytes":0,"n":2000,"p10_us":24.3,"median_us":24.4,"p90_us":25.0}
+{"mode":"floor_devB","bytes":0,"n":2000,"p10_us":7.3,"median_us":7.4,"p90_us":7.8}
+{"mode":"peer_rt","bytes":4096,"n":2000,"p10_us":30.0,"median_us":30.6,"p90_us":31.3}
+{"mode":"staged_rt","bytes":4096,"n":2000,"p10_us":84.8,"median_us":85.7,"p90_us":86.5}
+{"mode":"event_1way_peer","bytes":4096,"n":2000,"p10_us":37.2,"median_us":38.3,"p90_us":38.7}
+{"mode":"peer_rt","bytes":8192,"n":2000,"p10_us":30.2,"median_us":31.1,"p90_us":31.6}
+{"mode":"staged_rt","bytes":8192,"n":2000,"p10_us":85.0,"median_us":85.8,"p90_us":86.7}
+{"mode":"event_1way_peer","bytes":8192,"n":2000,"p10_us":37.8,"median_us":38.7,"p90_us":39.3}
+{"mode":"peer_rt","bytes":16384,"n":2000,"p10_us":32.4,"median_us":32.5,"p90_us":33.5}
+{"mode":"staged_rt","bytes":16384,"n":2000,"p10_us":85.1,"median_us":85.8,"p90_us":86.8}
+{"mode":"event_1way_peer","bytes":16384,"n":2000,"p10_us":38.9,"median_us":39.6,"p90_us":40.4}
+{"mode":"peer_rt","bytes":32768,"n":2000,"p10_us":36.2,"median_us":36.7,"p90_us":37.2}
+{"mode":"staged_rt","bytes":32768,"n":2000,"p10_us":49.6,"median_us":49.8,"p90_us":51.0}
+{"mode":"event_1way_peer","bytes":32768,"n":2000,"p10_us":41.2,"median_us":41.4,"p90_us":41.7}
+{"mode":"peer_rt","bytes":65536,"n":2000,"p10_us":45.1,"median_us":45.5,"p90_us":46.0}
+{"mode":"staged_rt","bytes":65536,"n":2000,"p10_us":58.9,"median_us":59.0,"p90_us":59.4}
+{"mode":"event_1way_peer","bytes":65536,"n":2000,"p10_us":45.8,"median_us":46.1,"p90_us":46.4}
+{"mode":"chain_per_handoff_K8","bytes":8192,"n":300,"p10_us":14.0,"median_us":14.0,"p90_us":14.1}
+{"mode":"chain_per_handoff_K8","bytes":65536,"n":300,"p10_us":23.1,"median_us":23.4,"p90_us":23.5}
+{"mode":"chain_per_handoff_K32","bytes":8192,"n":300,"p10_us":12.8,"median_us":12.8,"p90_us":12.9}
+{"mode":"chain_per_handoff_K32","bytes":65536,"n":300,"p10_us":22.2,"median_us":22.3,"p90_us":22.5}
+{"mode":"chain_per_handoff_K64","bytes":8192,"n":300,"p10_us":12.5,"median_us":12.5,"p90_us":12.6}
+{"mode":"chain_per_handoff_K64","bytes":65536,"n":300,"p10_us":20.4,"median_us":22.0,"p90_us":22.2}
+{"mode":"chain_kernel_only_devA","bytes":8192,"n":300,"p10_us":3.2,"median_us":3.2,"p90_us":3.2}
+{"mode":"chain_kernel_only_devB","bytes":8192,"n":300,"p10_us":2.1,"median_us":2.2,"p90_us":2.3}

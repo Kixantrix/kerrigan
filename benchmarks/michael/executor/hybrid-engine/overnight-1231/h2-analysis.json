@@ -1,0 +1,387 @@
+{
+ "layers": 28,
+ "expertsPerLayer": 512,
+ "expertMiB": 3.188,
+ "tokens": {
+  "train": {
+   "gen": 123622,
+   "ctx": 176293
+  },
+  "test": {
+   "gen": 105662,
+   "ctx": 203089
+  }
+ },
+ "rows": [
+  {
+   "fitOn": "gen",
+   "evalOn": "gen",
+   "budgetGiB": 14.0,
+   "experts": 4497,
+   "fractionOfExperts": 0.314,
+   "hitRate": 0.3498,
+   "uniformHitRate": 0.3137,
+   "oracleHitRate": 0.3498
+  },
+  {
+   "fitOn": "gen",
+   "evalOn": "gen",
+   "budgetGiB": 20.0,
+   "experts": 6425,
+   "fractionOfExperts": 0.448,
+   "hitRate": 0.4966,
+   "uniformHitRate": 0.4482,
+   "oracleHitRate": 0.4966
+  },
+  {
+   "fitOn": "gen",
+   "evalOn": "gen",
+   "budgetGiB": 22.0,
+   "experts": 7067,
+   "fractionOfExperts": 0.493,
+   "hitRate": 0.5446,
+   "uniformHitRate": 0.493,
+   "oracleHitRate": 0.5446
+  },
+  {
+   "fitOn": "gen",
+   "evalOn": "gen",
+   "budgetGiB": 24.0,
+   "experts": 7710,
+   "fractionOfExperts": 0.538,
+   "hitRate": 0.5918,
+   "uniformHitRate": 0.5378,
+   "oracleHitRate": 0.5918
+  },
+  {
+   "fitOn": "gen",
+   "evalOn": "gen",
+   "budgetGiB": 26.0,
+   "experts": 8352,
+   "fractionOfExperts": 0.583,
+   "hitRate": 0.6375,
+   "uniformHitRate": 0.5826,
+   "oracleHitRate": 0.6376
+  },
+  {
+   "fitOn": "gen",
+   "evalOn": "ctx",
+   "budgetGiB": 14.0,
+   "experts": 4497,
+   "fractionOfExperts": 0.314,
+   "hitRate": 0.3216,
+   "uniformHitRate": 0.3137,
+   "oracleHitRate": 0.3223
+  },
+  {
+   "fitOn": "gen",
+   "evalOn": "ctx",
+   "budgetGiB": 20.0,
+   "experts": 6425,
+   "fractionOfExperts": 0.448,
+   "hitRate": 0.4571,
+   "uniformHitRate": 0.4482,
+   "oracleHitRate": 0.4579
+  },
+  {
+   "fitOn": "gen",
+   "evalOn": "ctx",
+   "budgetGiB": 22.0,
+   "experts": 7067,
+   "fractionOfExperts": 0.493,
+   "hitRate": 0.5019,
+   "uniformHitRate": 0.493,
+   "oracleHitRate": 0.5027
+  },
+  {
+   "fitOn": "gen",
+   "evalOn": "ctx",
+   "budgetGiB": 24.0,
+   "experts": 7710,
+   "fractionOfExperts": 0.538,
+   "hitRate": 0.5467,
+   "uniformHitRate": 0.5378,
+   "oracleHitRate": 0.5475
+  },
+  {
+   "fitOn": "gen",
+   "evalOn": "ctx",
+   "budgetGiB": 26.0,
+   "experts": 8352,
+   "fractionOfExperts": 0.583,
+   "hitRate": 0.5913,
+   "uniformHitRate": 0.5826,
+   "oracleHitRate": 0.5921
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "gen",
+   "budgetGiB": 14.0,
+   "experts": 4497,
+   "fractionOfExperts": 0.314,
+   "hitRate": 0.3496,
+   "uniformHitRate": 0.3137,
+   "oracleHitRate": 0.3498
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "gen",
+   "budgetGiB": 20.0,
+   "experts": 6425,
+   "fractionOfExperts": 0.448,
+   "hitRate": 0.4964,
+   "uniformHitRate": 0.4482,
+   "oracleHitRate": 0.4966
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "gen",
+   "budgetGiB": 22.0,
+   "experts": 7067,
+   "fractionOfExperts": 0.493,
+   "hitRate": 0.5444,
+   "uniformHitRate": 0.493,
+   "oracleHitRate": 0.5446
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "gen",
+   "budgetGiB": 24.0,
+   "experts": 7710,
+   "fractionOfExperts": 0.538,
+   "hitRate": 0.5915,
+   "uniformHitRate": 0.5378,
+   "oracleHitRate": 0.5918
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "gen",
+   "budgetGiB": 26.0,
+   "experts": 8352,
+   "fractionOfExperts": 0.583,
+   "hitRate": 0.6373,
+   "uniformHitRate": 0.5826,
+   "oracleHitRate": 0.6376
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "ctx",
+   "budgetGiB": 14.0,
+   "experts": 4497,
+   "fractionOfExperts": 0.314,
+   "hitRate": 0.322,
+   "uniformHitRate": 0.3137,
+   "oracleHitRate": 0.3223
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "ctx",
+   "budgetGiB": 20.0,
+   "experts": 6425,
+   "fractionOfExperts": 0.448,
+   "hitRate": 0.4574,
+   "uniformHitRate": 0.4482,
+   "oracleHitRate": 0.4579
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "ctx",
+   "budgetGiB": 22.0,
+   "experts": 7067,
+   "fractionOfExperts": 0.493,
+   "hitRate": 0.5022,
+   "uniformHitRate": 0.493,
+   "oracleHitRate": 0.5027
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "ctx",
+   "budgetGiB": 24.0,
+   "experts": 7710,
+   "fractionOfExperts": 0.538,
+   "hitRate": 0.547,
+   "uniformHitRate": 0.5378,
+   "oracleHitRate": 0.5475
+  },
+  {
+   "fitOn": "all",
+   "evalOn": "ctx",
+   "budgetGiB": 26.0,
+   "experts": 8352,
+   "fractionOfExperts": 0.583,
+   "hitRate": 0.5915,
+   "uniformHitRate": 0.5826,
+   "oracleHitRate": 0.5921
+  }
+ ],
+ "perLayerConcentrationTestGen": [
+  {
+   "layer": 3,
+   "top10pct": 0.111,
+   "top25pct": 0.277,
+   "unused": 0
+  },
+  {
+   "layer": 4,
+   "top10pct": 0.111,
+   "top25pct": 0.277,
+   "unused": 0
+  },
+  {
+   "layer": 5,
+   "top10pct": 0.111,
+   "top25pct": 0.277,
+   "unused": 0
+  },
+  {
+   "layer": 7,
+   "top10pct": 0.112,
+   "top25pct": 0.279,
+   "unused": 0
+  },
+  {
+   "layer": 8,
+   "top10pct": 0.111,
+   "top25pct": 0.276,
+   "unused": 0
+  },
+  {
+   "layer": 9,
+   "top10pct": 0.112,
+   "top25pct": 0.279,
+   "unused": 0
+  },
+  {
+   "layer": 10,
+   "top10pct": 0.112,
+   "top25pct": 0.279,
+   "unused": 0
+  },
+  {
+   "layer": 12,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 13,
+   "top10pct": 0.112,
+   "top25pct": 0.279,
+   "unused": 0
+  },
+  {
+   "layer": 14,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 15,
+   "top10pct": 0.112,
+   "top25pct": 0.279,
+   "unused": 0
+  },
+  {
+   "layer": 17,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 18,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 19,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 20,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 22,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 23,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 24,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 25,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 27,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 28,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 29,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 30,
+   "top10pct": 0.112,
+   "top25pct": 0.279,
+   "unused": 0
+  },
+  {
+   "layer": 32,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 33,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 34,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 36,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  },
+  {
+   "layer": 37,
+   "top10pct": 0.112,
+   "top25pct": 0.28,
+   "unused": 0
+  }
+ ]
+}

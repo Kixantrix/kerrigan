@@ -1,0 +1,4 @@
+{"engine":"crucible","effort":"none","result":{"n": 1, "ok": 1, "aggregate_decode_tps": 90.2, "per_stream_decode_tps": [90.0], "ttft_s": [0.68], "prompt_tokens": [1533], "errors": []}}
+{"engine":"crucible","effort":"none","result":{"n": 4, "ok": 4, "aggregate_decode_tps": 140.1, "per_stream_decode_tps": [44.6, 36.9, 38.2, 42.2], "ttft_s": [1.64, 0.02, 0.82, 2.51], "prompt_tokens": [1534, 1533, 1533, 1534], "errors": []}}
+{"engine":"crucible","effort":"high","result":{"n": 1, "ok": 1, "aggregate_decode_tps": 90.1, "per_stream_decode_tps": [89.9], "ttft_s": [0.01], "prompt_tokens": [1533], "errors": []}}
+{"engine":"crucible","effort":"high","result":{"n": 4, "ok": 4, "aggregate_decode_tps": 164.2, "per_stream_decode_tps": [45.1, 42.2, 41.4, 41.0], "ttft_s": [0.02, 0.02, 0.02, 0.02], "prompt_tokens": [1533, 1534, 1534, 1533], "errors": []}}

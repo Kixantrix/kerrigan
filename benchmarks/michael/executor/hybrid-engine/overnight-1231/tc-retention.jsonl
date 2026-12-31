@@ -1,0 +1,18 @@
+{"phase": "baseline", "gttMiB": 59368}
+{"phase": "cold", "session": 0, "ttft_s": 56.84, "prompt_tokens": 151961, "cached_tokens": 0, "gttBeforeMiB": 59368, "gttAfterMiB": 60194, "deltaMiB": 826}
+{"phase": "cold", "session": 1, "ttft_s": 57.19, "prompt_tokens": 151991, "cached_tokens": 13, "gttBeforeMiB": 60194, "gttAfterMiB": 61002, "deltaMiB": 808}
+{"phase": "cold", "session": 2, "ttft_s": 57.32, "prompt_tokens": 151993, "cached_tokens": 13, "gttBeforeMiB": 61002, "gttAfterMiB": 62214, "deltaMiB": 1212}
+{"phase": "cold", "session": 3, "ttft_s": 57.26, "prompt_tokens": 152033, "cached_tokens": 13, "gttBeforeMiB": 62214, "gttAfterMiB": 63022, "deltaMiB": 808}
+{"phase": "cold", "session": 4, "ttft_s": 57.41, "prompt_tokens": 151993, "cached_tokens": 13, "gttBeforeMiB": 63022, "gttAfterMiB": 63830, "deltaMiB": 808}
+{"phase": "cold", "session": 5, "ttft_s": 57.51, "prompt_tokens": 152085, "cached_tokens": 13, "gttBeforeMiB": 63830, "gttAfterMiB": 65042, "deltaMiB": 1212}
+{"phase": "cold", "session": 6, "ttft_s": 57.57, "prompt_tokens": 152234, "cached_tokens": 13, "gttBeforeMiB": 65042, "gttAfterMiB": 65850, "deltaMiB": 808}
+{"phase": "cold", "session": 7, "ttft_s": 57.43, "prompt_tokens": 151796, "cached_tokens": 13, "gttBeforeMiB": 65850, "gttAfterMiB": 66658, "deltaMiB": 808}
+{"phase": "resume", "session": 0, "ttft_s": 0.02, "prompt_tokens": 151961, "cached_tokens": 151961, "gttBeforeMiB": 66658, "gttAfterMiB": 66658, "deltaMiB": 0}
+{"phase": "resume", "session": 1, "ttft_s": 0.02, "prompt_tokens": 151991, "cached_tokens": 151991, "gttBeforeMiB": 66658, "gttAfterMiB": 66658, "deltaMiB": 0}
+{"phase": "resume", "session": 2, "ttft_s": 0.02, "prompt_tokens": 151993, "cached_tokens": 151993, "gttBeforeMiB": 66658, "gttAfterMiB": 66658, "deltaMiB": 0}
+{"phase": "resume", "session": 3, "ttft_s": 0.02, "prompt_tokens": 152033, "cached_tokens": 152033, "gttBeforeMiB": 66658, "gttAfterMiB": 66658, "deltaMiB": 0}
+{"phase": "resume", "session": 4, "ttft_s": 0.02, "prompt_tokens": 151993, "cached_tokens": 151993, "gttBeforeMiB": 66658, "gttAfterMiB": 66658, "deltaMiB": 0}
+{"phase": "resume", "session": 5, "ttft_s": 0.02, "prompt_tokens": 152085, "cached_tokens": 152085, "gttBeforeMiB": 66658, "gttAfterMiB": 66658, "deltaMiB": 0}
+{"phase": "resume", "session": 6, "ttft_s": 0.02, "prompt_tokens": 152234, "cached_tokens": 152234, "gttBeforeMiB": 66658, "gttAfterMiB": 66658, "deltaMiB": 0}
+{"phase": "resume", "session": 7, "ttft_s": 0.02, "prompt_tokens": 151796, "cached_tokens": 151796, "gttBeforeMiB": 66658, "gttAfterMiB": 66658, "deltaMiB": 0}
+{"done":true}

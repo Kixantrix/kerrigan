@@ -1,0 +1,5 @@
+{"label":"A0v-igpu-only","result":{"n": 1, "ok": 1, "aggregate_decode_tps": 32.7, "per_stream_decode_tps": [32.7], "ttft_s": [2.76], "prompt_tokens": [1533], "errors": []}}
+{"label":"A0v-igpu-only","result":{"n": 4, "ok": 4, "aggregate_decode_tps": 66.6, "per_stream_decode_tps": [16.7, 19.5, 20.7, 20.8], "ttft_s": [2.22, 6.73, 8.26, 8.37], "prompt_tokens": [1533, 1534, 1533, 1534], "errors": []}}
+{"label":"A3v-trunk+15L-r9700","result":{"n": 1, "ok": 1, "aggregate_decode_tps": 45.6, "per_stream_decode_tps": [45.5], "ttft_s": [2.16], "prompt_tokens": [1533], "errors": []}}
+{"label":"A3v-trunk+15L-r9700","result":{"n": 4, "ok": 4, "aggregate_decode_tps": 104.1, "per_stream_decode_tps": [26.1, 29.9, 29.9, 30.0], "ttft_s": [1.89, 4.45, 4.45, 4.55], "prompt_tokens": [1533, 1533, 1534, 1534], "errors": []}}
+{"label":"DONE"}

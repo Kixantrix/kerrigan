@@ -1,0 +1,8 @@
+{"t": "2026-12-31T10:21:22Z", "guard": "check", "backend": "vulkan", "igpuGiB": 103.0, "dgpuGiB": 0.0, "ok": false, "problems": ["vulkan iGPU plan 103.0 GiB > 100 GiB limit"]}
+{"t": "2026-12-31T10:21:22Z", "guard": "check", "backend": "vulkan", "igpuGiB": 95.0, "dgpuGiB": 0.0, "ok": true, "problems": []}
+{"t": "2026-12-31T10:21:22Z", "guard": "check", "backend": "hip", "igpuGiB": 115.3, "dgpuGiB": 18.5, "ok": false, "problems": ["iGPU plan 115.3 GiB + 12 GiB host reserve > MemTotal 125.1 GiB"]}
+{"t": "2026-12-31T10:21:22Z", "guard": "check", "backend": "hip", "igpuGiB": 120.0, "dgpuGiB": 0.0, "ok": false, "problems": ["hip iGPU plan 120.0 GiB > 116 GiB limit", "iGPU plan 120.0 GiB + 12 GiB host reserve > MemTotal 125.1 GiB"]}
+{"t": "2026-12-31T10:21:23Z", "guard": "check", "backend": "hip", "igpuGiB": 1.0, "dgpuGiB": 0.0, "ok": true, "problems": []}
+{"t": "2026-12-31T10:21:23Z", "guard": "watch-start", "container": "guardtest", "floorGiB": 500.0}
+{"t": "2026-12-31T10:21:24Z", "guard": "KILLED", "container": "guardtest", "memAvailableGiB": 76.21, "floorGiB": 500.0}
+{"t": "2026-12-31T10:21:44Z", "guard": "watch-all-start", "floorGiB": 6.0, "allowlist": ["crucible-nano", "paiton-glimmer", "m5l", "m5v", "h8", "h8-rpc", "ta-srv", "ta-vk", "hy-llama", "crucible-fn"]}
