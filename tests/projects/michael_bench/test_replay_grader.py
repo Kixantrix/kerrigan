@@ -441,7 +441,7 @@ def test_browser_runtime_refuses_unpinned_images_and_discloses_emulation(monkeyp
     lock = json.loads((ROOT / "benchmarks/michael/replay_grader/browser-image.lock.json").read_text())
     monkeypatch.setattr(specs, "host_arch", lambda: "amd64")
     native = api.browser_runtime({"Id": lock["images"]["amd64"]["id"], "Architecture": "amd64"})
-    assert native == {"memory": "256m", "pids": "64", "nofile": "256", "fsize": "16777216", "emulated": False, "arch": "amd64"}
+    assert native == {"memory": "256m", "cpus": "2", "pids": "64", "nofile": "256", "fsize": "16777216", "emulated": False, "arch": "amd64"}
     emulated = api.browser_runtime({"Id": lock["images"]["arm64"]["id"], "Architecture": "arm64"})
     assert emulated["emulated"] and emulated["memory"] == "1g"
     rebuilt = {"Id": "sha256:" + "1" * 64, "Architecture": "amd64"}
@@ -455,3 +455,54 @@ def test_browser_runtime_refuses_unpinned_images_and_discloses_emulation(monkeyp
         api.browser_runtime({"Id": "sha256:" + "0" * 64, "Architecture": "amd64"})
     monkeypatch.setenv("MB_BROWSER_PLATFORM", "arm64")
     assert specs.BROWSER_IMAGES[specs.browser_arch()].endswith("r5-arm64")
+
+
+def test_browser_events_are_diagnostics_only():
+    stderr = (b"noise\nmb-browser-fault {\"id\": 1, \"recovered\": true, \"faults\": []}\n"
+              b"mb-browser-timeout {\"id\": 4, \"elapsed_ms\": 61000, \"budget_ms\": 60000}\nmb-browser-fault {bad\n")
+    events = api.browser_events(stderr)
+    assert [e["kind"] for e in events] == ["fault", "timeout", "unparsed"]
+    assert events[1]["elapsed_ms"] == 61000 and len(api.browser_events(b"mb-browser-timeout {}\n" * 100)) == api.EVENT_LIMIT
+
+
+FAULT_SCENARIOS = """
+import { existsSync, writeFileSync } from "node:fs";
+async function kill(page) { await page.context().browser()?.close(); return page.evaluate(() => 1); }
+export async function ok(args, ctx) { const page = await ctx.page(); await page.setContent("<p>hi</p>"); return { text: await page.textContent("p") }; }
+export async function closeOnce(args, ctx) {
+  const page = await ctx.page();
+  if (!existsSync("/work/once")) { writeFileSync("/work/once", "1"); return kill(page); }
+  return { recovered: await page.evaluate(() => 2) };
+}
+export async function closeAlways(args, ctx) { return kill(await ctx.page()); }
+export async function hang(args, ctx) { await ctx.page(); return new Promise(() => {}); }
+export async function boom() { throw new Error("candidate assertion"); }
+"""
+
+
+@pytest.mark.skipif(subprocess.run(["docker", "image", "inspect", specs.BROWSER_IMAGES["amd64"]],
+                                   capture_output=True).returncode != 0, reason="browser image not built")
+def test_browser_adapter_retries_grader_faults_but_not_timeouts(tmp_path):
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "scenarios.mjs").write_text(FAULT_SCENARIOS)
+    (app / "harness.mjs").write_bytes((api.HERE / "harnesses/browser_scenarios.mjs").read_bytes())
+    names = ["ok", "closeOnce", "closeAlways", "boom", "hang", "ok"]
+    (app / "probes.json").write_text(json.dumps([{"scenario": n} for n in names]))
+    app.chmod(0o755)
+    for f in app.iterdir():
+        f.chmod(0o644)
+    run = subprocess.run(["docker", "run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
+                          "--memory", "256m", "--cpus", "2", "--pids-limit", "64", "--ulimit", "nofile=256:256",
+                          "--tmpfs", "/work:rw,noexec,nosuid,size=16m,mode=1777", "-v", f"{app}:/work/app:ro",
+                          "--user", "65534:65534", "-e", "TMPDIR=/work", "-e", "HOME=/work", "-e", "MB_RUN_SECONDS=15",
+                          specs.BROWSER_IMAGES["amd64"], "node", "/work/app/harness.mjs"],
+                         capture_output=True, timeout=300)
+    values = [json.loads(line)["value"] for line in run.stdout.splitlines()]
+    assert values[0] == {"text": "hi"} and values[1] == {"recovered": 2}  # one fault, retried, recovered
+    assert values[2]["$grader_error"] and values[2]["attempts"] == 3  # 2 retries, then a grader fault
+    assert values[3] == {"$error": "Error", "message": "candidate assertion"}  # candidate errors are not retried
+    assert values[4]["message"] == "scenario timeout" and values[4]["elapsed_ms"] >= values[4]["budget_ms"] > 0
+    assert values[5]["message"] == "run budget exhausted"  # timeouts are not retried; later probes still report
+    kinds = [(e["kind"], e["id"], e.get("recovered")) for e in api.browser_events(run.stderr)]
+    assert kinds == [("fault", 1, True), ("fault", 2, False), ("timeout", 4, None), ("timeout", 5, None)]

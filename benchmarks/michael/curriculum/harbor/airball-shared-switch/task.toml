@@ -20,7 +20,7 @@ denominators = "{\"preservation\": 2, \"quality\": 4, \"reuse\": 2, \"switch\": 
 task_size = "{\"files_to_read\": 43, \"hidden_checks\": 14, \"hidden_clauses\": 63, \"lines_to_read\": 2533, \"oracle_files_changed\": 5, \"oracle_lines_added\": 48, \"oracle_lines_removed\": 21, \"writable_files\": 5}"
 
 [verifier]
-timeout_sec = 120.0
+timeout_sec = 660.0
 environment_mode = "separate"
 network_mode = "no-network"
 

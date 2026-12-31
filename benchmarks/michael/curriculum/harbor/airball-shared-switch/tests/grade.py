@@ -57,8 +57,8 @@ try:
     # Browser runtime: the pinned Chromium writes its profile and buffers under /work (TMPDIR), native timing.
     result = subprocess.run(command, cwd="/work", user=65534, group=65534, extra_groups=[],
                             env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/work", "TMPDIR": "/work",
-                                 "MB_TIMEOUT_SCALE": "1"},
-                            capture_output=True, timeout=120)
+                                 "MB_TIMEOUT_SCALE": "1", "MB_RUN_SECONDS": "540"},
+                            capture_output=True, timeout=600)
 except subprocess.TimeoutExpired:
     finish(None, "timeout")
 if result.returncode or len(result.stdout) > LIMIT:
@@ -75,4 +75,9 @@ for index, line in enumerate(lines):
     if not isinstance(item, dict) or set(item) != {"id", "value"} or item["id"] != index:
         finish(None, "malformed_observation")
     values.append(item["value"])
+# A browser launch failure or crash that persisted through the adapter's retries is a grader fault: ungraded, never
+# a row fail (coordinator ruling 2026-12-30).
+faulted = [i for i, v in enumerate(values) if isinstance(v, dict) and "$grader_error" in v]
+if faulted:
+    finish(None, f"grader-error: browser launch/crash persisted after retries on probes {faulted}")
 finish(values)

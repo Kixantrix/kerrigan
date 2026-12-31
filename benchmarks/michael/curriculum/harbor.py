@@ -164,7 +164,8 @@ def task_files(name: str) -> dict[str, bytes]:
           if name in curriculum.PACKAGES else []),
         "",
         "[verifier]",
-        "timeout_sec = 120.0",
+        # Browser runs: the adapter's own run budget (540 s) plus margin; see harbor_grade_browser.py.
+        f"timeout_sec = {660.0 if spec.get('runtime') == 'browser' else 120.0}",
         'environment_mode = "separate"',
         'network_mode = "no-network"',
         "",
@@ -208,6 +209,7 @@ def load(task_dir: Path) -> dict:
     return {"name": config.get("task", {}).get("name", task_dir.name), "config": config,
             "instruction": (task_dir / "instruction.md").read_text(), "artifacts": artifacts,
             "verifier_mode": mode, "verifier_network": verifier.get("network_mode"),
+            "verifier_timeout": float(verifier.get("timeout_sec", 120.0)),
             "has_solution": (task_dir / "solution" / "solve.sh").is_file(),
             "metadata": config.get("metadata", {})}
 
@@ -303,7 +305,7 @@ def verify(task_dir: Path, produced: dict[str, bytes]) -> dict:
                    "--tmpfs", "/tmp:rw,size=64m,mode=1777", "--tmpfs", "/work:rw,size=32m,mode=1777", "--cap-drop", "ALL", "--cap-add", "SETUID",
                    "--cap-add", "SETGID", "--cap-add", "CHOWN", "--cap-add", "DAC_OVERRIDE",
                    "--memory", "512m", "--pids-limit", "64", "--user", "0:0", "--entrypoint", "bash",
-                   image, "-c", script], payload=archive.getvalue(), seconds=180)
+                   image, "-c", script], payload=archive.getvalue(), seconds=max(180, task["verifier_timeout"] + 60))
     lines = result.stdout.decode(errors="replace").strip().splitlines()
     outcome = json.loads(lines[-1]) if lines else {"exit": None, "reward_json": None, "reward_txt": ""}
     reward = outcome["reward_json"] if outcome["reward_json"] is not None else (

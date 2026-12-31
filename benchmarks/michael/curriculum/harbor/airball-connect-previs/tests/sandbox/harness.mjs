@@ -1,6 +1,11 @@
 // Answer-free browser scenario adapter (browser runtime). Trusted, answer-free scenarios.mjs fixtures drive the
 // candidate through one shared headless Chromium (pinned image, no network); every emitted value is an untrusted
-// observation graded on the host. Same projection as scenarios.mjs; per-probe timeout 30 s (emulated hosts are slow).
+// observation graded on the host. Same projection as scenarios.mjs.
+// Fault policy (coordinator ruling 2026-12-30): a browser launch failure or a crash/disconnect during a probe is a
+// grader fault, never a candidate result. The probe is rerun on a fresh browser up to RETRIES times; if it still
+// faults it reports $grader_error and the host refuses to grade the run. Scenario timeouts are NOT retried (a hung
+// page can be the candidate's doing): each probe has PROBE_MS, all probes share the host-given run budget, and a
+// timeout is reported with its timing. Retried faults and timeouts are logged as mb-browser-* lines on stderr.
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 const probes = JSON.parse(readFileSync("/work/app/probes.json", "utf8"));
@@ -18,25 +23,48 @@ const COMMON = ["--no-sandbox", "--no-zygote", "--disable-dev-shm-usage", "--dis
 const SINGLE = process.arch !== "arm64";
 const ARGS = SINGLE ? [...COMMON, "--single-process"]
   : [...COMMON, "--in-process-gpu", "--enable-features=NetworkServiceInProcess2", "--renderer-process-limit=1"];
-// Chromium's own log tail, attached to a probe error so a browser failure explains itself.
+const RETRIES = 2;
+const PROBE_MS = 60000 * SCALE;
+const RUN_END = Date.now() + Math.max(10, Number(process.env.MB_RUN_SECONDS || 300)) * 1000;
+// Chromium's own log tail, attached to fault records so a browser failure explains itself.
 const log = [];
 const logger = { isEnabled: (name) => name === "browser", log: (name, severity, message) => {
   log.push(String(message).slice(0, 300)); if (log.length > 12) log.shift(); } };
+class GraderFault extends Error {}
+class ProbeTimeout extends Error {}
 let browser = null;
 let context = null;
 let crashed = null;
+async function reset() {
+  await context?.close().catch(() => {});
+  await browser?.close().catch(() => {});
+  context = null;
+  browser = null;
+}
 async function page() {
-  if (context) await context.close().catch(() => {});
-  if (SINGLE && browser) await browser.close().catch(() => {});
-  if (SINGLE || !browser || !browser.isConnected()) {
-    browser = await chromium.launch({ executablePath: "/opt/chromium/headless-shell", args: ARGS, logger,
-      timeout: 60000 * SCALE });
+  try {
+    if (context) await context.close().catch(() => {});
+    if (SINGLE && browser) await browser.close().catch(() => {});
+    if (SINGLE || !browser || !browser.isConnected()) {
+      browser = await chromium.launch({ executablePath: "/opt/chromium/headless-shell", args: ARGS, logger,
+        timeout: 60000 * SCALE });
+    }
+    context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1,
+      reducedMotion: "reduce", javaScriptEnabled: true });
+    const created = await context.newPage();
+    created.on("crash", () => { crashed = "renderer crashed"; });
+    return created;
+  } catch (error) {
+    throw new GraderFault(`launch: ${String(error?.message ?? error).slice(0, 200)}`);
   }
-  context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1,
-    reducedMotion: "reduce", javaScriptEnabled: true });
-  const created = await context.newPage();
-  created.on("crash", () => { crashed = "renderer crashed"; });
-  return created;
+}
+const CLOSED = /Target (page, context or browser )?(has been )?closed|Browser has been closed|browser has disconnected/i;
+function isFault(error) {
+  return error instanceof GraderFault || Boolean(crashed) || Boolean(browser && !browser.isConnected())
+    || CLOSED.test(String(error?.message ?? ""));
+}
+function event(kind, detail) {
+  process.stderr.write(`mb-browser-${kind} ${JSON.stringify(detail)}\n`);
 }
 function project(value, depth = 0) {
   if (depth > 24) return "<depth>";
@@ -51,20 +79,41 @@ function project(value, depth = 0) {
 }
 for (const [index, probe] of probes.entries()) {
   let value;
-  try {
-    const run = scenarios[probe.scenario];
-    if (typeof run !== "function") throw new Error("unknown scenario");
-    value = await Promise.race([run(probe.args ?? null, { page, scale: SCALE }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("scenario timeout")), 30000 * SCALE))]);
-  } catch (error) {
-    value = { $error: String(error?.name ?? "Error"), message: String(error?.message ?? "").slice(0, 200) };
-    if (crashed || (browser && !browser.isConnected())) {
-      value.browser = { crashed, connected: Boolean(browser?.isConnected()), log: log.join("\n").slice(-2048) };
+  const faults = [];
+  for (let attempt = 0; ; attempt++) {
+    crashed = null;
+    const started = Date.now();
+    const budget = Math.min(PROBE_MS, RUN_END - started);
+    let timer;
+    try {
+      const run = scenarios[probe.scenario];
+      if (typeof run !== "function") throw new Error("unknown scenario");
+      if (budget <= 0) throw new ProbeTimeout("run budget exhausted");
+      value = await Promise.race([run(probe.args ?? null, { page, scale: SCALE }), new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new ProbeTimeout("scenario timeout")), budget);
+      })]);
+    } catch (error) {
+      const message = String(error?.message ?? "").slice(0, 200);
+      if (error instanceof ProbeTimeout) {
+        value = { $error: "TimeoutError", message, elapsed_ms: Date.now() - started, budget_ms: Math.max(0, budget) };
+        event("timeout", { id: index, scenario: probe.scenario, elapsed_ms: value.elapsed_ms, budget_ms: value.budget_ms });
+        await reset();  // the hung page must not leak into the next probe
+      } else if (isFault(error)) {
+        faults.push({ attempt, message, ms: Date.now() - started, crashed, log: log.join("\n").slice(-1024) });
+        await reset();
+        if (attempt < RETRIES) continue;
+        value = { $grader_error: "browser launch or crash", attempts: attempt + 1, faults };
+      } else {
+        value = { $error: String(error?.name ?? "Error"), message };
+      }
+    } finally {
+      clearTimeout(timer);
     }
+    break;
   }
+  if (faults.length) event("fault", { id: index, scenario: probe.scenario, recovered: !value?.$grader_error, faults });
   crashed = null;
   process.stdout.write(JSON.stringify({ id: index, value: project(value) }) + "\n");
 }
-await context?.close().catch(() => {});
-await browser?.close().catch(() => {});
+await reset();
 process.exit(0);
