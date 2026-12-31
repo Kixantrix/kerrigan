@@ -19,8 +19,11 @@ HERE = Path(__file__).resolve().parent
 # what to fix (a text-only implementer has nothing to change, so the control is the unfixed base).
 BASE = "base"
 FILES = "files"  # whole candidate files from vision-controls/<task>/ (a plausible page written from TASK.md alone)
+# Successors that reuse a predecessor's control files unchanged.
+CONTROL_DIRS = {"airball-connect-previs-v2": "airball-connect-previs"}
 CONTROLS = {
     "airball-connect-previs": FILES,
+    "airball-connect-previs-v2": FILES,
     "voxel-ring-occlusion-v2": BASE,
     "airball-shared-switch": {
         "frontend/apps/admin/src/routes/PictureQuality.svelte": [
@@ -41,7 +44,7 @@ def control(task: str) -> bytes:
         agent = curriculum.agent_files(task)
         return specs.bundle({path: agent[path] for path in specs.candidate_files(task)})
     if CONTROLS[task] == FILES:
-        return specs.bundle({path: (HERE / "vision-controls" / task / Path(path).name).read_bytes()
+        return specs.bundle({path: (HERE / "vision-controls" / CONTROL_DIRS.get(task, task) / Path(path).name).read_bytes()
                              for path in specs.candidate_files(task)})
     files = specs.unbundle(task, specs.reference(task))
     for path, edits in CONTROLS[task].items():

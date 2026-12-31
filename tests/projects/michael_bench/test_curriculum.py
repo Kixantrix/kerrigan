@@ -513,6 +513,7 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
 CURRENT = {"kirkland-compose-adoption": "kirkland-compose-adoption-v2",
+           "airball-connect-previs": "airball-connect-previs-v2",
            "voxel-ring-occlusion": "voxel-ring-occlusion-v2",
            "sl-possession-model": "sl-possession-model-v4",
            "ga2-palette-conformance": "ga2-palette-conformance-v4",
@@ -2086,7 +2087,7 @@ def test_layers_rejects_implementations_breaking_a_stated_rule(old, new, row, tm
 
 # --- Round 5 vision: airball-connect-previs (#62 design previs; browser-graded layout) ---------
 
-CONNECT = "airball-connect-previs"
+CONNECT = "airball-connect-previs-v2"
 CN_DIR = "specs/projects/airball-dvr/previs/"
 CN_ROWS = [row["original_id"] for row in json.loads((curriculum.HERE / CONNECT / "hidden/rows.json").read_text())]
 
@@ -2142,3 +2143,26 @@ def test_connect_no_image_control_fails_exactly_the_image_only_rows():
     from benchmarks.michael.curriculum import vision_controls
     receipt = vision_controls.run(CONNECT)
     assert receipt["discriminates"], receipt["failed"]
+
+
+# v2 (coordinator ruling 2026-12-30): the approved lead accepts either ellipsis spelling, and the footer may sit a
+# little above the bottom (r5b trials measured 18 px) but not in the content flow.
+@browser_image
+@pytest.mark.parametrize("html,css,rows", [
+    ([("Starting playback…", "Starting playback...")], [], []),
+    ([], [(".foot { padding: var(--ab-s-4);", ".foot { padding: var(--ab-s-4); margin-bottom: 18px;")], []),
+    ([], [(".foot { padding: var(--ab-s-4);", ".foot { padding: var(--ab-s-4); margin-bottom: 120px;")], [6]),
+])
+def test_connect_v2_ellipsis_and_footer_tolerance(html, css, rows, tmp_path):
+    assert _failed(_cn(html=html, css=css), CONNECT, tmp_path) == [CN_ROWS[i] for i in rows]
+
+
+def test_connect_v2_changes_only_the_two_ruled_clauses():
+    old = json.loads((curriculum.HERE / "airball-connect-previs/hidden/rows.json").read_text())
+    new = json.loads((curriculum.HERE / CONNECT / "hidden/rows.json").read_text())
+    changed = [(i, j) for i, (a, b) in enumerate(zip(old, new)) for j, (x, y) in enumerate(zip(a["clauses"], b["clauses"])) if x != y]
+    assert len(old) == len(new) and changed == [(4, 1), (6, 5)]
+    assert all({k: v for k, v in a.items() if k != "clauses"} == {k: v for k, v in b.items() if k != "clauses"}
+               for a, b in zip(old, new))
+    for path in ("hidden/reference", "hidden/sandbox/scenarios.mjs", "agent/TASK.md"):
+        assert (curriculum.HERE / CONNECT / path).read_bytes() == (curriculum.HERE / "airball-connect-previs" / path).read_bytes()

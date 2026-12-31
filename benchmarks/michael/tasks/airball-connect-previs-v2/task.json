@@ -1,0 +1,85 @@
+{
+ "id": "airball-connect-previs-v2",
+ "family": "Design",
+ "title": "Build a four-step connect and approval previs page from its screenshots (vision input, browser-graded layout)",
+ "source": {
+  "repo": "Kixantrix/airball-dvr",
+  "visibility": "private",
+  "kind": "pr",
+  "pr": 62,
+  "base_ref": "46624f8aaa386038e1b70885b70cf323b92c86e6",
+  "reference_ref": "5c8c2e9143050aff951185a99fd94b856a550c0b",
+  "history_status": "merged"
+ },
+ "derivation": "airball-dvr PR #62 (merged 5c8c2e9, base 46624f8) added the design previs: tokens, a component kit, previs.js and static screens, screenshotted by shoot.py at 360/768/1280/1920. This package asks for the connect and approval screen (connect.html + connect.css; oracle = the PR's files) from eight of the PR's own screenshots of it; tokens.css, kit.css and previs.js are read-only context and the previs README (which quotes the flow's copy) is not exported. Mock fixtures in the screenshots (the user's own PC and phone names) are the repository's. Graded in the browser runtime: the page is served with its read-only assets and measured in Chromium at the screenshot sizes; elements are located by visible text and computed style, never class names; tolerances are wide (positions +-12 px, sizes +-24 to 60 px, colour distance 30) and fonts are not graded. Vision discrimination: TASK.md states only the step/TV mechanism, the icon helper and the token page background; all wording, layout and colour checks come from the screenshots. The no-image control (a plausible text-only page: same mechanism, generic copy, a plain left-aligned layout) passes the two contract rows and fails exactly the twelve image-only rows. v2 (round 5): the approved-step lead clause no longer includes the trailing ellipsis and the footer gap tolerance is 0+-40 px; nothing else changed. Adjudication: benchmarks/michael/curriculum/MBR5-airball-connect-previs-task-adjudication.json (c31bfab4e87110ee4178a2b12e7c9572b723a424d79108e6aea60b542758ee21).",
+ "privacy": "private-sanitized",
+ "coverage": "14 rows: contract (2: one step per ?step on the token background, ?tv keeps the step), wording (4: one per step), layout (8: brand mark and footer, cards on laptop and phone, code row on laptop and phone, approved and denied badges, TV scale).",
+ "historical_exposure": "Private repository; recognition risk low.",
+ "outcome_evidence": "held_out_tests",
+ "estimated_agent_minutes": 30,
+ "long_horizon": false,
+ "residual_rubric": [
+  "Fonts, exact colours other than the brand mark and badges, hover and focus states, and the 768 px layout are not graded."
+ ],
+ "leak_tokens": [
+  "One idea per screen",
+  "big-ico"
+ ],
+ "required_environment": "Original: static HTML opened in a browser (shoot.py, Playwright). Packaged: browser runtime (michael-replay-grader-browser:r5).",
+ "modality": {
+  "agent_inputs": [
+   "image"
+  ],
+  "images": [
+   "specs/projects/airball-dvr/previs/img/connect-1-find-1280.jpg",
+   "specs/projects/airball-dvr/previs/img/connect-1-find-360.jpg",
+   "specs/projects/airball-dvr/previs/img/connect-2-wait-1280.jpg",
+   "specs/projects/airball-dvr/previs/img/connect-2-wait-360.jpg",
+   "specs/projects/airball-dvr/previs/img/connect-3-ok-360.jpg",
+   "specs/projects/airball-dvr/previs/img/connect-4-denied-1920.jpg",
+   "specs/projects/airball-dvr/previs/img/connect-4-denied-360.jpg",
+   "specs/projects/airball-dvr/previs/img/connect-tv-wait-1920.jpg"
+  ],
+  "image_only_rows": [
+   "the find step has the screenshot's heading, lead, PCs and manual-address prompt",
+   "the waiting step has the screenshot's heading, lead, code, waiting line and cancel action",
+   "the approved step has the screenshot's heading and lead",
+   "the denied step has the screenshot's heading, lead and two actions",
+   "the brand mark is a rounded brand-coloured square and the footer sits at the bottom",
+   "on a laptop the PCs are equal raised cards stacked in a centred column",
+   "on a phone the PC cards fill the width",
+   "on a laptop the code is four equal filled boxes in a centred row",
+   "on a phone the code boxes still fit in one centred row",
+   "approval shows a round green badge above the heading",
+   "denial shows a round red badge above the heading",
+   "the ten-foot profile draws the code visibly larger"
+  ],
+  "control": "benchmarks/michael/curriculum/vision-controls/airball-connect-previs (plausible text-only page: same mechanism, generic copy, plain layout)"
+ },
+ "grader": {
+  "runtime": "browser",
+  "harness": "browser_scenarios.mjs",
+  "candidate": "specs/projects/airball-dvr/previs/connect.html",
+  "candidates": [
+   "specs/projects/airball-dvr/previs/connect.css",
+   "specs/projects/airball-dvr/previs/connect.html"
+  ],
+  "agent_support": [
+   "specs/projects/airball-dvr/previs/kit.css",
+   "specs/projects/airball-dvr/previs/previs.js",
+   "specs/projects/airball-dvr/previs/tokens.css"
+  ],
+  "candidate_seconds": 120,
+  "denominators": {
+   "contract": 2,
+   "wording": 4,
+   "layout": 8
+  }
+ },
+ "round": 5,
+ "supersedes": "airball-connect-previs",
+ "admission_evidence": {
+  "path": "benchmarks/michael/curriculum/MBR5-airball-connect-previs-task-adjudication.json",
+  "sha256": "c31bfab4e87110ee4178a2b12e7c9572b723a424d79108e6aea60b542758ee21"
+ }
+}

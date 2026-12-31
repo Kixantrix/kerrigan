@@ -6424,6 +6424,89 @@
    }
   },
   "decision": {
+   "state": "retired",
+   "reasons": [
+    "task-caused (r5b, all 4 trials): the approved-step lead required Unicode '\u2026' (indistinguishable from '...' in a screenshot, no exact-string contract), and the footer check used an undisclosed 0+-12 px limit"
+   ],
+   "superseded_by": "airball-connect-previs-v2"
+  }
+ },
+ {
+  "task": "kixantrix/michael-airball-connect-previs-v2",
+  "task_sha256": "f94f849d511ce166f381812f429f0065bbe766dc44b4d78e20eba8921adcb96e",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "contract_passed": 2.0,
+    "contract_total": 2.0,
+    "layout_passed": 8.0,
+    "layout_total": 8.0,
+    "reward": 1.0,
+    "ungraded": 0.0,
+    "wording_passed": 4.0,
+    "wording_total": 4.0
+   },
+   "base_reward": {
+    "contract_passed": 0.0,
+    "contract_total": 2.0,
+    "layout_passed": 0.0,
+    "layout_total": 8.0,
+    "reward": 0.0,
+    "ungraded": 0.0,
+    "wording_passed": 0.0,
+    "wording_total": 4.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs-v2",
+      "task_sha256": "f94f849d511ce166f381812f429f0065bbe766dc44b4d78e20eba8921adcb96e"
+     },
+     "request_sha256": "a9c83ec583e09fa77a7a4209a583018401bf8cb8b2e2c484454c4ff90fa35198",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs-v2",
+      "task_sha256": "f94f849d511ce166f381812f429f0065bbe766dc44b4d78e20eba8921adcb96e"
+     },
+     "request_sha256": "5ed60b8add2631fbddd5e9ec0eb2a0d2b2b868f1fd4f207de90507d93da08bee",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs-v2",
+     "task_sha256": "f94f849d511ce166f381812f429f0065bbe766dc44b4d78e20eba8921adcb96e",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "241f2badd892a373a04940d0a3e82adb05deed2a4eaf964ba3a35e984894112b",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
    "state": "provisional",
    "reasons": [
     "model gates pending executor"
