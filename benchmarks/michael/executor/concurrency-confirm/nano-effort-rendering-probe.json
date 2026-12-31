@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-30T23:40Z",
+  "engine": "Crucible v0.63.0 (ghcr.io/jaedync/crucible-strix-halo:v0.63.0), ai-02 iGPU",
+  "model": "nemochonk-nano-95b-a7b-preview",
+  "model_card_efforts": ["low", "high", "max"],
+  "model_card_default": "high",
+  "engine_accepted_efforts": "off, none, minimal, low, medium, high, xhigh, max (400 error text for an invalid value)",
+  "method": "1-token chat completions to :8790 while the low N=4 run was live (negligible load). The engine's prompt-prefix cache identifies identically rendered prompts: a full cached_tokens == prompt_tokens hit after a different effort on the same content means the two efforts render identically.",
+  "probes": [
+    {"content": "zebra quartz 41", "seq": [["low", 20, 0], ["high", 20, 0]], "reading": "low and high render differently"},
+    {"content": "violet anchor 77", "seq": [["medium", 20, 13], ["high", 20, 20]], "reading": "medium renders identically to high"},
+    {"content": "maple drift 93", "seq": [["low", 20, 0], ["medium", 20, 0]], "reading": "low and medium render differently"}
+  ],
+  "seq_columns": ["reasoning_effort", "prompt_tokens", "cached_tokens"],
+  "conclusion": "On Crucible, Nano's reasoning_effort=medium is rendered as high, and low is applied distinctly. The run labeled mbr7-v31-nano-crucible-medium-n4 requested medium, so it is a high-equivalent run on the Strix v31 harness (shared queue).",
+  "caveat": "The reading depends on the prefix cache. The model's own handling of the rendered effort is not observable here."
+}

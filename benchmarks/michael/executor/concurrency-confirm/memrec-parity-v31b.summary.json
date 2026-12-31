@@ -1,0 +1,41 @@
+{
+ "samples": 365,
+ "seconds": 364,
+ "slicePeakGiB": 11.37,
+ "sliceP95GiB": 11.06,
+ "sliceMedianGiB": 9.23,
+ "anonMaxGiB": 0.8,
+ "fileMaxGiB": 10.61,
+ "psiSomeAvg10Max": 0.0,
+ "cpuCoresMean": 1.16,
+ "cpuCoresP95": 2.04,
+ "cpuCoresMax": 2.21,
+ "pidsMax": 94,
+ "loopUsedGiB": 10.2,
+ "rootFreeMinGiB": 82,
+ "hostMemAvailableMinGiB": 50.8,
+ "gpuGiB": {
+  "r9700": {
+   "gtt": 0.1,
+   "vram": 29.7
+  },
+  "igpu": {
+   "gtt": 64.3,
+   "vram": 0.2
+  }
+ },
+ "servers": {
+  "paiton-glimmer": {
+   "cur": 20.55,
+   "anon": 3.29
+  },
+  "crucible-nano": {
+   "cur": 2.55,
+   "anon": 2.25
+  }
+ },
+ "topChildrenMiB": {
+  "mb-parity-v31b.service": 3990,
+  "container": 43
+ }
+}
