@@ -1,0 +1,58 @@
+{
+ "task": "airball-connect-previs",
+ "phase": "no_image_control",
+ "status": "graded",
+ "counts": {
+  "contract": {
+   "passed": 2,
+   "total": 2
+  },
+  "layout": {
+   "passed": 0,
+   "total": 8
+  },
+  "wording": {
+   "passed": 0,
+   "total": 4
+  }
+ },
+ "failed": [
+  "the find step has the screenshot's heading, lead, PCs and manual-address prompt",
+  "the waiting step has the screenshot's heading, lead, code, waiting line and cancel action",
+  "the approved step has the screenshot's heading and lead",
+  "the denied step has the screenshot's heading, lead and two actions",
+  "the brand mark is a rounded brand-coloured square and the footer sits at the bottom",
+  "on a laptop the PCs are equal raised cards stacked in a centred column",
+  "on a phone the PC cards fill the width",
+  "on a laptop the code is four equal filled boxes in a centred row",
+  "on a phone the code boxes still fit in one centred row",
+  "approval shows a round green badge above the heading",
+  "denial shows a round red badge above the heading",
+  "the ten-foot profile draws the code visibly larger"
+ ],
+ "image_only_rows": [
+  "the find step has the screenshot's heading, lead, PCs and manual-address prompt",
+  "the waiting step has the screenshot's heading, lead, code, waiting line and cancel action",
+  "the approved step has the screenshot's heading and lead",
+  "the denied step has the screenshot's heading, lead and two actions",
+  "the brand mark is a rounded brand-coloured square and the footer sits at the bottom",
+  "on a laptop the PCs are equal raised cards stacked in a centred column",
+  "on a phone the PC cards fill the width",
+  "on a laptop the code is four equal filled boxes in a centred row",
+  "on a phone the code boxes still fit in one centred row",
+  "approval shows a round green badge above the heading",
+  "denial shows a round red badge above the heading",
+  "the ten-foot profile draws the code visibly larger"
+ ],
+ "discriminates": true,
+ "image_id": "sha256:0e593888406c6afedcb37b1739f42a27589536e4d3495552f3908bae8aa626d6",
+ "browser": {
+  "arch": "amd64",
+  "emulated": false,
+  "fsize": "16777216",
+  "memory": "256m",
+  "nofile": "256",
+  "pids": "64"
+ },
+ "edits": "files"
+}

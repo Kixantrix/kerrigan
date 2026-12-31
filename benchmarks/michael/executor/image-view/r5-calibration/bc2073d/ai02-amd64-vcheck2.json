@@ -1,0 +1,92 @@
+{
+ "airball-shared-switch/baseline": {
+  "status": "graded",
+  "verdict": "fail",
+  "error": null,
+  "counts": {
+   "preservation": "2/2",
+   "quality": "0/4",
+   "reuse": "0/2",
+   "switch": "0/6"
+  },
+  "exec_s": 58.12839907800662,
+  "wall_s": 58.68485500600946,
+  "browser": {
+   "arch": "amd64",
+   "emulated": false,
+   "fsize": "16777216",
+   "memory": "256m",
+   "nofile": "256",
+   "pids": "64"
+  },
+  "stdout_bytes": 5341,
+  "stderr_excerpt": ""
+ },
+ "airball-shared-switch/reference": {
+  "status": "graded",
+  "verdict": "pass",
+  "error": null,
+  "counts": {
+   "preservation": "2/2",
+   "quality": "4/4",
+   "reuse": "2/2",
+   "switch": "6/6"
+  },
+  "exec_s": 20.941600780992303,
+  "wall_s": 21.419425505009713,
+  "browser": {
+   "arch": "amd64",
+   "emulated": false,
+   "fsize": "16777216",
+   "memory": "256m",
+   "nofile": "256",
+   "pids": "64"
+  },
+  "stdout_bytes": 9217,
+  "stderr_excerpt": ""
+ },
+ "airball-connect-previs/baseline": {
+  "status": "graded",
+  "verdict": "fail",
+  "error": null,
+  "counts": {
+   "contract": "0/2",
+   "layout": "0/8",
+   "wording": "0/4"
+  },
+  "exec_s": 4.685075979999965,
+  "wall_s": 5.125770223996369,
+  "browser": {
+   "arch": "amd64",
+   "emulated": false,
+   "fsize": "16777216",
+   "memory": "256m",
+   "nofile": "256",
+   "pids": "64"
+  },
+  "stdout_bytes": 1194,
+  "stderr_excerpt": ""
+ },
+ "airball-connect-previs/reference": {
+  "status": "graded",
+  "verdict": "pass",
+  "error": null,
+  "counts": {
+   "contract": "2/2",
+   "layout": "8/8",
+   "wording": "4/4"
+  },
+  "exec_s": 6.330367628004751,
+  "wall_s": 6.779286492004758,
+  "browser": {
+   "arch": "amd64",
+   "emulated": false,
+   "fsize": "16777216",
+   "memory": "256m",
+   "nofile": "256",
+   "pids": "64"
+  },
+  "stdout_bytes": 6152,
+  "stderr_excerpt": ""
+ }
+}

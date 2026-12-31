@@ -44,6 +44,13 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "qwen4-35b-a3b-mac-iq4xs-262k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-IQ4_XS, ctx 262K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-mac-q4kxl-131k-home-strix": "Qwen4-35B-A3B (user's Mac M5 Max 64 GB, llama.cpp Metal UD-Q4_K_XL, ctx 131K, MTP, T=0, 8-task subset)",
          "qwen4-35b-a3b-lcpp-home-strix": "Qwen4-35B-A3B (home Strix, llama.cpp Vulkan UD-Q4_K_XL, ctx 65K, T=0, 8-task subset, split tools)",
+         "paiton-glimmer-r9700-low-cli-byok-v30": "Muse-Glimmer-1.5-30B (home Strix ai-02 R9700, Paiton 240 W, low effort, N=1; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
+         "paiton-glimmer-r9700-medium-n8-cli-byok-v30": "Muse-Glimmer-1.5-30B (home Strix ai-02 R9700, Paiton 240 W, medium effort, N=8; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
+         "paiton-glimmer-r9700-medium-n4-colo-cli-byok-v30": "Muse-Glimmer-1.5-30B (home Strix ai-02 R9700, Paiton 240 W, medium effort, N=4 co-run with Nano on the iGPU; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
+         "crucible-nano-high-n4-colo-cli-byok-v30": "NemoChonk Nano 95B-A7B preview (home Strix ai-02 iGPU, Crucible 0.63.0, high effort, N=4 co-run with Glimmer; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
+         "crucible-nano-high-n4-cli-byok-v31-strix": "NemoChonk Nano 95B-A7B preview (home Strix ai-02 iGPU, Crucible 0.63.0, high effort (medium requested, rendered as high), N=4 shared queue; HARNESS: Copilot CLI BYOK v31, harness host Strix ai-02; own host row, never pooled)",
+         "crucible-nano-low-n4-cli-byok-v31-strix": "NemoChonk Nano 95B-A7B preview (home Strix ai-02 iGPU, Crucible 0.63.0, low effort, N=4; HARNESS: Copilot CLI BYOK v31, harness host Strix ai-02; own host row, never pooled)",
+         "splash-glimmer-mac-medium-cli-byok-v30": "Muse-Glimmer-1.5-30B (Mac M5 Max, Splash 1.9.3 INT4 + DFlash-2, medium effort; 8-task subset; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled)",
          "halogen-qwen3.8-flash-next-cli-byok-v30": "Qwen3.8-Flash-Next (home Strix ai-01, Halogen 0.21.0 standing, 4 x 256K; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
          "strixfold-dsv41-1214-cli-byok-v30": "DeepSeek-V4.1-Flash-1214 (home Strix, StrixFold TP2, 1M pool x 4 streams; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
          "strixfold-dsv41-1214-home-strix": "DeepSeek-V4.1-Flash-1214 (home Strix, TWO boxes, StrixFold TP2 over ONE USB4 cable, nixlab EXL3 2.91bpw @31507125 local lock, CONTEXT 256K / 4 streams, DSpark drafts, full 26)",
@@ -122,6 +129,13 @@ MODEL_BY_CONDITION = {"MB-R3/home-strix/ai01-qwen4-h0232-full": "halogen-qwen4-3
                       "MB-R3/home-strix/sf1214-256k-full": "strixfold-dsv41-1214",
                       "MB-R3/byok/v30-sf1214-1m": "strixfold-dsv41-1214-cli-byok-v30",
                       "MB-R3/byok/v30-fn-ai01": "halogen-qwen3.8-flash-next-cli-byok-v30",
+                      "MB-R3/byok/v30-glimmer-r9700-low": "paiton-glimmer-r9700-low-cli-byok-v30",
+                      "MB-R3/byok/v30-glimmer-r9700-medium-n8": "paiton-glimmer-r9700-medium-n8-cli-byok-v30",
+                      "MB-R3/byok/v30-glimmer-r9700-medium-n4-colo": "paiton-glimmer-r9700-medium-n4-colo-cli-byok-v30",
+                      "MB-R3/byok/v30-nano-crucible-high-n4-colo": "crucible-nano-high-n4-colo-cli-byok-v30",
+                      "MB-R3/byok/v31-nano-crucible-high-n4-strix": "crucible-nano-high-n4-cli-byok-v31-strix",
+                      "MB-R3/byok/v31-nano-crucible-low-n4-strix": "crucible-nano-low-n4-cli-byok-v31-strix",
+                      "MB-R3/byok/v30-glimmer-mac-splash-medium-8task": "splash-glimmer-mac-medium-cli-byok-v30",
                       "MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
                       "MB-R3/home-strix/ai02-qwen4-lcpp": "qwen4-35b-a3b-lcpp",
                       "MB-R3/home-strix/ai02-luce-fn-abl": "qwen3.8-flash-next-luce-abliterated",
@@ -584,6 +598,24 @@ def scorecard(card, value, blind):
                        "call ends the attempt). Epoch v30: allowMultipleToolCalls omitted, so the CLI default (parallel "
                        "tool calls) applies; tool requests still reach the broker serially in arrival order and each "
                        "counts as one action. Never pooled with bench-client rows of the same model.")
+    if any(c.split("/byok/")[-1].startswith(("v30-glimmer-", "v30-nano-", "v31-nano-")) for c in card["conditions"] if "/byok/" in c):
+        caveats.append("Effort: unlike the other BYOK rows, a transparent effort proxy (effort_proxy_v2) sets reasoning_effort "
+                       "(and chat_template_kwargs.reasoning_effort) on each chat request, because the CLI sends none; sampling "
+                       "is server-side. Glimmer's template turns effort into a 'Reasoning strength' system line (low 8, medium "
+                       "32); Crucible renders Nano low/high/max, and medium as high. Text-only runs (no images). Single repeat "
+                       "per task; failures panel-attributed, with coordinator resolutions for split panels "
+                       "(MBR3-*-byok-v30/v31-resolution.json). Endpoint budgets and truncation check: none truncated.")
+    if any("/byok/v31-" in c for c in card["conditions"]):
+        caveats.append("v31 harness host = Strix ai-02 (mbench uid, Bubblewrap + Landlock mbwrap, per-uid nft egress; safety "
+                       "proof mbr7-v31-safety, every calibration identical to the Mac's). Parity rule: pass rates compare across "
+                       "harness hosts, timings only within a host (tool calls run ~3x slower on the Strix harness). The model "
+                       "was on the same box's iGPU.")
+    if any("/byok/v30-glimmer-r9700-medium-n4-colo" in c or "/byok/v30-nano-crucible-high-n4-colo" in c
+           for c in card["conditions"]):
+        caveats.append("Co-run: Glimmer medium N=4 (R9700) and Nano high N=4 (iGPU) ran concurrently on ai-02 from the Mac "
+                       "harness (lane A layout under load); Nano was graded after release (deferred).")
+    if any("/byok/v30-glimmer-mac-splash-medium-8task" in c for c in card["conditions"]):
+        caveats.append("8-task tuning subset only (not the full 26); a local-laptop row on the Mac's Splash server.")
     if any("/byok/v30-fn-ai01" in c for c in card["conditions"]):
         caveats.append("Flash-Next served by ai-01's standing Halogen 0.21.0 (4 slots x 262,144, 1M pool, MTP drafter), unchanged "
                        "during the run. Disclosed unscored attempts: 10 slots of the first pass ran while the executor Mac slept "

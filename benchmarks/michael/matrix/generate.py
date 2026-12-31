@@ -730,7 +730,9 @@ def sealed_local_records(path):
             raise ValueError("matrix local archive incomplete")
         excluded = []
         for alias in data["localRunRoots"]:
-            if Path(alias).name != alias or not alias.startswith(("mbr3-local-", "mbr3-home-", "mbr3-byok-")):
+            # A Copilot CLI BYOK root is identified by its sealed descriptor (later epochs use mbr6-/mbr7- aliases).
+            byok_alias = alias.startswith("mbr3-byok-") or f"{alias}/byok.json" in data["members"]
+            if Path(alias).name != alias or not (alias.startswith(("mbr3-local-", "mbr3-home-")) or byok_alias):
                 raise ValueError("matrix local archive alias denied")
             exclude = set()
             for candidate in sorted((ROOT / "benchmarks/michael/curriculum").glob("MBR3-*-task-adjudication.json")):
@@ -752,11 +754,11 @@ def sealed_local_records(path):
                                  "label": receipt.get("label"), "adjudication": candidate.name,
                                  "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest()})
             local = ledger_records(root / alias, exclude=exclude)
-            if alias.startswith("mbr3-byok-"):
+            if byok_alias:
                 expected = json.loads((root / alias / "byok.json").read_bytes())["deployment_class"]
             else:
                 expected = "self-hosted infrastructure" if alias.startswith("mbr3-home-") else "local laptop"
-            if any(row["deployment_class"] != expected or alias.startswith("mbr3-byok-") != ("harness" in row)
+            if any(row["deployment_class"] != expected or byok_alias != ("harness" in row)
                    for row in local):
                 raise ValueError("matrix local archive condition mismatch")
             records.extend(local)
