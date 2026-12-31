@@ -162,6 +162,18 @@ places whole MoE layers' experts. The trunk is small: 5.1 GiB of non-expert tens
 
 **Not measured:** llama.cpp + MTP. The separate MTP GGUF fails to load as a draft model in this build.
 
+**At agent-like depth** (~64K-token prompts, llama-server under the new `mb_guard`):
+
+| Config | N=1 decode | N=1 prefill (TTFT) | 4 × 64K cold prefill, total |
+|---|---|---|---|
+| A0: iGPU only | 26.9 tok/s | ~580 tok/s (110 s) | 340 s |
+| A3: split | **47.1 tok/s (+75%)** | **~1,420 tok/s (45 s, ×2.45)** | **137 s (×2.5)** |
+
+- The split's advantage holds and grows with depth.
+- llama.cpp prefills concurrent long prompts one after another, so N=4 decode at depth isn't a clean measurement (the
+  aggregate figure mixes in other streams' prefill).
+- A3 at 4 × 128K did not fit (R9700 context creation failed); 4 × 64K did.
+
 **Same client against Crucible** (ai-02 iGPU, 4 × 262K, MTP on): N=1 90 tok/s; N=4 140 tok/s (effort none) / 164 tok/s (high).
 
 **Roofline for a Crucible-class engine with the split** (not measured):

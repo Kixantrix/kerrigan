@@ -6,3 +6,15 @@
 {"t": "2026-12-31T10:21:23Z", "guard": "watch-start", "container": "guardtest", "floorGiB": 500.0}
 {"t": "2026-12-31T10:21:24Z", "guard": "KILLED", "container": "guardtest", "memAvailableGiB": 76.21, "floorGiB": 500.0}
 {"t": "2026-12-31T10:21:44Z", "guard": "watch-all-start", "floorGiB": 6.0, "allowlist": ["crucible-nano", "paiton-glimmer", "m5l", "m5v", "h8", "h8-rpc", "ta-srv", "ta-vk", "hy-llama", "crucible-fn"]}
+{"t": "2026-12-31T10:24:09Z", "guard": "check", "backend": "hip", "igpuGiB": 58.0, "dgpuGiB": 0.0, "ok": true, "problems": []}
+{"t": "2026-12-31T10:24:09Z", "guard": "watch-start", "container": "ta-srv", "floorGiB": 6.0}
+{"t": "2026-12-31T10:24:09Z", "guard": "watch-start", "container": "ta-srv", "floorGiB": 6.0}
+{"t": "2026-12-31T10:32:22Z", "guard": "watch-end", "container": "ta-srv"}
+{"t": "2026-12-31T10:33:48Z", "guard": "check", "backend": "hip", "igpuGiB": 32.0, "dgpuGiB": 29.0, "ok": true, "problems": []}
+{"t": "2026-12-31T10:33:48Z", "guard": "watch-start", "container": "ta-srv", "floorGiB": 6.0}
+{"t": "2026-12-31T10:33:48Z", "guard": "watch-start", "container": "ta-srv", "floorGiB": 6.0}
+{"t": "2026-12-31T10:34:02Z", "guard": "watch-end", "container": "ta-srv"}
+{"t": "2026-12-31T10:42:27Z", "guard": "check", "backend": "hip", "igpuGiB": 32.0, "dgpuGiB": 29.0, "ok": true, "problems": []}
+{"t": "2026-12-31T10:42:27Z", "guard": "watch-start", "container": "ta-srv", "floorGiB": 6.0}
+{"t": "2026-12-31T10:42:27Z", "guard": "watch-start", "container": "ta-srv", "floorGiB": 6.0}
+{"t": "2026-12-31T10:45:59Z", "guard": "watch-end", "container": "ta-srv"}
