@@ -137,5 +137,32 @@
    "edits": "files"
   }
  ],
- "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (memory 1g, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase), with the multi-process browser adapter (one browser per run, a fresh context per page). Native arm64 grading runs on the Mac (Colima)."
+ "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (memory 1g, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase), with the multi-process browser adapter (one browser per run, a fresh context per page). Native arm64 grading runs on the Mac (Colima).",
+ "native_arm64": {
+  "host": "Mac Colima mbench (nproc 6), executor",
+  "grader_commit": "1d8c28b",
+  "receipts_commit": "3c789959",
+  "receipts": {
+   "airball-connect-previs-calibration.json": {
+    "path": "benchmarks/michael/executor/image-view/r5-calibration/mac-arm64-native-1d8c28b/airball-connect-previs-calibration.json",
+    "sha256": "0b86659e4bd98a7b9fbc445650da1a56dd607f81ddc0093d8804ec44eab2ab72"
+   },
+   "airball-connect-previs-vision-control.json": {
+    "path": "benchmarks/michael/executor/image-view/r5-calibration/mac-arm64-native-1d8c28b/airball-connect-previs-vision-control.json",
+    "sha256": "b711561903ee5c7034aad0c2423f2ea29dce989ae00986c1a2176c0c5e60e1cb"
+   },
+   "README.md": {
+    "path": "benchmarks/michael/executor/image-view/r5-calibration/mac-arm64-native-1d8c28b/README.md",
+    "sha256": "624fb7a24f46be050f8e3282093c1eef4062c178a95c119c19c4194a51446d2e"
+   }
+  },
+  "result": {
+   "baseline": "fail",
+   "reference": "pass",
+   "reference_passed": 14,
+   "baseline_passed": 0,
+   "control_failed_rows": 12,
+   "control_discriminates": true
+  }
+ }
 }

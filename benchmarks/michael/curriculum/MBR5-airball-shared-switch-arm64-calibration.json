@@ -152,5 +152,32 @@
    }
   }
  ],
- "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (memory 1g, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase), with the multi-process browser adapter (one browser per run, a fresh context per page). Native arm64 grading runs on the Mac (Colima)."
+ "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (memory 1g, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase), with the multi-process browser adapter (one browser per run, a fresh context per page). Native arm64 grading runs on the Mac (Colima).",
+ "native_arm64": {
+  "host": "Mac Colima mbench (nproc 6), executor",
+  "grader_commit": "1d8c28b",
+  "receipts_commit": "3c789959",
+  "receipts": {
+   "airball-shared-switch-calibration.json": {
+    "path": "benchmarks/michael/executor/image-view/r5-calibration/mac-arm64-native-1d8c28b/airball-shared-switch-calibration.json",
+    "sha256": "cc2e5df639e12302bb9fa11013069f07b0cf5f18119bbcf8ee55d44606b47852"
+   },
+   "airball-shared-switch-vision-control.json": {
+    "path": "benchmarks/michael/executor/image-view/r5-calibration/mac-arm64-native-1d8c28b/airball-shared-switch-vision-control.json",
+    "sha256": "d6041901b0b5c97a7b6fd8e9726c9e32f040c33892aef07db7772f05e2f68f8b"
+   },
+   "README.md": {
+    "path": "benchmarks/michael/executor/image-view/r5-calibration/mac-arm64-native-1d8c28b/README.md",
+    "sha256": "624fb7a24f46be050f8e3282093c1eef4062c178a95c119c19c4194a51446d2e"
+   }
+  },
+  "result": {
+   "baseline": "fail",
+   "reference": "pass",
+   "reference_passed": 14,
+   "baseline_passed": 2,
+   "control_failed_rows": 4,
+   "control_discriminates": true
+  }
+ }
 }
