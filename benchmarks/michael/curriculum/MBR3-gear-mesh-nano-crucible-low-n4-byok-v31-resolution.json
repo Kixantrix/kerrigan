@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "9a98eac0d00514661f77f33b404e53abd38c0902b553a84ccf6719c08a73d3ba",
+ "counts_as_model_failure": true,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-12-30",
+ "decision": "Coordinator ruling 2026-12-30, qutebrowser precedent: both judges attribute the failure to the model, the same 2 build checks fail, and the task is solved on other rows.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_016zDuf54rw1TWtmFWAHrnMQ",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failing checks (2 of 33): 'build: a typical cut that no longer reads fails the check build' and 'build: a different valid thinning still passes'; design 4/4, mesh 17/17, preservation 4/4 pass.",
+  "Both judges attribute the failure to the model (0.60, 0.99); the panel is unresolved only by the confidence threshold. The task is solved on other rows (Glimmer medium N=8; Nano high on Mac v30 and Strix v31)."
+ ],
+ "evidence_root": "mbr7-v31-nano-crucible-low-n4",
+ "failure_modes": [
+  "wrong-domain-rule"
+ ],
+ "graderReportSha256": "dcd2796a2e1ded14a63529a6931edd9cfb0299c2406420ea6d616c3f8b85d4d5",
+ "kind": "deterministic-attribution-resolution",
+ "model": "nemochonk-nano-95b-a7b-preview",
+ "originalPanelSha256": "2f1dc5dc44e84988188a0e9383826cf32521547ed09540c82a79a1bd7fbe6f00",
+ "outcomeSha256": "8eba1f8ed5a8f218b98074358e1f03404fec87f189de4a7d52598123c7c0a37d",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "design-alethiometer-gear-mesh"
+}

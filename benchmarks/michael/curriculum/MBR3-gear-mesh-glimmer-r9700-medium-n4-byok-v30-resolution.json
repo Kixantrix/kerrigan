@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "a75e5ec0ff7200d117d08bdec61c611b58ccf03bee501f7a9cf4c1f5fb308798",
+ "counts_as_model_failure": true,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-12-30",
+ "decision": "Coordinator ruling 2026-12-30, qutebrowser precedent: both judges attribute the failure to the model, the same 2 build checks fail, and the task is solved on other rows.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_016zDuf54rw1TWtmFWAHrnMQ",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failing checks (2 of 33): 'build: a typical cut that no longer reads fails the check build' and 'build: a different valid thinning still passes'; design 4/4, mesh 17/17, preservation 4/4 pass.",
+  "Both judges attribute the failure to the model (0.60, 0.99); the panel is unresolved only by the confidence threshold. The task is solved on other rows (Glimmer medium N=8; Nano high on Mac v30 and Strix v31)."
+ ],
+ "evidence_root": "mbr3-byok-v30-glimmer-r9700-medium-n4",
+ "failure_modes": [
+  "wrong-domain-rule"
+ ],
+ "graderReportSha256": "3e1a232aa76518bb278fdb028967cdf1c15c9028ef80595fc32abb1dc66caf07",
+ "kind": "deterministic-attribution-resolution",
+ "model": "glimmer",
+ "originalPanelSha256": "2b2e176f6425961619171a40bc27d4ebb733c527157f4ada157c890b9ae9d09c",
+ "outcomeSha256": "ceacff313dabc7fd5c4fdc92ced6f1f9d3211a6937de52c71af0ab5d9f230e7a",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "design-alethiometer-gear-mesh"
+}

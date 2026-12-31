@@ -71,6 +71,70 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Research × small | 2 | 1/2 (9.5%–90.5%) | 124.79 | 280,857 / 15,503 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
 | MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 329.67 | 1,530,828 / 90,480 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-fn-ai01:halogen-qwen3.8-flash-next | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 197.35 | 423,739 / 28,126 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-mac-splash-medium-8task:glimmer | local laptop | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 32.36 | 64,182 / 3,406 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-mac-splash-medium-8task:glimmer | local laptop | Implement × medium | 1 | 1/1 (20.7%–100.0%) | 88.02 | 417,563 / 7,713 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-mac-splash-medium-8task:glimmer | local laptop | Implement × small | 1 | 1/1 (20.7%–100.0%) | 51.53 | 71,963 / 5,714 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-mac-splash-medium-8task:glimmer | local laptop | Operate × large | 1 | 1/1 (20.7%–100.0%) | 149.67 | 510,425 / 13,799 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-mac-splash-medium-8task:glimmer | local laptop | Research × medium | 1 | 1/1 (20.7%–100.0%) | 38.95 | 65,436 / 3,344 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-mac-splash-medium-8task:glimmer | local laptop | Research × small | 1 | 1/1 (20.7%–100.0%) | 35.47 | 73,876 / 3,486 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-mac-splash-medium-8task:glimmer | local laptop | Review and repair × medium | 1 | 1/1 (20.7%–100.0%) | 47.02 | 172,703 / 3,626 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-mac-splash-medium-8task:glimmer | local laptop | Understand and plan × small | 1 | 1/1 (20.7%–100.0%) | 71.96 | 453,342 / 6,033 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Design × medium | 2 | 1/2 (9.5%–90.5%) | 28.80 | 458,462 / 13,958 | 0.0; unknown; unknown | wrong-domain-rule ×1 |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 28.85 | 149,377 / 4,660 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 26.36 | 129,332 / 5,143 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 16.03 | 41,571 / 2,360 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 26.37 | 1,086,355 / 27,577 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 21.61 | 214,600 / 9,303 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 55.94 | 394,995 / 8,795 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 11.74 | 45,728 / 1,143 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 60.55 | 525,116 / 8,652 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 40.72 | 111,654 / 6,128 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 18.36 | 63,039 / 2,652 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Research × small | 2 | 1/2 (9.5%–90.5%) | 19.92 | 127,595 / 5,058 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Review and repair × medium | 3 | 2/3 (20.8%–93.9%) | 31.81 | 657,095 / 14,114 | 0.0; unknown; unknown | unsupported-defect-claim ×1 |
+| MB-R3/byok/v30-glimmer-r9700-low:glimmer | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 19.06 | 152,860 / 4,855 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Design × medium | 2 | 0/2 (0.0%–65.8%) | unknown | 1,241,767 / 35,171 | 0.0; unknown; unknown | model-failure-unclassified ×1; wrong-domain-rule ×1 |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 61.44 | 275,083 / 5,991 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 59.25 | 125,748 / 5,399 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 21.54 | 63,832 / 3,186 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Implement × medium | 6 | 5/6 (43.6%–97.0%) | 67.82 | 1,402,993 / 46,466 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 63.57 | 378,873 / 15,387 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 150.21 | 499,277 / 13,397 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 14.15 | 48,600 / 1,488 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 126.47 | 561,207 / 11,255 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 141,878 / 9,356 | 0.0; unknown; unknown | claimed-fix-not-implemented ×1 |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 37.58 | 66,083 / 3,263 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Research × small | 2 | 1/2 (9.5%–90.5%) | 36.36 | 150,795 / 6,618 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Review and repair × medium | 3 | 2/3 (20.8%–93.9%) | 70.78 | 674,752 / 23,162 | 0.0; unknown; unknown | unsupported-defect-claim ×1 |
+| MB-R3/byok/v30-glimmer-r9700-medium-n4-colo:glimmer | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 42.01 | 295,803 / 7,118 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Design × medium | 2 | 1/2 (9.5%–90.5%) | 399.74 | 541,317 / 32,114 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 73.88 | 137,788 / 5,038 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 104.15 | 141,433 / 6,768 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 43.30 | 43,652 / 2,893 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 99.78 | 996,509 / 42,258 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 79.00 | 330,648 / 13,879 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 217.58 | 446,338 / 13,018 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 18.70 | 67,818 / 2,195 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 202.98 | 660,606 / 11,880 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 129,597 / 8,673 | 0.0; unknown; unknown | claimed-fix-not-implemented ×1 |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 46.07 | 73,113 / 3,044 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Research × small | 2 | 1/2 (9.5%–90.5%) | 76.79 | 169,845 / 7,653 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Review and repair × medium | 3 | 2/3 (20.8%–93.9%) | 141.45 | 1,066,575 / 25,871 | 0.0; unknown; unknown | unsupported-defect-claim ×1 |
+| MB-R3/byok/v30-glimmer-r9700-medium-n8:glimmer | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 34.45 | 263,307 / 7,164 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Design × medium | 2 | 2/2 (34.2%–100.0%) | 1478.76 | 1,791,548 / 102,893 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 727.12 | 572,785 / 25,781 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 869.85 | 562,368 / 34,846 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 142.95 | 120,918 / 7,992 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 722.71 | 2,261,070 / 195,749 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 587.66 | 629,873 / 66,348 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 2333.80 | 1,832,861 / 85,172 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 77.32 | 50,669 / 3,926 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 1688.89 | 966,323 / 62,709 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 1365.95 | 366,779 / 47,308 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 160.02 | 110,462 / 8,708 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 332.46 | 221,986 / 28,485 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 1682.75 | 3,395,811 / 144,911 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v30-nano-crucible-high-n4-colo:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Understand and plan × small | 2 | 1/2 (9.5%–90.5%) | 365.71 | 703,135 / 35,347 | 0.0; unknown; unknown | ignored-existing-state ×1 |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Design × medium | 2 | 2/2 (34.2%–100.0%) | 1247.14 | 2,344,857 / 108,697 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 522.43 | 307,678 / 23,452 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 726.82 | 399,854 / 34,754 | 0.0; unknown; unknown | none observed |
@@ -85,6 +149,34 @@ Unobserved deployment classes have no invented cells. Repeated exposure and spar
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 398.62 | 292,481 / 34,572 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Review and repair × medium | 3 | 3/3 (43.9%–100.0%) | 1171.62 | 1,803,095 / 141,196 | 0.0; unknown; unknown | none observed |
 | MB-R3/byok/v30-sf1214-1m:dsv41 | self-hosted infrastructure | Understand and plan × small | 2 | 2/2 (34.2%–100.0%) | 394.61 | 485,114 / 31,275 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Design × medium | 2 | 2/2 (34.2%–100.0%) | 1861.63 | 4,107,055 / 131,646 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 485.14 | 327,562 / 16,123 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 764.01 | 211,770 / 26,619 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 242.20 | 81,396 / 8,962 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 766.40 | 2,223,220 / 165,246 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 563.77 | 1,093,288 / 67,758 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 2030.44 | 2,000,347 / 73,575 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 121.04 | 48,322 / 3,642 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Orchestrate × large | 1 | 1/1 (20.7%–100.0%) | 1623.73 | 902,122 / 58,808 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Orchestrate × medium | 1 | 1/1 (20.7%–100.0%) | 1260.56 | 280,762 / 41,584 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 331.97 | 95,966 / 12,620 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 340.54 | 217,258 / 23,112 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Review and repair × medium | 3 | 2/3 (20.8%–93.9%) | 883.52 | 1,531,110 / 111,499 | 0.0; unknown; unknown | unsupported-defect-claim ×1 |
+| MB-R3/byok/v31-nano-crucible-high-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Understand and plan × small | 2 | 1/2 (9.5%–90.5%) | 572.82 | 835,026 / 50,340 | 0.0; unknown; unknown | ignored-existing-state ×1 |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Design × medium | 2 | 1/2 (9.5%–90.5%) | 327.76 | 3,081,690 / 98,604 | 0.0; unknown; unknown | wrong-domain-rule ×1 |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 585.98 | 419,396 / 20,069 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 379.27 | 243,814 / 16,473 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Experiment × small | 1 | 1/1 (20.7%–100.0%) | 120.11 | 77,142 / 6,324 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Implement × medium | 6 | 6/6 (61.0%–100.0%) | 475.27 | 2,398,864 / 129,643 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Implement × small | 3 | 3/3 (43.9%–100.0%) | 376.70 | 505,104 / 35,857 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Operate × large | 1 | 1/1 (20.7%–100.0%) | 1849.60 | 814,370 / 64,336 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Operate × small | 1 | 1/1 (20.7%–100.0%) | 43.96 | 48,899 / 1,517 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Orchestrate × large | 1 | 0/1 (0.0%–79.3%) | unknown | 1,599,723 / 71,997 | 0.0; unknown; unknown | model-failure-unclassified ×1 |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Orchestrate × medium | 1 | 0/1 (0.0%–79.3%) | unknown | 541,643 / 37,476 | 0.0; unknown; unknown | claimed-fix-not-implemented ×1; unsupported-defect-claim ×1 |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Research × medium | 1 | 1/1 (20.7%–100.0%) | 134.33 | 85,732 / 7,040 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Research × small | 2 | 2/2 (34.2%–100.0%) | 293.54 | 217,840 / 23,553 | 0.0; unknown; unknown | none observed |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Review and repair × medium | 3 | 2/3 (20.8%–93.9%) | 840.42 | 2,631,284 / 128,855 | 0.0; unknown; unknown | unsupported-defect-claim ×1 |
+| MB-R3/byok/v31-nano-crucible-low-n4-strix:nemochonk-nano-95b-a7b-preview | self-hosted infrastructure | Understand and plan × small | 2 | 1/2 (9.5%–90.5%) | 392.59 | 573,560 / 20,955 | 0.0; unknown; unknown | ignored-existing-state ×1 |
 | MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Design × medium | 2 | 2/2 (34.2%–100.0%) | 93.90 | 337,022 / 26,670 | 0.4439378; unknown; unknown | none observed |
 | MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Experiment × large | 1 | 1/1 (20.7%–100.0%) | 39.10 | 121,809 / 5,572 | 0.11816470000000001; unknown; unknown | none observed |
 | MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 | cloud | Experiment × medium | 1 | 1/1 (20.7%–100.0%) | 24.93 | 50,547 / 3,487 | 0.07251550000000001; unknown; unknown | none observed |
@@ -770,7 +862,7 @@ Provisional tier (weaker, not established): n≥6 across ≥2 tasks, point succe
 | Experiment × large | insufficient evidence | insufficient evidence |
 | Experiment × medium | insufficient evidence | insufficient evidence |
 | Experiment × small | insufficient evidence | insufficient evidence |
-| Implement × medium | insufficient evidence | MB-R3/cloud-v30-sonnet:claude-sonnet-5.5 |
+| Implement × medium | insufficient evidence | MB-R3/byok/v30-glimmer-r9700-low:glimmer |
 | Implement × small | insufficient evidence | MB-R3/models-fill-earlier-v13b:claude-sonnet-5.5 |
 | Operate × large | insufficient evidence | insufficient evidence |
 | Operate × small | insufficient evidence | insufficient evidence |

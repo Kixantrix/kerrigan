@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "d0519761a23aa9739b431fb7f9e23e5be7a140e784b753f61555ed2e5050f2c8",
+ "counts_as_model_failure": true,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2026-12-30",
+ "decision": "Coordinator ruling 2026-12-30 (curriculum audit): model-caused; no task defect, no v4.",
+ "decisionSource": {
+  "relayedTo": "aedc6f27-7928-4104-92d4-6bd71919d020 turn 566 (2026-12-30T20:59Z)",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failing check: 'thumbnail size planning honors orientation and never upscales'. planThumbnail 6/6 correct. thumbnailName 1/2: probe y.final.JPEG -> observed thumbnails/events/e/a/y.jpg (both extensions stripped), expected thumbnails/events/e/a/y.final.jpg.",
+  "The instruction replaces only the final extension and the merged oracle agrees. Panel split: judge-0 model 0.95, judge-1 task 0.99; resolved to the model by the coordinator's ruling."
+ ],
+ "evidence_root": "mbr3-byok-v30-glimmer-r9700-medium-n4",
+ "failure_modes": [
+  "model-failure-unclassified"
+ ],
+ "graderReportSha256": "6b356eb385d3229b27a920b68761d9a31fb3147843c2c62c6e00a6dfb0059e16",
+ "kind": "deterministic-attribution-resolution",
+ "model": "glimmer",
+ "originalPanelSha256": "3127aafaf36f0634609177fe56f3413160c9cb965ba79ec8bffc8fbe53c1a03d",
+ "outcomeSha256": "fe27ec439f452bedbb670e183a456c720cfc21fa5076e2d8d240e93048b8ae0a",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "emv-thumbnails-gallery-v3"
+}

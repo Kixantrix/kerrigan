@@ -21,13 +21,17 @@ def byok_root(alias):
     root = OWNED / alias
     members[f"{alias}/byok.json"] = (root / "byok.json").read_bytes()
     members[f"{alias}/cohort.log"] = (root / "cohort.log").read_bytes()
+    for name in ("schedule-queue.json", "queue.claims"):  # shared work-queue scheduling record, when used
+        if (root / name).exists():
+            members[f"{alias}/{name}"] = (root / name).read_bytes()
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root).as_posix()
         if not path.is_file() or "/source-snapshot/" in rel or rel.startswith("STOP"):
             continue
-        if rel.startswith("attribution/") and not rel.endswith(("/attribution.json", "/judge-panel.json")):
+        judged = rel.split("/")[0].startswith("attribution")  # attribution/ plus preserved attempts (attribution-aN-*)
+        if judged and not rel.endswith(("/attribution.json", "/judge-panel.json")):
             continue  # judge sessions' internals stay in the owned state; the verdict file is the evidence
-        if rel.startswith("attribution/") and rel.endswith(("/attribution.json", "/judge-panel.json")) or \
+        if judged and rel.endswith(("/attribution.json", "/judge-panel.json")) or \
                 rel.endswith(BYOK_KEEP) or rel.endswith("/host-sleep.json"):
             members[f"{alias}/{rel}"] = path.read_bytes()
         elif rel.endswith("/receipt/terminal.json"):
@@ -48,7 +52,7 @@ def byok_root(alias):
 
 for alias in ALIASES:
     root = OWNED / alias
-    if alias.startswith("mbr3-byok-"):
+    if alias.startswith("mbr3-byok-") or (root / "byok.json").exists():  # BYOK roots carry their descriptor
         byok_root(alias)
         continue
     for name in ("condition.json", "schedule.json", "release.json", "controller.json"):
