@@ -1,0 +1,93 @@
+/*
+  Airball DVR design tokens (draft v0.1, T-014). Adopt as-is in packages/ui-kit.
+  Rules of the palette: 2 neutral ramps (ink, text) + 1 brand + 1 accent, plus three semantic signals
+  (rec/live, warn, ok). No other colors. Dark only; video-first (the picture is the brightest thing on screen).
+  WCAG contrast (computed, against --ab-ink-1): text 16.8:1, text-2 8.9:1, text-3 6.1:1, brand-hi 8.5:1,
+  accent 14.6:1, warn 10.4:1, ok 10.7:1, rec 6.2:1. White on --ab-brand 4.6:1, accent-ink on accent 13.8:1.
+  text-3 on ink-3 is 4.8:1 (still AA).
+*/
+:root {
+  /* neutrals: ink = surfaces (cool, slightly blue so video blacks read as "off") */
+  --ab-ink-0: #06080c;   /* letterbox, app background */
+  --ab-ink-1: #0d1117;   /* panels */
+  --ab-ink-2: #151b24;   /* raised: cards, menus */
+  --ab-ink-3: #1f2733;   /* hover, inputs, pressed */
+  --ab-line:  #2a3443;   /* hairlines */
+  --ab-text:   #eef2f8;  /* primary text */
+  --ab-text-2: #a7b3c4;  /* secondary */
+  --ab-text-3: #8693a6;  /* tertiary; only on ink-0..ink-2 */
+
+  /* brand: Airball blue. Primary actions, selection, links. */
+  --ab-brand:    #3a6fe0;
+  --ab-brand-hi: #86adff;                 /* text/links/focus glow on dark */
+  --ab-brand-soft: rgba(58, 111, 224, .18);
+
+  /* accent: volt. Reserved for "enhanced / live edge" (VSR on, scrubber progress). Never decoration. */
+  --ab-accent:      #c6f24e;
+  --ab-accent-ink:  #121a02;              /* text on accent */
+  --ab-accent-soft: rgba(198, 242, 78, .14);
+
+  /* semantic signals (the only extra colors) */
+  --ab-rec:  #ff5a5f;  --ab-rec-soft:  rgba(255, 90, 95, .16);   /* recording, live, Stop, errors */
+  --ab-warn: #ffb02e;  --ab-warn-soft: rgba(255, 176, 46, .16);  /* ad breaks, degraded, attention */
+  --ab-ok:   #3ddc97;  --ab-ok-soft:   rgba(61, 220, 151, .14);  /* ready, approved */
+
+  /* scrims over video (controls never get a solid bar) */
+  --ab-scrim-top:    linear-gradient(to bottom, rgba(0,0,0,.72), rgba(0,0,0,0));
+  --ab-scrim-bottom: linear-gradient(to top,    rgba(0,0,0,.82), rgba(0,0,0,0));
+  --ab-glass: rgba(13, 17, 23, .72);      /* chips and menus over video */
+
+  /* type: 5 sizes, 3 weights. --ab-scale is 1 on phone/desktop and 1.5 in the TV profile. */
+  --ab-scale: 1;
+  --ab-font: "Inter Variable", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --ab-font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  --ab-fs-xs: calc(12px * var(--ab-scale));   /* captions, units, table meta */
+  --ab-fs-sm: calc(14px * var(--ab-scale));   /* admin body, secondary */
+  --ab-fs-md: calc(16px * var(--ab-scale));   /* viewer body, buttons */
+  --ab-fs-lg: calc(24px * var(--ab-scale));   /* page and card titles */
+  --ab-fs-xl: calc(40px * var(--ab-scale));   /* hero: confirmation code, state headlines */
+  --ab-fw-regular: 500; --ab-fw-semi: 600; --ab-fw-bold: 700;  /* Inter at 500 reads better on dark */
+  --ab-lh-tight: 1.15; --ab-lh-body: 1.45;
+
+  /* spacing: 4 pt grid */
+  --ab-s-1: 4px;  --ab-s-2: 8px;  --ab-s-3: 12px; --ab-s-4: 16px;
+  --ab-s-5: 24px; --ab-s-6: 32px; --ab-s-7: 48px; --ab-s-8: 64px;
+
+  /* radii */
+  --ab-r-sm: 6px; --ab-r-md: 10px; --ab-r-lg: 16px; --ab-r-pill: 999px;
+
+  /* elevation (borders do most of the work on dark; shadows only for things that float) */
+  --ab-e-1: 0 0 0 1px var(--ab-line);
+  --ab-e-2: 0 0 0 1px var(--ab-line), 0 12px 32px rgba(0,0,0,.5);
+  --ab-e-3: 0 0 0 1px var(--ab-line), 0 24px 64px rgba(0,0,0,.65);
+
+  /* motion: nothing over 320 ms; animate only to explain a state change */
+  --ab-ease:       cubic-bezier(.2, .8, .2, 1);   /* enter, settle */
+  --ab-ease-io:    cubic-bezier(.4, 0, .2, 1);    /* move */
+  --ab-dur-fast:   120ms;                          /* hover, press, focus */
+  --ab-dur-base:   200ms;                          /* controls show/hide, menus */
+  --ab-dur-sharp:  280ms;                          /* VSR cross-fade (the hero moment) */
+  --ab-autohide:   3000ms;                         /* controls idle time (TV: 5000) */
+
+  /* targets and focus */
+  --ab-target: 44px;                               /* touch minimum */
+  --ab-target-dense: 36px;                         /* admin (mouse) */
+  --ab-safe-x: 0px; --ab-safe-y: 0px;              /* TV overscan margins */
+  --ab-focus-ring: 0 0 0 2px var(--ab-ink-0), 0 0 0 5px #fff;  /* white ring + dark gap: visible on any frame */
+  --ab-focus-lift: 1;                              /* TV: 1.08 */
+}
+
+/* TV / 10-foot profile: chosen by the shell or UA (a 1920 px laptop is not a TV), never by width alone. */
+.ab-tv {
+  --ab-scale: 1.5;
+  --ab-target: 64px;
+  --ab-safe-x: 5vw;           /* 96 px at 1920; Android TV guidance is 5% */
+  --ab-safe-y: 5vh;
+  --ab-autohide: 5000ms;
+  --ab-focus-ring: 0 0 0 3px var(--ab-ink-0), 0 0 0 7px #fff, 0 12px 40px rgba(0,0,0,.6);
+  --ab-focus-lift: 1.08;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ab-dur-fast: 0ms; --ab-dur-base: 0ms; --ab-dur-sharp: 0ms; }
+}

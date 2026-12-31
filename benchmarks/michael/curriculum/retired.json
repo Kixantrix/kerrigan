@@ -437,6 +437,15 @@
      "sha256": "9232273aca096c96417a07cee86d272aa748946df0d57ecf12e3cbcfeefa8ff5"
     }
    ]
+  },
+  "airball-connect-previs": {
+   "by": "coordinator ruling 2026-12-30",
+   "superseded_by": "airball-connect-previs-v2",
+   "reason": "task-caused (r5b, all 4 trials): the approved-step lead required Unicode '\u2026' (indistinguishable from '...' in a screenshot, no exact-string contract), and the footer check used an undisclosed 0+-12 px limit",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-airball-connect-previs-task-adjudication.json",
+    "sha256": "c31bfab4e87110ee4178a2b12e7c9572b723a424d79108e6aea60b542758ee21"
+   }
   }
  },
  "note": "Retired v1 packages are preserved byte-for-byte for provenance and are never re-admitted or scored.",

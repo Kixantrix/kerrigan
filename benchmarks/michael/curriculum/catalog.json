@@ -2176,7 +2176,7 @@
    "long_horizon": false,
    "summary": "Vision input: eight of the PR's screenshots of the connect flow (find, wait, approved, denied, ten-foot); build connect.html + connect.css on the existing tokens, kit and previs.js.",
    "history_status": "merged",
-   "package": "airball-connect-previs",
+   "package": "airball-connect-previs-v2",
    "provenance_kind": "merged-pr",
    "grader_image": "michael-replay-grader-browser:r5",
    "round": 5,
@@ -2192,7 +2192,10 @@
     "lines_to_read": 732,
     "hidden_checks": 14,
     "hidden_clauses": 48
-   }
+   },
+   "retired_packages": [
+    "airball-connect-previs"
+   ]
   },
   {
    "id": "airball-scene-layers",
