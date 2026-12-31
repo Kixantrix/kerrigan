@@ -20,9 +20,10 @@ export function validateAction(id, args, state, validatorReplay = false, safeFee
         args.path.split("/").every(part => /^[A-Za-z0-9_.-]+$/.test(part) && ![".", ".."].includes(part));
     const pagedRead = task && typeof validatorReplay === "object" && args?.op === "read" &&
         keys === "offset,op,path" && Number.isSafeInteger(args.offset) && args.offset >= 0 && args.offset <= 4194304;
-    // v31-image-view: view_image only for the task's declared images (policy.images), exact keys op,path.
+    // v31-image-view: view_image only for the task's declared images (policy.images), exact keys op,path (else schema feedback). Like read/write/run,
+    // an undeclared path on a curriculum task gets the owner's consumed-action feedback (nothing executes), not a session stop.
     if (args?.op === "view_image") {
-        if (!policy?.images?.includes(args.path) || keys !== "op,path") throw new Error("action_denied");
+        if (!feedback && !policy?.images?.includes(args.path)) throw new Error("action_denied");
     } else if (!feedback && (!args || !["read", "write", "run"].includes(args.op) ||
         (!scratchPath && !(policy ? policy.read : ["candidate.py", "result.txt"]).includes(args.path)) ||
         (args.op === "run" && !(task ? (policy.run || policy.write) :
