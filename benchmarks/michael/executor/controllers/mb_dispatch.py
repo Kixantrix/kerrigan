@@ -6,6 +6,7 @@ usage: mb_dispatch.py ALIAS MODEL PROXY_PORT ORDER_JSON N --model-host ai-01|ai-
 - auto: the box not hosting the model; if that box fails its gate (MemAvailable < 12 GiB, load1 > 16, or for ai-01: clanker
   voice calls != 0, Halogen in_flight != 0, or eviction-counter growth over 20 s), the other box if it passes; else refuse.
 - --split: N workers divided across both hosts (ceil on the model-less host), all claiming from queue_server.py on ai-02.
+- Safety proof: MB_DISPATCH_SAFETY (default mbr7-v31r5j-safety, sealed at native-v31 158692a0; present on both hosts).
 - Every run writes <files>/dispatch/<ALIAS>.json (placement, gates, split, claims) and pulls each host's root to the Mac."""
 import json, math, os, subprocess, sys, time
 SSH = ["ssh", "-i", os.path.expanduser("~/.ssh/homelab_ed25519"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=20"]
@@ -66,7 +67,7 @@ def main():
     procs = []
     for host, k in plan.items():
         if not k: continue
-        env = (f"MB_BYOK_SAFETY=mbr7-v31-safety MB_QUEUE_URL={QUEUE_URL} MB_MODEL_HOST={TAIL[mhost]} MB_HARNESS_HOST={host}")
+        env = (f"MB_BYOK_SAFETY={os.environ.get('MB_DISPATCH_SAFETY', 'mbr7-v31r5j-safety')} MB_QUEUE_URL={QUEUE_URL} MB_MODEL_HOST={TAIL[mhost]} MB_HARNESS_HOST={host}")
         cmd = (f"MB_ENV='{env}' ~/nc/mb_run.sh {alias}-{host} '{servers}' -- /srv/mbench/controllers/lanes.sh "
                f"{alias} {model} {port} unused {k} {' '.join(extra)}")
         procs.append((host, subprocess.Popen(SSH + [f"ops@{host}", cmd], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)))
