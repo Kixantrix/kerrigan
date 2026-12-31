@@ -6178,7 +6178,7 @@
  },
  {
   "task": "kixantrix/michael-airball-shared-switch",
-  "task_sha256": "df4253dd24421f9f76eb8f49e2f335b278337c5793e096c5d4fb7916328fb8fb",
+  "task_sha256": "2beaede3b2bf8ccd255bca72d8760add116c5520fca7b46b12e39334aecb8532",
   "deterministic": {
    "oracle_passes": true,
    "base_fails": true,
@@ -6218,9 +6218,9 @@
      "family": "anthropic",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch",
-      "task_sha256": "df4253dd24421f9f76eb8f49e2f335b278337c5793e096c5d4fb7916328fb8fb"
+      "task_sha256": "2beaede3b2bf8ccd255bca72d8760add116c5520fca7b46b12e39334aecb8532"
      },
-     "request_sha256": "f1427b1e159c6b06bf0c3eb4f759bf56c02c297b0f8b4bdc2704d89952de1ddb",
+     "request_sha256": "089669077f1ab2c2c5b66ef559bae4bb322270251f8069655b114c4f5d000176",
      "status": "pending_executor"
     },
     {
@@ -6231,9 +6231,9 @@
      "family": "openai",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch",
-      "task_sha256": "df4253dd24421f9f76eb8f49e2f335b278337c5793e096c5d4fb7916328fb8fb"
+      "task_sha256": "2beaede3b2bf8ccd255bca72d8760add116c5520fca7b46b12e39334aecb8532"
      },
-     "request_sha256": "7ef39f81560f8f4631fded0517840ac17521718edc7983ee769fd3c4fd7e037c",
+     "request_sha256": "e7e311396e543f8ee3fdbbd86a9d3d190400a98e587e67cdab95c13050eba768",
      "status": "pending_executor"
     }
    ],
@@ -6245,13 +6245,13 @@
     "family": "google",
     "payload": {
      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch",
-     "task_sha256": "df4253dd24421f9f76eb8f49e2f335b278337c5793e096c5d4fb7916328fb8fb",
+     "task_sha256": "2beaede3b2bf8ccd255bca72d8760add116c5520fca7b46b12e39334aecb8532",
      "visible": [
       "instruction.md",
       "environment/"
      ]
     },
-    "request_sha256": "de62df878be67273a0596baa3fd358aae70d985673ab3937038a98a1d4e7d5fc",
+    "request_sha256": "5d8445738951c8834c6b38c157353f149562dd74ec95afe6516d740327a346a1",
     "status": "pending_executor"
    }
   },
@@ -6350,7 +6350,7 @@
  },
  {
   "task": "kixantrix/michael-airball-connect-previs",
-  "task_sha256": "73c39f293af3de1c0592d5af6e69c2fd6647bcf3cf09f6a97cc1cae7fc46eec5",
+  "task_sha256": "122bf743d08c43cae9c404bb49f25e95bfe8c6c1d18370b05edcad8ab2a7274e",
   "deterministic": {
    "oracle_passes": true,
    "base_fails": true,
@@ -6386,9 +6386,9 @@
      "family": "anthropic",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs",
-      "task_sha256": "73c39f293af3de1c0592d5af6e69c2fd6647bcf3cf09f6a97cc1cae7fc46eec5"
+      "task_sha256": "122bf743d08c43cae9c404bb49f25e95bfe8c6c1d18370b05edcad8ab2a7274e"
      },
-     "request_sha256": "af1ac663f9a32a81f7051ad06227106e1aa1f945234ebe4ac59af84f013c4766",
+     "request_sha256": "46110582c27f46740177ef2b72ab4f026e00b534c0be9129cbb5df9517996166",
      "status": "pending_executor"
     },
     {
@@ -6399,9 +6399,9 @@
      "family": "openai",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs",
-      "task_sha256": "73c39f293af3de1c0592d5af6e69c2fd6647bcf3cf09f6a97cc1cae7fc46eec5"
+      "task_sha256": "122bf743d08c43cae9c404bb49f25e95bfe8c6c1d18370b05edcad8ab2a7274e"
      },
-     "request_sha256": "3077248b27fff78aca5dcfb16a6ff5411d997bc55aafd01fabe0cacfefad2810",
+     "request_sha256": "d7a109dc2304fb78b396ff0cc50e29ad508ebc29f3931e4713b852b200b7b410",
      "status": "pending_executor"
     }
    ],
@@ -6413,13 +6413,13 @@
     "family": "google",
     "payload": {
      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs",
-     "task_sha256": "73c39f293af3de1c0592d5af6e69c2fd6647bcf3cf09f6a97cc1cae7fc46eec5",
+     "task_sha256": "122bf743d08c43cae9c404bb49f25e95bfe8c6c1d18370b05edcad8ab2a7274e",
      "visible": [
       "instruction.md",
       "environment/"
      ]
     },
-    "request_sha256": "8d7ae795af95fe7df13515af4a6b27f55da59b2a2b9ab3ff36d6a12a76bc582a",
+    "request_sha256": "88f7341af09a6425e77c36bdb3d519884938d9e981bc259b0b59fbf0ac081b9b",
     "status": "pending_executor"
    }
   },
