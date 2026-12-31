@@ -29,7 +29,7 @@
    },
    "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
    "error": null,
-   "seconds": 64.7,
+   "seconds": 64.2,
    "failed": [
     "each ?step shows that step alone on the token page background",
     "?tv shows the same step in the ten-foot profile",
@@ -75,7 +75,7 @@
    },
    "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
    "error": null,
-   "seconds": 95.9,
+   "seconds": 93.5,
    "failed": []
   },
   {
@@ -137,7 +137,7 @@
    "edits": "files"
   }
  ],
- "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (memory 1g, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase), with the multi-process browser adapter (one browser per run, a fresh context per page). Native arm64 grading runs on the Mac (Colima).",
+ "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (memory 1g, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase) with the per-arch adapter (arm64: one multi-process browser per run, a fresh context per page). native_arm64 records the Mac Colima re-check of the same arm64 model at 1d8c28b.",
  "native_arm64": {
   "host": "Mac Colima mbench (nproc 6), executor",
   "grader_commit": "1d8c28b",
