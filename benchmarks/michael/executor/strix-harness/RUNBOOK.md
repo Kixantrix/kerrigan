@@ -219,3 +219,17 @@ The claim server had been on `100.102.141.104:8782`, inside the bench-proxy rang
   calls stayed at 0, and load1 peaked at 1.43. No measurable effect on Clanker.
 - **Disclosed:** the first monitor version wrote malformed JSON lines. It is kept as `smoke-monitor-a1-malformed.jsonl` and was
   replaced within 2 minutes, before the run started.
+
+### 2026-12-31: Clanker stopped on ai-01 (user direction, plan.md bff3b5f3)
+
+- `clanker-voice` (:8766) and `clanker-decider` (:8792) were stopped and disabled with `systemctl disable --now` at
+  07:32Z, while voice calls were 0. flm-asr, flm-r2t2, searxng and halogen-qwen4 were left running. Receipt:
+  `ai01-clanker-stop-receipt.txt`.
+- Freed: 9.86 GB of R9700 VRAM (the decider; 9,919 to 57 MiB) and about 7 GiB of host RAM. Listeners left: :8731 (Qwen4),
+  :8888 (searxng), 127.0.0.1:52625/52626 (flm).
+- Live-use gate lifted:
+  - `mb_dispatch.py` gates ai-01 only on MemAvailable and load. The Clanker checks still run with `MB_AI01_LIVE_GATE=1`.
+  - The peer-control precheck (`/etc/mb-peer-ctl/precheck-halogen-qwen4`, sha256 `28e3c368...`; the previous version is
+    kept as `.pre-clanker-stop`) passes when clanker-voice is inactive and disabled, and otherwise still requires `calls:0`.
+- To undo: `sudo systemctl enable --now clanker-voice clanker-decider`, restore the `.pre-clanker-stop` precheck, and set
+  `MB_AI01_LIVE_GATE=1`.

@@ -1,0 +1,19 @@
+Clanker stop receipt (user direction 2026-12-30, coordinator relay toolu_016xdhSErAfmCuvQis6nu579)
+before 2026-12-31T07:31:59Z: R9700 vram_used=9919MiB gtt=35MiB; iGPU vram=150MiB gtt=20346MiB; MemAvailable=84GiB
+voice health: {"ok":true,"engine":"light","busy":false,"calls":0,"max_calls":6,"voices":["defa
+clanker-voice: active=active enabled=enabled unit=/etc/systemd/system/clanker-voice.service
+clanker-decider: active=active enabled=enabled unit=/etc/systemd/system/clanker-decider.service
+Removed '/etc/systemd/system/multi-user.target.wants/clanker-voice.service'.
+Removed '/etc/systemd/system/multi-user.target.wants/clanker-decider.service'.
+after 2026-12-31T07:32:05Z: R9700 vram_used=57MiB gtt=20MiB; iGPU vram=149MiB gtt=20346MiB; MemAvailable=91GiB
+clanker-voice: active=inactive enabled=disabled
+clanker-decider: active=inactive enabled=disabled
+flm-asr: active=active enabled=enabled
+flm-r2t2: active=active enabled=enabled
+searxng(user): active  halogen-qwen4(user): active
+listeners:
+100.78.2.50:8731
+100.78.2.50:8888
+127.0.0.1:52625
+127.0.0.1:52626
+qwen4 health: {"status":"ok","model":"halogen-qwen4-35b-a3b","endpoints":[

@@ -3,8 +3,8 @@
 
 usage: mb_dispatch.py ALIAS MODEL PROXY_PORT ORDER_JSON N --model-host ai-01|ai-02 [--harness-host ai-01|ai-02|auto]
                       [--split] [--servers "c1 c2"] [-- extra byok_cohort args]
-- auto: the box not hosting the model; if that box fails its gate (MemAvailable < 12 GiB, load1 > 16, or for ai-01: clanker
-  voice calls != 0, Halogen in_flight != 0, or eviction-counter growth over 20 s), the other box if it passes; else refuse.
+- auto: the box not hosting the model; if that box fails its gate (MemAvailable < 12 GiB or load1 > 16; ai-01's Clanker live-use gate is lifted since
+  Clanker was stopped 2026-12-31, opt back in with MB_AI01_LIVE_GATE=1), the other box if it passes; else refuse.
 - --split: N workers divided across both hosts (ceil on the model-less host), all claiming from queue_server.py on ai-02.
 - Safety proof: MB_DISPATCH_SAFETY (default mbr7-v31r5j-safety, sealed at native-v31 158692a0; present on both hosts).
 - Every run writes <files>/dispatch/<ALIAS>.json (placement, gates, split, claims) and pulls each host's root to the Mac."""
@@ -23,7 +23,8 @@ def gate(host):
     out = sh(host, "awk '/MemAvailable/{print $2}' /proc/meminfo; cut -d' ' -f1 /proc/loadavg").stdout.split()
     g["memAvailableGiB"], g["load1"] = round(int(out[0]) / 2**20, 1), float(out[1])
     ok = g["memAvailableGiB"] >= 12 and g["load1"] <= 16
-    if host == "ai-01":
+    if host == "ai-01" and os.environ.get("MB_AI01_LIVE_GATE") == "1":
+        # Clanker live-use gate (lifted 2026-12-31: Clanker stopped by user direction). Opt back in with MB_AI01_LIVE_GATE=1.
         q = sh(host, "curl -s -m5 http://100.78.2.50:8766/healthz; echo; curl -s -m5 http://100.78.2.50:8731/health; echo; "
                      "curl -s -m5 http://100.78.2.50:8731/metrics | grep '^halogen:gpu_queues_evicted_seconds_total'; sleep 20; "
                      "curl -s -m5 http://100.78.2.50:8731/metrics | grep '^halogen:gpu_queues_evicted_seconds_total'").stdout.splitlines()
@@ -34,6 +35,8 @@ def gate(host):
             g["error"] = repr(e)[:200]; ok = False
         else:
             ok = ok and g["voiceCalls"] == 0 and g["halogenInFlight"] == 0 and g["evictionGrowth"] == 0
+    elif host == "ai-01":
+        g["liveGate"] = "lifted (Clanker stopped 2026-12-31)"
     g["ok"] = ok
     return g
 
