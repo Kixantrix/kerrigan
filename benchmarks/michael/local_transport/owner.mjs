@@ -50,7 +50,10 @@ const activeMilliseconds = Math.min(config.seconds * 1000, config.localInference
     Math.max(0, config.localInference.windowEndMs - Date.now() - 15000) : Infinity);
 const began = performance.now(), until = began + activeMilliseconds;
 const live = new Set(), records = [], actions = new Set(), pending = new Map();
-let stopping, activeEnd, cleanupStart, serial = 0, gate = false, diskBytes = 0, taskOutputBytes = 0;
+let stopping, activeEnd, cleanupStart, serial = 0, gate = false, diskBytes = 0, taskOutputBytes = 0, imageOutputBytes = 0;
+// v31-image-view: view_image runs as its own owned kind ("image"). Its stdout is the raw declared image, bounded by the worker's
+// 4 MiB image cap rather than the task's text channel, and counted against a separate image aggregate (not the text budget).
+const IMAGE_CHANNEL = 4194304, IMAGE_AGGREGATE = 16777216;
 let cli, input, events = 0, toolQueue = Promise.resolve();
 let finishing = false, spawning = 0, finalSourceError;
 let scratchError, scratchCleanup, scratchPeakBytes = 0, scratchPeakEntries = 0;
@@ -110,11 +113,14 @@ function bounded(name, bytes, limit = 65536, truncate = false, final = false) {
     const task = config.validatorTask && name.startsWith("task-");
     const available = task ? Math.max(0, TASK_VALIDATOR.outputAggregate -
         (final ? 0 : TASK_VALIDATOR.finalOutputReserve) - taskOutputBytes) : Infinity;
-    const retained = bytes.subarray(0, Math.min(room, available));
+    const image = name.startsWith("image-") && name.endsWith("-stdout");
+    const retained = bytes.subarray(0, Math.min(room, available, image ? Math.max(0, IMAGE_AGGREGATE - imageOutputBytes) : Infinity));
+    if (image && retained.length < Math.min(room, bytes.length)) { stop("broker:image_output_budget"); return null; }
     if (retained.length) {
         try { claimDisk(retained.length); } catch { return null; }
         appendFileSync(`${config.receipt}/${name}.bin`, retained, { mode: 0o600 });
         if (task) taskOutputBytes += retained.length;
+        if (image) imageOutputBytes += retained.length;
     }
     if (task && !final && taskOutputBytes >= TASK_VALIDATOR.outputAggregate - TASK_VALIDATOR.finalOutputReserve)
         stop("broker:task_output_budget");
@@ -155,7 +161,8 @@ async function owned(kind, command, profile, payload, run = false, final = false
     const output = [], errors = [];
     stdout.on("data", bytes => {
         const name = `${kind}-${id}-stdout`;
-        const limit = kind === "cli" ? PROTOCOL.total : config.validatorTask ? TASK_VALIDATOR.channel : 65536;
+        const limit = kind === "cli" ? PROTOCOL.total : kind === "image" ? IMAGE_CHANNEL :
+            config.validatorTask ? TASK_VALIDATOR.channel : 65536;
         const retained = bounded(name, bytes, limit, run, final);
         if (retained !== null && retained.length) {
             if (kind === "cli") parse(retained);
@@ -379,7 +386,7 @@ async function action(id, args, final = false) {
     }
     const index = actions.size;
     persist(`action-${index}`, { id, args, atMs: performance.now() - began });
-    const process = await owned("task", `${config.python} -I -B ${config.worker}`,
+    const process = await owned(args.op === "view_image" ? "image" : "task", `${config.python} -I -B ${config.worker}`,
         config.taskProfile, payload, config.validatorTask && args.op === "run", final);
     const result = await process.wait;
     persist(`action-result-${index}`, { id, result });
