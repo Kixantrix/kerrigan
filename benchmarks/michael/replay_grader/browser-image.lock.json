@@ -23,12 +23,10 @@
    }
   },
   "executable": "/opt/chromium/headless-shell",
-  "flags": [
+  "model": "selected inside the container by process.arch (harnesses/browser_scenarios.mjs, browser/smoke.mjs); containment identical for both (--cpus 1, 256m, pids 64).",
+  "flags_common": [
    "--no-sandbox",
    "--no-zygote",
-   "--in-process-gpu",
-   "--enable-features=NetworkServiceInProcess2",
-   "--renderer-process-limit=1",
    "--disable-dev-shm-usage",
    "--disable-gpu",
    "--disable-crash-reporter",
@@ -36,7 +34,24 @@
    "--disable-extensions",
    "--no-first-run"
   ],
-  "model": "one multi-process browser per grading run, a fresh incognito context per page; no zygote, GPU and network service in the browser process, one renderer (cgroup pids peak 57/64 measured on amd64). Replaces --single-process (unsupported upstream; on native arm64 every page after the first died, executor 005a6b5)."
+  "model_by_arch": {
+   "amd64": {
+    "flags_extra": [
+     "--single-process"
+    ],
+    "model": "a fresh single-process Chromium per page, the previous one closed first",
+    "calibrated": "native ai-02 (rootless podman, --cpus 1, 256m) at 032a142; the multi-process model of 1d8c28b timed out there (CPU-starved at --cpus 1)"
+   },
+   "arm64": {
+    "flags_extra": [
+     "--in-process-gpu",
+     "--enable-features=NetworkServiceInProcess2",
+     "--renderer-process-limit=1"
+    ],
+    "model": "one multi-process Chromium per run (pids peak 57/64), a fresh incognito context per page",
+    "calibrated": "native Mac Colima at 1d8c28b (executor 3c789959); --single-process lost every page after the first there"
+   }
+  }
  },
  "debian": "bookworm packages from the base image's sources (snapshot.debian.org unreachable from the build host); installed versions recorded per arch in dpkg_lock",
  "containment": {

@@ -2,13 +2,19 @@
 // with the grader flags, navigates a routed virtual origin (as graded tasks do), and measures layout.
 import { chromium } from "playwright-core";
 const t0 = Date.now();
-const browser = await chromium.launch({ executablePath: "/opt/chromium/headless-shell", timeout: 60000,
-  args: ["--no-sandbox", "--no-zygote", "--in-process-gpu", "--enable-features=NetworkServiceInProcess2",
-    "--renderer-process-limit=1", "--disable-dev-shm-usage", "--disable-gpu", "--disable-crash-reporter",
-    "--disable-breakpad", "--disable-extensions", "--no-first-run"] });
+// Same per-arch browser model as harnesses/browser_scenarios.mjs.
+const COMMON = ["--no-sandbox", "--no-zygote", "--disable-dev-shm-usage", "--disable-gpu", "--disable-crash-reporter",
+  "--disable-breakpad", "--disable-extensions", "--no-first-run"];
+const SINGLE = process.arch !== "arm64";
+const ARGS = SINGLE ? [...COMMON, "--single-process"]
+  : [...COMMON, "--in-process-gpu", "--enable-features=NetworkServiceInProcess2", "--renderer-process-limit=1"];
+let browser = null;
+const launch = () => chromium.launch({ executablePath: "/opt/chromium/headless-shell", timeout: 60000, args: ARGS });
 // Two sequential fresh contexts, as the adapter gives consecutive probes: the second page must survive too.
 const pages = [];
 for (let round = 0; round < 2; round++) {
+  if (SINGLE && browser) await browser.close();
+  if (SINGLE || !browser) browser = await launch();
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   await page.route("http://mb.local/**", (route) => route.fulfill({ contentType: "text/html",
@@ -25,5 +31,5 @@ for (let round = 0; round < 2; round++) {
 await browser.close();
 const geo = pages[1];
 const ok = pages.length === 2 && pages.every((g) => g.inside && g.right && g.shot && g.fill === "rgb(255, 106, 61)");
-console.log(JSON.stringify({ ok, geo, pages: pages.length, ms: Date.now() - t0, arch: process.arch }));
+console.log(JSON.stringify({ ok, geo, pages: pages.length, model: SINGLE ? "single-process" : "multi-process", ms: Date.now() - t0, arch: process.arch }));
 process.exit(ok ? 0 : 1);

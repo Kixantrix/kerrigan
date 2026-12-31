@@ -7,12 +7,17 @@ const probes = JSON.parse(readFileSync("/work/app/probes.json", "utf8"));
 // Set by the grader: 8 when the image runs under emulation (qemu-user), else 1.
 const SCALE = Math.max(1, Number(process.env.MB_TIMEOUT_SCALE || 1));
 const scenarios = await import("/work/app/scenarios.mjs");
-// One multi-process Chromium for the whole run, trimmed to fit 64 pids: no zygote, GPU and network service in the
-// browser process, one renderer. --single-process is unsupported upstream: there a renderer crash takes the browser
-// down, and on native arm64 every page after the first died ("Target page, context or browser has been closed").
-const ARGS = ["--no-sandbox", "--no-zygote", "--in-process-gpu", "--enable-features=NetworkServiceInProcess2",
-  "--renderer-process-limit=1", "--disable-dev-shm-usage", "--disable-gpu", "--disable-crash-reporter",
+// Browser model per architecture (each the one calibrated natively on that arch; recorded in browser-image.lock.json):
+// - x64: a fresh --single-process Chromium per page, the previous one closed first (ai-02: the multi-process model
+//   was CPU-starved at --cpus 1 under rootless podman and timed out).
+// - arm64: one multi-process Chromium per run trimmed to fit 64 pids (no zygote, GPU and network service in the
+//   browser process, one renderer), a fresh incognito context per page (Mac: --single-process lost every page after
+//   the first).
+const COMMON = ["--no-sandbox", "--no-zygote", "--disable-dev-shm-usage", "--disable-gpu", "--disable-crash-reporter",
   "--disable-breakpad", "--disable-extensions", "--no-first-run"];
+const SINGLE = process.arch !== "arm64";
+const ARGS = SINGLE ? [...COMMON, "--single-process"]
+  : [...COMMON, "--in-process-gpu", "--enable-features=NetworkServiceInProcess2", "--renderer-process-limit=1"];
 // Chromium's own log tail, attached to a probe error so a browser failure explains itself.
 const log = [];
 const logger = { isEnabled: (name) => name === "browser", log: (name, severity, message) => {
@@ -20,10 +25,10 @@ const logger = { isEnabled: (name) => name === "browser", log: (name, severity, 
 let browser = null;
 let context = null;
 let crashed = null;
-// Every page gets a fresh incognito context (no storage, cache or cookies carry over); the previous one is closed.
 async function page() {
   if (context) await context.close().catch(() => {});
-  if (!browser || !browser.isConnected()) {
+  if (SINGLE && browser) await browser.close().catch(() => {});
+  if (SINGLE || !browser || !browser.isConnected()) {
     browser = await chromium.launch({ executablePath: "/opt/chromium/headless-shell", args: ARGS, logger,
       timeout: 60000 * SCALE });
   }
