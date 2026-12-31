@@ -233,3 +233,24 @@ The claim server had been on `100.102.141.104:8782`, inside the bench-proxy rang
     kept as `.pre-clanker-stop`) passes when clanker-voice is inactive and disabled, and otherwise still requires `calls:0`.
 - To undo: `sudo systemctl enable --now clanker-voice clanker-decider`, restore the `.pre-clanker-stop` precheck, and set
   `MB_AI01_LIVE_GATE=1`.
+
+### 2026-12-31: model-load guard (after ai-02 hung on a Vulkan load)
+
+- **Incident.** ai-02 has been unreachable on all interfaces since about 10:12Z. Cause: a llama.cpp **Vulkan** (RADV) load of
+  Mistral 5 Flash IQ2_XS (128.7 GiB) across iGPU + R9700. Vulkan reports the iGPU as 127.5 GiB on a 125 GiB host, so it likely
+  exhausted host RAM. The same placement on HIP ran at 103–115 GiB of GTT. A power cycle is needed.
+- **Rule.** No Vulkan iGPU load above ~100 GiB on these boxes. The Vulkan Flash config must not be repeated.
+- **Guard** (`controllers/mb_guard.py`, deployed to `~/nc` on ai-01). amdgpu GTT is generally not charged to cgroup memory, so
+  a `MemoryMax` alone would not have helped. The guard has three layers:
+  1. `check` refuses a plan before launch: Vulkan iGPU > 100 GiB, HIP/Crucible iGPU > 116 GiB, iGPU plan + 12 GiB host
+     reserve > MemTotal, or R9700 > 31 GiB.
+  2. `run` adds `podman --memory/--memory-swap` caps for host-side allocations, plus a per-container 1 Hz MemAvailable
+     watchdog.
+  3. `watch-all` is a standing user service (`mb-guard` on ai-01, floor 6 GiB). It kills only allowlisted bench containers
+     (crucible-nano, paiton-glimmer, m5l, m5v, h8, h8-rpc, ta-srv, ta-vk, hy-llama, crucible-fn), never standing services.
+  Tested on ai-01: the refusals work, and the watchdog killed a test container within 1 s of its floor being breached.
+- **TTM page pool.** Freed GPU pages (up to ~62.5 GiB) stay in the TTM pool and are invisible to MemAvailable and
+  `drop_caches`. `~/nc/ttm_drain.sh` empties it via the debugfs shrinker; it runs in `cr_serve.sh` and before each overnight
+  load.
+- After ai-02's power cycle: install `mb_guard.py` and the `mb-guard` service there, and wire `check` into `cr_serve.sh`,
+  `pa_serve.sh` and the llama.cpp launch scripts.
