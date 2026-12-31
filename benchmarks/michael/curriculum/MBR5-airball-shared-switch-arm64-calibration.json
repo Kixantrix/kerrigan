@@ -33,7 +33,7 @@
    },
    "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
    "error": null,
-   "seconds": 555.2,
+   "seconds": 484.2,
    "failed": [
     "the shared switch is a labelled switch button that passes extra attributes through",
     "a click asks the parent to flip the value and the switch shows only what the parent accepted",
@@ -81,10 +81,11 @@
    },
    "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
    "error": null,
-   "seconds": 233.2,
+   "seconds": 181.4,
    "failed": []
   },
   {
+   "task": "airball-shared-switch",
    "phase": "no_image_control",
    "status": "graded",
    "counts": {
@@ -111,6 +112,12 @@
     "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
     "the Viewers access controls use the shared switch, show their state and save the flipped values"
    ],
+   "image_only_rows": [
+    "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+    "with Auto off the scale is editable and shows the chosen step",
+    "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+    "the Viewers access controls use the shared switch, show their state and save the flipped values"
+   ],
    "discriminates": true,
    "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
    "browser": {
@@ -120,8 +127,30 @@
     "memory": "1g",
     "nofile": "256",
     "pids": "64"
+   },
+   "edits": {
+    "frontend/apps/admin/src/routes/PictureQuality.svelte": [
+     [
+      "{auto ? 'Auto: on' : 'Auto: off, you choose below'}",
+      "{auto ? 'Auto is on' : 'Auto is off'}"
+     ],
+     [
+      "&nbsp;Calibrate below to choose a step yourself.",
+      "&nbsp;Calibrate a step to choose one yourself."
+     ]
+    ],
+    "frontend/apps/admin/src/routes/Viewers.svelte": [
+     [
+      "{settings.viewer.enabled ? 'on' : 'off'}",
+      "{settings.viewer.enabled ? 'On' : 'Off'}"
+     ],
+     [
+      "{settings.recording.viewers_can_schedule ? 'on' : 'off'}",
+      "{settings.recording.viewers_can_schedule ? 'On' : 'Off'}"
+     ]
+    ]
    }
   }
  ],
- "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (memory 1g, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase). Native arm64 grading runs on the Mac (Colima)."
+ "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (memory 1g, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase), with the multi-process browser adapter (one browser per run, a fresh context per page). Native arm64 grading runs on the Mac (Colima)."
 }

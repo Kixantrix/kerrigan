@@ -26,14 +26,17 @@
   "flags": [
    "--no-sandbox",
    "--no-zygote",
-   "--single-process",
+   "--in-process-gpu",
+   "--enable-features=NetworkServiceInProcess2",
+   "--renderer-process-limit=1",
    "--disable-dev-shm-usage",
    "--disable-gpu",
    "--disable-crash-reporter",
    "--disable-breakpad",
    "--disable-extensions",
    "--no-first-run"
-  ]
+  ],
+  "model": "one multi-process browser per grading run, a fresh incognito context per page; no zygote, GPU and network service in the browser process, one renderer (cgroup pids peak 57/64 measured on amd64). Replaces --single-process (unsupported upstream; on native arm64 every page after the first died, executor 005a6b5)."
  },
  "debian": "bookworm packages from the base image's sources (snapshot.debian.org unreachable from the build host); installed versions recorded per arch in dpkg_lock",
  "containment": {
@@ -42,7 +45,7 @@
   "read_only_root": true,
   "cap_drop": "ALL",
   "pids": 64,
-  "memory_native": "256m (single-process Chromium needs ~200 MB across a run's page navigations; 128m held one page only)",
+  "memory_native": "256m (Chromium needs ~200 MB across a run's page navigations; 128m held one page only)",
   "memory_emulated": "1g (qemu-user translator counted in the container; disclosed per report)",
   "nofile": 256,
   "fsize": 16777216,
