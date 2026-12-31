@@ -1,0 +1,89 @@
+{
+ "window_s": 4.0,
+ "agents": {
+  "Agent 2": {
+   "name": [
+    "AMD",
+    "GPU"
+   ],
+   "kernels": 62718,
+   "busy_frac": 0.94,
+   "idle_ms_per_s": 59.9,
+   "gaps_n": 44883,
+   "gap_p50_us": 4.2,
+   "gap_p95_us": 7.7,
+   "top": [
+    [
+     "ExpertProjection",
+     272.8,
+     3152
+    ],
+    [
+     "FrontDecode",
+     186.8,
+     9714
+    ],
+    [
+     "FrontDecodeGdp",
+     122.1,
+     2775
+    ],
+    [
+     "SparseProjection",
+     119.1,
+     3152
+    ],
+    [
+     "FastMqaDecodeKernel",
+     70.0,
+     830
+    ],
+    [
+     "InputProjections",
+     66.5,
+     4490
+    ],
+    [
+     "Coarse",
+     45.5,
+     87
+    ],
+    [
+     "OutputPair",
+     41.4,
+     3152
+    ],
+    [
+     "FrontWmmaSplit",
+     40.0,
+     1904
+    ],
+    [
+     "ScanRoute",
+     26.8,
+     2074
+    ],
+    [
+     "FrontWmmaSplitGdp",
+     21.6,
+     544
+    ],
+    [
+     "GroupedDecodeKernel",
+     19.7,
+     2781
+    ],
+    [
+     "CoarseWmma",
+     19.6,
+     17
+    ],
+    [
+     "WideQueueKernel",
+     18.3,
+     2781
+    ]
+   ]
+  }
+ }
+}

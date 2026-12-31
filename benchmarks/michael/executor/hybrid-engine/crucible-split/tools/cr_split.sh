@@ -4,7 +4,7 @@
 L=${MB_SPLIT_LAYERS:-}; PLUGIN=${PLUGIN:-$HOME/nc/hybrid/src/crsplit/build/lib/libcrucible_nemochonk.so}
 DG=$(python3 -c "s=\"$L\";import re
 n=0 if not s else (int(s) if s.isdigit() else sum((int(b)-int(a)+1) if b else 1 for a,b in re.findall(r\"(\d+)(?:-(\d+))?\",s)))
-print(round(n*1.53+0.6,1))")
+print(round(n*1.531+0.25,1))")
 python3 ~/nc/mb_guard.py check --backend crucible --igpu-gib ${MB_IGPU_GIB:-80} --dgpu-gib $DG || { echo "mb_guard check refused"; exit 1; }
 systemctl --user stop cr-nano cr-split 2>/dev/null; for i in $(seq 60); do podman container exists crucible-split || podman container exists crucible-nano || break; sleep 2; done
 sync; echo 3 | sudo -n tee /proc/sys/vm/drop_caches >/dev/null; ~/nc/ttm_drain.sh >/dev/null; systemctl --user reset-failed cr-split 2>/dev/null

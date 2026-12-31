@@ -1,6 +1,3 @@
- engine/model/nemochonk/remote_wmma_trap.h |  12 +
- engine/model/nemochonk/weights.h          |  45 ++++
- 9 files changed, 551 insertions(+), 1 deletion(-)
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index 38a086f3..ac5c5638 100644
 --- a/CMakeLists.txt
@@ -199,10 +196,10 @@ index 00000000..7b5a0b7a
 +#endif
 diff --git a/engine/model/nemochonk/remote_experts.hip b/engine/model/nemochonk/remote_experts.hip
 new file mode 100644
-index 00000000..39ee6e0b
+index 00000000..7aa6acab
 --- /dev/null
 +++ b/engine/model/nemochonk/remote_experts.hip
-@@ -0,0 +1,380 @@
+@@ -0,0 +1,384 @@
 +// SPDX-License-Identifier: Apache-2.0
 +// mb-split remote expert TU: compiled for the expert device only (gfx1201).
 +// The crucible namespace is renamed so kernel stubs never merge with the
@@ -325,8 +322,12 @@ index 00000000..39ee6e0b
 +  b.sc = Alloc<float>(size_t(kRows) * 3072);
 +  b.logits = Alloc<float>(size_t(kRows) * 512);
 +  b.bias = Alloc<float>(512);
-+  b.scratch = reinterpret_cast<g::Scratch*>(Alloc<uint8_t>(sizeof(g::Scratch)));
-+  Check(hipMemset(b.scratch, 0, sizeof(g::Scratch)), "memset scratch");
++  // The expert kernels only touch Scratch::perm, ordinal and tiles (and the fields after them). Allocate the
++  // struct tail and address it through a based pointer, saving the 427 MiB phase union (MB_SPLIT_FULL_SCRATCH=1 keeps it).
++  const size_t head = std::getenv("MB_SPLIT_FULL_SCRATCH") ? 0 : offsetof(g::Scratch, perm);
++  auto* tail = Alloc<uint8_t>(sizeof(g::Scratch) - head);
++  Check(hipMemset(tail, 0, sizeof(g::Scratch) - head), "memset scratch");
++  b.scratch = reinterpret_cast<g::Scratch*>(tail - head);
 +  Check(hipDeviceSynchronize(), "sync remote");
 +  Check(hipSetDevice(g_home), "set home");
 +  // Workspace::mixture shares the phase arena with mixer scratch, so the

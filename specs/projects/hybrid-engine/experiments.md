@@ -340,3 +340,12 @@ reuse.
 - ai-02's Halogen Flash-Next auto-started after the user reboot and held 41 GiB of GTT; it was stopped at 19:17Z with a receipt.
 - mb-guard is now an enabled, persistent user service on both boxes.
 - ai-01's 18:56Z shutdown completed as a power-off, not a hang.
+
+**Follow-up (21:25–21:45Z):**
+- **20 layers.** Allocating only the tail of the R9700 `Scratch` struct (`perm`, `ordinal`, `tiles`) frees 427 MiB, and 20 layers then fit (31.5 GiB). Output is lossless. Two reps: N=1 106.7–106.8, N=4 high 214.6–215.5, N=4 none 215.4. That's flat against 19 layers.
+- **Warm-up matters.** The first N=4 run after a load has uncached conc prompts and interleaved prefill, and gives ~171 at effort none. The earlier "18 + MTP 171.6" was this cold-start effect.
+- **Fair MTP re-test.** 19 target layers + MTP, warmed: N=1 105.4–105.6, N=4 215.3–215.7 / 215.8–216.1. Equal to 20 target layers. Neither more layers nor MTP helps any more.
+- **Stock rocprof (same window method).** iGPU 94.0% busy, idle 60 ms/s, gaps p50 4.2 µs / p95 7.7 µs. Expert kernels take 392 ms/s (ExpertProjection 273 + SparseProjection 119); the split leaves 166 ms/s. The remainder is mostly the fused dense projections (attention/GDP out-proj, shared-expert W1) plus the MTP draft and the local layers.
+- **Conclusion: expert offload is saturated at ~215 tok/s for N=4.** Further gains need the iGPU trunk, attention or launch count to shrink.
+- **perf on the engine thread (split, N=4).** About 22% of samples are BusyWaitSignal, ~23% are HIP runtime code, and 7.4% are `hsa_signal_destroy` (cross-device event signal churn). The engine isn't launch-saturated.
+- **ai-01 weights.** The Nano HF checkpoint on ai-01 is SHA-256-identical to ai-02's. 37 GB of stale `.incomplete` partials from the pre-power-off download were deleted.
