@@ -20,7 +20,7 @@ denominators = "{\"contract\": 2, \"layout\": 8, \"wording\": 4}"
 task_size = "{\"files_to_read\": 15, \"hidden_checks\": 14, \"hidden_clauses\": 48, \"lines_to_read\": 732, \"oracle_files_changed\": 2, \"oracle_lines_added\": 63, \"oracle_lines_removed\": 3, \"writable_files\": 2}"
 
 [verifier]
-timeout_sec = 120.0
+timeout_sec = 660.0
 environment_mode = "separate"
 network_mode = "no-network"
 

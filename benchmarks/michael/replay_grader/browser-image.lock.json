@@ -67,7 +67,17 @@
   "work_tmpfs": "16m noexec (Chromium profile via TMPDIR=HOME=/work; ~52 KB used)",
   "nofile_note": "Chromium navigations fail at the default 64; 128 measured sufficient, 256 for margin",
   "fsize_note": "the /work tmpfs size; Chromium (--disable-dev-shm-usage) backs screenshot buffers with TMPDIR files over 1 MB",
-  "timeout_scale": "MB_TIMEOUT_SCALE=8 in the container and an 8x candidate deadline under emulation, 1 natively"
+  "timeout_scale": "MB_TIMEOUT_SCALE=8 in the container and an 8x candidate deadline under emulation, 1 natively",
+  "cpus": 2,
+  "cpus_note": "browser image only (other runtimes keep --cpus 1): ai-02 rootless podman at --cpus 1 timed out probes (coordinator ruling 2026-12-30)",
+  "fault_policy": {
+   "retries": 2,
+   "retried": "browser launch failure, renderer crash, browser disconnect ('Target page, context or browser has been closed') during a probe; each rerun on a fresh browser",
+   "persisting_fault": "probe reports $grader_error; the host refuses to grade the run (status ungraded, error 'GraderError:grader-error: ...'), never a row fail",
+   "timeouts": "never retried; per-probe 60 s x MB_TIMEOUT_SCALE, all probes share MB_RUN_SECONDS = run budget - 60 s; a timeout is a row observation with elapsed_ms and budget_ms",
+   "run_budget_seconds": "max(task candidate_seconds, 600), x8 under emulation",
+   "events": "retried faults and timeouts are logged (mb-browser-* stderr lines) into report.browser_events"
+  }
  },
  "images": {
   "amd64": {
@@ -105,5 +115,6 @@
   "script_sha256": "4811eb369618bdff2a709ed81d9ca36775c43fa1cd3fdf7028fd4aabec535c57",
   "note": "Deterministic hash over every file's path, mode, size and sha256, computed by api.attest_browser_image (sh -c, no mounts, no network). Excluded: volatile build paths and the CA trust store / container-runtime markers that build hosts inject. Verified equal across three independent builds per arch: this host, ai-02 (podman, amd64) and the Mac (Colima, arm64), from the executor's per-file listings (kixantrix-michael-bench-local-executor-2 benchmarks/michael/executor/browser-grader)."
  },
- "dpkg_note": "dpkg_lock lists Package=Version without architecture; both arches resolve the same versions, so the two lists (and their sha256) are legitimately identical."
+ "dpkg_note": "dpkg_lock lists Package=Version without architecture; both arches resolve the same versions, so the two lists (and their sha256) are legitimately identical.",
+ "grader_revision": "r5.3 (2026-12-31): fault policy + --cpus 2; image bytes unchanged from r5"
 }

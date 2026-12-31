@@ -219,6 +219,26 @@ def attest_browser_image(image):
     return manifest
 
 
+# Browser runs: whole-run floor; the adapter gets this minus a margin as its own deadline so that a hung candidate
+# page times out probe by probe (graded fail, with timing) instead of the owner killing the run (ungraded).
+BROWSER_RUN_SECONDS = 600
+BROWSER_MARGIN_SECONDS = 60
+EVENT_LIMIT = 64
+
+
+def browser_events(stderr):
+    """Retried grader faults and probe timeouts the adapter logged (diagnostic only; never grading input)."""
+    events = []
+    for line in stderr.splitlines():
+        if line.startswith((b"mb-browser-fault ", b"mb-browser-timeout ")) and len(events) < EVENT_LIMIT:
+            kind, _, body = line.decode(errors="replace").partition(" ")
+            try:
+                events.append({"kind": kind.removeprefix("mb-browser-"), **json.loads(body)})
+            except (ValueError, TypeError):
+                events.append({"kind": "unparsed", "line": line[:256].decode(errors="replace")})
+    return events
+
+
 def browser_runtime(image):
     """Browser runtime limits: the pinned image for its architecture, 64 pids and 256 open files (Chromium page
     loads need more than the default 64), a /work profile dir, and a 16 MB file-size limit (the /work tmpfs size;
@@ -232,18 +252,18 @@ def browser_runtime(image):
     if not pinned or (pinned["id"] != image["Id"] and attest_browser_image(image) != pinned["content_manifest_sha256"]):
         raise GraderError("browser_image_not_pinned")
     emulated = arch != specs.host_arch()
-    return {"memory": "1g" if emulated else "256m", "pids": "64", "nofile": "256", "fsize": "16777216",
+    return {"memory": "1g" if emulated else "256m", "cpus": "2", "pids": "64", "nofile": "256", "fsize": "16777216",
             "emulated": emulated, "arch": arch}
 
 
 def _create_default(spec, name, run_id, image_id, browser=None):
-    memory, pids, nofile, fsize = ((browser["memory"], browser["pids"], browser["nofile"], browser["fsize"]) if browser
-                                   else ("128m", "32", "64", "1048576"))
-    env = (["-e", "TMPDIR=/work", "-e", "HOME=/work", "-e", f"MB_TIMEOUT_SCALE={8 if browser['emulated'] else 1}"]
-           if browser else [])
+    memory, cpus, pids, nofile, fsize = ((browser["memory"], browser["cpus"], browser["pids"], browser["nofile"],
+                                          browser["fsize"]) if browser else ("128m", "1", "32", "64", "1048576"))
+    env = (["-e", "TMPDIR=/work", "-e", "HOME=/work", "-e", f"MB_TIMEOUT_SCALE={8 if browser['emulated'] else 1}",
+            "-e", f"MB_RUN_SECONDS={browser['run_seconds']}"] if browser else [])
     docker("create", "-i", "--name", name, "--label", f"{LABEL}={run_id}", "--network", "none",
            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
-           "--memory", memory, "--memory-swap", memory, "--cpus", "1", "--pids-limit", pids, *env,
+           "--memory", memory, "--memory-swap", memory, "--cpus", cpus, "--pids-limit", pids, *env,
            "--ulimit", f"nofile={nofile}:{nofile}", "--ulimit", f"fsize={fsize}:{fsize}",
            "--log-driver", "none", "--tmpfs", "/work:rw,noexec,nosuid,size=16m,mode=1777",
            "--user", "65534:65534", "--workdir", "/work", image_id,
@@ -303,6 +323,8 @@ def grade(source, directory, *, seconds=10, task="validator"):
         raise ValueError("candidate execution budget must be finite and <=30 seconds")
     # Harbor anchors run the task's own test suite; their package declares a larger floor.
     seconds = max(seconds, specs.spec(task).get("candidate_seconds", 0))
+    if specs.spec(task)["runtime"] == "browser":
+        seconds = max(seconds, BROWSER_RUN_SECONDS)
     if specs.spec(task)["runtime"] == "browser" and specs.browser_arch() != specs.host_arch():
         seconds *= 8  # qemu-user emulation of the browser image; disclosed in the report's "browser" block
     directory = Path(directory).resolve()
@@ -383,6 +405,7 @@ def _grade(source, directory, *, seconds=10):
             report["containment"] = _create_anchor(spec, name, run_id, image["Id"])
         elif spec["runtime"] == "browser":
             report["browser"] = browser_runtime(image)
+            report["browser"]["run_seconds"] = str(max(10, int(seconds) - BROWSER_MARGIN_SECONDS))
             report["containment"] = _create_default(spec, name, run_id, image["Id"], report["browser"])
         else:
             report["containment"] = _create_default(spec, name, run_id, image["Id"])
@@ -408,6 +431,11 @@ def _grade(source, directory, *, seconds=10):
         report["timings"][phase] = time.monotonic() - begin
         phase, begin = "verification", time.monotonic()
         values = observations(stdout, rows, spec["valid"])
+        if spec["runtime"] == "browser":
+            report["browser_events"] = browser_events(stderr)
+            faulted = [index for index, value in enumerate(values) if isinstance(value, dict) and "$grader_error" in value]
+            if faulted:
+                raise GraderError(f"grader-error: browser launch/crash persisted after retries on probes {faulted}")
         for row, value in zip(rows, values):
             checks = [{"clause": clause, "passed": clause_passes(value, clause)}
                       for clause in row["clauses"]]

@@ -36,11 +36,13 @@
  "image_id": "sha256:30f176d4855e39d545d25000af50ebebba376429a8e0ebdd38570c96e0d6a4f0",
  "browser": {
   "arch": "amd64",
+  "cpus": "2",
   "emulated": false,
   "fsize": "16777216",
   "memory": "256m",
   "nofile": "256",
-  "pids": "64"
+  "pids": "64",
+  "run_seconds": "540"
  },
  "edits": {
   "frontend/apps/admin/src/routes/PictureQuality.svelte": [
