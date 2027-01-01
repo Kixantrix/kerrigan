@@ -7,6 +7,7 @@ Identical means: every run graded (no grader-error, no ungraded), and per phase 
 and observation digest. Retried grader faults and timeouts (report.browser_events) are listed per run. Exit 0 only
 when every task is identical."""
 import argparse
+import hashlib
 import json
 import platform
 import sys
@@ -33,6 +34,9 @@ def run(task, source):
             "counts": report["counts"], "failed": [a["original_id"] for a in report["assertions"] if not a["passed"]],
             "observation_sha256": report.get("observation_sha256"), "image_id": report.get("image_id"),
             "browser": report.get("browser"), "events": report.get("browser_events", []),
+            # Per-row digests pinpoint which probe differs when a run's observation digest does.
+            "row_sha256": [hashlib.sha256(json.dumps(a["observed"], sort_keys=True).encode()).hexdigest()[:16]
+                           for a in report["assertions"]],
             "seconds": round(time.monotonic() - started, 1)}
 
 
@@ -57,11 +61,14 @@ def main():
             keys = {json.dumps([r["status"], r["verdict"], r["counts"], r["failed"], r["observation_sha256"]])
                     for r in runs}
             identical = len(keys) == 1 and all(r["status"] == "graded" for r in runs)
+            differing = sorted({i for r in runs for i, (x, y) in enumerate(zip(r["row_sha256"], runs[0]["row_sha256"]))
+                                if x != y})
             ok &= identical and runs[0]["verdict"] == ("pass" if phase == "reference" else "fail")
             result[phase] = {"runs": count, "identical": identical, "verdict": runs[0]["verdict"],
                              "failed": runs[0]["failed"], "observation_sha256": sorted({r["observation_sha256"] or ""
                                                                                        for r in runs}),
                              "events": sum(len(r["events"]) for r in runs),
+                             "differing_rows": differing,
                              "seconds": [r["seconds"] for r in runs], "detail": runs}
         receipt["tasks"][task] = result
     receipt["deterministic"] = ok
