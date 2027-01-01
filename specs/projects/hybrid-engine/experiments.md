@@ -510,3 +510,26 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
   - Decode of resumed sessions at 67K depth: 135–168 tok/s, content-dependent and stable across repeats (session 0: 134.8/135.4; session 20: 150.8/150.9).
 - Cost with the R9700 tier full of cold pages: prefill 3,801 / 3,692 tok/s at 12K/48K (−1.5%); decode N=1 160.5, N=4 250–255. A new page that lands in GTT during decode costs a 2-copy fix at the next step.
 - Capacity is ~6.4 KB/token: 9.8 GiB of R9700 tier plus the GTT tier. 24 GiB gives ~5.3M tokens, or ~28 warm 188K sessions; 40 GiB gives ~44.
+
+**Hybrid pool at 188K and rebalance (06:10–07:50Z):**
+- **16 sessions of ~187K tokens** (~19 GiB of KV; 40 GiB GTT tier, 25 R9700 segments): 16/16 resumed fully cached, **TTFT median 0.47 s** (max 0.52 s); cold 62.6 s. MemAvailable stayed at 37.7 GiB.
+- **Rebalance**, with the hybrid pool (24 GiB GTT), `MB_DRAFT_DEPTHS=3,3,3,1,0,0,0,0`, 8×262K. The R9700 KV tier is whatever VRAM the expert layers leave:
+
+| Expert layers on R9700 | R9700 KV tier | N=1 | N=4 | N=6 | N=8 | Prefill 12K | 4×130K decode | 4×188K decode |
+|---|---|---|---|---|---|---|---|---|
+| 6 | 22 segments (~1.4M tokens) | 159.9 | 271.1 | 297.8 | 331.2 | 3,712 | 261.1 | – |
+| **8** | 14 segments (~917K tokens) | 161.1 | **283.0** | 300.6 | **335.2** | 3,740 | **261.8** | **253.5** |
+| 10 | 6 segments (~393K tokens) | 162.6 | 287.7 | 306.6 | 343.4 | 3,742 | **105.0** | – |
+
+  - When live KV exceeds the R9700 tier, the overflow stays in GTT and the R9700 reads it over PCIe. With 10 layers, 4×130K (520K live) drops to 105 tok/s.
+  - **8 layers is the recommended config.** Its R9700 tier covers 4 agents at the H4 median (4×188K = 752K live), and it beats 6 layers at short contexts: N=4 +4%, N=8 +1%.
+  - 10 layers suits only live context totals under ~390K.
+- **Ping-pong (two staggered half-batches): analysed and not built.**
+  - Decode kernels here are weight-read and latency bound. AR step time at N=2 is 11.2 ms, against 15.9 ms at N=4: halving the rows saves only ~30%.
+  - With the R9700 62.7% busy at N=4 (rocprof), two half-batches would cost each GPU ~1.4–1.6× its current per-step work. On the R9700 that is ~0.9–1.0 of the step, so perfect overlap would at best break even.
+  - Rebalancing (above) and the depth policy raise throughput more directly.
+- **Utilisation, recommended config** (8 R9700 layers, hybrid pool, depth policy; rocprof, 512-token conc run):
+  - N=4 (265 tok/s under the profiler): R9700 58.6% busy (FastMqa 53, FrontDecode<5,6> 46, FrontDecodeGdp<6> 40 ms/s); iGPU 45.5% (ExpertProjection 259 ms/s over the 5/6/8-row variants).
+  - N=8 (327 tok/s): R9700 57.5% (FrontDecode<5,8> 131, FrontDecodeGdp<8> 106, FastMqa 63); iGPU 48.9% (ExpertProjection<8,6> 283, SparseProjection 101).
+  - The iGPU's sysfs `gpu_busy_percent` (85–89%) overstates it against rocprof.
+  - Neither device is saturated. The rest is per-layer hand-off latency and launch overhead (~22K kernels/s on the R9700). Next levers: fewer launches (graph capture of the decode step, fusion) and gfx12 tuning of the 8-row FrontDecode/Gdp GEMVs that lead at N=8.
