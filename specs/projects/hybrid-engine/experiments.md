@@ -572,3 +572,14 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
   - The R9700-only parts stretch as well. Estimated step at N=8: ~28 ms against 23.9 ms, ≈ −15%.
   - The only hideable slack (~125 µs post-join per layer) sits on a true data dependency: the next expert layer's early-start input.
   - Conclusion: decode at N=8 is at this architecture's ceiling (iGPU expert reads at DRAM peak, placement near-optimal). Further gains need a model-side lever (e.g. lower-bit experts for the iGPU-hosted layers, a quality change) or different hardware.
+
+**Cross-box expert layers over USB4: roofline (09:45Z; coordinator: model first, build only on a clear win). Not built.**
+- **Measured:** `tools/usb4_rtt.py`, stdlib echo bound to the thunderbolt-net addresses only; ai-02 → ai-01; 2,000 iterations; torn down afterwards.
+  - Both cables have a **~130 µs p50 floor even at 64 B**, with a second mode at ~310–340 µs.
+  - The N=8 per-layer payload (FP32 down rows 24 KB each way) takes **310–340 µs p50 (p99 ~400–410)**, except TCP on cable 1, which held 130 µs.
+  - UDP fragments at MTU 1500 (max 65,522). No ethtool coalescing control exists (thunderbolt-net); the floor is driver and interrupt latency, outside the guardrails.
+- **Model per iGPU-hosted layer at N=8** (today: iGPU chain ~600 µs, layer ~725 µs; R9700 experts at 8 rows ~210 µs; host/GPU hand-offs on both boxes ~80 µs):
+  - Whole layer on ai-01's R9700: 310–340 + 210 + 80 ≈ 600–630 µs. Break-even to slightly worse, with a worse tail. At the 130 µs floor it would be ~420 µs (~+10%), but the floor doesn't hold reliably at 24 KB.
+  - Expert-parallel split (about 28% of experts remote, balanced): ~460 µs per side, ~+13% at p50 in theory. Realistically ~5–8%: RTT tails and per-step routing imbalance hit 20 layers every step, and partial-mix combining changes summation order (numerically equivalent).
+  - N=1 would regress unless it adapts: its iGPU chain (~180 µs) is shorter than one RTT.
+- **Verdict:** no clear win. A multi-day change (a network hand-off in the decode pass, with GPU-side waits on host flags, plus an expert server on ai-01) for ≤ ~8% realistic at N=8, while it would occupy ai-01's R9700. The user may want that card for decision, TTS and STT models. This remains an option only.
