@@ -583,3 +583,21 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
   - Expert-parallel split (about 28% of experts remote, balanced): ~460 µs per side, ~+13% at p50 in theory. Realistically ~5–8%: RTT tails and per-step routing imbalance hit 20 layers every step, and partial-mix combining changes summation order (numerically equivalent).
   - N=1 would regress unless it adapts: its iGPU chain (~180 µs) is shorter than one RTT.
 - **Verdict:** no clear win. A multi-day change (a network hand-off in the decode pass, with GPU-side waits on host flags, plus an expert server on ai-01) for ≤ ~8% realistic at N=8, while it would occupy ai-01's R9700. The user may want that card for decision, TTS and STT models. This remains an option only.
+
+**Jan 1 afternoon: the user asked whether more R9700 use could still raise tok/s.**
+- **Higher concurrency** (recommended config at 16×64K, disclosed; AR at N≥5):
+
+| N | Aggregate | Per stream |
+|---|---|---|
+| 8 | 337.4 | 42.1 |
+| 12 | 287.9 | **24.0** |
+| 16 | 334.7 | **20.9** |
+
+  - No aggregate gain above 8, and per-agent speed drops well below the ~40 tok/s line. Not pursued.
+- **Fractional per-layer expert split (roofline):** give every expert layer a fraction f of its experts on the R9700, instead of 8 whole layers there.
+  - Inputs, all measured: iGPU ~10 µs per unique expert read (W1+W2) + ~95 µs fixed per layer; R9700 ~4 µs per expert + ~30 µs fixed; R9700 mixer ~220 µs at 8 rows; post-join ~125 µs; ~50 unique experts per layer at 8 rows and ~25–30 at 3–4.
+  - Calibration: 20 × 725 + 8 × ~545 + ~5.0 ms other = 23.9 ms per step at N=8, matching the measured 335 tok/s.
+  - With the same R9700 expert bytes (f ≈ 0.29): per layer ≈ max(iGPU 452, R9700 307) + 125 = 577 µs over 28 layers, a step of ≈ 21.2 ms.
+  - Predicted: **N=8 +~13% (~378), N=4 +~10–12% (~313), N=1 +~9% (~175)**.
+  - With the 10-layer memory budget (f ≈ 0.36): N=8 +~19%. A balanced f ≈ 0.49 would give +~30%, but needs ~9 GiB more R9700 VRAM.
+  - Routing imbalance (uniform routing, ±~3 experts per side per step) costs little, because the R9700 side keeps ~145 µs of slack.
