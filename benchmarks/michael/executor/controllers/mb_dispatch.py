@@ -6,7 +6,7 @@ usage: mb_dispatch.py ALIAS MODEL PROXY_PORT ORDER_JSON N --model-host ai-01|ai-
 - auto: the box not hosting the model; if that box fails its gate (MemAvailable < 12 GiB or load1 > 16; ai-01's Clanker live-use gate is lifted since
   Clanker was stopped 2026-12-31, opt back in with MB_AI01_LIVE_GATE=1), the other box if it passes; else refuse.
 - --split: N workers divided across both hosts (ceil on the model-less host), all claiming from queue_server.py on ai-02.
-- Safety proof: MB_DISPATCH_SAFETY (default mbr7-v31r53-safety, sealed at native-v31 158692a0; present on both hosts).
+- Safety proof: MB_DISPATCH_SAFETY (default mbr7-v31r53-safety, sealed at native-v31-r53 08211299 (grader r5.3); present on both hosts).
 - Every run writes <files>/dispatch/<ALIAS>.json (placement, gates, split, claims) and pulls each host's root to the Mac."""
 import json, math, os, subprocess, sys, time
 SSH = ["ssh", "-i", os.path.expanduser("~/.ssh/homelab_ed25519"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=20"]

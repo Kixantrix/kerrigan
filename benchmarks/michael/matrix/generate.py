@@ -739,7 +739,9 @@ def sealed_local_records(path):
                 receipt = json.loads(candidate.read_bytes())
                 if receipt.get("evidence_root") != alias:
                     continue
-                run = root / alias / "trials" / receipt["task"] / f"repeat-{receipt['repeat']}" / receipt["model"]
+                # BYOK roots keep the native batch layout <task>/repeat-N/<model> (no trials/ level).
+                run = (root / alias / ("" if byok_alias else "trials") / receipt["task"] / f"repeat-{receipt['repeat']}" /
+                       receipt["model"])
                 if (receipt.get("cause") != "task" or receipt.get("counts_as_model_failure") is not False or
                         receipt.get("outcomeSha256") != hashlib.sha256((run / "outcome.json").read_bytes()).hexdigest() or
                         receipt.get("graderReportSha256") != hashlib.sha256(
@@ -749,7 +751,9 @@ def sealed_local_records(path):
                 states = Ledger(run.parent / "ledger.jsonl")._read(io.BytesIO((run.parent / "ledger.jsonl").read_bytes()))[0]
                 frozen = states[receipt["model"]]["bundle"]["agent"]["configuration"]["value"]["condition"]
                 excluded.append({"task": receipt["task"], "model": receipt["model"], "round": alias,
-                                 "condition": frozen + "/" + alias.removeprefix("mbr3-local-").removeprefix("mbr3-home-"),
+                                 "condition": frozen + ("/byok/" + json.loads((root / alias / "byok.json").read_bytes()).get(
+                                     "condition", alias.removeprefix("mbr3-byok-")) if byok_alias else
+                                     "/" + alias.removeprefix("mbr3-local-").removeprefix("mbr3-home-")),
                                  "status": "task-caused", "closes_scheduled_slot": True, "failure_modes": ["task-caused"],
                                  "label": receipt.get("label"), "adjudication": candidate.name,
                                  "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest()})
