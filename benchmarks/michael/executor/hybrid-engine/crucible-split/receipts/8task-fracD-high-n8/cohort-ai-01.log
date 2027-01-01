@@ -1,0 +1,32 @@
+2027-01-01T21:17:25Z byok cohort start mbr7-v31-nano-fracD-high-n8 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T21:17:25Z byok cohort start mbr7-v31-nano-fracD-high-n8 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T21:17:25Z byok cohort start mbr7-v31-nano-fracD-high-n8 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T21:17:25Z byok cohort start mbr7-v31-nano-fracD-high-n8 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T21:17:25Z byok cohort start mbr7-v31-nano-fracD-high-n8 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T21:17:25Z byok cohort start mbr7-v31-nano-fracD-high-n8 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T21:17:25Z byok cohort start mbr7-v31-nano-fracD-high-n8 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T21:17:25Z byok cohort start mbr7-v31-nano-fracD-high-n8 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T21:17:25Z claimed validator from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T21:17:25Z claimed sr-temporal-assay from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T21:17:25Z claimed research-cs-speech-stack-v4 from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T21:17:25Z claimed research-admin-auth-choice from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T21:17:25Z claimed plan-pa-wave2-ownership from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T21:17:25Z claimed cs-mismatch-stage-authority-v2 from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T21:17:25Z claimed kirkland-compose-adoption from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T21:17:25Z claimed vhs-room-registry-sync-v2 from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T21:22:47Z done 1 research-admin-auth-choice pass session_idle 321 {'decision': {'passed': 2, 'total': 2}, 'elimination': {'passed': 7, 'total': 7}, 'evidence': {'passed': 3, 'total': 3}, 'repo': {'passed': 2, 'total': 2}, 'synthesis': {'passed': 2, 'total': 2}, 'uncertainty': {'passed': 2, 'total': 2}}
+2027-01-01T21:22:47Z byok cohort end
+2027-01-01T21:22:48Z done 1 sr-temporal-assay pass session_idle 322 {'diagnosis': {'passed': 3, 'total': 3}, 'preservation': {'passed': 2, 'total': 2}, 'reproduce': {'passed': 6, 'total': 6}}
+2027-01-01T21:22:48Z byok cohort end
+2027-01-01T21:24:12Z done 1 cs-mismatch-stage-authority-v2 pass session_idle 406 {'preservation': {'passed': 8, 'total': 8}, 'refusal': {'passed': 7, 'total': 7}, 'review': {'passed': 3, 'total': 3}}
+2027-01-01T21:24:12Z byok cohort end
+2027-01-01T21:25:27Z done 1 research-cs-speech-stack-v4 pass session_idle 481 {'decision': {'passed': 10, 'total': 10}, 'evidence': {'passed': 3, 'total': 3}, 'synthesis': {'passed': 4, 'total': 4}, 'uncertainty': {'passed': 3, 'total': 3}}
+2027-01-01T21:25:27Z byok cohort end
+2027-01-01T21:26:57Z done 1 plan-pa-wave2-ownership pass session_idle 571 {'boundaries': {'passed': 3, 'total': 3}, 'ownership': {'passed': 6, 'total': 6}, 'scope': {'passed': 2, 'total': 2}, 'wave': {'passed': 3, 'total': 3}}
+2027-01-01T21:26:57Z byok cohort end
+2027-01-01T21:28:07Z done 1 validator pass session_idle 640 {'preservation': {'passed': 15, 'total': 15}, 'regression': {'passed': 10, 'total': 10}}
+2027-01-01T21:28:07Z byok cohort end
+2027-01-01T21:29:52Z done 1 kirkland-compose-adoption pass session_idle 746 {'discover': {'passed': 5, 'total': 5}, 'import': {'passed': 10, 'total': 10}, 'parse': {'passed': 3, 'total': 3}, 'preservation': {'passed': 2, 'total': 2}}
+2027-01-01T21:29:52Z byok cohort end
+2027-01-01T21:32:53Z done 1 vhs-room-registry-sync-v2 pass session_idle 926 {'conflicts': {'passed': 6, 'total': 6}, 'guard': {'passed': 3, 'total': 3}, 'operations': {'passed': 7, 'total': 7}, 'preservation': {'passed': 4, 'total': 4}, 'replication': {'passed': 6, 'total': 6}, 'tombstones': {'passed': 7, 'total': 7}}
+2027-01-01T21:32:53Z byok cohort end
