@@ -533,3 +533,12 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
   - N=8 (327 tok/s): R9700 57.5% (FrontDecode<5,8> 131, FrontDecodeGdp<8> 106, FastMqa 63); iGPU 48.9% (ExpertProjection<8,6> 283, SparseProjection 101).
   - The iGPU's sysfs `gpu_busy_percent` (85–89%) overstates it against rocprof.
   - Neither device is saturated. The rest is per-layer hand-off latency and launch overhead (~22K kernels/s on the R9700). Next levers: fewer launches (graph capture of the decode step, fusion) and gfx12 tuning of the 8-row FrontDecode/Gdp GEMVs that lead at N=8.
+
+**Decode critical path at N=8 (07:30–08:10Z, recommended config):**
+- Per-layer timeline (rocprof trace, one N=8 decode step): in each iGPU-hosted expert layer, the iGPU chain takes ~600 µs (ExpertProjection<8,6> 343–445 µs, SparseProjection 103–145 µs, GroupedDecode/WideQueue). The R9700 finishes its part of the layer in ~220 µs and waits.
+  - The head screen `Coarse<8>` (~1.0 ms) runs after all layers with the iGPU idle.
+- **The iGPU expert kernels are DRAM-bandwidth bound.** ExpertProjection median: 77 µs at 1 row (10 routed experts, ~7.7 µs each, ≈2 MB at ~260 GB/s); 135/173/220/259/306 µs at 2–6 rows; ~350–380 µs at 8 rows (~50 unique experts).
+  - Kernel tuning on the iGPU side has little headroom. The lever is placement: more expert bytes on the R9700 (644 GB/s), which R9700 VRAM limits.
+- Negative results (built, measured, default unchanged):
+  - `MB_FRONT_WMMA_MIN=5`: 5–8-row trunk passes through the split-K WMMA kernel give N=1/4/6/8 160/205/210/251, against 161/283/301/335. At `=2`: 89/196/209/250. The per-row GEMV (FrontDecode) stays.
+  - `MB_SCREEN_WMMA_MIN=2` (CoarseWmma for 2–8-row head screens) gives 134/239/262/303, against 162/275/302/338. Greedy output is identical (the screen only picks candidates for the exact rescore). Not adopted.
