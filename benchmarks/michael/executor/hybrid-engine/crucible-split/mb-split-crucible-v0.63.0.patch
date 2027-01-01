@@ -29,6 +29,29 @@ index 38a086f3..bdfb9283 100644
  add_hip_tu(nemochonk_dflash2_check tests/nemochonk/test_dflash2_gpu.hip NEMO_DFLASH2_TEST_OBJ)
  set(NEMO_DFLASH2_GPU "${CMAKE_BINARY_DIR}/bin/nemochonk_dflash2_gpu")
  add_custom_command(OUTPUT "${NEMO_DFLASH2_GPU}"
+diff --git a/engine/exl3/lin_fused.h b/engine/exl3/lin_fused.h
+index 708a01a1..cc8e720b 100644
+--- a/engine/exl3/lin_fused.h
++++ b/engine/exl3/lin_fused.h
+@@ -235,10 +235,18 @@ __device__ __forceinline__ void FrontWmmaSplitBlock(const LinJob& j, Store store
+         const GemmH16 bf = GemmBFragment<true>(p2, b_wave, lane);
+ #pragma unroll
+         for (int r = 0; r < RM; ++r)
++#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
++          acc[r] = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(mb_wmma12::Half(afr[r]), mb_wmma12::Half(bf), acc[r]);
++#else
+           acc[r] = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(afr[r], bf, acc[r]);
++#endif
+       }
+     }
+   }
++#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
++#pragma unroll
++  for (int r = 0; r < RM; ++r) acc[r] = mb_wmma12::ToGfx11(acc[r]);  // mb-split gfx12: one conversion after K
++#endif
+ 
+   const size_t col_base = size_t(group) * 128u + size_t(wave) * 16u + size_t(lane & 15);
+   float* p_split = j.partial + size_t(split) * size_t(j.R) * size_t(j.O) + col_base;
 diff --git a/engine/model/nemochonk/decode_forward.h b/engine/model/nemochonk/decode_forward.h
 index baba746a..3376a75f 100644
 --- a/engine/model/nemochonk/decode_forward.h
@@ -181,6 +204,33 @@ index b41873fc..fb686518 100644
    const int blocks=m+(shared ? m*kInner/vector_ops::kNormThreads : 0);
    MixNorm<<<blocks,vector_ops::kNormThreads>>>(out,x,weights,gain,m,shared,packed);
    HIP_OK(hipGetLastError());
+diff --git a/engine/model/nemochonk/kernels/head_screen.h b/engine/model/nemochonk/kernels/head_screen.h
+index b37ab50c..6a1c6591 100644
+--- a/engine/model/nemochonk/kernels/head_screen.h
++++ b/engine/model/nemochonk/kernels/head_screen.h
+@@ -253,7 +253,11 @@ __global__ void __launch_bounds__(128) CoarseWmma(
+       for (int m=0;m<RM;++m) {
+         Short16 a;
+         __builtin_memcpy(&a,&xs[m*16+(lane&15)][p*16],sizeof(a));
++#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
++        gacc[m]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(mb_wmma12::Half(a),mb_wmma12::Half(b),gacc[m]);
++#else
+         gacc[m]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(a,b,gacc[m]);
++#endif
+       }
+     }
+ #pragma unroll
+@@ -262,6 +266,10 @@ __global__ void __launch_bounds__(128) CoarseWmma(
+       for (int z=0;z<8;++z) acc[m][z]=fmaf(gacc[m][z],sc,acc[m][z]);
+     __syncthreads();
+   }
++#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
++#pragma unroll
++  for (int m=0;m<RM;++m) acc[m]=mb_wmma12::ToGfx11(acc[m]);  // mb-split gfx12: column scales are layout-agnostic
++#endif
+ #pragma unroll
+   for (int m=0;m<RM;++m) {
+ #pragma unroll
 diff --git a/engine/model/nemochonk/kernels/native_tile.h b/engine/model/nemochonk/kernels/native_tile.h
 index 7c8f878d..923a33f1 100644
 --- a/engine/model/nemochonk/kernels/native_tile.h

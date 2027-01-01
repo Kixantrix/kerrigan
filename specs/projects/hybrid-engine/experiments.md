@@ -394,3 +394,22 @@ reuse.
 - Native gfx12 variants of the WMMA trunk decode kernels (FrontWmmaSplit*, CoarseWmma), which pay the shim's accumulator conversion on every call.
 - gfx12 tuning of TileProduct (its bank layout targets gfx1151).
 - Fewer prefill hand-offs (chunks of 870 rows).
+
+**Follow-up (01:00–01:50Z):**
+- **Native gfx12 trunk WMMA.** `FrontWmmaSplitBlock` (FrontWmmaSplit and FrontWmmaSplitGdp) and `CoarseWmma` now keep their accumulators in gfx12 layout and convert once.
+  - Greedy outputs are still correct.
+  - Decode, warmed (the conc prompt differs per `reasoning_effort`, so the first run at each effort is cold): N=1 166.3–166.8, **N=4 250.0 / 249.8**; cold first runs 210–222.
+  - Prefill is unchanged at 1,461 / 1,422.
+- **Context-depth probe** (MBR5 `context_depth_probe.py`, the same seeds as the stock Track C run):
+
+| Target depth | Task | Prompt tokens | Result | TTFT | Decode at depth |
+|---|---|---|---|---|---|
+| 128K | Retrieval | 129,717 | 8/8 | 102 s | 189 tok/s |
+| 128K | Code edit | 156,819 | Exact | 132 s | 184 tok/s |
+| 256K | Retrieval | 259,662 | 8/8 | 236 s | 187 tok/s |
+| 256K | Code edit | — | Not run: ~314K tokens exceeds the 262,144 context (HTTP 400) | — | — |
+| 512K (ctx 1,048,576, 1 stream) | Retrieval | 519,044 | 8/8 | 592 s | 147 tok/s |
+| 512K (ctx 1,048,576, 1 stream) | Code edit | 628,746 | Exact | 778 s | 143 tok/s |
+
+  - Stock passed the same probes (8/8 and exact at 32K–512K; 8/8 at ~1M). No systematic quality loss.
+  - Prefill at depth is 0.81–1.27K tok/s, against stock ≈ 2.9K. This is the remaining gap.
