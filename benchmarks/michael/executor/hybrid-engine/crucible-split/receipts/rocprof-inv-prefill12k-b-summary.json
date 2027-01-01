@@ -1,0 +1,138 @@
+{
+ "window_s": 4.0,
+ "agents": {
+  "Agent 1": {
+   "name": [
+    "AMD",
+    "GPU"
+   ],
+   "kernels": 1801,
+   "busy_frac": 0.626,
+   "idle_ms_per_s": 374.2,
+   "gaps_n": 1800,
+   "gap_p50_us": 3.6,
+   "gap_p95_us": 6344.7,
+   "top": [
+    [
+     "TileProduct",
+     460.7,
+     138
+    ],
+    [
+     "GatherRows",
+     91.7,
+     99
+    ],
+    [
+     "ScanUnits",
+     27.5,
+     51
+    ],
+    [
+     "PanelIndexScoresFp8Tiled",
+     17.4,
+     86
+    ],
+    [
+     "LogitPanel",
+     8.1,
+     34
+    ],
+    [
+     "WideBf16Kernel",
+     6.7,
+     17
+    ],
+    [
+     "WideHoldPanelKernel",
+     2.9,
+     18
+    ],
+    [
+     "RoutePrepared",
+     2.7,
+     238
+    ],
+    [
+     "SelectRow",
+     1.7,
+     86
+    ],
+    [
+     "WideDsaPanelKernel",
+     1.3,
+     4
+    ],
+    [
+     "NarrowPanelBf16Kernel",
+     1.3,
+     4
+    ],
+    [
+     "ExpandTileCoalesced",
+     1.2,
+     85
+    ],
+    [
+     "MergeToPanel",
+     0.8,
+     103
+    ],
+    [
+     "ExpandMx8Tile",
+     0.6,
+     57
+    ]
+   ]
+  },
+  "Agent 2": {
+   "name": [
+    "AMD",
+    "GPU"
+   ],
+   "kernels": 1666,
+   "busy_frac": 0.315,
+   "idle_ms_per_s": 685.1,
+   "gaps_n": 1665,
+   "gap_p50_us": 2.1,
+   "gap_p95_us": 1041.0,
+   "top": [
+    [
+     "PackedW2",
+     105.9,
+     238
+    ],
+    [
+     "PackedW1",
+     95.5,
+     238
+    ],
+    [
+     "FirstW1",
+     65.4,
+     238
+    ],
+    [
+     "PromptW2",
+     35.4,
+     238
+    ],
+    [
+     "MixNorm",
+     6.8,
+     238
+    ],
+    [
+     "GroupInput",
+     4.8,
+     238
+    ],
+    [
+     "GroupKernel",
+     1.1,
+     238
+    ]
+   ]
+  }
+ }
+}
