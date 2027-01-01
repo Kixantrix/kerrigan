@@ -456,3 +456,41 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
   - Long prompts (`tools/lplong.py`, a secret code buried in 20K/90K filler): top-1 5/5, overlap 18–20, max |Δlogprob| 0.38–0.69.
   - Depth probe: 8/8 retrieval at 128K and 256K, code edit exact at 128K. The 256K code edit exceeds ctx (HTTP 400, as before). Prefill at depth is now 3,164 (128K) / 2,682 (256K), against 1,267 / 1,102 before.
   - Greedy remains coherent. n1≠n4 as for stock (batch-dependent numerics).
+
+**KV/cache tier and N-scaling (03:30–05:40Z):**
+
+*Conversation cache / warm sessions.* On Nano v0.63 a warm session is KV pages retained in the paged pool (411,904 B per 64 tokens, ~6.4 KB/token), plus a GDP checkpoint in the host-side cache budget. In the inverted config the pool sits in R9700 VRAM.
+- 10 idle sessions of ~67K tokens: all resumed fully cached in 0.06–0.13 s (`retention-inv-state.jsonl`).
+- 30 sessions, cyclic: 0/30 resumed (`retention30-*`). This held with the 512 MiB budget and with 16 GiB; the 16 GiB run needed a patch so the budget is charged to host memory only (`MB_SPLIT_INVERT` branch in the pool fit, nemochonk_backend.h).
+- Crucible's `--state-dir` spill tier (tested on tmpfs) restores nothing: spill checkpoints are gated on `!NeedsRebase()`, which is false in default non-exact serving.
+- All KV in iGPU GTT (`MB_KV_DEVICE=1`; the R9700 reads and writes the pages over PCIe) works but costs:
+  - Decode at 1.5K context: N=1 146 vs 160.7, N=4 218 vs 253.
+  - Prefill at 48K: 2,412 vs 3,746 tok/s.
+  - Rejected for live KV. Next is a hybrid pool: live pages in R9700 segments, idle pages in GTT segments, relocated on resume (the pool has RelocateActivePage/RelocateColdPage).
+
+*N-scaling.* Aggregate decode tok/s over N streams (`tools/nsweep.py`: conc_bench 512 tokens, reasoning off, warmed). Stock and split-exact ran at 8×262K; inverted at 8×128K (a disclosed config, because of R9700 VRAM).
+
+| N | Stock | split-exact (19 layers) | Inverted, stock MTP policy | **Inverted + `MB_DRAFT_DEPTHS=3,3,3,1,0,0,0,0`** |
+|---|---|---|---|---|
+| 1 | 90.6 | 106.4 | 159.9 | **160.0** |
+| 2 | 124.3 | 149.9 | 215.6 | **215.2** |
+| 3 | 150.0 | 187.6 | 253.9 | **253.7** |
+| 4 | 168.3 | 216.0 | 254.2 | **276.6** |
+| 5 | 182.8 | 236.0 | ~244 | **266.0** |
+| 6 | 191.3 | 248.5 | 240.3 | **284.4** |
+| 7 | 197.9 | 255.5 | ~248 | **300.4** |
+| 8 | 205.2 | 271.5 | 258.1 | **315.3** |
+
+- **Per-request MTP depth on the inverted split** (`"spec"`):
+  - N=2: AR 179, MTP-1 212, MTP-2 215, MTP-3 216.
+  - N=3: AR 225, MTP-1 251, MTP-2 250, MTP-3 254.
+  - N=4: AR 251, **MTP-1 271**, MTP-3 254.
+  - N=5: **AR 266**, MTP-1 257, MTP-2 244.
+  - N=6: **AR 289**, MTP-1 244, default 240.
+  - N=7: **AR 303**, MTP-1 248.
+  - N=8: **AR 320**, MTP-1 259, MTP-3 258.
+- Crucible's server adapts drafts per step. At N=8 the default and MTP-3 both ran ~12 rows per pass (about 1 draft per stream); N=4 averaged 7 rows. **The unfused 32-row case (N=8×MTP-3) never occurs**, because the scheduler caps it.
+- `CRUCIBLE_PACKED_ROWS` has no effect for this backend. The per-slot depth comes from the plugin's `BatchDraftDepth` (stock: 3 below 6 streams, 2 at 6–7, 1 at 8). `MB_DRAFT_DEPTHS` overrides it (non-exact only).
+- **Raising the fused cap to 32 rows is not worth it here.** AR beats MTP at N≥5 even though the ≤16-row MTP passes are fused. On the split, a wider verify pass costs more than its accepted drafts return: more unique experts on the iGPU, and the MTP head on the R9700.
+- Stock (iGPU) and split-exact are nearly indifferent between AR and MTP at N=8 (204 vs 205, 273 vs 272). Their depth policy needs no change.
+- **Busy %.** iGPU sysfs `gpu_busy_percent` was 71% at N=1, 81–85% at N=2–4 and 89% at N≥5 on the inverted split, 94–99% on stock and split-exact. The R9700's sysfs counter reads a flat 100% whenever a queue is resident, so it's unusable; use rocprof for the R9700 (62.7% at N=4; 38.6% in 12K prefill). split-exact's R9700 reads 41–48%.

@@ -52,6 +52,41 @@ index 708a01a1..cc8e720b 100644
  
    const size_t col_base = size_t(group) * 128u + size_t(wave) * 16u + size_t(lane & 15);
    float* p_split = j.partial + size_t(split) * size_t(j.R) * size_t(j.O) + col_base;
+diff --git a/engine/ffi/nemochonk_backend.h b/engine/ffi/nemochonk_backend.h
+index b4f8e3c8..c74de313 100644
+--- a/engine/ffi/nemochonk_backend.h
++++ b/engine/ffi/nemochonk_backend.h
+@@ -2412,8 +2412,17 @@ template<class Network> class NemoEngine final : public ffi::EngineBackend {
+       const uint64_t reserve_bytes = uint64_t(std::max(0, reserve_mib_)) << 20;
+       const uint64_t cache_bytes = uint64_t(std::max(0, cfg.cache_mib)) << 20;
+       const uint64_t fixed_extra = need + cache_bytes + reserve_bytes;
+-      const uint64_t uma_avail = std::min<uint64_t>(host_avail, available);
+-      const uint64_t kv_avail = uma_avail > fixed_extra ? (uma_avail - fixed_extra) : 0;
++      // mb-split: with MB_KV_DEVICE the pool lives in iGPU GTT (host memory), not in the trunk device VRAM.
++      const uint64_t uma_avail = std::getenv("MB_KV_DEVICE") ? host_avail : std::min<uint64_t>(host_avail, available);
++      uint64_t kv_avail = uma_avail > fixed_extra ? (uma_avail - fixed_extra) : 0;
++      // mb-split inverted: the conversation cache (GDP checkpoints, spill staging) is host memory; the page pool is
++      // trunk-device VRAM. Charge each to its own memory instead of both to min(host, device).
++      if (std::getenv("MB_SPLIT_INVERT") && !std::getenv("MB_KV_DEVICE")) {
++        const uint64_t dev_fixed = need + reserve_bytes, host_fixed = need + cache_bytes + reserve_bytes;
++        const uint64_t dev_room = available > dev_fixed ? available - dev_fixed : 0;
++        const uint64_t host_room = host_avail > host_fixed ? host_avail - host_fixed : 0;
++        kv_avail = std::min(dev_room, host_room);
++      }
+       const uint64_t raw_pages = kv_avail / kNemoPageBudgetBytes;
+       const uint64_t max_uma_pages = raw_pages > uint64_t(cfg.slots) ? (raw_pages - uint64_t(cfg.slots)) : 0;
+       const uint64_t max_uma_segs = max_uma_pages / kKvDefaultPagesPerSegment;
+@@ -2428,7 +2437,9 @@ template<class Network> class NemoEngine final : public ffi::EngineBackend {
+           : std::min<uint64_t>(std::max<uint64_t>(min_pages * uint64_t(std::max(cfg.slots, 2)),
+                                                   min_pages + cache_bytes / kNemoPagePayloadBytes),
+                                max_uma_pages);
+-      const uint32_t target_segs = uint32_t((target_pages + kKvDefaultPagesPerSegment - 1) / kKvDefaultPagesPerSegment);
++      // mb-split: MB_KV_EXTRA_GIB adds pool pages (retention for idle sessions) within the UMA limit.
++      const uint64_t mb_extra = std::getenv("MB_KV_EXTRA_GIB") ? (uint64_t(std::atoi(std::getenv("MB_KV_EXTRA_GIB"))) << 30) / kNemoPageBudgetBytes : 0;
++      const uint32_t target_segs = uint32_t((std::min<uint64_t>(target_pages + mb_extra, max_uma_pages) + kKvDefaultPagesPerSegment - 1) / kKvDefaultPagesPerSegment);
+       const uint32_t max_segs = std::clamp<uint32_t>(
+           std::min<uint32_t>(std::max(target_segs, cfg.kv_min_segments),
+                              uint32_t(std::min<uint64_t>(max_uma_segs, kKvMaxSegments))),
 diff --git a/engine/model/nemochonk/decode_forward.h b/engine/model/nemochonk/decode_forward.h
 index baba746a..3376a75f 100644
 --- a/engine/model/nemochonk/decode_forward.h
@@ -234,6 +269,26 @@ index b41873fc..fb686518 100644
    const int blocks=m+(shared ? m*kInner/vector_ops::kNormThreads : 0);
    MixNorm<<<blocks,vector_ops::kNormThreads>>>(out,x,weights,gain,m,shared,packed);
    HIP_OK(hipGetLastError());
+diff --git a/engine/model/nemochonk/gpu_forward.h b/engine/model/nemochonk/gpu_forward.h
+index e98d1361..827067c1 100644
+--- a/engine/model/nemochonk/gpu_forward.h
++++ b/engine/model/nemochonk/gpu_forward.h
+@@ -533,7 +533,14 @@ class UnifiedKvSlab {
+ 
+   bool TryAllocateSegment(uint32_t seg_id) {
+     if (!configured_ || seg_id >= max_segments_ || segments_[seg_id].Data()) return false;
+-    if (!segments_[seg_id].TryAllocate(size_t(pages_per_segment_) * kUnifiedPageBytes)) {
++    // mb-split: MB_KV_DEVICE=<HIP id> places the KV page segments on that device (iGPU GTT); the trunk device
++    // reads and writes them over PCIe (the working peer direction).
++    int mb_prev = -1;
++    const char* mb_kv = std::getenv("MB_KV_DEVICE");
++    if (mb_kv) { HIP_OK(hipGetDevice(&mb_prev)); HIP_OK(hipSetDevice(std::atoi(mb_kv))); }
++    const bool mb_ok = segments_[seg_id].TryAllocate(size_t(pages_per_segment_) * kUnifiedPageBytes);
++    if (mb_kv) HIP_OK(hipSetDevice(mb_prev));
++    if (!mb_ok) {
+       return false;
+     }
+     BindSegmentBuffer(seg_id, segments_[seg_id].Data(), size_t(pages_per_segment_));
 diff --git a/engine/model/nemochonk/kernels/g32.h b/engine/model/nemochonk/kernels/g32.h
 index 7f625315..3669270b 100644
 --- a/engine/model/nemochonk/kernels/g32.h
@@ -687,6 +742,28 @@ index 559e5a7c..cbe67826 100644
  #pragma unroll
    for (int i=0;i<groups*8;++i) {
      const int r=2*i+t/16%2;
+diff --git a/engine/model/nemochonk/model.h b/engine/model/nemochonk/model.h
+index 4e90f66e..299973be 100644
+--- a/engine/model/nemochonk/model.h
++++ b/engine/model/nemochonk/model.h
+@@ -23,6 +23,17 @@ inline constexpr int kPackedRows=32;
+ // (C=6: 18 rows, C=7: 21, C=8: 16). Use the active batch, not the configured slots.
+ inline int BatchDraftDepth(int active, bool exact) {
+   if (active<=0 || active>8) return 0;
++  // mb-split: MB_DRAFT_DEPTHS="d1,d2,...,d8" overrides the batched MTP depth per active stream count (the split's
++  // verify-pass cost curve differs from the iGPU's). Exact numerics keep the stock depth.
++  if (!exact) {
++    static const std::vector<int> mb_depths = [] {
++      std::vector<int> v;
++      if (const char* e = std::getenv("MB_DRAFT_DEPTHS"))
++        for (const char* p = e; *p;) { v.push_back(std::atoi(p)); while (*p && *p != ',') ++p; if (*p) ++p; }
++      return v;
++    }();
++    if (size_t(active) <= mb_depths.size()) return std::clamp(mb_depths[size_t(active) - 1], 0, 3);
++  }
+   if (exact || active<6) return 3;
+   if (active<=7) return 2;
+   return 1;
 diff --git a/engine/model/nemochonk/native_prefill_forward.h b/engine/model/nemochonk/native_prefill_forward.h
 index a1a45b23..c2d3e3ce 100644
 --- a/engine/model/nemochonk/native_prefill_forward.h
