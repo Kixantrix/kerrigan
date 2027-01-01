@@ -349,3 +349,48 @@ reuse.
 - **Conclusion: expert offload is saturated at ~215 tok/s for N=4.** Further gains need the iGPU trunk, attention or launch count to shrink.
 - **perf on the engine thread (split, N=4).** About 22% of samples are BusyWaitSignal, ~23% are HIP runtime code, and 7.4% are `hsa_signal_destroy` (cross-device event signal churn). The engine isn't launch-saturated.
 - **ai-01 weights.** The Nano HF checkpoint on ai-01 is SHA-256-identical to ai-02's. 37 GB of stale `.incomplete` partials from the pre-power-off download were deleted.
+
+## Inverted split (Jan 1, user: "invert the split" — trunk, KV, head and MTP on the R9700)
+
+**Build** (same patch, `MB_SPLIT_INVERT=1`; `build-inv`):
+- The main engine is compiled for gfx1201, with `wmma_gfx12_shim.h` force-included.
+  - The shim emulates gfx11 wave32 WMMA on gfx12: A/B halves are selected locally, and C/D are exchanged via `permlanex16`.
+  - Validated against a float64 reference (`tools/wmma_shim_test.hip`). gfx11 needs replicated upper lanes, which `tools/wmma_upper.hip` confirms.
+- The expert TU is compiled for gfx1151 (iGPU).
+- Remote-group experts and their scales are allocated on the iGPU at load and adopted in place.
+- Crucible's kernel parity suite passes on the R9700 with the shim (dsa, gdp, g64, linear, native_*, batch_decode). The tests that don't pass lack fixtures.
+
+**Bugs found and fixed:**
+- **iGPU→R9700 peer access returns bad data on this platform**, with the iGPU reading or writing R9700 VRAM, even though HIP reports peer access enabled. Shadow diffs showed the iGPU's copies of the R9700's routing/down fully mismatched.
+  - Other causes ruled out: weights byte-identical across placements (plane hashes), event ordering (host sync), head screen, WMMA shim, and R9700 decode kernels (correct when the R9700 computes the experts).
+  - Fix: the R9700 pushes inputs into iGPU buffers and pulls the mixture back. One-time mirrors are staged via the host. The working direction is the R9700 reading and writing iGPU memory, as in split-exact.
+- **Prefill experts on the iGPU** (`mbrx_prefill`, via the native-prefill `NativeMixture` intercept) produced zeros at first. `PanelExperts` reads `Scratch::activation` (an activation lookup table filled at load), so the engine's Scratch tail is now copied once.
+- `native_prefill=off` is broken on gfx1201 and not used. Stock-format handling: FP32 rows from the iGPU are packed with `PackInput<kLatent>` when the BF16 panel format is expected.
+- **Prefill speed.** The shim's per-call accumulator conversion made `TileProduct` slow (784 ms/s busy). A native gfx12 path keeps the accumulators in gfx12 layout across K and converts once: 600 → 1,460 tok/s.
+
+**Quality: numerically equivalent, not byte-identical** (gfx12 WMMA in the trunk).
+- Prefill next-token: top-1 = stock on 8/8 prompts, top-20 overlap 16–20, max |Δlogprob| 0.18–0.43.
+- Per-layer prompt routing overlap with stock: 94–99%.
+- Greedy continuations are coherent and correct (primes/sum 129, Fibonacci, French). They diverge from stock after 1–260 characters.
+
+**Numbers** (ai-02, same conc_bench client, warmed, `--ctx 262144 --streams 4 --no-vision --conversation-cache-mib 512 --memory-reserve-gib 1`):
+
+| Config | R9700 VRAM | N=1 | N=4 none | N=4 high | Prefill 12K / 48K |
+|---|---|---|---|---|---|
+| Stock | – | 88.6 | 136.8 | 161.7 | 2,978 / 2,865 |
+| split-exact (19 layers on R9700) | 29.7 GiB | 106 | 215.6 | 216.4 | ≈ stock |
+| Inverted, 0 expert layers on R9700 (28 on iGPU) | 12.1 GiB | 158.1 | 229.2 | 229.3 | 469 / 489 (experts read over PCIe) |
+| **Inverted, 6 expert layers on R9700** | 21.3 GiB | 166.8–169.3 | 237.8–238.8 | 237.2–238.2 | 1,487 / 1,446 |
+| Inverted, 8 on R9700 | 23.8 GiB | 160.0 | 236.6 | 236.1 | – |
+| Inverted, 10 on R9700 | 27.1 GiB | 172.2 | 237.9 | 237.5 | – (leaves ~4.5 GiB for KV) |
+
+**Utilisation** (rocprof, 6 R9700 layers, N=4 decode; this run gave 228 tok/s under the profiler):
+- R9700: 63% busy. WMMA trunk FrontWmmaSplit(+Gdp) 217 ms/s via the shim, FrontDecode/Gdp 163, FastMqa 48, head screen ~56.
+- iGPU: 44% busy. Experts 349 ms/s.
+- Both devices wait on each other at the per-layer hand-off. The iGPU expert chain (0.38–0.65 ms at 4–8 rows) exceeds the R9700 mixer window (0.23–0.30 ms).
+- Prefill (12K): R9700 72% busy (TileProduct 422, home-layer experts 131, GatherRows 90 ms/s); iGPU 23% busy.
+
+**Next:**
+- Native gfx12 variants of the WMMA trunk decode kernels (FrontWmmaSplit*, CoarseWmma), which pay the shim's accumulator conversion on every call.
+- gfx12 tuning of TileProduct (its bank layout targets gfx1151).
+- Fewer prefill hand-offs (chunks of 870 rows).
