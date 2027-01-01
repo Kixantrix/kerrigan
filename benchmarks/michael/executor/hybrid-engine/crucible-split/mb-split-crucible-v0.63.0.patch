@@ -30,10 +30,35 @@ index 38a086f3..bdfb9283 100644
  set(NEMO_DFLASH2_GPU "${CMAKE_BINARY_DIR}/bin/nemochonk_dflash2_gpu")
  add_custom_command(OUTPUT "${NEMO_DFLASH2_GPU}"
 diff --git a/engine/exl3/lin_fused.h b/engine/exl3/lin_fused.h
-index 708a01a1..cc8e720b 100644
+index 708a01a1..0fd7ceaa 100644
 --- a/engine/exl3/lin_fused.h
 +++ b/engine/exl3/lin_fused.h
-@@ -235,10 +235,18 @@ __device__ __forceinline__ void FrontWmmaSplitBlock(const LinJob& j, Store store
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // FrontTile mul1. The caller owns the split plan, scratch and output mapping.
+ #pragma once
++#include <cstdlib>
+ #include "prefill_linear.h"
+ #include <stdexcept>
+ 
+@@ -8,6 +9,16 @@ namespace crucible::lin_fused {
+ // Four waves double the number of blocks on short projections. For large
+ // batches, share one activation transform across all eight column tiles.
+ template<int R> inline constexpr int kWaves = R <= 4 ? 4 : 8;
++// mb-split: MB_FRONT_WMMA_MIN=<rows> sends decode passes of at least that many rows (default 9) through the batched
++// split-K WMMA kernel instead of the per-row GEMV (FrontDecode). Host side only.
++inline int MbFrontWmmaMin() {
++  static const int rows = [] {
++    const char* e = std::getenv("MB_FRONT_WMMA_MIN");
++    const int v = e ? std::atoi(e) : 9;
++    return v < 2 ? 2 : (v > 9 ? 9 : v);
++  }();
++  return rows;
++}
+ // Prefetch one 128-input transform at a time. The two chunks keep the
+ // weight ring small enough for the mixed one-row grids on gfx1151.
+ constexpr int kPrefetchChunks = 128 / (16 * kFrontTiles);
+@@ -235,10 +246,18 @@ __device__ __forceinline__ void FrontWmmaSplitBlock(const LinJob& j, Store store
          const GemmH16 bf = GemmBFragment<true>(p2, b_wave, lane);
  #pragma unroll
          for (int r = 0; r < RM; ++r)
@@ -52,6 +77,24 @@ index 708a01a1..cc8e720b 100644
  
    const size_t col_base = size_t(group) * 128u + size_t(wave) * 16u + size_t(lane & 15);
    float* p_split = j.partial + size_t(split) * size_t(j.R) * size_t(j.O) + col_base;
+@@ -418,7 +437,7 @@ inline void Launch(const LinJob& j, Store store, hipStream_t stream, bool prefil
+     if (rows == 128) FrontPrefill<K, 8><<<grid, 256, 0, stream>>>(j, store);
+     else if (rows == 64) FrontPrefill<K, 4><<<grid, 256, 0, stream>>>(j, store);
+     else FrontPrefill<K, 2><<<grid, 256, 0, stream>>>(j, store);
+-  } else if (j.R > 8) {
++  } else if (j.R >= MbFrontWmmaMin() && j.xh) {
+     constexpr size_t bytes = kWords<K> * sizeof(uint32_t);
+     const int steps = j.I / j.S / (16 * kFrontTiles);
+     if (size_t(j.S) * (j.O / 128) > (UINT32_MAX - bytes) / ((steps - 1 + kPrefetchChunks) * kFrontCols * bytes))
+@@ -453,7 +472,7 @@ template<size_t N = 0, class Store>
+ inline void Apply(const LinJob& j, Store store, hipStream_t stream = nullptr, bool prefill = false) {
+   constexpr int k = kFusedMul1K[N];
+   if (j.K == k) {
+-    const bool use_split_wmma = !prefill && j.R > 8 && j.R <= 32;
++    const bool use_split_wmma = !prefill && j.R > 8 && j.R <= 32;  // R in [MbFrontWmmaMin, 8] takes it when xh is set
+     const bool use_prefill = prefill || j.R > 32;
+     const bool bad_scratch = use_split_wmma ? (!j.xh || !j.partial || !j.done)
+                            : use_prefill ? !j.xh
 diff --git a/engine/ffi/nemochonk_backend.h b/engine/ffi/nemochonk_backend.h
 index b4f8e3c8..b4eefe3b 100644
 --- a/engine/ffi/nemochonk_backend.h
@@ -417,10 +460,17 @@ index 5c0d0f69..2553b6f3 100644
    for (int i=0;i<16;++i) {
      const int row=first+(t/32)*32+2*i+(lane>>4);
 diff --git a/engine/model/nemochonk/kernels/head_screen.h b/engine/model/nemochonk/kernels/head_screen.h
-index b37ab50c..6a1c6591 100644
+index b37ab50c..930725b0 100644
 --- a/engine/model/nemochonk/kernels/head_screen.h
 +++ b/engine/model/nemochonk/kernels/head_screen.h
-@@ -253,7 +253,11 @@ __global__ void __launch_bounds__(128) CoarseWmma(
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: Apache-2.0
+ #pragma once
++#include <cstdlib>
+ #include "g64.h"
+ 
+ namespace crucible::nemochonk::kernels::screen {
+@@ -253,7 +254,11 @@ __global__ void __launch_bounds__(128) CoarseWmma(
        for (int m=0;m<RM;++m) {
          Short16 a;
          __builtin_memcpy(&a,&xs[m*16+(lane&15)][p*16],sizeof(a));
@@ -432,7 +482,7 @@ index b37ab50c..6a1c6591 100644
        }
      }
  #pragma unroll
-@@ -262,6 +266,10 @@ __global__ void __launch_bounds__(128) CoarseWmma(
+@@ -262,6 +267,10 @@ __global__ void __launch_bounds__(128) CoarseWmma(
        for (int z=0;z<8;++z) acc[m][z]=fmaf(gacc[m][z],sc,acc[m][z]);
      __syncthreads();
    }
@@ -443,6 +493,20 @@ index b37ab50c..6a1c6591 100644
  #pragma unroll
    for (int m=0;m<RM;++m) {
  #pragma unroll
+@@ -286,7 +295,12 @@ inline hipError_t Project(g64::Matrix hi,g64::Matrix lo,Table* table,const float
+     return hipGetLastError();
+   };
+   hipError_t status;
+-  if (rows==1) status=g64::Draft(a,x,rough);
++  // mb-split: MB_SCREEN_WMMA_MIN=<rows> screens passes of at least that many rows (default 9) with CoarseWmma.
++  static const int mb_screen_wmma=[] { const char* e=std::getenv("MB_SCREEN_WMMA_MIN"); return e ? std::atoi(e) : 9; }();
++  if (rows>1 && rows<=16 && rows>=mb_screen_wmma) {
++    CoarseWmma<1><<<vocab/64,128>>>(table->codes,table->scales,x,rough,rows);
++    status=hipGetLastError();
++  } else if (rows==1) status=g64::Draft(a,x,rough);
+   else if (rows==2) status=launch.template operator()<2>();
+   else if (rows==3) status=launch.template operator()<3>();
+   else if (rows==4) status=launch.template operator()<4>();
 diff --git a/engine/model/nemochonk/kernels/native_gather.h b/engine/model/nemochonk/kernels/native_gather.h
 index ac7bef72..844e1060 100644
 --- a/engine/model/nemochonk/kernels/native_gather.h
@@ -1088,10 +1152,10 @@ index 00000000..46eb9cbb
 +#endif
 diff --git a/engine/model/nemochonk/remote_experts.hip b/engine/model/nemochonk/remote_experts.hip
 new file mode 100644
-index 00000000..2e16cb57
+index 00000000..c3d854a4
 --- /dev/null
 +++ b/engine/model/nemochonk/remote_experts.hip
-@@ -0,0 +1,542 @@
+@@ -0,0 +1,549 @@
 +// SPDX-License-Identifier: Apache-2.0
 +// mb-split remote expert TU: compiled for the expert device only (gfx1201).
 +// MB_SPLIT_PER_THREAD (CMake, default OFF) was measured slower (97/202 vs 106/215) and needs home calls pinned; not used.
@@ -1112,6 +1176,13 @@ index 00000000..2e16cb57
 +#include <unordered_map>
 +#include <vector>
 +
++namespace {
++// Peer access may already be on (MB_PREFILL_WEIGHTS_DEVICE enables it during weight load).
++void PeerOk(hipError_t e, const char* what) {
++  if (e == hipErrorPeerAccessAlreadyEnabled) { (void)hipGetLastError(); return; }
++  if (e != hipSuccess) { std::fprintf(stderr, "[mb-split] %s: %s\n", what, hipGetErrorString(e)); std::abort(); }
++}
++}  // namespace
 +namespace {
 +namespace g = crucible_mbrx::nemochonk::gpu;
 +constexpr int kTop = 10, kLatent = 768, kInner = 4096, kRows = 16;
@@ -1213,9 +1284,9 @@ index 00000000..2e16cb57
 +      std::fprintf(stderr, "[mb-split] no peer access %d %d\n", can01, can10);
 +      std::abort();
 +    }
-+    Check(hipDeviceEnablePeerAccess(d, 0), "peer home->remote");
++    PeerOk(hipDeviceEnablePeerAccess(d, 0), "peer home->remote");
 +    Check(hipSetDevice(d), "set remote");
-+    Check(hipDeviceEnablePeerAccess(g_home, 0), "peer remote->home");
++    PeerOk(hipDeviceEnablePeerAccess(g_home, 0), "peer remote->home");
 +  }
 +  Check(hipSetDevice(d), "set remote");
 +  b.ids = Alloc<int>(kRows * kTop);
@@ -1652,8 +1723,21 @@ index 00000000..fbfad8dd
 +#define __builtin_amdgcn_wmma_i32_16x16x16_iu8_w32(...) MbWmmaTrapIu(__VA_ARGS__)
 +#define __builtin_amdgcn_wmma_i32_16x16x16_iu4_w32(...) MbWmmaTrapIu(__VA_ARGS__)
 +#endif
+diff --git a/engine/model/nemochonk/trunk_device.h b/engine/model/nemochonk/trunk_device.h
+index f6e57624..82b420fb 100644
+--- a/engine/model/nemochonk/trunk_device.h
++++ b/engine/model/nemochonk/trunk_device.h
+@@ -334,7 +334,7 @@ struct GdpInput {
+         const int count = std::min(kDecodeSplitRows, rows - first);
+         const float* src = input + size_t(first) * kWidth;
+         float* out = dst + size_t(first) * kGdpStride;
+-        if (count <= 8) {
++        if (count <= 8 && (count < lin_fused::MbFrontWmmaMin() || !q->xh)) {
+           Decode(src, out, count, stream);
+         } else {
+           Require(q->xh && q->partial && q->done, "invalid GDP split scratch");
 diff --git a/engine/model/nemochonk/weights.h b/engine/model/nemochonk/weights.h
-index 0ef8ca47..b6e650d1 100644
+index 0ef8ca47..5bb0ebfa 100644
 --- a/engine/model/nemochonk/weights.h
 +++ b/engine/model/nemochonk/weights.h
 @@ -1,4 +1,5 @@
@@ -1662,7 +1746,29 @@ index 0ef8ca47..b6e650d1 100644
  #include "draft_loader.h"
  #include "../../switches.h"
  #include "loader.h"
-@@ -275,7 +276,10 @@ class Weights {
+@@ -25,13 +26,19 @@ namespace crucible::nemochonk {
+ class Buffer {
+  public:
+   Buffer() = default;
+-  explicit Buffer(size_t bytes) { Allocate(bytes); }
++  explicit Buffer(size_t bytes, const char* file = __builtin_FILE(), int line = __builtin_LINE()) { Allocate(bytes, file, line); }
+   Buffer(const Buffer&) = delete;
+   Buffer& operator=(const Buffer&) = delete;
+-  void Allocate(size_t n) {
++  void Allocate(size_t n, const char* file = __builtin_FILE(), int line = __builtin_LINE()) {
+     Require(!ptr_ && n, "bad allocation request");
+ #ifdef __HIPCC__
+     HIP_OK(hipMalloc(reinterpret_cast<void**>(&ptr_), n));
++    // mb-split: MB_ALLOC_LOG=<MiB> logs device allocations at or above that size with their call site.
++    if (const char* mb_log = std::getenv("MB_ALLOC_LOG"); mb_log && n >= (size_t(std::atoi(mb_log)) << 20)) {
++      int dev = -1;
++      (void)hipGetDevice(&dev);
++      std::fprintf(stderr, "[mb-alloc] dev=%d %zu MiB %s:%d\n", dev, n >> 20, file, line);
++    }
+ #else
+     ptr_ = static_cast<uint8_t*>(::operator new(n, std::align_val_t{256}));
+ #endif
+@@ -275,7 +282,10 @@ class Weights {
  #ifdef __HIPCC__
      size_t available = 0, total = 0;
      HIP_OK(hipMemGetInfo(&available,&total));
@@ -1674,7 +1780,7 @@ index 0ef8ca47..b6e650d1 100644
      if (!trunk_opt.dir.empty()) {
        const trunk::BaseScope scope(base);
        trunk_.Load(trunk_opt.dir,root,schema);
-@@ -329,6 +333,7 @@ class Weights {
+@@ -329,6 +339,7 @@ class Weights {
        HIP_OK(hipGetLastError());
      } else ReorderW2();
      StackFilters();
@@ -1682,7 +1788,57 @@ index 0ef8ca47..b6e650d1 100644
  #endif
    }
    const uint16_t* Bf(const std::string& key) const {
-@@ -747,20 +752,90 @@ class Weights {
+@@ -516,6 +527,22 @@ class Weights {
+     Buffer::Fetch(&invalid,bad,sizeof(invalid));
+     Require(!invalid,"invalid projection weight or scale");
+   }
++  // mb-split: MB_PREFILL_WEIGHTS_DEVICE=<HIP id> places the prefill-only weight arenas (MXFP8 scaled, GDP Q5) on that
++  // device (iGPU GTT); the trunk device reads them over PCIe during prompt passes only.
++  template <class F> static void MbOnPrefillDevice(F&& f) {
++    const char* dev = std::getenv("MB_PREFILL_WEIGHTS_DEVICE");
++    int prev = -1;
++    if (dev) {
++      HIP_OK(hipGetDevice(&prev));
++      // The trunk device packs and reads this memory: enable its peer access before the first kernel touches it.
++      if (const hipError_t e = hipDeviceEnablePeerAccess(std::atoi(dev), 0); e != hipSuccess && e != hipErrorPeerAccessAlreadyEnabled)
++        HIP_OK(e);
++      (void)hipGetLastError();
++      HIP_OK(hipSetDevice(std::atoi(dev)));
++    }
++    f();
++    if (dev) HIP_OK(hipSetDevice(prev));
++  }
+   void PackNativePrefill(const ShardFiles& shards, const Layout& schema, const Index& index,
+                          const Offsets& offsets, trunk::NativePrefill mode, bool load_head,
+                          bool load_lossless) {
+@@ -542,7 +569,7 @@ class Weights {
+           scaled_total += ScaledMatrixBytes(int(t.shape[0]), int(t.shape[1]));
+         }
+       }
+-      if (scaled_total) scaled_arena_.Allocate(scaled_total);
++      if (scaled_total) MbOnPrefillDevice([&] { scaled_arena_.Allocate(scaled_total); });
+     }
+     size_t scaled_pos = 0;
+ 
+@@ -563,7 +590,7 @@ class Weights {
+         for (const auto& [part, rows, bits] : kGdpParts) gdp_total += GroupedMatrixBytes(rows, kWidth, bits);
+         if (!grouped_.contains(p + "wo")) gdp_total += GroupedMatrixBytes(kWidth, 1536, 6);
+       }
+-      if (gdp_total) native_gdp_arena_.Allocate(gdp_total);
++      if (gdp_total) MbOnPrefillDevice([&] { native_gdp_arena_.Allocate(gdp_total); });
+       size_t gdp_pos = 0;
+       auto alloc_gdp = [&](const std::string& key, int n, int k, int bits) -> kernels::g64::Matrix {
+         const size_t count = size_t(n) * size_t(k);
+@@ -672,7 +699,7 @@ class Weights {
+           scaled_total += ScaledMatrixBytes(int(t.shape[0]), int(t.shape[1]));
+         }
+       }
+-      if (scaled_total) scaled_arena_.Allocate(scaled_total);
++      if (scaled_total) MbOnPrefillDevice([&] { scaled_arena_.Allocate(scaled_total); });
+     }
+     size_t scaled_pos = 0;
+     auto read = [&](const std::string& name, void* dst) {
+@@ -747,20 +774,90 @@ class Weights {
    // storage in slabs instead of scanning the checkpoint twice or making
    // one device allocation per expert. No matrix crosses a slab boundary.
    void StoreScales(const std::string& key, std::span<const uint32_t> words) {
@@ -1779,7 +1935,7 @@ index 0ef8ca47..b6e650d1 100644
    Buffer grouped_arena_;
    std::unordered_map<std::string,kernels::g64::Matrix> grouped_;
    Buffer native_gdp_arena_;
-@@ -782,17 +857,79 @@ class Weights {
+@@ -782,17 +879,79 @@ class Weights {
  #endif
    }
    void Reserve(const Layout& schema, const Index& index) {
@@ -1827,7 +1983,7 @@ index 0ef8ca47..b6e650d1 100644
 +    if (spec.find_first_of(",-")==std::string::npos && spec!="mtp") {
 +      for (int g=0;g<std::stoi(spec) && g<moe;++g) groups.push_back(g);
 +      return groups;
-+    }
+     }
 +    size_t pos=0;
 +    while (pos<spec.size()) {
 +      const size_t end=std::min(spec.find(',',pos),spec.size());
@@ -1839,7 +1995,7 @@ index 0ef8ca47..b6e650d1 100644
 +        for (int g=a;g<=b;++g) groups.push_back(g);
 +      }
 +      pos=end+1;
-     }
++    }
 +    return groups;
 +  }
 +  // "layers.<i>.experts.*" (or "mtp_layers.0.experts.*") whose MoE group is remote in inverted mode.
