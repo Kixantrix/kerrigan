@@ -290,10 +290,10 @@ index 21ad5b28..333216a1 100644
    Buffer router_bias_arena_;
    std::array<BlockAblate, kNemoBlocks> block_ablate_{};
 diff --git a/engine/model/nemochonk/fused_decode.h b/engine/model/nemochonk/fused_decode.h
-index df823ff7..0f03bed3 100644
+index df823ff7..7089f76b 100644
 --- a/engine/model/nemochonk/fused_decode.h
 +++ b/engine/model/nemochonk/fused_decode.h
-@@ -298,6 +298,48 @@ __global__ void __launch_bounds__(k::sparse::kSparseThreads) SparseProjection(Ex
+@@ -298,6 +298,61 @@ __global__ void __launch_bounds__(k::sparse::kSparseThreads) SparseProjection(Ex
  
  template<int Bits,bool Down>
  inline void ProjectExperts(ExpertGrid e,Projection p,const float* x,int rows) {
@@ -326,7 +326,20 @@ index df823ff7..0f03bed3 100644
 +      mbrx_note_snap(layer,snap);
 +    }
 +  } snap_after{(!Down && !mbsplit::bypass && mbrx_shadow()==2 && rows==1) ? mbrx_find(e.table) : nullptr,e.y,rows};
-+  if (void* layer=mbsplit::bypass ? nullptr : mbrx_find(e.table); layer && !mbrx_shadow()) {
++  if (void* layer=mbsplit::bypass ? nullptr : mbrx_find(e.table); layer && !mbrx_shadow() && mbrx_frac_count()>0) {
++    // mb-split fractional: the trunk device computes its resident experts' routes (the rest are padding) and
++    // the stock W1/W2 path runs below with the masked ids; W1 masks, W2 reuses the same ids and route plan.
++    static int* masked=nullptr;
++    if (!masked) HIP_OK(hipMalloc(&masked,size_t(kFusedRows)*kTop*sizeof(int)));
++    static const bool flagged=(k::MbSetFracSkip(1),true);
++    (void)flagged;
++    if constexpr (!Down) {
++      mb_frac_ids=e.ids;
++      MbFracMaskHome<<<(rows*kTop+255)/256,256>>>(e.ids,masked,rows*kTop,mbrx_frac_count());
++      HIP_OK(hipGetLastError());
++    }
++    e.ids=masked;
++  } else if (void* layer=mbsplit::bypass ? nullptr : mbrx_find(e.table); layer && !mbrx_shadow()) {
 +    if (!p.w.n) return;
 +    DecodeWidth(rows,[&]<int R>() {
 +      constexpr int waves=Down ? k::sparse::kSparseWaves : k::linear::kWaves;
@@ -343,17 +356,37 @@ index df823ff7..0f03bed3 100644
      constexpr int waves=Down ? k::sparse::kSparseWaves : k::linear::kWaves;
      constexpr int blocks=Down ? k::w2::kLines : kInner/(waves*2);
 diff --git a/engine/model/nemochonk/fused_mixture.h b/engine/model/nemochonk/fused_mixture.h
-index b41873fc..fb686518 100644
+index b41873fc..5ce15954 100644
 --- a/engine/model/nemochonk/fused_mixture.h
 +++ b/engine/model/nemochonk/fused_mixture.h
-@@ -1,5 +1,6 @@
+@@ -1,7 +1,26 @@
  // SPDX-License-Identifier: Apache-2.0
  #pragma once
 +#include "remote_experts.h"
  
  namespace crucible::nemochonk::gpu {
++#ifndef MB_REMOTE_TU
++// mb-split fractional split: keep the trunk device's resident experts, pad the rest.
++__global__ void MbFracMaskHome(const int* ids,int* out,int n,int count) {
++  const int i=blockIdx.x*256+threadIdx.x;
++  if (i<n) { const int id=ids[i]; out[i]=(unsigned(id)<unsigned(kExperts) && ((id*211)&511)<count) ? id : -1; }
++}
++// Takes the expert device's per-route outputs for its own routes (by residency of the unmasked ids); the trunk
++// device's routes keep their local outputs. Neither side writes the other's slots.
++__global__ void MbFracMerge(float* x,const float* remote,const int* ids,int slots,int count) {
++  constexpr int vec=kLatent/4;
++  const int i=blockIdx.x*256+threadIdx.x;
++  if (i>=slots*vec) return;
++  const int id=ids[i/vec];
++  if (unsigned(id)<unsigned(kExperts) && ((id*211)&511)<count) return;
++  reinterpret_cast<float4*>(x)[i]=reinterpret_cast<const float4*>(remote)[i];
++}
++inline const int* mb_frac_ids=nullptr;
++#endif
  __device__ __forceinline__ float WaveMax(float value) {
-@@ -95,6 +96,27 @@ __global__ void MixNorm(float* out,const float* x,const float* weights,const uin
+ #pragma unroll
+   for (int d=16;d;d/=2) value=fmaxf(value,__shfl_xor(value,d,32));
+@@ -95,6 +114,33 @@ __global__ void MixNorm(float* out,const float* x,const float* weights,const uin
  
  inline void MixAndNormalize(float* out,const float* x,const float* weights,const uint16_t* gain,int m,
                              float* shared=nullptr,uint16_t* packed=nullptr) {
@@ -370,12 +403,18 @@ index b41873fc..fb686518 100644
 +      mbrx_shadow_compare(layer,out,m);
 +      return;
 +    }
-+    if (shared) {
-+      MixNorm<<<m*kInner/vector_ops::kNormThreads,vector_ops::kNormThreads>>>(out,x,weights,gain,0,shared,packed);
++    if (mbrx_frac_count()>0) {
++      const float* remote=mbrx_join_frac(layer,m);
++      MbFracMerge<<<(m*kTop*kLatent/4+255)/256,256>>>(const_cast<float*>(x),remote,mb_frac_ids,m*kTop,mbrx_frac_count());
 +      HIP_OK(hipGetLastError());
++    } else {
++      if (shared) {
++        MixNorm<<<m*kInner/vector_ops::kNormThreads,vector_ops::kNormThreads>>>(out,x,weights,gain,0,shared,packed);
++        HIP_OK(hipGetLastError());
++      }
++      mbrx_join(layer,out,m);
++      return;
 +    }
-+    mbrx_join(layer,out,m);
-+    return;
 +  }
 +#endif
    const int blocks=m+(shared ? m*kInner/vector_ops::kNormThreads : 0);
@@ -402,6 +441,33 @@ index e98d1361..7cedbae9 100644
        return false;
      }
      BindSegmentBuffer(seg_id, segments_[seg_id].Data(), size_t(pages_per_segment_));
+diff --git a/engine/model/nemochonk/kernels/batch_decode.h b/engine/model/nemochonk/kernels/batch_decode.h
+index fb6407ab..92bdda3d 100644
+--- a/engine/model/nemochonk/kernels/batch_decode.h
++++ b/engine/model/nemochonk/kernels/batch_decode.h
+@@ -12,6 +12,7 @@ __device__ __forceinline__ void DecodeGroup(
+     ExpertTable table, Tile tile, const int* perm, const float* x, float* y, bool activate) {
+   const int* slots=perm+tile.first;
+   if (tile.expert==kExperts) {
++    if (mb_frac_skip) return;
+     for (int i=threadIdx.x;i<tile.span*kWaves*Cols;i+=kNemoThreads)
+       y[slots[i/(kWaves*Cols)]*N+blockIdx.x*kWaves*Cols+i%(kWaves*Cols)]=0;
+     return;
+diff --git a/engine/model/nemochonk/kernels/decode.h b/engine/model/nemochonk/kernels/decode.h
+index 8c1cbae9..d1ae541d 100644
+--- a/engine/model/nemochonk/kernels/decode.h
++++ b/engine/model/nemochonk/kernels/decode.h
+@@ -12,6 +12,10 @@ namespace crucible::nemochonk::kernels {
+ // Packed=true reads the two scale planes in the expert_scales.h format.
+ using ExpertTable = const uint8_t* const*;
+ 
++// mb-split fractional split: padding routes (the other device's experts) skip their zero writes. One copy per
++// translation unit and device; set only by the fractional-split paths, so stock runs keep writing zeros.
++static __device__ int mb_frac_skip = 0;
++inline void MbSetFracSkip(int on) { HIP_OK(hipMemcpyToSymbol(HIP_SYMBOL(mb_frac_skip), &on, sizeof(on))); }
+ namespace linear {
+ constexpr int kNemoThreads = 128;
+ constexpr int kMaxDenseK = 4 * 3072;
 diff --git a/engine/model/nemochonk/kernels/g32.h b/engine/model/nemochonk/kernels/g32.h
 index 7f625315..3669270b 100644
 --- a/engine/model/nemochonk/kernels/g32.h
@@ -876,6 +942,18 @@ index 559e5a7c..cbe67826 100644
  #pragma unroll
    for (int i=0;i<groups*8;++i) {
      const int r=2*i+t/16%2;
+diff --git a/engine/model/nemochonk/kernels/sparse_decode.h b/engine/model/nemochonk/kernels/sparse_decode.h
+index 6ba22c8a..8dd51031 100644
+--- a/engine/model/nemochonk/kernels/sparse_decode.h
++++ b/engine/model/nemochonk/kernels/sparse_decode.h
+@@ -192,6 +192,7 @@ __device__ __forceinline__ void Group(ExpertTable table,int expert,const int* sl
+ }
+ 
+ __device__ __forceinline__ void Clear(const int* slots,int count,float* y) {
++  if (mb_frac_skip) return;
+   for (int i=threadIdx.x;i<count*w2::kLineRows;i+=blockDim.x)
+     y[size_t(slots[i/w2::kLineRows])*w2::kOut+blockIdx.x*w2::kLineRows+i%w2::kLineRows]=0;
+ }
 diff --git a/engine/model/nemochonk/model.h b/engine/model/nemochonk/model.h
 index 4e90f66e..299973be 100644
 --- a/engine/model/nemochonk/model.h
@@ -1104,10 +1182,10 @@ index a1a45b23..c2d3e3ce 100644
        return;
 diff --git a/engine/model/nemochonk/remote_experts.h b/engine/model/nemochonk/remote_experts.h
 new file mode 100644
-index 00000000..46eb9cbb
+index 00000000..7beb639d
 --- /dev/null
 +++ b/engine/model/nemochonk/remote_experts.h
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,46 @@
 +// SPDX-License-Identifier: Apache-2.0
 +// mb-split (Michael Bench hybrid-engine experiment): whole routed-expert layers
 +// mirrored on a second HIP device (R9700, gfx1201). Fused decode passes run those
@@ -1138,6 +1216,10 @@ index 00000000..46eb9cbb
 +                        int m);
 +void mbrx_prefill_wait(void* layer, float* mixture_local, int m);
 +int mbrx_shadow();
++// mb-split fractional split (MB_FRACSPLIT=<experts per layer on the trunk device>): the expert device computes only
++// its own routes and leaves per-route outputs; the join waits and returns them (expert-device memory) for the add.
++int mbrx_frac_count();
++const float* mbrx_join_frac(void* layer, int rows);
 +void mbrx_note_mid(void* layer, const float* mid);
 +void mbrx_note_main_mid(void* layer, const float* mid);
 +void mbrx_note_snap(void* layer, const float* mid);
@@ -1152,10 +1234,10 @@ index 00000000..46eb9cbb
 +#endif
 diff --git a/engine/model/nemochonk/remote_experts.hip b/engine/model/nemochonk/remote_experts.hip
 new file mode 100644
-index 00000000..c3d854a4
+index 00000000..6af66f9e
 --- /dev/null
 +++ b/engine/model/nemochonk/remote_experts.hip
-@@ -0,0 +1,549 @@
+@@ -0,0 +1,574 @@
 +// SPDX-License-Identifier: Apache-2.0
 +// mb-split remote expert TU: compiled for the expert device only (gfx1201).
 +// MB_SPLIT_PER_THREAD (CMake, default OFF) was measured slower (97/202 vs 106/215) and needs home calls pinned; not used.
@@ -1480,13 +1562,30 @@ index 00000000..c3d854a4
 +  if (ps >= 0) Check(hipEventRecord(L->r0[ps], nullptr), "r0");
 +  return ps;
 +}
++__global__ void MbFracMaskRemote(int* ids, int n, int count) {
++  const int i = blockIdx.x * 256 + threadIdx.x;
++  if (i < n) { const int id = ids[i]; if (unsigned(id) < 512u && ((id * 211) & 511) < count) ids[i] = -1; }
++}
++int FracCount() {
++  static const int c = [] { const char* e = std::getenv("MB_FRACSPLIT"); return e ? std::atoi(e) : 0; }();
++  return g_push ? c : 0;
++}
 +void Chain(Layer* L, int rows, int ps) {
++  const int frac = FracCount();
++  if (frac > 0) {  // trunk-device-resident experts become padding here; the trunk device computes them
++    static const bool flagged = (crucible_mbrx::nemochonk::kernels::MbSetFracSkip(1), true);
++    (void)flagged;
++    MbFracMaskRemote<<<(rows * kTop + 255) / 256, 256>>>(b.ids, rows * kTop, frac);
++    Check(hipGetLastError(), "frac mask");
++  }
 +  g::ProjectExperts<6, false>({L->table_r, b.ids, b.down, b.mid, b.scratch}, g::Projection{}, nullptr, rows);
 +  // Fused decode MX-rounds the routed W1 activations in place before W2 (verified bit-exact in shadow mode).
 +  Check(crucible_mbrx::nemochonk::kernels::PrepareInput(b.mid, b.mid, size_t(rows) * kTop * kInner, true, nullptr),
 +        "prepare mid");
 +  g::ProjectExperts<6, true>({L->table_r, b.ids, b.mid, b.out, b.scratch}, g::Projection{}, nullptr, rows);
-+  if (g_push) {
++  if (frac > 0) {
++    // per-route outputs stay in b.out; the trunk device adds them to its own and mixes
++  } else if (g_push) {
 +    g::MixAndNormalize(b.mix, b.out, b.weights, L->gain_r, rows);  // stays in iGPU memory; the home pulls it at the join
 +  } else if (g_sdma) {
 +    g::MixAndNormalize(b.mix, b.out, b.weights, L->gain_r, rows);
@@ -1573,6 +1672,14 @@ index 00000000..c3d854a4
 +  Check(hipMemcpyAsync(out, g_push ? b.mix : g_stage0, size_t(rows) * kLatent * sizeof(float), hipMemcpyDeviceToDevice,
 +                       nullptr), "stage to mixture");
 +  if (g_prof_on) Check(hipEventRecord(L->h1[L->slot], nullptr), "h1");
++}
++
++extern "C" int mbrx_frac_count() { return FracCount(); }
++extern "C" const float* mbrx_join_frac(void* layer, int rows) {
++  auto* L = static_cast<Layer*>(layer);
++  (void)rows;
++  Check(hipStreamWaitEvent(nullptr, L->ev_out, 0), "frac wait out");
++  return b.out;
 +}
 +
 +// Debug: MB_SPLIT_SHADOW=1 runs the stock path too and logs the max |remote - stock| mixture difference.
@@ -1737,7 +1844,7 @@ index f6e57624..82b420fb 100644
          } else {
            Require(q->xh && q->partial && q->done, "invalid GDP split scratch");
 diff --git a/engine/model/nemochonk/weights.h b/engine/model/nemochonk/weights.h
-index 0ef8ca47..5bb0ebfa 100644
+index 0ef8ca47..fc14631d 100644
 --- a/engine/model/nemochonk/weights.h
 +++ b/engine/model/nemochonk/weights.h
 @@ -1,4 +1,5 @@
@@ -1838,7 +1945,7 @@ index 0ef8ca47..5bb0ebfa 100644
      }
      size_t scaled_pos = 0;
      auto read = [&](const std::string& name, void* dst) {
-@@ -747,20 +774,90 @@ class Weights {
+@@ -747,20 +774,118 @@ class Weights {
    // storage in slabs instead of scanning the checkpoint twice or making
    // one device allocation per expert. No matrix crosses a slab boundary.
    void StoreScales(const std::string& key, std::span<const uint32_t> words) {
@@ -1913,6 +2020,7 @@ index 0ef8ca47..5bb0ebfa 100644
 +                            address_.at(prefixes[g]+".routed_expert_norm.weight"),g)==0,"mb-split prompt mirror failed");
 +      }
 +    }
++    const int mb_frac=std::getenv("MB_FRACSPLIT") ? std::atoi(std::getenv("MB_FRACSPLIT")) : 0;
 +    for (int g : groups) {
 +      Require(g>=0 && g<int(prefixes.size()),"MB_SPLIT_LAYERS group out of range");
 +      std::vector<const uint8_t*> ptrs;
@@ -1927,15 +2035,42 @@ index 0ef8ca47..5bb0ebfa 100644
 +      if (MbInvert())
 +        Require(mbrx_adopt(Experts(g),ptrs.data(),address_.at(prefixes[g]+".routed_expert_norm.weight"),g)==0,
 +                "mb-split adopt failed");
++      if (MbInvert() && mb_frac>0 && g<mtp_group) MbFracCopy(g,ptrs,sizes,mb_frac);
 +      else
 +        Require(mbrx_mirror(Experts(g),ptrs.data(),sizes.data(),
 +                            address_.at(prefixes[g]+".routed_expert_norm.weight"),g)==0,"mb-split mirror failed");
 +    }
 +  }
++  // mb-split fractional split: experts with ((id*211)&511)<count also live on the trunk device; their four
++  // home-table entries (W1, W1 scales, W2, W2 scales) point at those copies. The expert device keeps every expert.
++  std::deque<Buffer> frac_arenas_;
++  void MbFracCopy(int g,const std::vector<const uint8_t*>& ptrs,const std::vector<size_t>& sizes,int count) {
++    std::vector<int> ids;
++    for (int i=0;i<kExperts;++i) if (((i*211)&511)<count) ids.push_back(i);
++    size_t total=0;
++    for (int p=0;p<4;++p) for (int i : ids) total+=(sizes[size_t(p)*kExperts+i]+255)&~size_t(255);
++    auto& arena=frac_arenas_.emplace_back();
++    arena.Allocate(total);
++    std::vector<const uint8_t*> table(4*kExperts);
++    HIP_OK(hipMemcpy(table.data(),Experts(g),table.size()*sizeof(void*),hipMemcpyDeviceToHost));
++    size_t off=0;
++    for (int p=0;p<4;++p)
++      for (int i : ids) {
++        const size_t k=size_t(p)*kExperts+i, n=sizes[k];
++        HIP_OK(hipMemcpy(arena.Data()+off,table[k],n,hipMemcpyDefault));
++        table[k]=arena.Data()+off;
++        off+=(n+255)&~size_t(255);
++      }
++    HIP_OK(hipMemcpy(const_cast<const uint8_t**>(Experts(g)),table.data(),table.size()*sizeof(void*),hipMemcpyHostToDevice));
++    HIP_OK(hipDeviceSynchronize());
++    (void)ptrs;
++    if (g==0) std::fprintf(stderr,"[mb-split] fractional split: %zu of %d experts per layer on the trunk device (%zu MiB per layer)\n",
++                           ids.size(),kExperts,total>>20);
++  }
    Buffer grouped_arena_;
    std::unordered_map<std::string,kernels::g64::Matrix> grouped_;
    Buffer native_gdp_arena_;
-@@ -782,17 +879,79 @@ class Weights {
+@@ -782,17 +907,79 @@ class Weights {
  #endif
    }
    void Reserve(const Layout& schema, const Index& index) {

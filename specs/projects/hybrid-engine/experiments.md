@@ -601,3 +601,29 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
   - Predicted: **N=8 +~13% (~378), N=4 +~10–12% (~313), N=1 +~9% (~175)**.
   - With the 10-layer memory budget (f ≈ 0.36): N=8 +~19%. A balanced f ≈ 0.49 would give +~30%, but needs ~9 GiB more R9700 VRAM.
   - Routing imbalance (uniform routing, ±~3 experts per side per step) costs little, because the R9700 side keeps ~145 µs of slack.
+
+**Fractional per-layer expert split, `MB_FRACSPLIT` (Jan 1, 19:30–21:00Z; user: "build it").**
+- **Mechanism:**
+  - The expert layers in `MB_SPLIT_LAYERS` are adopted on the iGPU with every expert. For each of those layers, the experts with `((id*211)&511) < MB_FRACSPLIT` are also copied to the R9700, and their home-table entries are repointed.
+  - Decode: the R9700 runs its resident experts' routes in the stock W1/W2 path, with the others masked to padding. The iGPU's early-start chain masks the R9700's experts and skips its MixNorm.
+  - Join: `MbFracMerge` takes the iGPU's per-route outputs for its own routes (16-byte peer reads), then the stock MixNorm runs on the R9700. Each route comes from exactly one device, so the mix order and BF16 points are unchanged.
+  - Skip semantics needed no kernel changes: out-of-range ids form the padding group in GroupKernel/DecodeGroup/ExpertBody and the W2 clear path. In frac mode a per-TU device flag skips those zero-writes. That is bitwise identical to the add version (greedy identical), but gave no speedup: it wasn't on the critical path.
+  - Layers outside `MB_SPLIT_LAYERS` stay whole on the R9700 (hybrid placement K). Prefill is unchanged and lp1 is bitwise identical to the recommended build. Greedy is coherent and correct, diverging within 2–120 chars (different devices compute different experts: numerically equivalent).
+- **Results** (8×262K, hybrid KV 24 GiB GTT tier, `MB_DRAFT_DEPTHS`; N=8 per-stream min in brackets; "pfw" = `MB_PREFILL_WEIGHTS_DEVICE=1`):
+
+| Config | R9700 KV tier | N=1 | N=4 | N=8 | 4×188K | ~640-tok prefill |
+|---|---|---|---|---|---|---|
+| Recommended (8 whole R9700 layers) | 14 segments | 161 | 283 | 335 (42) | 253.5 | 0.24 s |
+| frac 146/512 on all 28 | 14 | 157.3 | 293.7 | 355.9 (44.4) | – | ~0.24 s |
+| **E: 2 whole + 120/512 on 26** | 13 | **164.9** | **285.2** | **353.3 (44.1)** | **256.0** | 0.30 s |
+| C: 4 whole + 85/512 on 24 | 14 | 166.4 | 286.1 | 343.2 (42.8) | – | – |
+| A: 174/512 on all + pfw | 14 | 160.3 | 304.3 | 369.3 (46.1) | – | ~0.5 s |
+| **D: 2 whole + 148/512 + pfw** | 14 | **167.5** | **301.1** | **363.7 (45.4)** | **261.4** | 0.50 s |
+| B: 210/512 on all + pfw (small KV tier) | 6 | 173.0 | 315.0 | 383.7 (47.9) | **48.7** (12/stream) | ~0.5 s |
+
+- rocprof, frac 146 at N=8 under the profiler: R9700 **67.6%** busy (was ~57%), iGPU 57.1%. The iGPU-hosted layer dropped from ~725 to ~617 µs. The iGPU expert chain is still the critical path, and the R9700 finishes its share ~240 µs earlier, so a larger R9700 share helps until VRAM (the KV tier) runs out.
+- B shows the limit: with only ~393K live tokens on the R9700, deep multi-agent decode collapses (4×188K: 48.7 tok/s). It fits only light-context use (4×90K: 288).
+- **Proposed configs:**
+  - Default: **E** (2 whole + 120/512). It beats the recommended config at every N (+2.5% N=1, +1% N=4, +5.5% N=8, +1% deep) with no prefill trade.
+  - Throughput option: **D** (+4% / +6% / +8.6%, deep +3%, but ~+0.25 s short-tail TTFT from prefill weights in GTT).
+  - Light-context option: B (+7% / +11% / +15%; never for deep multi-agent).
