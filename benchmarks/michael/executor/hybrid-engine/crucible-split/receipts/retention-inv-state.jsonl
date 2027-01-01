@@ -1,0 +1,21 @@
+{"phase": "baseline", "gttMiB": 44164}
+{"phase": "cold", "session": 0, "ttft_s": 18.69, "prompt_tokens": 67493, "cached_tokens": 0}
+{"phase": "cold", "session": 1, "ttft_s": 18.68, "prompt_tokens": 67594, "cached_tokens": 13}
+{"phase": "cold", "session": 2, "ttft_s": 18.77, "prompt_tokens": 67549, "cached_tokens": 13}
+{"phase": "cold", "session": 3, "ttft_s": 18.81, "prompt_tokens": 67613, "cached_tokens": 13}
+{"phase": "cold", "session": 4, "ttft_s": 18.82, "prompt_tokens": 67595, "cached_tokens": 13}
+{"phase": "cold", "session": 5, "ttft_s": 18.8, "prompt_tokens": 67599, "cached_tokens": 13}
+{"phase": "cold", "session": 6, "ttft_s": 18.82, "prompt_tokens": 67602, "cached_tokens": 13}
+{"phase": "cold", "session": 7, "ttft_s": 18.74, "prompt_tokens": 67392, "cached_tokens": 13}
+{"phase": "cold", "session": 8, "ttft_s": 18.83, "prompt_tokens": 67662, "cached_tokens": 13}
+{"phase": "cold", "session": 9, "ttft_s": 18.82, "prompt_tokens": 67407, "cached_tokens": 13}
+{"phase": "resume", "session": 0, "ttft_s": 0.13, "prompt_tokens": 67493, "cached_tokens": 67456}
+{"phase": "resume", "session": 1, "ttft_s": 0.1, "prompt_tokens": 67594, "cached_tokens": 67584}
+{"phase": "resume", "session": 2, "ttft_s": 0.12, "prompt_tokens": 67549, "cached_tokens": 67520}
+{"phase": "resume", "session": 3, "ttft_s": 0.12, "prompt_tokens": 67613, "cached_tokens": 67584}
+{"phase": "resume", "session": 4, "ttft_s": 0.1, "prompt_tokens": 67595, "cached_tokens": 67584}
+{"phase": "resume", "session": 5, "ttft_s": 0.11, "prompt_tokens": 67599, "cached_tokens": 67584}
+{"phase": "resume", "session": 6, "ttft_s": 0.11, "prompt_tokens": 67602, "cached_tokens": 67584}
+{"phase": "resume", "session": 7, "ttft_s": 0.06, "prompt_tokens": 67392, "cached_tokens": 67390}
+{"phase": "resume", "session": 8, "ttft_s": 0.11, "prompt_tokens": 67662, "cached_tokens": 67648}
+{"phase": "resume", "session": 9, "ttft_s": 0.11, "prompt_tokens": 67407, "cached_tokens": 67392}
