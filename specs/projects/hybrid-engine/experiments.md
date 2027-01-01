@@ -542,3 +542,27 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
 - Negative results (built, measured, default unchanged):
   - `MB_FRONT_WMMA_MIN=5`: 5–8-row trunk passes through the split-K WMMA kernel give N=1/4/6/8 160/205/210/251, against 161/283/301/335. At `=2`: 89/196/209/250. The per-row GEMV (FrontDecode) stays.
   - `MB_SCREEN_WMMA_MIN=2` (CoarseWmma for 2–8-row head screens) gives 134/239/262/303, against 162/275/302/338. Greedy output is identical (the screen only picks candidates for the exact rescore). Not adopted.
+
+**R9700-first tuning round (08:00–09:00Z; user: R9700 busy % is the headline; iGPU load only where it adds tok/s):**
+- **R9700 memory map** (recommended config; `MB_ALLOC_LOG`, allocation call sites):
+  - Home expert arenas: 15.4 GiB.
+  - KV tier: 14 × 402 MiB.
+  - Decode trunk pack (k54): 1.75 GiB. Grouped Q8 matrices (head, indexer, MoE routing): 0.9 GiB.
+  - **Prefill-only** weights: MXFP8 1.2 GiB plus GDP Q5 1.2 GiB.
+  - Workspace: 1.43 GiB. Per-slot state: 8 × 212 MiB. Head-screen table: 0.4 GiB.
+  - `--prefill` accepts only 16 or 0 for NemoChonk. Going from 8 to 4 streams frees ~0.8 GiB.
+- **`MB_PREFILL_WEIGHTS_DEVICE=1`** (prefill-only arenas in GTT; the R9700 reads them over PCIe during prompt passes; peer access enabled before load): frees 2.35 GiB (6 segments). lp1 is bitwise identical.
+  - Prefill cost: ~100 tokens 0.19 → 0.45 s; 640 0.24 → 0.51 s; 1.6K 0.48 → 0.70 s; 12K −6%; 48K −4%.
+  - With 10 R9700 layers (12 segments, ~786K live tokens): **N=1/4/6/8 = 163 / 289 / 307 / 343**. 4×130K deep: 266.
+  - Against the recommended config: +2% at N=4, +2.4% at N=8, at ~+0.2 s TTFT on short cache tails. A disclosed throughput-leaning option, not the default.
+- **Layer choice:** per-layer iGPU expert cost at N=8, with all 28 expert layers on the iGPU (W1+W2 µs), ranges from 862 (layer 0) down to 431 (layer 22). Layers 0–7 are already heavy. The best possible 8 (0, 1, 2, 3, 4, 5, 16, 18) saves only ~90 µs per step, so the current placement stands.
+- **Prompt mirror** (the 8 R9700 expert layers duplicated in GTT for prompts): 12.3 GiB of GTT for **+28% prefill** (12K 3,830 vs 2,999; 48K 3,767 vs 2,902). Decode unaffected. `MB_SPLIT_NO_PREFILL_MIRROR=1` trades it back.
+- **R9700 power cap:** not changed. The hwmon cap files return EBUSY here, and at ~57% busy the R9700 waits on iGPU hand-offs rather than being power-limited.
+- **Where the ceiling is:**
+  - At N=8, 20 iGPU expert layers × ~500–600 µs of DRAM-bound expert reads (~260 GB/s) are a serial chain. The R9700 (57–59% busy by rocprof) waits on it.
+  - The remaining structural lever is pipelining two half-batches (ping-pong) so the R9700 works on one while the iGPU reads experts for the other.
+  - In this regime a half batch costs the iGPU ~64% of a full one (320 vs 505 µs), so per-layer time would drop from ~725 to ~640 µs: an estimated +10–15% at N=8, with the iGPU near 100%. That is a multi-day engine change (two in-flight decode passes, separate workspaces, a two-deep bridge).
+- **iGPU footprint, recommended config:**
+  - GTT 67.3 GiB = ~31 GiB routed experts (20 layers) + 12.3 GiB prompt mirror + 24 GiB hybrid-KV tier + small buffers.
+  - The KV tier is tunable (it holds warm sessions beyond the R9700's ~917K tokens at 6.4 KB/token; 24 GiB ≈ 28 warm 188K sessions). Without the mirror and with an 8 GiB tier: ~43 GiB.
+  - iGPU busy (rocprof): 45.5% at N=4, 48.9% at N=8, with no competing work.
