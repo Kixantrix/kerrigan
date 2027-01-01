@@ -1,0 +1,14 @@
+{
+ "endpoint": "http://127.0.0.1:8790/v1",
+ "model": "nemochonk-nano-95b-a7b-preview",
+ "seed": "mb-ctx-1",
+ "timeoutSeconds": 1500.0,
+ "probeSha256": "8b39dac33e37bc02193ef4c28674c037f41219f492e4a505d4736b55e922af76",
+ "concurrency": 1,
+ "energy": "unknown (not measured)",
+ "kinds": "retrieval,code-edit",
+ "omitReasoningEffort": false,
+ "reasoningEffort": "medium",
+ "codeCharsPerToken": 4.0,
+ "startedAt": "2027-01-01T03:10:02Z"
+}

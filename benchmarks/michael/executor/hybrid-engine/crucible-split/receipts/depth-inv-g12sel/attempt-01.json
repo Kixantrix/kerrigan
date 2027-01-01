@@ -1,0 +1,51 @@
+{
+ "n": 1,
+ "kind": "retrieval",
+ "targetTokens": 131072,
+ "promptChars": 523751,
+ "promptSha256": "ca62c001308367277f25b89d316f109d90777d0e65d92bfebd7a23b421a892fe",
+ "healthBefore": {
+  "busy": null,
+  "in_flight": null,
+  "queued": null,
+  "slots": null
+ },
+ "reasoningChars": 333,
+ "ttftSeconds": 40.99175106199982,
+ "wallSeconds": 42.229342124999675,
+ "usage": {
+  "prompt_tokens": 129717,
+  "completion_tokens": 228,
+  "total_tokens": 129945,
+  "completion_tokens_details": {
+   "reasoning_tokens": 115
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "serverTimings": {
+  "cache_n": 0,
+  "prompt_n": 129717,
+  "prompt_ms": 40873.909243000526,
+  "prompt_per_token_ms": 0.3151006363314024,
+  "prompt_per_second": 3173.5892749777404,
+  "predicted_n": 228,
+  "predicted_ms": 1284.9276849992748,
+  "predicted_per_token_ms": 5.635647741224889,
+  "predicted_per_second": 177.44189238177142,
+  "draft_n": 188,
+  "draft_n_accepted": 152,
+  "draft_rounds": 73
+ },
+ "finishReason": "stop",
+ "score": {
+  "correct": 8,
+  "total": 8,
+  "accuracy": 1.0
+ },
+ "replySha256": "dcfe0b11dee184bc2aa169148c9dc927321b8f19cff0df3e91ba752ee09290cf",
+ "replyHead": "{\n  \"vault-nectar-0\": \"856128\",\n  \"vault-ember-1\": \"575047\",\n  \"vault-quarry-2\": \"049496\",\n  \"vault-canyon-3\": \"376717\",\n  \"vault-orchard-4\": \"155627\",\n  \"vault-summit-5\": \"855598\",\n  \"vault-kestrel-6\": \"509711\",\n  \"vault-lagoon-7\": \"241558\"\n}",
+ "prefillTokPerSec": 3164.4659386178373,
+ "decodeTokPerSec": 184.22886752861663
+}

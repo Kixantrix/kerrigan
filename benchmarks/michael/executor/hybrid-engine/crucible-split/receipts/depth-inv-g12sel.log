@@ -1,0 +1,4 @@
+{"n": 1, "kind": "retrieval", "targetTokens": 131072, "score": {"correct": 8, "total": 8, "accuracy": 1.0}, "ttftSeconds": 40.99175106199982, "prefillTokPerSec": 3164.4659386178373, "decodeTokPerSec": 184.22886752861663, "error": null, "skipped": null}
+{"n": 2, "kind": "code-edit", "targetTokens": 131072, "score": {"parsed": true, "exact": true}, "ttftSeconds": 54.60813715400218, "prefillTokPerSec": 2871.7148793731903, "decodeTokPerSec": 182.29465785373512, "error": null, "skipped": null}
+{"n": 3, "kind": "retrieval", "targetTokens": 262144, "score": {"correct": 8, "total": 8, "accuracy": 1.0}, "ttftSeconds": 96.82433725899682, "prefillTokPerSec": 2681.7844289026875, "decodeTokPerSec": 182.52803093852262, "error": null, "skipped": null}
+{"n": 4, "kind": "code-edit", "targetTokens": 262144, "score": null, "ttftSeconds": null, "prefillTokPerSec": null, "decodeTokPerSec": null, "error": "HTTPError: HTTP Error 400: Bad Request", "skipped": null}

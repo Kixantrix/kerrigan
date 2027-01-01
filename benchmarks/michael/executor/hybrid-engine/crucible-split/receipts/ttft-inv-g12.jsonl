@@ -1,0 +1,12 @@
+{"bg": 0, "words": 6000, "phase": "cold", "ttft_s": 3.455, "prompt_tokens": 12037, "cached_tokens": 13, "bg_decode_tps": null}
+{"bg": 0, "words": 6000, "phase": "warm", "ttft_s": 0.486, "prompt_tokens": 13343, "cached_tokens": 12032, "bg_decode_tps": null}
+{"bg": 0, "words": 24000, "phase": "cold", "ttft_s": 15.718, "prompt_tokens": 48038, "cached_tokens": 13, "bg_decode_tps": null}
+{"bg": 0, "words": 24000, "phase": "warm", "ttft_s": 0.593, "prompt_tokens": 49344, "cached_tokens": 48000, "bg_decode_tps": null}
+{"bg": 0, "words": 94000, "phase": "cold", "ttft_s": 86.417, "prompt_tokens": 188042, "cached_tokens": 13, "bg_decode_tps": null}
+{"bg": 0, "words": 94000, "phase": "warm", "ttft_s": 1.037, "prompt_tokens": 189348, "cached_tokens": 188032, "bg_decode_tps": null}
+{"bg": 3, "words": 6000, "phase": "cold", "ttft_s": 4.647, "prompt_tokens": 12038, "cached_tokens": 0, "bg_decode_tps": 42.2}
+{"bg": 3, "words": 6000, "phase": "warm", "ttft_s": 0.626, "prompt_tokens": 13344, "cached_tokens": 12032, "bg_decode_tps": 56.7}
+{"bg": 3, "words": 24000, "phase": "cold", "ttft_s": 20.211, "prompt_tokens": 48036, "cached_tokens": 0, "bg_decode_tps": 36.9}
+{"bg": 3, "words": 24000, "phase": "warm", "ttft_s": 0.73, "prompt_tokens": 49342, "cached_tokens": 48000, "bg_decode_tps": 53.1}
+{"bg": 3, "words": 94000, "phase": "cold", "ttft_s": 103.319, "prompt_tokens": 188036, "cached_tokens": 0, "bg_decode_tps": 27.0}
+{"bg": 3, "words": 94000, "phase": "warm", "ttft_s": 1.168, "prompt_tokens": 189342, "cached_tokens": 188032, "bg_decode_tps": 51.4}

@@ -68,7 +68,7 @@ index baba746a..3376a75f 100644
    gpu::InputGrid grid{input,a_->x,a_->shortcut,{w.input,a_->expert_mid},{},{},{w.logits,a_->beta},{},{}};
    if (next) {
 diff --git a/engine/model/nemochonk/forward.h b/engine/model/nemochonk/forward.h
-index 21ad5b28..530cc2a1 100644
+index 21ad5b28..333216a1 100644
 --- a/engine/model/nemochonk/forward.h
 +++ b/engine/model/nemochonk/forward.h
 @@ -397,6 +397,10 @@ class Network final : public Model {
@@ -82,7 +82,21 @@ index 21ad5b28..530cc2a1 100644
  #ifdef __HIPCC__
      if (vision) vision_ws_.Init();
      if (!exact_) {
-@@ -1697,6 +1701,10 @@ class Network final : public Model {
+@@ -984,6 +988,13 @@ class Network final : public Model {
+       const bool allow_bf16 = !exact_ && !pass_ && m > gpu::kMaxVerify && LayerAblate(i).rank == 0;
+       auto* fmt_out = allow_bf16 ? &update_fmt : nullptr;
+       update_fmt = kernels::native_wide::BufFormat::kFp32;
++      // mb-split inverted: start the next layer's prompt experts on the iGPU before this mixer (shortcut is pre-mixer).
++      if (l.shortcut.read && i+1<kPattern.size() && kPattern[i+1]=='E' && !exact_ && !DynamicRouted(m) &&
++          (UseNativeBf16(m) || UseNativeMx8(m)) && std::getenv("MB_SPLIT_INVERT") && !std::getenv("MB_SPLIT_NO_EARLY_PREFILL") &&
++          mbrx_find_prefill(plan_.layers[i+1].experts.table)) {
++        mb_inputs_only_ = true;
++        NativeMixture(plan_.layers[i+1].experts, m, shortcut_panel, false, nullptr);
++      }
+ #else
+       Wide(a_->x,l.first,m);
+       if (dflash_active_) {
+@@ -1697,6 +1708,10 @@ class Network final : public Model {
      if (next) {
        const bool draft=layer==kDsa;
        const bool routed=!draft && DynamicRouted(m);
@@ -93,7 +107,7 @@ index 21ad5b28..530cc2a1 100644
        gpu::InputGrid grid{a_->gpu.prepared,a_->x,a_->shortcut,{w.q.q8,a_->q},{w.k.q8,a_->k},
                            {w.v.q8,a_->v},{w.ik.q8,a_->ik},{next->gate.q8,a_->routing},{next->down.q8,a_->down}};
        auto project=[&] {
-@@ -1924,6 +1932,18 @@ class Network final : public Model {
+@@ -1924,6 +1939,18 @@ class Network final : public Model {
      }
      auto table = w.table;
  #ifdef __HIPCC__
@@ -112,6 +126,22 @@ index 21ad5b28..530cc2a1 100644
      if (!draft && (DynamicRouted(m) || (!exact_ && m * kTop > workspace_layout::kRoutedSlots))) RoutedMixture(w,m);
      else {
        const float* bptr=UniformBiasPtr(w,m,draft);
+@@ -2164,6 +2191,15 @@ class Network final : public Model {
+   const WeightPlan plan_;
+   Buffer work_;
+   Workspace* a_;
++  // mb-split inverted early prompt experts (NativeMixture inputs-only call, then collect).
++  bool mb_inputs_only_ = false;
++  const void* mb_early_table_ = nullptr;
++  void* mb_early_remote_ = nullptr;
++  Buffer mb_pack_;
++  uint16_t* MbPackBuffer() {
++    if (!mb_pack_.Data()) mb_pack_.Allocate(size_t(kChunk) * kWidth * sizeof(uint16_t));
++    return reinterpret_cast<uint16_t*>(mb_pack_.Data());
++  }
+   Buffer ablation_arena_;
+   Buffer router_bias_arena_;
+   std::array<BlockAblate, kNemoBlocks> block_ablate_{};
 diff --git a/engine/model/nemochonk/fused_decode.h b/engine/model/nemochonk/fused_decode.h
 index df823ff7..0f03bed3 100644
 --- a/engine/model/nemochonk/fused_decode.h
@@ -204,6 +234,63 @@ index b41873fc..fb686518 100644
    const int blocks=m+(shared ? m*kInner/vector_ops::kNormThreads : 0);
    MixNorm<<<blocks,vector_ops::kNormThreads>>>(out,x,weights,gain,m,shared,packed);
    HIP_OK(hipGetLastError());
+diff --git a/engine/model/nemochonk/kernels/g32.h b/engine/model/nemochonk/kernels/g32.h
+index 7f625315..3669270b 100644
+--- a/engine/model/nemochonk/kernels/g32.h
++++ b/engine/model/nemochonk/kernels/g32.h
+@@ -254,21 +254,20 @@ __global__ void __launch_bounds__(Rows)
+     PanelSync();
+ #pragma unroll
+     for (int p = 0; p < 4; p += 2) {
+-      Short16 bb[4];
++      decltype(MB_JOIN(b, c0, p)) bb[4];
+ #pragma unroll
+-      for (int h = 0; h < 4; ++h) bb[h] = Join(b, c0 + 16 * h, p);
++      for (int h = 0; h < 4; ++h) bb[h] = MB_JOIN(b, c0 + 16 * h, p);
+ #pragma unroll
+       for (int i = 0; i < 4; ++i) {
+-        const auto aa = Join(a[r0 / 128], r0 % 128 + 16 * i + (lane & 15), p);
++        const auto aa = MB_JOIN(a[r0 / 128], r0 % 128 + 16 * i + (lane & 15), p);
+ #pragma unroll
+         for (int h = 0; h < 4; ++h)
+-          if constexpr (trunk)
+-            acc[i][h] = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(
+-                __builtin_bit_cast(Half16, aa), __builtin_bit_cast(Half16, bb[h]), acc[i][h]);
+-          else acc[i][h] = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(aa, bb[h], acc[i][h]);
++          if constexpr (trunk) acc[i][h] = MB_WMMA_F16(aa, bb[h], acc[i][h]);
++          else acc[i][h] = MB_WMMA_BF16(aa, bb[h], acc[i][h]);
+       }
+     }
+   }
++  MB_ACC_FIX(acc);
+   if constexpr (trunk) {
+     transform(acc, reinterpret_cast<float*>(a), y, key, value, ry * Rows + r0, cx * 128, rows);
+   } else if constexpr (Compact) {
+diff --git a/engine/model/nemochonk/kernels/g64.h b/engine/model/nemochonk/kernels/g64.h
+index 5c0d0f69..2553b6f3 100644
+--- a/engine/model/nemochonk/kernels/g64.h
++++ b/engine/model/nemochonk/kernels/g64.h
+@@ -147,15 +147,16 @@ static __global__ void __launch_bounds__(64) LogitPanel(Matrix a,const uint16_t*
+     PanelSync();
+ #pragma unroll
+     for (int p=0;p<4;p+=2) {
+-      const auto b0=Join(stage.weight,lane&15,p), b1=Join(stage.weight,16+(lane&15),p);
++      const auto b0=MB_JOIN(stage.weight,lane&15,p), b1=MB_JOIN(stage.weight,16+(lane&15),p);
+ #pragma unroll
+       for (int i=0;i<2;++i) {
+-        const auto u=Join(stage.in,(t/32)*32+16*i+(lane&15),p);
+-        acc[i][0]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(u,b0,acc[i][0]);
+-        acc[i][1]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(u,b1,acc[i][1]);
++        const auto u=MB_JOIN(stage.in,(t/32)*32+16*i+(lane&15),p);
++        acc[i][0]=MB_WMMA_BF16(u,b0,acc[i][0]);
++        acc[i][1]=MB_WMMA_BF16(u,b1,acc[i][1]);
+       }
+     }
+   }
++  MB_ACC_FIX(acc);
+ #pragma unroll
+   for (int i=0;i<16;++i) {
+     const int row=first+(t/32)*32+2*i+(lane>>4);
 diff --git a/engine/model/nemochonk/kernels/head_screen.h b/engine/model/nemochonk/kernels/head_screen.h
 index b37ab50c..6a1c6591 100644
 --- a/engine/model/nemochonk/kernels/head_screen.h
@@ -231,22 +318,264 @@ index b37ab50c..6a1c6591 100644
  #pragma unroll
    for (int m=0;m<RM;++m) {
  #pragma unroll
+diff --git a/engine/model/nemochonk/kernels/native_gather.h b/engine/model/nemochonk/kernels/native_gather.h
+index ac7bef72..844e1060 100644
+--- a/engine/model/nemochonk/kernels/native_gather.h
++++ b/engine/model/nemochonk/kernels/native_gather.h
+@@ -26,6 +26,14 @@ using dsa_detail::panel_peer;
+ constexpr int kSplits = 2, kBlock = 128, kSubtiles = kBlock / 16;
+ constexpr uint32_t kHalfMask = 0xbf80bf80u;  // Sign, the four low exponent bits and three mantissa bits.
+ 
++// mb-split gfx12: native WMMA keeps row i + 8*half in accumulator element i (gfx11: row 2i + half). Same sums.
++#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
++#define MB_G12_GATHER 1
++__device__ __forceinline__ int AccRow(int i, int half) { return i + 8 * half; }
++#else
++__device__ __forceinline__ int AccRow(int i, int half) { return 2 * i + half; }
++#endif
++
+ struct GatherStage {
+   F16x16 query[16][16];
+   float query_scale[16];
+@@ -138,15 +146,33 @@ using GatherU32x32 = unsigned __attribute__((ext_vector_type(32)));
+ // Same rounded operations as native_attend::detail::ScoreKeysBlock. query_scale has the factor 1/16.
+ __device__ __forceinline__ void ScoreRows(GatherStage& lds, const KeyBytes& row, int key, int l16, int half) {
+   F8 acc[2] = {};
++#ifdef MB_G12_GATHER
++  typedef _Float16 H8 __attribute__((ext_vector_type(8)));
++#pragma unroll
++  for (int part = 0; part < 2; ++part)
++#pragma unroll
++    for (int j = 0; j < 8; ++j) {
++      // This lane's k-half: query halves [8*half, +8) and key bytes [8*half, +8).
++      const H8 a = reinterpret_cast<const H8*>(&lds.query[8 * part + j][l16])[half];
++      const DsaU32x4& raw = row.raw[8 * part + j];
++      const uint32_t w0 = half ? raw[2] : raw[0], w1 = half ? raw[3] : raw[1];
++      const uint32_t words[4] = {ToHalves(__builtin_amdgcn_perm(0u, w0, 0x010c000cu)),
++                                 ToHalves(__builtin_amdgcn_perm(0u, w0, 0x030c020cu)),
++                                 ToHalves(__builtin_amdgcn_perm(0u, w1, 0x010c000cu)),
++                                 ToHalves(__builtin_amdgcn_perm(0u, w1, 0x030c020cu))};
++      acc[part] = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(a, __builtin_bit_cast(H8, words), acc[part]);
++    }
++#else
+ #pragma unroll
+   for (int part = 0; part < 2; ++part)
+ #pragma unroll
+     for (int j = 0; j < 8; ++j)
+       acc[part] = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(lds.query[8 * part + j][l16],
+                                                              ToHalves(row.raw[8 * part + j]), acc[part]);
++#endif
+ #pragma unroll
+   for (int h = 0; h < 8; ++h) {
+-    const int head = 2 * h + half;
++    const int head = AccRow(h, half);
+     const float scale = lds.query_scale[head];
+     const float d0 = MulZero(acc[0][h], row.s0 * scale), d1 = MulZero(acc[1][h], row.s1 * scale);
+     lds.score[key][head] = row.live ? (d0 + d1) : -inf;
+@@ -235,11 +261,16 @@ __device__ __forceinline__ void AccumulateSubtile(const GatherStage& lds, const
+   const F16x16 p_b = __builtin_bit_cast(F16x16, __builtin_shufflevector(ops, ops, 2, 3, 4, 5, 6, 7, 8, 9));
+   const F16x16 f_b = __builtin_bit_cast(F16x16, __builtin_shufflevector(ops, ops, 11, 12, 13, 14, 15, 16, 17, 18));
+   const F16x16 s_b = __builtin_bit_cast(F16x16, __builtin_shufflevector(ops, ops, 19, 20, 21, 22, 23, 24, 25, 26));
++#ifdef MB_G12_GATHER
++  const F8 t0 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(mb_wmma12::Half(p_b), mb_wmma12::Half(f_b), zero);
++  const F8 t1 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(mb_wmma12::Half(p_b), mb_wmma12::Half(s_b), zero);
++#else
+   const F8 t0 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(p_b, f_b, zero);
+   const F8 t1 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(p_b, s_b, zero);
++#endif
+ #pragma unroll
+   for (int i = 0; i < 8; ++i) {
+-    const float top = lds.peak[group][subtile][2 * i + half];
++    const float top = lds.peak[group][subtile][AccRow(i, half)];
+     acc[0][i] = fmaf(t0[i] * top, down, acc[0][i]);
+     acc[1][i] = fmaf(t1[i] * top, down, acc[1][i]);
+   }
+@@ -318,7 +349,7 @@ static __global__ void __launch_bounds__(256)
+     panel_barrier();
+ #pragma unroll
+     for (int i = 0; i < 8; ++i) {
+-      const float rescale = lds.rescale[2 * i + half];
++      const float rescale = lds.rescale[AccRow(i, half)];
+       acc[0][i] *= rescale;
+       acc[1][i] *= rescale;
+     }
+@@ -336,7 +367,7 @@ static __global__ void __launch_bounds__(256)
+ 
+ #pragma unroll
+   for (int i = 0; i < 8; ++i) {
+-    auto& partial = partials[(size_t(r) * 16u + size_t(2 * i + half)) * kSplits + split];
++    auto& partial = partials[(size_t(r) * 16u + size_t(AccRow(i, half))) * kSplits + split];
+     partial.numerator[wave * 32 + l16] = acc[0][i];
+     partial.numerator[wave * 32 + 16 + l16] = acc[1][i];
+   }
+diff --git a/engine/model/nemochonk/kernels/native_select_fp8.h b/engine/model/nemochonk/kernels/native_select_fp8.h
+index 823315e8..f5223329 100644
+--- a/engine/model/nemochonk/kernels/native_select_fp8.h
++++ b/engine/model/nemochonk/kernels/native_select_fp8.h
+@@ -4,6 +4,18 @@
+ // removing the 180,224-key retention cliff across the full 1,048,576-token context range.
+ #pragma once
+ 
++// mb-split gfx12: native WMMA inside each K loop; the accumulator is converted to the gfx11 layout once after it
++// (MB_FIX8). Same sums as the per-call shim. Accumulators start at zero, which is layout-independent.
++#ifndef MB_W12F16
++#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
++#define MB_W12F16(a, b, c) __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(::mb_wmma12::Half(a), ::mb_wmma12::Half(b), c)
++#define MB_FIX8(x) ((x) = ::mb_wmma12::ToGfx11(x))
++#else
++#define MB_W12F16(a, b, c) __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(a, b, c)
++#define MB_FIX8(x) ((void)0)
++#endif
++#endif
++
+ #include "dsa.h"
+ #if defined(__HIPCC__) || defined(__HIP__)
+ #include "native_select.h"
+@@ -202,10 +214,12 @@ __global__ void __launch_bounds__(256)
+ #pragma unroll
+       for (int j = 0; j < 8; ++j) {
+         k_ops.Load(s_k[buf], j, lane);
+-        dot0 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_reg[j], k_ops.K0(), dot0);
+-        dot1 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_reg[j], k_ops.K1(), dot1);
++        dot0 = MB_W12F16(q_reg[j], k_ops.K0(), dot0);
++        dot1 = MB_W12F16(q_reg[j], k_ops.K1(), dot1);
+         __builtin_amdgcn_sched_barrier(0);
+       }
++      MB_FIX8(dot0);
++      MB_FIX8(dot1);
+ 
+       const int p0 = key_start + k_cur * 16 + lane;
+       const int p1 = key_start + (k_cur + 1) * 16 + lane;
+@@ -341,10 +355,12 @@ __global__ void __launch_bounds__(256)
+ #pragma unroll
+     for (int j = 0; j < 8; ++j) {
+       k_ops.Load(s_k[buf], j, lane);
+-      dot0 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_reg[j], k_ops.K0(), dot0);
+-      dot1 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_reg[j], k_ops.K1(), dot1);
++      dot0 = MB_W12F16(q_reg[j], k_ops.K0(), dot0);
++      dot1 = MB_W12F16(q_reg[j], k_ops.K1(), dot1);
+       __builtin_amdgcn_sched_barrier(0);
+     }
++    MB_FIX8(dot0);
++    MB_FIX8(dot1);
+ 
+     const int p0 = key_start + k_cur * 16 + lane;
+     const int p1 = key_start + (k_cur + 1) * 16 + lane;
+@@ -451,9 +467,10 @@ __global__ void __launch_bounds__(256)
+ #pragma unroll
+     for (int t = 0; t < kQT; ++t) {
+       const F16x16 q_frag = queries[min(first + t, max_qtile)].data[j][lane];
+-      dot[t] = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_frag, k_frag, dot[t]);
++      dot[t] = MB_W12F16(q_frag, k_frag, dot[t]);
+     }
+   }
++  for (auto& mb_d : dot) MB_FIX8(mb_d);
+   if (!valid_key) return;
+   const float page_scale = pg->scale[slot];
+ #pragma unroll
+diff --git a/engine/model/nemochonk/kernels/native_select_stream.h b/engine/model/nemochonk/kernels/native_select_stream.h
+index dff270d4..6e7ef1c6 100644
+--- a/engine/model/nemochonk/kernels/native_select_stream.h
++++ b/engine/model/nemochonk/kernels/native_select_stream.h
+@@ -4,6 +4,18 @@
+ // full win_scores DRAM write+read traffic on windows 1..W-1 and 6-pass DRAM reads on window 0.
+ #pragma once
+ 
++// mb-split gfx12: native WMMA inside each K loop; the accumulator is converted to the gfx11 layout once after it
++// (MB_FIX8). Same sums as the per-call shim. Accumulators start at zero, which is layout-independent.
++#ifndef MB_W12F16
++#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
++#define MB_W12F16(a, b, c) __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(::mb_wmma12::Half(a), ::mb_wmma12::Half(b), c)
++#define MB_FIX8(x) ((x) = ::mb_wmma12::ToGfx11(x))
++#else
++#define MB_W12F16(a, b, c) __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(a, b, c)
++#define MB_FIX8(x) ((void)0)
++#endif
++#endif
++
+ #include "dsa.h"
+ #include "native_select_fp8.h"
+ #if defined(__HIPCC__) || defined(__HIP__)
+@@ -366,10 +378,12 @@ __global__ void __launch_bounds__(256)
+ #pragma unroll
+       for (int j = 0; j < 8; ++j) {
+         k_ops.Load(s_k[buf], j, lane);
+-        dot0 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_reg[j], k_ops.K0(), dot0);
+-        dot1 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_reg[j], k_ops.K1(), dot1);
++        dot0 = MB_W12F16(q_reg[j], k_ops.K0(), dot0);
++        dot1 = MB_W12F16(q_reg[j], k_ops.K1(), dot1);
+         __builtin_amdgcn_sched_barrier(0);
+       }
++      MB_FIX8(dot0);
++      MB_FIX8(dot1);
+ 
+       const int p0 = key_start + k_cur * 16 + lane;
+       const int p1 = key_start + (k_cur + 1) * 16 + lane;
+@@ -494,10 +508,12 @@ __global__ void __launch_bounds__(256)
+ #pragma unroll
+     for (int j = 0; j < 8; ++j) {
+       k_ops.Load(s_k[buf], j, lane);
+-      dot0 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_reg[j], k_ops.K0(), dot0);
+-      dot1 = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_reg[j], k_ops.K1(), dot1);
++      dot0 = MB_W12F16(q_reg[j], k_ops.K0(), dot0);
++      dot1 = MB_W12F16(q_reg[j], k_ops.K1(), dot1);
+       __builtin_amdgcn_sched_barrier(0);
+     }
++    MB_FIX8(dot0);
++    MB_FIX8(dot1);
+ 
+     const int p0 = key_start + k_cur * 16 + lane;
+     const int p1 = key_start + (k_cur + 1) * 16 + lane;
+@@ -587,9 +603,10 @@ __global__ void __launch_bounds__(256)
+ #pragma unroll
+     for (int t = 0; t < kQT; ++t) {
+       const F16x16 q_frag = queries[min(first + t, max_qtile)].data[j][lane];
+-      dot[t] = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(q_frag, k_frag, dot[t]);
++      dot[t] = MB_W12F16(q_frag, k_frag, dot[t]);
+     }
+   }
++  for (auto& mb_d : dot) MB_FIX8(mb_d);
+   if (p >= key_end) return;
+   const float page_scale = keys[tile].scale[lane];
+ #pragma unroll
 diff --git a/engine/model/nemochonk/kernels/native_tile.h b/engine/model/nemochonk/kernels/native_tile.h
-index 7c8f878d..923a33f1 100644
+index 7c8f878d..930baaf9 100644
 --- a/engine/model/nemochonk/kernels/native_tile.h
 +++ b/engine/model/nemochonk/kernels/native_tile.h
-@@ -101,10 +101,21 @@ static __global__ void __launch_bounds__(256)
-                                 : detail::JoinShift<true>(a[r0 / 128], row, p);
- #pragma unroll
-         for (int h = 0; h < 4; ++h)
+@@ -89,6 +89,28 @@ static __global__ void __launch_bounds__(256)
+     for (int i = 0; i < group; ++i) b[(t + i * Rows) / 128][t % 128] = rb[i];
+     read(j + 1);
+     PanelSync();
 +#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
-+          // mb-split gfx12: accumulators stay in the gfx12 layout for the whole K loop (converted once below).
-+          acc[i][h] = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(mb_wmma12::Half(aa), mb_wmma12::Half(bb[h]), acc[i][h]);
++    // mb-split gfx12: a lane only needs its own k-half (plane p + hi): one 16-byte LDS read per operand, no
++    // gfx1151 bank shifts. Accumulators stay in the gfx12 layout for the whole K loop (converted once below).
++    {
++      typedef short Short8 __attribute__((ext_vector_type(8)));
++      const int hi = (lane >> 4) & 1;
++#pragma unroll
++      for (int p = 0; p < 4; p += 2) {
++        Short8 bb[4];
++#pragma unroll
++        for (int h = 0; h < 4; ++h) bb[h] = __builtin_bit_cast(Short8, b[p + hi][c0 + 16 * h]);
++#pragma unroll
++        for (int i = 0; i < 4; ++i) {
++          const int row = r0 % 128 + 16 * i + (lane & 15);
++          const Short8 aa = __builtin_bit_cast(Short8, a[r0 / 128][p + hi][row]);
++#pragma unroll
++          for (int h = 0; h < 4; ++h)
++            acc[i][h] = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(aa, bb[h], acc[i][h]);
++        }
++      }
++    }
 +#else
+ #pragma unroll
+     for (int p = 0; p < 4; p += 2) {
+       Short16 bb[4];
+@@ -104,7 +126,14 @@ static __global__ void __launch_bounds__(256)
            acc[i][h] = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(aa, bb[h], acc[i][h]);
-+#endif
        }
      }
++#endif
    }
 +#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
 +#pragma unroll
@@ -257,27 +586,272 @@ index 7c8f878d..923a33f1 100644
    const int first = ry * Rows + r0;  // The first of the 64 rows of this wave.
    if constexpr (Kind == Out::kActivatedPanel) {
      static_assert(std::is_same_v<Output, uint16_t>);
+diff --git a/engine/model/nemochonk/kernels/panel.h b/engine/model/nemochonk/kernels/panel.h
+index c3fc1cfe..a1d87397 100644
+--- a/engine/model/nemochonk/kernels/panel.h
++++ b/engine/model/nemochonk/kernels/panel.h
+@@ -22,6 +22,27 @@ __device__ __forceinline__ Short16 Join(const U32x4 (&plane)[4][Rows],int row,in
+   return __builtin_bit_cast(Short16,pair);
+ }
+ 
++// mb-split gfx12: native WMMA on the R9700 trunk build. A lane loads only its own k-half (plane p + hi) and the
++// accumulators stay in the gfx12 layout for the whole K loop; MB_ACC_FIX converts them once before the epilogue.
++// Same arithmetic as the per-call shim in wmma_gfx12_shim.h (its layout round trips are exact).
++#if defined(__HIP_DEVICE_COMPILE__) && (defined(__GFX12__) || defined(__gfx1201__))
++typedef short MbShort8 __attribute__((ext_vector_type(8)));
++typedef _Float16 MbHalf8 __attribute__((ext_vector_type(8)));
++template<int Rows>
++__device__ __forceinline__ MbShort8 Join12(const U32x4 (&plane)[4][Rows],int row,int p) {
++  return __builtin_bit_cast(MbShort8,plane[p+((threadIdx.x>>4)&1)][row]);
++}
++#define MB_JOIN(plane,row,p) ::crucible::nemochonk::kernels::linear::Join12(plane,row,p)
++#define MB_WMMA_BF16(a,b,c) __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(a,b,c)
++#define MB_WMMA_F16(a,b,c) __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(__builtin_bit_cast(MbHalf8,a),__builtin_bit_cast(MbHalf8,b),c)
++#define MB_ACC_FIX(acc) do { for (auto& mb_row_ : acc) for (auto& mb_v_ : mb_row_) mb_v_=::mb_wmma12::ToGfx11(mb_v_); } while (0)
++#else
++#define MB_JOIN(plane,row,p) ::crucible::nemochonk::kernels::linear::Join(plane,row,p)
++#define MB_WMMA_BF16(a,b,c) __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(a,b,c)
++#define MB_WMMA_F16(a,b,c) __builtin_amdgcn_wmma_f32_16x16x16_f16_w32(__builtin_bit_cast(Half16,a),__builtin_bit_cast(Half16,b),c)
++#define MB_ACC_FIX(acc) do {} while (0)
++#endif
++
+ // PrepareInput already rounded each FP32 value to BF16. Extract the
+ // high halves in pairs without a second conversion or a global copy.
+ __device__ __forceinline__ U32x4 Prepared(const float* x) {
+@@ -146,15 +167,16 @@ __device__ __forceinline__ void PanelBody(PanelStage* stages,Weight weight, cons
+     PanelSync();
+ #pragma unroll
+     for (int p=0;p<4;p+=2) {
+-      const Short16 b0=Join(stage.b,c0,p), b1=Join(stage.b,c0+16,p);
++      const auto b0=MB_JOIN(stage.b,c0,p), b1=MB_JOIN(stage.b,c0+16,p);
+ #pragma unroll
+       for (int i=0;i<groups;++i) {
+-        const Short16 a=Join(stage.a,r0+16*i+(lane&15),p);
+-        acc[i][0]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(a,b0,acc[i][0]);
+-        acc[i][1]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(a,b1,acc[i][1]);
++        const auto a=MB_JOIN(stage.a,r0+16*i+(lane&15),p);
++        acc[i][0]=MB_WMMA_BF16(a,b0,acc[i][0]);
++        acc[i][1]=MB_WMMA_BF16(a,b1,acc[i][1]);
+       }
+     }
+   }
++  MB_ACC_FIX(acc);
+ #pragma unroll
+   for (int i=0;i<groups*8;++i) {
+     const int r=r0+2*i+(lane>>4);
+diff --git a/engine/model/nemochonk/kernels/short_prompt.h b/engine/model/nemochonk/kernels/short_prompt.h
+index 559e5a7c..cbe67826 100644
+--- a/engine/model/nemochonk/kernels/short_prompt.h
++++ b/engine/model/nemochonk/kernels/short_prompt.h
+@@ -55,16 +55,17 @@ __device__ __forceinline__ void FirstBody(FirstStage<M>& stage,linear::PanelExpe
+       linear::PanelSync();
+ #pragma unroll
+       for (int p=0;p<4;p+=2) {
+-        const Short16 b0=linear::Join(stage.b,c0,p), b1=linear::Join(stage.b,c0+16,p);
++        const auto b0=MB_JOIN(stage.b,c0,p), b1=MB_JOIN(stage.b,c0+16,p);
+ #pragma unroll
+         for (int m=0;m<groups;++m) {
+-          const Short16 a=linear::Join(stage.a,16*m+(t&15),p);
+-          acc[m][0]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(a,b0,acc[m][0]);
+-          acc[m][1]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(a,b1,acc[m][1]);
++          const auto a=MB_JOIN(stage.a,16*m+(t&15),p);
++          acc[m][0]=MB_WMMA_BF16(a,b0,acc[m][0]);
++          acc[m][1]=MB_WMMA_BF16(a,b1,acc[m][1]);
+         }
+       }
+     }
+   }
++  MB_ACC_FIX(acc);
+ #pragma unroll
+   for (int m=0;m<groups;++m) {
+     const int r=16*m+t/16%2, c=first+c0;
+@@ -146,16 +147,17 @@ static __global__ void __launch_bounds__(128) Dense(Source source,const float* x
+       linear::PanelSync();
+ #pragma unroll
+       for (int p=0;p<4;p+=2) {
+-        const Short16 b0=linear::Join(stage.b,c0,p), b1=linear::Join(stage.b,c0+16,p);
++        const auto b0=MB_JOIN(stage.b,c0,p), b1=MB_JOIN(stage.b,c0+16,p);
+ #pragma unroll
+         for (int m=0;m<groups;++m) {
+-          const Short16 a=linear::Join(stage.a,16*m+(t&15),p);
+-          acc[m][0]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(a,b0,acc[m][0]);
+-          acc[m][1]=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(a,b1,acc[m][1]);
++          const auto a=MB_JOIN(stage.a,16*m+(t&15),p);
++          acc[m][0]=MB_WMMA_BF16(a,b0,acc[m][0]);
++          acc[m][1]=MB_WMMA_BF16(a,b1,acc[m][1]);
+         }
+       }
+     }
+   }
++  MB_ACC_FIX(acc);
+ #pragma unroll
+   for (int i=0;i<groups*8;++i) {
+     const int r=2*i+t/16%2;
 diff --git a/engine/model/nemochonk/native_prefill_forward.h b/engine/model/nemochonk/native_prefill_forward.h
-index a1a45b23..4505d4dd 100644
+index a1a45b23..c2d3e3ce 100644
 --- a/engine/model/nemochonk/native_prefill_forward.h
 +++ b/engine/model/nemochonk/native_prefill_forward.h
-@@ -1051,8 +1051,10 @@ inline void Network::NativeMixture(const ExpertWeights& w, int m, bool shortcut_
+@@ -983,76 +983,96 @@ inline void Network::NativeMixture(const ExpertWeights& w, int m, bool shortcut_
+   const bool has_huff = w.gate.lossless.words && w.down.lossless.words && w.up.lossless.words;
+   const bool huff_brief = has_huff && final_rows::UseHuffmanBrief(m, std::min(64, native_prefill_.mx8_tile_min - 1));
+ 
+-  if (use_bf16 && has_huff) {
+-    if (huff_brief && !shortcut_panel) {
+-      auto* x_bf16 = reinterpret_cast<uint16_t*>(a_->gpu.prepared);
+-      {
+-        native_prefill_detail::EventTimer tm(prof ? &prof->pack_input_ms : nullptr);
+-        HIP_OK(kernels::native_huffman_brief::PackRowMajorBf16(a_->shortcut, x_bf16, size_t(m) * kWidth));
+-      }
+-      {
+-        native_prefill_detail::EventTimer tm(prof ? &prof->tile_moe_wrap_ms : nullptr);
+-        HIP_OK((kernels::native_huffman_brief::ProjectBf16Input<3072, kernels::native_tile::Out::kFloat>(
+-            w.down.lossless, x_bf16, a_->down, m, kLatent)));
+-        HIP_OK((kernels::native_huffman_brief::ProjectBf16Input<3072, kernels::native_tile::Out::kFloat>(
+-            w.gate.lossless, x_bf16, a_->routing, m, kExperts)));
++  // mb-split inverted: an early inputs-only call (from the prompt layer loop) projects, routes and starts the
++  // iGPU experts before the preceding mixer; the later call only collects. Early packing uses its own buffer so the
++  // mixer's panel input in gpu.prepared survives.
++  const bool mb_inputs_only = std::exchange(mb_inputs_only_, false);
++  void* const mb_early = (!mb_inputs_only && mb_early_table_ == w.table) ? std::exchange(mb_early_remote_, nullptr) : nullptr;
++  if (mb_early) mb_early_table_ = nullptr;
++  uint16_t* const mb_prep = mb_inputs_only ? MbPackBuffer() : reinterpret_cast<uint16_t*>(a_->gpu.prepared);
++  if (!mb_early) {
++    if (use_bf16 && has_huff) {
++      if (huff_brief && !shortcut_panel) {
++        auto* x_bf16 = mb_prep;
++        {
++          native_prefill_detail::EventTimer tm(prof ? &prof->pack_input_ms : nullptr);
++          HIP_OK(kernels::native_huffman_brief::PackRowMajorBf16(a_->shortcut, x_bf16, size_t(m) * kWidth));
++        }
++        {
++          native_prefill_detail::EventTimer tm(prof ? &prof->tile_moe_wrap_ms : nullptr);
++          HIP_OK((kernels::native_huffman_brief::ProjectBf16Input<3072, kernels::native_tile::Out::kFloat>(
++              w.down.lossless, x_bf16, a_->down, m, kLatent)));
++          HIP_OK((kernels::native_huffman_brief::ProjectBf16Input<3072, kernels::native_tile::Out::kFloat>(
++              w.gate.lossless, x_bf16, a_->routing, m, kExperts)));
++        }
++      } else if (m > 8) {
++        auto* packed = (shortcut_panel ? reinterpret_cast<uint16_t*>(a_->shortcut) : mb_prep);
++        if (!shortcut_panel) {
++          native_prefill_detail::EventTimer tm(prof ? &prof->pack_input_ms : nullptr);
++          HIP_OK(kernels::g64::PackInput<kWidth>(a_->shortcut, packed, m));
++        }
++        {
++          native_prefill_detail::EventTimer tm(prof ? &prof->expand_huff_ms : nullptr);
++          HIP_OK(np::ExpandHuffman<3072>(w.down.lossless, Tiles()));
++        }
++        {
++          native_prefill_detail::EventTimer tm(prof ? &prof->tile_moe_wrap_ms : nullptr);
++          HIP_OK((np::ProjectHuffmanTiles<3072, false>(w.down.lossless, packed, a_->down, m, kLatent, Tiles(), true)));
++        }
++        {
++          native_prefill_detail::EventTimer tm(prof ? &prof->expand_huff_ms : nullptr);
++          HIP_OK(np::ExpandHuffman<3072>(w.gate.lossless, Tiles()));
++        }
++        {
++          native_prefill_detail::EventTimer tm(prof ? &prof->tile_moe_wrap_ms : nullptr);
++          HIP_OK((np::ProjectHuffmanTiles<3072, false>(w.gate.lossless, packed, a_->routing, m, kExperts, Tiles(), true)));
++        }
++      } else {
++        gpu::ProjectLossless(&a_->gpu, w.gate.lossless, a_->shortcut, a_->routing, m, kExperts, kWidth);
++        gpu::ProjectLossless(&a_->gpu, w.down.lossless, a_->shortcut, a_->down, m, kLatent, kWidth);
+       }
+-    } else if (m > 8) {
+-      auto* packed = reinterpret_cast<uint16_t*>(shortcut_panel ? a_->shortcut : a_->gpu.prepared);
++    } else if ((use_bf16 && m > 8) || UsePanels(m)) {
++      auto* packed = (shortcut_panel ? reinterpret_cast<uint16_t*>(a_->shortcut) : mb_prep);
+       if (!shortcut_panel) {
+         native_prefill_detail::EventTimer tm(prof ? &prof->pack_input_ms : nullptr);
+         HIP_OK(kernels::g64::PackInput<kWidth>(a_->shortcut, packed, m));
+       }
+-      {
+-        native_prefill_detail::EventTimer tm(prof ? &prof->expand_huff_ms : nullptr);
+-        HIP_OK(np::ExpandHuffman<3072>(w.down.lossless, Tiles()));
+-      }
+-      {
+-        native_prefill_detail::EventTimer tm(prof ? &prof->tile_moe_wrap_ms : nullptr);
+-        HIP_OK((np::ProjectHuffmanTiles<3072, false>(w.down.lossless, packed, a_->down, m, kLatent, Tiles(), true)));
+-      }
+-      {
+-        native_prefill_detail::EventTimer tm(prof ? &prof->expand_huff_ms : nullptr);
+-        HIP_OK(np::ExpandHuffman<3072>(w.gate.lossless, Tiles()));
+-      }
+-      {
+-        native_prefill_detail::EventTimer tm(prof ? &prof->tile_moe_wrap_ms : nullptr);
+-        HIP_OK((np::ProjectHuffmanTiles<3072, false>(w.gate.lossless, packed, a_->routing, m, kExperts, Tiles(), true)));
+-      }
+-    } else {
+-      gpu::ProjectLossless(&a_->gpu, w.gate.lossless, a_->shortcut, a_->routing, m, kExperts, kWidth);
+-      gpu::ProjectLossless(&a_->gpu, w.down.lossless, a_->shortcut, a_->down, m, kLatent, kWidth);
+-    }
+-  } else if ((use_bf16 && m > 8) || UsePanels(m)) {
+-    auto* packed = reinterpret_cast<uint16_t*>(shortcut_panel ? a_->shortcut : a_->gpu.prepared);
+-    if (!shortcut_panel) {
+-      native_prefill_detail::EventTimer tm(prof ? &prof->pack_input_ms : nullptr);
+-      HIP_OK(kernels::g64::PackInput<kWidth>(a_->shortcut, packed, m));
+-    }
+-    if (m >= 512 && w.down.q8.bits == 8 && w.down.q8.panel && w.down.q8.k == kWidth &&
+-        w.gate.q8.bits == 8 && w.gate.q8.panel && w.gate.q8.k == kWidth) {
+-      {
+-        native_prefill_detail::EventTimer tm(prof ? &prof->expand_huff_ms : nullptr);
+-        HIP_OK(np::ExpandQ8Panel(w.down.q8, Tiles()));
+-        HIP_OK(np::ExpandQ8Panel(w.gate.q8, Tiles() + size_t(kLatent) * kWidth));
+-      }
+-      {
++      if (m >= 512 && w.down.q8.bits == 8 && w.down.q8.panel && w.down.q8.k == kWidth &&
++          w.gate.q8.bits == 8 && w.gate.q8.panel && w.gate.q8.k == kWidth) {
++        {
++          native_prefill_detail::EventTimer tm(prof ? &prof->expand_huff_ms : nullptr);
++          HIP_OK(np::ExpandQ8Panel(w.down.q8, Tiles()));
++          HIP_OK(np::ExpandQ8Panel(w.gate.q8, Tiles() + size_t(kLatent) * kWidth));
++        }
++        {
++          native_prefill_detail::EventTimer tm(prof ? &prof->tile_moe_wrap_ms : nullptr);
++          HIP_OK(kernels::native_tile::MultiplyDownGate(packed, Tiles(), a_->down, a_->routing, m));
++        }
++      } else {
+         native_prefill_detail::EventTimer tm(prof ? &prof->tile_moe_wrap_ms : nullptr);
+-        HIP_OK(kernels::native_tile::MultiplyDownGate(packed, Tiles(), a_->down, a_->routing, m));
++        HIP_OK(kernels::g64::ProjectGate<false>(w.down.q8, packed, a_->down, m));
++        HIP_OK(kernels::g64::ProjectGate<false>(w.gate.q8, packed, a_->routing, m));
+       }
+     } else {
+-      native_prefill_detail::EventTimer tm(prof ? &prof->tile_moe_wrap_ms : nullptr);
+-      HIP_OK(kernels::g64::ProjectGate<false>(w.down.q8, packed, a_->down, m));
+-      HIP_OK(kernels::g64::ProjectGate<false>(w.gate.q8, packed, a_->routing, m));
++      Bf(a_->routing, a_->shortcut, w.gate, m, kExperts, kWidth, false);
++      Bf(a_->down, a_->shortcut, w.down, m, kLatent, kWidth, false);
+     }
+-  } else {
+-    Bf(a_->routing, a_->shortcut, w.gate, m, kExperts, kWidth, false);
+-    Bf(a_->down, a_->shortcut, w.down, m, kLatent, kWidth, false);
++
++  }
++  if (mb_inputs_only) {
++    void* const remote = mbrx_find_prefill(w.table);
++    gpu::RouteAndPrepare(a_->indices, a_->weights, a_->routing, UniformBiasPtr(w, m, false), a_->down, m);
++    mbrx_prefill_async(remote, a_->indices, a_->weights, a_->down, m);
++    mb_early_table_ = w.table;
++    mb_early_remote_ = remote;
++    return;
    }
  
    const bool dyn = DynamicRouted(m);
 +  // mb-split inverted: a remote layer's prompt experts run on the expert device; keep the FP32 mixture format.
-+  void* const mb_remote = (!exact_ && !dyn && std::getenv("MB_SPLIT_INVERT")) ? mbrx_find(w.table) : nullptr;
++  void* const mb_remote = (!exact_ && !dyn && std::getenv("MB_SPLIT_INVERT")) ? mbrx_find_prefill(w.table) : nullptr;
    const bool fast_bf16_experts = prefill_ && !exact_ && !dyn && use_bf16 && m > 8;
 -  const bool need_routed = dyn || (!fast_bf16_experts && !exact_ && m * kTop > workspace_layout::kRoutedSlots);
 +  const bool need_routed = !mb_remote && (dyn || (!fast_bf16_experts && !exact_ && m * kTop > workspace_layout::kRoutedSlots));
    const bool ov_up = use_bf16 && m > 8 && !huff_brief && ((native_prefill_.overlap_mask & 4u) != 0) && !prof && !need_routed;
    const bool ov_sh = use_mx8 && m >= native_prefill_.mx8_tile_min &&
                       ((native_prefill_.overlap_mask & 8u) != 0) && !prof && !need_routed;
-@@ -1062,6 +1064,39 @@ inline void Network::NativeMixture(const ExpertWeights& w, int m, bool shortcut_
+@@ -1062,6 +1082,45 @@ inline void Network::NativeMixture(const ExpertWeights& w, int m, bool shortcut_
  
    auto run_experts = [&] {
      native_prefill_detail::EventTimer tm(prof ? &prof->experts_ms : nullptr);
-+    if (mb_remote) {
++    if (mb_early) {
++      mbrx_prefill_wait(mb_early, a_->expert_mid, m);
++    } else if (mb_remote) {
 +      const float* bptr = UniformBiasPtr(w, m, false);
 +      constexpr int chunk = workspace_layout::kRoutedSlots / kTop;
 +      for (int first = 0; first < m; first += chunk) {
@@ -288,6 +862,10 @@ index a1a45b23..4505d4dd 100644
 +        mbrx_prefill(mb_remote, a_->indices, a_->weights, a_->down + size_t(first) * kLatent,
 +                     a_->expert_mid + size_t(first) * kLatent, rows);
 +      }
++    }
++    if (mb_remote) {
++      const float* bptr = UniformBiasPtr(w, m, false);
++      constexpr int chunk = workspace_layout::kRoutedSlots / kTop;
 +      if (std::getenv("MB_SPLIT_SHADOW")) {  // debug: stock home computation of the same rows (reads remote experts over peer)
 +        static int calls = 0;
 +        if (calls++ < 6) {
@@ -315,10 +893,10 @@ index a1a45b23..4505d4dd 100644
        return;
 diff --git a/engine/model/nemochonk/remote_experts.h b/engine/model/nemochonk/remote_experts.h
 new file mode 100644
-index 00000000..b0f18541
+index 00000000..46eb9cbb
 --- /dev/null
 +++ b/engine/model/nemochonk/remote_experts.h
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,42 @@
 +// SPDX-License-Identifier: Apache-2.0
 +// mb-split (Michael Bench hybrid-engine experiment): whole routed-expert layers
 +// mirrored on a second HIP device (R9700, gfx1201). Fused decode passes run those
@@ -337,12 +915,17 @@ index 00000000..b0f18541
 +void mbrx_bind(float* weights_local, float* mixture_local);
 +void mbrx_bind_scratch(const void* home_scratch);
 +void* mbrx_find(const void* local_table);
++// Inverted: also finds home layers whose experts are mirrored on the iGPU for prompts.
++void* mbrx_find_prefill(const void* local_table);
 +void mbrx_launch(void* layer, const int* ids_local, const float* down_local, int rows);
 +int mbrx_launch_early(void* layer, const float* shortcut_local, const void* gate_local, const void* down_local,
 +                      const float* bias_local, int rows);
 +void mbrx_join(void* layer, float* out, int rows);
 +void mbrx_prefill(void* layer, const int* ids_local, const float* weights_local, const float* down_local,
 +                  float* mixture_local, int rows);
++void mbrx_prefill_async(void* layer, const int* ids_local, const float* weights_local, const float* down_local,
++                        int m);
++void mbrx_prefill_wait(void* layer, float* mixture_local, int m);
 +int mbrx_shadow();
 +void mbrx_note_mid(void* layer, const float* mid);
 +void mbrx_note_main_mid(void* layer, const float* mid);
@@ -358,10 +941,10 @@ index 00000000..b0f18541
 +#endif
 diff --git a/engine/model/nemochonk/remote_experts.hip b/engine/model/nemochonk/remote_experts.hip
 new file mode 100644
-index 00000000..8718d0af
+index 00000000..2e16cb57
 --- /dev/null
 +++ b/engine/model/nemochonk/remote_experts.hip
-@@ -0,0 +1,525 @@
+@@ -0,0 +1,542 @@
 +// SPDX-License-Identifier: Apache-2.0
 +// mb-split remote expert TU: compiled for the expert device only (gfx1201).
 +// MB_SPLIT_PER_THREAD (CMake, default OFF) was measured slower (97/202 vs 106/215) and needs home calls pinned; not used.
@@ -408,6 +991,7 @@ index 00000000..8718d0af
 +bool g_prof_on = false;
 +int g_dev = -1, g_home = 0;
 +std::unordered_map<const void*, Layer*> g_map;
++std::unordered_map<const void*, Layer*> g_prefill_map;  // inverted: home layers also mirrored on the iGPU for prompts
 +float *g_weights0 = nullptr, *g_mix0 = nullptr, *g_stage0 = nullptr;
 +const void* g_home_scratch = nullptr;
 +struct Bufs {
@@ -546,10 +1130,17 @@ index 00000000..8718d0af
 +  DumpPlanes(group, host_ptrs, sizes);
 +  Check(hipSetDevice(g_dev), "set remote");
 +  auto* arena = Alloc<uint8_t>(total);
-+  Check(hipMemcpy(arena, gain_local, kLatent * sizeof(uint16_t), hipMemcpyDefault), "gain copy");
++  HostCopy(arena, gain_local, kLatent * sizeof(uint16_t));
 +  std::vector<const uint8_t*> ptrs(n);
++  std::vector<uint8_t> stage;
 +  for (int i = 0; i < n; ++i) {
-+    Check(hipMemcpy(arena + off[i], host_ptrs[i], sizes[i], hipMemcpyDefault), "expert copy");
++    if (g_push) {  // the iGPU must not read R9700 VRAM: stage through the host
++      stage.resize(sizes[i]);
++      Check(hipMemcpy(stage.data(), host_ptrs[i], sizes[i], hipMemcpyDefault), "expert stage in");
++      Check(hipMemcpy(arena + off[i], stage.data(), sizes[i], hipMemcpyDefault), "expert stage out");
++    } else {
++      Check(hipMemcpy(arena + off[i], host_ptrs[i], sizes[i], hipMemcpyDefault), "expert copy");
++    }
 +    ptrs[i] = arena + off[i];
 +  }
 +  auto* table = Alloc<const uint8_t*>(n);
@@ -572,9 +1163,10 @@ index 00000000..8718d0af
 +    L->table_r = static_cast<const uint8_t* const*>(local_table);
 +    L->gain_r = static_cast<const uint16_t*>(gain_local);
 +  }
-+  g_map[local_table] = L;
-+  std::fprintf(stderr, "[mb-split] group %d mirrored: %zu MiB (remote total %zu MiB)\n", group, total >> 20,
-+               g_bytes >> 20);
++  const bool prefill_only = g_push;  // inverted: a home layer's iGPU copy serves prompts only
++  (prefill_only ? g_prefill_map : g_map)[local_table] = L;
++  std::fprintf(stderr, "[mb-split] group %d mirrored%s: %zu MiB (remote total %zu MiB)\n", group,
++               prefill_only ? " for prompts" : "", total >> 20, g_bytes >> 20);
 +  return 0;
 +}
 +
@@ -606,6 +1198,11 @@ index 00000000..8718d0af
 +  return 0;
 +}
 +
++extern "C" void* mbrx_find_prefill(const void* local_table) {
++  auto it = g_prefill_map.find(local_table);
++  if (it != g_prefill_map.end()) return it->second;
++  return mbrx_find(local_table);
++}
 +extern "C" void mbrx_bind_scratch(const void* home_scratch) { g_home_scratch = home_scratch; }
 +extern "C" void mbrx_bind(float* weights_local, float* mixture_local) {
 +  g_weights0 = weights_local;
@@ -830,62 +1427,65 @@ index 00000000..8718d0af
 +// down into iGPU buffers, the iGPU runs the batched prompt expert path (PanelExperts) and the mix/norm, and the home
 +// pulls the normalized mixture rows back. Numerically equivalent to the home path, not bitwise (different kernels).
 +namespace {
-+constexpr int kPrefillRows = 870;  // kRoutedSlots / kTop
++constexpr int kPrefillRows = 870;    // rows per PanelExperts call (kRoutedSlots / kTop)
++constexpr int kPassRows = 16384;     // a whole prompt pass (kPromptRows)
 +struct PrefillBufs { int* ids; float *weights, *down, *mid, *out, *mix; g::Scratch* scratch; } pb{};
-+}  // namespace
-+extern "C" void mbrx_prefill(void* layer, const int* ids_local, const float* weights_local, const float* down_local,
-+                             float* mixture_local, int rows) {
-+  auto* L = static_cast<Layer*>(layer);
-+  if (rows < 1 || rows > kPrefillRows) { std::fprintf(stderr, "[mb-split] bad prefill rows=%d\n", rows); std::abort(); }
-+  if (!pb.scratch) {
-+    Check(hipSetDevice(g_dev), "set remote");
-+    pb.ids = Alloc<int>(kPrefillRows * kTop);
-+    pb.weights = Alloc<float>(kPrefillRows * kTop);
-+    pb.down = Alloc<float>(size_t(kPrefillRows) * kLatent);
-+    pb.mid = Alloc<float>(size_t(kPrefillRows) * kTop * kInner);
-+    pb.out = Alloc<float>(size_t(kPrefillRows) * kTop * kLatent);
-+    pb.mix = Alloc<float>(size_t(kPrefillRows) * kLatent);
-+    pb.scratch = reinterpret_cast<g::Scratch*>(Alloc<uint8_t>(sizeof(g::Scratch)));
-+    Check(hipMemset(pb.scratch, 0, sizeof(g::Scratch)), "memset prefill scratch");
-+    // The prompt expert path reads Scratch::activation (an activation lookup table the engine fills at load):
-+    // copy the home Scratch tail (route buffers and tables) once.
-+    if (!g_home_scratch) { std::fprintf(stderr, "[mb-split] prefill needs mbrx_bind_scratch\n"); std::abort(); }
-+    const size_t tail = offsetof(g::Scratch, perm);
-+    HostCopy(reinterpret_cast<uint8_t*>(pb.scratch) + tail, static_cast<const uint8_t*>(g_home_scratch) + tail,
-+             sizeof(g::Scratch) - tail);
-+    Check(hipDeviceSynchronize(), "prefill alloc sync");
-+    Check(hipSetDevice(g_home), "set home");
-+    std::fprintf(stderr, "[mb-split] remote prefill buffers allocated (total remote %zu MiB)\n", g_bytes >> 20);
-+  }
-+  // Home pushes (home writes into iGPU memory), then hands off.
-+  Check(hipMemcpyAsync(pb.ids, ids_local, size_t(rows) * kTop * sizeof(int), hipMemcpyDeviceToDevice, nullptr), "pp ids");
-+  Check(hipMemcpyAsync(pb.weights, weights_local, size_t(rows) * kTop * sizeof(float), hipMemcpyDeviceToDevice, nullptr), "pp w");
-+  Check(hipMemcpyAsync(pb.down, down_local, size_t(rows) * kLatent * sizeof(float), hipMemcpyDeviceToDevice, nullptr), "pp down");
++void PrefillAlloc() {
++  if (pb.scratch) return;
++  Check(hipSetDevice(g_dev), "set remote");
++  pb.ids = Alloc<int>(size_t(kPassRows) * kTop);
++  pb.weights = Alloc<float>(size_t(kPassRows) * kTop);
++  pb.down = Alloc<float>(size_t(kPassRows) * kLatent);
++  pb.mid = Alloc<float>(size_t(kPrefillRows) * kTop * kInner);
++  pb.out = Alloc<float>(size_t(kPrefillRows) * kTop * kLatent);
++  pb.mix = Alloc<float>(size_t(kPassRows) * kLatent);
++  pb.scratch = reinterpret_cast<g::Scratch*>(Alloc<uint8_t>(sizeof(g::Scratch)));
++  Check(hipMemset(pb.scratch, 0, sizeof(g::Scratch)), "memset prefill scratch");
++  // The prompt expert path reads Scratch::activation (an activation lookup table the engine fills at load):
++  // copy the home Scratch tail (route buffers and tables) once.
++  if (!g_home_scratch) { std::fprintf(stderr, "[mb-split] prefill needs mbrx_bind_scratch\n"); std::abort(); }
++  const size_t tail = offsetof(g::Scratch, perm);
++  HostCopy(reinterpret_cast<uint8_t*>(pb.scratch) + tail, static_cast<const uint8_t*>(g_home_scratch) + tail,
++           sizeof(g::Scratch) - tail);
++  Check(hipDeviceSynchronize(), "prefill alloc sync");
++  Check(hipSetDevice(g_home), "set home");
++  std::fprintf(stderr, "[mb-split] remote prefill buffers allocated (total remote %zu MiB)\n", g_bytes >> 20);
++}
++// Home pushes m routed rows into iGPU memory, then the iGPU runs them in kPrefillRows chunks into pb.mix.
++void PrefillLaunch(Layer* L, const int* ids_local, const float* weights_local, const float* down_local, int m) {
++  if (m < 1 || m > kPassRows) { std::fprintf(stderr, "[mb-split] bad prefill rows=%d\n", m); std::abort(); }
++  PrefillAlloc();
++  Check(hipMemcpyAsync(pb.ids, ids_local, size_t(m) * kTop * sizeof(int), hipMemcpyDeviceToDevice, nullptr), "pp ids");
++  Check(hipMemcpyAsync(pb.weights, weights_local, size_t(m) * kTop * sizeof(float), hipMemcpyDeviceToDevice, nullptr), "pp w");
++  Check(hipMemcpyAsync(pb.down, down_local, size_t(m) * kLatent * sizeof(float), hipMemcpyDeviceToDevice, nullptr), "pp down");
 +  Check(hipEventRecord(L->ev_in, nullptr), "prefill in");
 +  Check(hipSetDevice(g_dev), "set remote");
 +  Check(hipStreamWaitEvent(nullptr, L->ev_in, 0), "prefill wait in");
-+  g::PanelExperts(pb.scratch, L->table_r, pb.ids, pb.down, pb.mid, pb.out, rows * kTop, kTop);
-+  g::MixAndNormalize(pb.mix, pb.out, pb.weights, L->gain_r, rows);
-+  static int dbg = 0;
-+  if (std::getenv("MB_SPLIT_PFDEBUG") && dbg++ < 4) {
-+    Check(hipDeviceSynchronize(), "pfdebug sync");
-+    auto peak = [&](const void* d, size_t n, bool isint) {
-+      std::vector<float> h(n);
-+      Check(hipMemcpy(h.data(), d, n * 4, hipMemcpyDefault), "pfdebug copy");
-+      double m = 0;
-+      for (size_t i = 0; i < n; ++i) { double v = isint ? double(reinterpret_cast<int*>(h.data())[i]) : std::fabs(h[i]); m = v > m ? v : m; }
-+      return m;
-+    };
-+    std::fprintf(stderr, "[mb-split] pfdebug group=%d rows=%d ids_max=%g w=%g down=%g mid=%g out=%g mix=%g\n", L->group, rows,
-+                 peak(pb.ids, size_t(rows) * kTop, true), peak(pb.weights, size_t(rows) * kTop, false),
-+                 peak(pb.down, size_t(rows) * kLatent, false), peak(pb.mid, size_t(rows) * kTop * kInner / 2, false),
-+                 peak(pb.out, size_t(rows) * kTop * kLatent, false), peak(pb.mix, size_t(rows) * kLatent, false));
++  for (int first = 0; first < m; first += kPrefillRows) {
++    const int rows = std::min(kPrefillRows, m - first);
++    g::PanelExperts(pb.scratch, L->table_r, pb.ids + size_t(first) * kTop, pb.down + size_t(first) * kLatent, pb.mid,
++                    pb.out, rows * kTop, kTop);
++    g::MixAndNormalize(pb.mix + size_t(first) * kLatent, pb.out, pb.weights + size_t(first) * kTop, L->gain_r, rows);
 +  }
 +  Check(hipEventRecord(L->ev_out, nullptr), "prefill out");
 +  Check(hipSetDevice(g_home), "set home");
++}
++void PrefillCollect(Layer* L, float* out_local, int m) {
 +  Check(hipStreamWaitEvent(nullptr, L->ev_out, 0), "prefill wait out");
-+  Check(hipMemcpyAsync(mixture_local, pb.mix, size_t(rows) * kLatent * sizeof(float), hipMemcpyDeviceToDevice, nullptr),
-+        "prefill pull");
++  Check(hipMemcpyAsync(out_local, pb.mix, size_t(m) * kLatent * sizeof(float), hipMemcpyDeviceToDevice, nullptr), "prefill pull");
++}
++}  // namespace
++extern "C" void mbrx_prefill_async(void* layer, const int* ids_local, const float* weights_local, const float* down_local,
++                                   int m) {
++  PrefillLaunch(static_cast<Layer*>(layer), ids_local, weights_local, down_local, m);
++}
++extern "C" void mbrx_prefill_wait(void* layer, float* mixture_local, int m) {
++  PrefillCollect(static_cast<Layer*>(layer), mixture_local, m);
++}
++extern "C" void mbrx_prefill(void* layer, const int* ids_local, const float* weights_local, const float* down_local,
++                             float* mixture_local, int rows) {
++  PrefillLaunch(static_cast<Layer*>(layer), ids_local, weights_local, down_local, rows);
++  PrefillCollect(static_cast<Layer*>(layer), mixture_local, rows);
 +}
 diff --git a/engine/model/nemochonk/remote_wmma_trap.h b/engine/model/nemochonk/remote_wmma_trap.h
 new file mode 100644
@@ -906,7 +1506,7 @@ index 00000000..fbfad8dd
 +#define __builtin_amdgcn_wmma_i32_16x16x16_iu4_w32(...) MbWmmaTrapIu(__VA_ARGS__)
 +#endif
 diff --git a/engine/model/nemochonk/weights.h b/engine/model/nemochonk/weights.h
-index 0ef8ca47..5fb089ef 100644
+index 0ef8ca47..b6e650d1 100644
 --- a/engine/model/nemochonk/weights.h
 +++ b/engine/model/nemochonk/weights.h
 @@ -1,4 +1,5 @@
@@ -935,7 +1535,7 @@ index 0ef8ca47..5fb089ef 100644
  #endif
    }
    const uint16_t* Bf(const std::string& key) const {
-@@ -747,20 +752,73 @@ class Weights {
+@@ -747,20 +752,90 @@ class Weights {
    // storage in slabs instead of scanning the checkpoint twice or making
    // one device allocation per expert. No matrix crosses a slab boundary.
    void StoreScales(const std::string& key, std::span<const uint32_t> words) {
@@ -993,6 +1593,23 @@ index 0ef8ca47..5fb089ef 100644
 +        pos=end+1;
 +      }
 +    }
++    if (MbInvert() && !std::getenv("MB_SPLIT_NO_PREFILL_MIRROR")) {
++      // Inverted: home expert layers are mirrored on the iGPU as well, so their prompt experts also run there.
++      for (int g=0; g<mtp_group; ++g) {
++        if (std::find(groups.begin(),groups.end(),g)!=groups.end()) continue;
++        std::vector<const uint8_t*> ptrs;
++        std::vector<size_t> sizes;
++        for (const std::string name : {".w1.weight",".w1.weight_scale",".w2.weight",".w2.weight_scale"})
++          for (int i=0;i<kExperts;++i) {
++            const auto key=prefixes[g]+".experts."+std::to_string(i)+name;
++            ptrs.push_back(address_.at(key));
++            sizes.push_back(name.ends_with("_scale") ? scale_bytes_.at(key)
++                                                     : (name==".w1.weight" ? size_t(4096)*384 : size_t(768)*2048));
++          }
++        Require(mbrx_mirror(Experts(g),ptrs.data(),sizes.data(),
++                            address_.at(prefixes[g]+".routed_expert_norm.weight"),g)==0,"mb-split prompt mirror failed");
++      }
++    }
 +    for (int g : groups) {
 +      Require(g>=0 && g<int(prefixes.size()),"MB_SPLIT_LAYERS group out of range");
 +      std::vector<const uint8_t*> ptrs;
@@ -1015,7 +1632,7 @@ index 0ef8ca47..5fb089ef 100644
    Buffer grouped_arena_;
    std::unordered_map<std::string,kernels::g64::Matrix> grouped_;
    Buffer native_gdp_arena_;
-@@ -782,17 +840,79 @@ class Weights {
+@@ -782,17 +857,79 @@ class Weights {
  #endif
    }
    void Reserve(const Layout& schema, const Index& index) {
