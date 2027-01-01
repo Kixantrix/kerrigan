@@ -646,3 +646,23 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
   - Against none (E: 0.30 / ~0.5 / ~0.43 s) and both (D: 0.50 / 0.70 / 0.67 s).
   - Even a ~100-token pass pays +0.26 s with both arenas in GTT: the R9700 reads GTT at roughly 9 GB/s, once per pass. Per-pass staging would pay the same.
   - **Conclusion:** D-level decode with E-level short-tail TTFT is not reachable by placing prefill weights. Keep D for agent loops and E for chat (E meets the ≤0.30 s / ≤0.45 s targets).
+
+**Vision on the split engine (Jan 1, 21:49–22:04Z). User direction: "Vision is a part of our setup."**
+- Serving E without `--no-vision` works as shipped, but the vision tower's 3.11 GiB of weights and its 528 MiB workspace land on the trunk device (R9700). The R9700 KV tier then drops from **13 to 4 segments**, below the deep multi-agent floor.
+- Fix: `MB_VISION_AWAY=1` (inverted mode only).
+  - The vision tensors go into the expert device's (iGPU) arena, the same `Reserve` pass the remote experts use.
+  - Peer access is enabled so the R9700 runs the encoder and reads those weights over PCIe. Only the 528 MiB workspace stays on the R9700.
+  - Result: **12 R9700 KV segments**.
+  - Plugin `inv-Evis-0101.so`, sha256 3da0fbf47080f5ee….
+- Checks on **E+vision** (2 whole + 120/512, hybrid KV with a 24 GiB GTT tier, depth policy):
+  - Synthetic probe: correct ("blue background, red circle left, white digit 7, green square right"), 0.8–2.1 s.
+  - airball `switch-permissions-1280.png` (984×131): the description names the heading, the on-state toggle, the label and the helper text exactly (4.5 s, 431 reasoning tokens).
+  - lp600 ×3: top-1 matches, top-20 overlap 20/20, max |Δlogprob| 0.0 against the text reference.
+
+| | R9700 KV segments | N=1 | N=4 (min/stream) | N=8 (min/stream) | 4×188K | 640-token prefill | warm 12K+1.3K TTFT |
+|---|---|---|---|---|---|---|---|
+| E, no vision | 13 | 165 | 285 | 353 | 256 | 0.30 s | ~0.43 s |
+| **E + vision (`MB_VISION_AWAY=1`)** | 12 | **165.1** | **292.7** (73.0) | **353.9** (44.2) | **256.2** (64.0) | 0.24–0.30 s | 0.436 s |
+
+- Footprint: R9700 VRAM 32.3 of 34.2 GB used; iGPU GTT 76.3 GB used (experts + vision weights + the 24 GiB KV tier). Cold 12K prefill 3.13 s (3,847 tok/s).
+- Vision costs nothing measurable in decode or TTFT. It is on by default for the deployed Nano configs from now on (standing requirement).
