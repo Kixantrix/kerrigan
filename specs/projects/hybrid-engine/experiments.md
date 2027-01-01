@@ -528,3 +528,8 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
   - Decode kernels here are weight-read and latency bound. AR step time at N=2 is 11.2 ms, against 15.9 ms at N=4: halving the rows saves only ~30%.
   - With the R9700 62.7% busy at N=4 (rocprof), two half-batches would cost each GPU ~1.4–1.6× its current per-step work. On the R9700 that is ~0.9–1.0 of the step, so perfect overlap would at best break even.
   - Rebalancing (above) and the depth policy raise throughput more directly.
+- **Utilisation, recommended config** (8 R9700 layers, hybrid pool, depth policy; rocprof, 512-token conc run):
+  - N=4 (265 tok/s under the profiler): R9700 58.6% busy (FastMqa 53, FrontDecode<5,6> 46, FrontDecodeGdp<6> 40 ms/s); iGPU 45.5% (ExpertProjection 259 ms/s over the 5/6/8-row variants).
+  - N=8 (327 tok/s): R9700 57.5% (FrontDecode<5,8> 131, FrontDecodeGdp<8> 106, FastMqa 63); iGPU 48.9% (ExpertProjection<8,6> 283, SparseProjection 101).
+  - The iGPU's sysfs `gpu_busy_percent` (85–89%) overstates it against rocprof.
+  - Neither device is saturated. The rest is per-layer hand-off latency and launch overhead (~22K kernels/s on the R9700). Next levers: fewer launches (graph capture of the decode step, fusion) and gfx12 tuning of the 8-row FrontDecode/Gdp GEMVs that lead at N=8.
