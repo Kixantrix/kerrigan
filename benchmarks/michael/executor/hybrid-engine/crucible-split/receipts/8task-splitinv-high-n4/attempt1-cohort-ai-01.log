@@ -1,0 +1,24 @@
+2027-01-01T07:10:18Z byok cohort start mbr7-v31-nano-splitinv-high-n4 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T07:10:18Z byok cohort start mbr7-v31-nano-splitinv-high-n4 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T07:10:18Z byok cohort start mbr7-v31-nano-splitinv-high-n4 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T07:10:18Z byok cohort start mbr7-v31-nano-splitinv-high-n4 nemochonk-nano-95b-a7b-preview http://100.102.141.104:8772/v1 *:8772 tasks 1 defer False queue False queue_url http://100.102.141.104:8805/claim harness_host ai-01
+2027-01-01T07:10:18Z claimed validator from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T07:10:18Z claimed sr-temporal-assay from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T07:10:18Z claimed research-cs-speech-stack-v4 from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T07:10:18Z claimed plan-pa-wave2-ownership from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T07:10:19Z slot-error research-cs-speech-stack-v4 current-source native safety required
+2027-01-01T07:10:19Z slot-error sr-temporal-assay current-source native safety required
+2027-01-01T07:10:19Z slot-error validator current-source native safety required
+2027-01-01T07:10:19Z slot-error plan-pa-wave2-ownership current-source native safety required
+2027-01-01T07:10:19Z claimed research-admin-auth-choice from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T07:10:19Z claimed cs-mismatch-stage-authority-v2 from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T07:10:19Z claimed kirkland-compose-adoption from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T07:10:19Z claimed vhs-room-registry-sync-v2 from http://100.102.141.104:8805/claim host ai-01
+2027-01-01T07:10:19Z slot-error research-admin-auth-choice current-source native safety required
+2027-01-01T07:10:19Z slot-error cs-mismatch-stage-authority-v2 current-source native safety required
+2027-01-01T07:10:19Z slot-error vhs-room-registry-sync-v2 current-source native safety required
+2027-01-01T07:10:19Z slot-error kirkland-compose-adoption current-source native safety required
+2027-01-01T07:10:19Z byok cohort end
+2027-01-01T07:10:19Z byok cohort end
+2027-01-01T07:10:19Z byok cohort end
+2027-01-01T07:10:19Z byok cohort end
