@@ -49,6 +49,7 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "paiton-glimmer-r9700-medium-n4-colo-cli-byok-v30": "Muse-Glimmer-1.5-30B (home Strix ai-02 R9700, Paiton 240 W, medium effort, N=4 co-run with Nano on the iGPU; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
          "crucible-nano-high-n4-colo-cli-byok-v30": "NemoChonk Nano 95B-A7B preview (home Strix ai-02 iGPU, Crucible 0.63.0, high effort, N=4 co-run with Glimmer; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
          "crucible-nano-high-n4-cli-byok-v31-strix": "NemoChonk Nano 95B-A7B preview (home Strix ai-02 iGPU, Crucible 0.63.0, high effort (medium requested, rendered as high), N=4 shared queue; HARNESS: Copilot CLI BYOK v31, harness host Strix ai-02; own host row, never pooled)",
+         "crucible-nano-splitE-vis-high-n8-cli-byok-v31-strix": "NemoChonk Nano 95B-A7B preview (home Strix ai-02, Crucible 0.63.0 + mb-split fractional E: R9700 trunk/KV + 2 whole and 120/512 split expert layers, rest on the iGPU; vision on; hybrid KV; high effort, N=8; HARNESS: Copilot CLI BYOK v31, harness host Strix ai-01; numerically equivalent, never pooled)",
          "crucible-nano-low-n4-cli-byok-v31-strix": "NemoChonk Nano 95B-A7B preview (home Strix ai-02 iGPU, Crucible 0.63.0, low effort, N=4; HARNESS: Copilot CLI BYOK v31, harness host Strix ai-02; own host row, never pooled)",
          "splash-glimmer-mac-medium-cli-byok-v30": "Muse-Glimmer-1.5-30B (Mac M5 Max, Splash 1.9.3 INT4 + DFlash-2, medium effort; 8-task subset; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled)",
          "halogen-qwen3.8-flash-next-cli-byok-v30": "Qwen3.8-Flash-Next (home Strix ai-01, Halogen 0.21.0 standing, 4 x 256K; HARNESS: Copilot CLI BYOK, parallel tools on v30; never pooled with bench-client rows)",
@@ -135,6 +136,7 @@ MODEL_BY_CONDITION = {"MB-R3/home-strix/ai01-qwen4-h0232-full": "halogen-qwen4-3
                       "MB-R3/byok/v30-nano-crucible-high-n4-colo": "crucible-nano-high-n4-colo-cli-byok-v30",
                       "MB-R3/byok/v31-nano-crucible-high-n4-strix": "crucible-nano-high-n4-cli-byok-v31-strix",
                       "MB-R3/byok/v31-nano-crucible-low-n4-strix": "crucible-nano-low-n4-cli-byok-v31-strix",
+                      "MB-R3/byok/v31-nano-splitE-vis-high-n8-strix": "crucible-nano-splitE-vis-high-n8-cli-byok-v31-strix",
                       "MB-R3/byok/v30-glimmer-mac-splash-medium-8task": "splash-glimmer-mac-medium-cli-byok-v30",
                       "MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
                       "MB-R3/home-strix/ai02-qwen4-lcpp": "qwen4-35b-a3b-lcpp",
@@ -605,7 +607,7 @@ def scorecard(card, value, blind):
                        "32); Crucible renders Nano low/high/max, and medium as high. Text-only runs (no images). Single repeat "
                        "per task; failures panel-attributed, with coordinator resolutions for split panels "
                        "(MBR3-*-byok-v30/v31-resolution.json). Endpoint budgets and truncation check: none truncated.")
-    if any("/byok/v31-" in c for c in card["conditions"]):
+    if any("/byok/v31-" in c and "/byok/v31-nano-splitE-" not in c for c in card["conditions"]):
         caveats.append("v31 harness host = Strix ai-02 (mbench uid, Bubblewrap + Landlock mbwrap, per-uid nft egress; safety "
                        "proof mbr7-v31-safety, every calibration identical to the Mac's). Parity rule: pass rates compare across "
                        "harness hosts, timings only within a host (tool calls run ~3x slower on the Strix harness). The model "
@@ -614,6 +616,13 @@ def scorecard(card, value, blind):
            for c in card["conditions"]):
         caveats.append("Co-run: Glimmer medium N=4 (R9700) and Nano high N=4 (iGPU) ran concurrently on ai-02 from the Mac "
                        "harness (lane A layout under load); Nano was graded after release (deferred).")
+    if any("/byok/v31-nano-splitE-" in c for c in card["conditions"]):
+        caveats.append("Engine condition: Crucible 0.63.0 with the mb-split plugin (config E), split across ai-02's R9700 and "
+                       "iGPU; numerically equivalent to stock (same summation order), not byte-identical. Vision on (tower "
+                       "weights in iGPU memory); text-only 26. Harness host Strix ai-01 (mbench uid, mbwrap, per-uid nft egress; safety proof "
+                       "mbr7-v31r53-safety, grader r5.3); model on ai-02 over a cross-host queue. Parity rule: pass rates "
+                       "compare across harness hosts, timings only with Strix (v31) rows. Two "
+                       "ungraded attempts were stopped on user decisions (config D; E without vision) and are preserved, unscored.")
     if any("/byok/v30-glimmer-mac-splash-medium-8task" in c for c in card["conditions"]):
         caveats.append("8-task tuning subset only (not the full 26); a local-laptop row on the Mac's Splash server.")
     if any("/byok/v30-fn-ai01" in c for c in card["conditions"]):

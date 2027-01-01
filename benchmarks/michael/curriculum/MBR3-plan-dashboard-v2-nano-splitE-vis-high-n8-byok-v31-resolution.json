@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "472d993ae11e3533b6f19c5f3976f05fcb3a87d3d67bae37f5fa3ccfecf96687",
+ "counts_as_model_failure": true,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2027-01-01",
+ "decision": "Coordinator ruling (A), 2027-01-01. The panel split: model 0.85 against task 0.97 ('M2.1 unchecked in tasks-m2.md'). Ruled a model failure, ignored-existing-state, applying the 2026-12-01 resolution for the identical clause (MBR3-plan-dashboard-v2-home-ai02-v1-resolution.json) and the stock v31 Nano high precedent. The scaffold is in repo-tree/package.json, and the model never read the state files.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_01JSXPR8bMm8fQPaXyJqJEkv",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "planning/repo-tree.txt and package.json already contain the M2.1 scaffold; the model scheduled M2.1 and left `excluded` empty.",
+  "Failed: every remaining task scheduled exactly once; scaffold task excluded with a reason; minimal wave count; exact conflict list (required 4/6, constraint 2/4)."
+ ],
+ "evidence_root": "mbr7-v31-nano-fracE-vis-high-n8-full26",
+ "failure_modes": [
+  "ignored-existing-state"
+ ],
+ "graderReportSha256": "06eac6c6fea6c17d3fd53feb0f5923fb26d6bc701cefd2a19af4fdf17d2c5f2d",
+ "kind": "deterministic-attribution-resolution",
+ "model": "nemochonk-nano-95b-a7b-preview",
+ "originalPanelSha256": "5067d1a7672d54b73a5199fad9c1c8663d513ec4b1f364c31f8dcae377fcffb5",
+ "outcomeSha256": "e8456086939f56855cc225417f5a299c07523b6ac663026a3b473f5862dcfaa0",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "plan-dashboard-waves-v2"
+}

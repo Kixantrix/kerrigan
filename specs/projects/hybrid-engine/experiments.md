@@ -666,3 +666,11 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
 
 - Footprint: R9700 VRAM 32.3 of 34.2 GB used; iGPU GTT 76.3 GB used (experts + vision weights + the 24 GiB KV tier). Cold 12K prefill 3.13 s (3,847 tok/s).
 - Vision costs nothing measurable in decode or TTFT. It is on by default for the deployed Nano configs from now on (standing requirement).
+
+**Full 26 on E+vision at N=8, high effort (Jan 1, 22:04–22:52Z; admitted as `MB-R3/byok/v31-nano-splitE-vis-high-n8-strix`).**
+- **24/26** scored. Both failures are coordinator-resolved model failures:
+  - plan-dashboard-waves-v2: ignored-existing-state, ruling (A).
+  - design-alethiometer-gear-mesh: wrong-domain-rule, ruling (A). Judge gpt-5.6-sol hit its 128-action budget in all 4 attribution attempts; that is a judge-harness issue to fix later.
+- Wall 47.7 min; verified median 638 s (IQR 393–1112). 412/412 requests HTTP 200.
+- Against stock Nano high on the same Strix v31 harness (N=4): 24/26, 94.1 min wall, median 597 s. Same pass count, about 2× faster wall time, per-task time ~7% higher at twice the concurrency.
+- Two earlier attempts are preserved ungraded in owned state: mbr7-v31-nano-fracD-high-n8-full26 (switched to E) and mbr7-v31-nano-fracE-high-n8-full26 (vision off). Both were stopped on user decisions.
