@@ -254,3 +254,18 @@ The claim server had been on `100.102.141.104:8782`, inside the bench-proxy rang
   load.
 - After ai-02's power cycle: install `mb_guard.py` and the `mb-guard` service there, and wire `check` into `cr_serve.sh`,
   `pa_serve.sh` and the llama.cpp launch scripts.
+
+### 2027-01-01: grader r5.3 on the harness hosts; safety reseal `mbr7-v31r53-safety`
+
+- **Source:** branch `kixantrix-mb-native-v31-r53` at 08211299. That is native-v31 1955776d plus curriculum's grader r5.3 (5b72c6f8, cherry-picked cleanly; browser fault policy, `--cpus 2`, lock `81f1595b…`).
+  - tests/projects/michael_bench/test_replay_grader.py: 41 passed, 2 skipped.
+  - Synced to `/srv/mbench/repo` on ai-01 and ai-02 from a bundle (the `v31_sync.sh` method).
+- **Browser determinism** (receipts in `r53-determinism/`):
+  - Mac arm64 (Colima `mbench`, local r5-arm64 8c80068b accepted by content manifest): deterministic.
+  - ai-01 amd64, attempt 1: all verdicts, counts and failed rows identical, and reference digests identical. One switch **base** run had a different observation digest (77.3 s against 47.5 s).
+    - Coordinator ruling: a disclosed timing artefact on a failing base.
+    - Curriculum's analysis: a 30 s Playwright default click timeout in the Viewers probe on the base page's old checkbox. Candidate-side; verdict unaffected.
+  - ai-01 attempt 2: deterministic, no grader-errors, 3 retried browser events (r5.3 policy).
+- **Seal:** `v31r53_seal.sh` on ai-01 (the same 16 extra tasks as r5k; all browser tasks calibrated) gives `mbr7-v31r53-safety`: passed, 38 tasks, 87 source files.
+  - Copied byte-identical to ai-02 (safety.json `ef50365d…`, 7,397 files, owner mbench).
+  - `mb_dispatch.py` now defaults to `mbr7-v31r53-safety`. v31 runs on either host need no source restores.
