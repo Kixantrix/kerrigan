@@ -494,3 +494,19 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
 - **Raising the fused cap to 32 rows is not worth it here.** AR beats MTP at N≥5 even though the ≤16-row MTP passes are fused. On the split, a wider verify pass costs more than its accepted drafts return: more unique experts on the iGPU, and the MTP head on the R9700.
 - Stock (iGPU) and split-exact are nearly indifferent between AR and MTP at N=8 (204 vs 205, 273 vs 272). Their depth policy needs no change.
 - **Busy %.** iGPU sysfs `gpu_busy_percent` was 71% at N=1, 81–85% at N=2–4 and 89% at N≥5 on the inverted split, 94–99% on stock and split-exact. The R9700's sysfs counter reads a flat 100% whenever a queue is resident, so it's unusable; use rocprof for the R9700 (62.7% at N=4; 38.6% in 12K prefill). split-exact's R9700 reads 41–48%.
+
+**Hybrid KV pool (05:00–06:10Z): live pages on the R9700, idle pages in iGPU GTT.**
+- Enabled with `MB_KV_HYBRID=1 MB_KV_DEVICE=1 MB_KV_EXTRA_GIB=<GTT tier>` and the inverted split.
+  - Pool segments below K (auto-sized from R9700 free memory, one kept spare; 25 × 402 MiB here) are allocated on the R9700. The rest (`MB_KV_EXTRA_GIB`; 61 segments at 24 GiB) go in iGPU GTT, and the R9700 reads and writes them through the working peer direction.
+  - All segments stay allocated (no idle contraction).
+- `KvPagePool::PromoteActivePages` moves any active page out of the GTT segments. When the R9700 segments have no free page, it first moves the least valuable cold page there (eviction-leaf order, then up each cached chain) out to GTT.
+  - The copies and page-table rebinds use the pool's own shrink path (`CopyRelocatedPage` + `RebindSequences`, in `KvSegmentController::PromoteFastPages`).
+  - It runs at step boundaries only: after admission, and at the start of each decode step and each prefill call. Copy-on-write and append paths hold page ids, so it never runs there.
+- Correctness: lp1 logprobs are bitwise identical to the non-hybrid build.
+- **Retention, 40 sessions of ~67K tokens** (~17 GiB of KV against ~9.8 GiB of R9700 tier):
+  - Before: 0/30 resumed (cyclic LRU).
+  - Now: **40/40 resumed fully cached, TTFT median 0.20 s (max 0.24 s)**. That includes ~2,110 page copies per resume (demote plus promote, ~430 MB each way).
+  - Cold prefill always runs on R9700 pages: 18.8–19.0 s, against 35 s for the one session whose pages sat in GTT before the prefill hook.
+  - Decode of resumed sessions at 67K depth: 135–168 tok/s, content-dependent and stable across repeats (session 0: 134.8/135.4; session 20: 150.8/150.9).
+- Cost with the R9700 tier full of cold pages: prefill 3,801 / 3,692 tok/s at 12K/48K (−1.5%); decode N=1 160.5, N=4 250–255. A new page that lands in GTT during decode costs a 2-copy fix at the next step.
+- Capacity is ~6.4 KB/token: 9.8 GiB of R9700 tier plus the GTT tier. 24 GiB gives ~5.3M tokens, or ~28 warm 188K sessions; 40 GiB gives ~44.
