@@ -1871,7 +1871,7 @@ index f6e57624..82b420fb 100644
          } else {
            Require(q->xh && q->partial && q->done, "invalid GDP split scratch");
 diff --git a/engine/model/nemochonk/weights.h b/engine/model/nemochonk/weights.h
-index 0ef8ca47..f314cdb5 100644
+index 0ef8ca47..a40b3f67 100644
 --- a/engine/model/nemochonk/weights.h
 +++ b/engine/model/nemochonk/weights.h
 @@ -1,4 +1,5 @@
@@ -2100,7 +2100,7 @@ index 0ef8ca47..f314cdb5 100644
    Buffer grouped_arena_;
    std::unordered_map<std::string,kernels::g64::Matrix> grouped_;
    Buffer native_gdp_arena_;
-@@ -782,17 +910,79 @@ class Weights {
+@@ -782,17 +910,91 @@ class Weights {
  #endif
    }
    void Reserve(const Layout& schema, const Index& index) {
@@ -2114,7 +2114,7 @@ index 0ef8ca47..f314cdb5 100644
      for (const auto& [key,t] : schema)
 -      if (t.resident && !CompactScales(key)) sizes[index.at(key)] += Aligned(t.Bytes());
 -    for (int i=0; i<4; ++i) arenas_[i].Allocate(sizes[i]);
-+      if (t.resident && !CompactScales(key)) (RemoteKey(key) ? rsizes : sizes)[index.at(key)] += Aligned(t.Bytes());
++      if (t.resident && !CompactScales(key)) (AwayKey(key) ? rsizes : sizes)[index.at(key)] += Aligned(t.Bytes());
 +    for (int i=0; i<4; ++i) if (sizes[i]) arenas_[i].Allocate(sizes[i]);
 +    if (MbInvert()) {
 +      int home=0;
@@ -2124,18 +2124,30 @@ index 0ef8ca47..f314cdb5 100644
 +      for (int i=0; i<4; ++i) if (rsizes[i]) { remote_arenas_[i].Allocate(rsizes[i]); total+=rsizes[i]; }
 +      HIP_OK(hipSetDevice(home));
 +      std::fprintf(stderr,"[mb-split] inverted: %.1f GiB of remote-group experts placed on device %d\n",total/1073741824.0,remote_dev_);
++      if (MbVisionAway()) {
++        // The trunk device runs the vision encoder and reads these weights over PCIe.
++        if (const hipError_t e = hipDeviceEnablePeerAccess(remote_dev_, 0); e != hipSuccess && e != hipErrorPeerAccessAlreadyEnabled)
++          HIP_OK(e);
++        (void)hipGetLastError();
++        uint64_t vb=0;
++        for (const auto& [key,t] : schema) if (t.resident && !CompactScales(key) && schema::IsVisionTensor(key)) vb+=Aligned(t.Bytes());
++        std::fprintf(stderr,"[mb-split] vision tower weights (%.2f GiB) placed on device %d\n",vb/1073741824.0,remote_dev_);
++      }
 +    }
      for (const auto& [key,t] : schema) {
        if (!t.resident || CompactScales(key)) continue;
        auto i = index.at(key);
 -      sizes[i] -= Aligned(t.Bytes());
 -      address_.emplace(key,arenas_[i].Data()+sizes[i]);
-+      auto& sz = RemoteKey(key) ? rsizes : sizes;
-+      auto& arena = RemoteKey(key) ? remote_arenas_ : arenas_;
++      auto& sz = AwayKey(key) ? rsizes : sizes;
++      auto& arena = AwayKey(key) ? remote_arenas_ : arenas_;
 +      sz[i] -= Aligned(t.Bytes());
 +      address_.emplace(key,arena[i].Data()+sz[i]);
 +    }
 +  }
++  // mb-split: MB_VISION_AWAY=1 (inverted mode) puts the vision tower weights in the expert device's memory.
++  static bool MbVisionAway() { const char* v=std::getenv("MB_VISION_AWAY"); return MbInvert() && v && *v && *v!='0'; }
++  bool AwayKey(const std::string& key) const { return RemoteKey(key) || (MbVisionAway() && schema::IsVisionTensor(key)); }
 +  static bool MbInvert() { const char* v=std::getenv("MB_SPLIT_INVERT"); return v && *v && *v!='0'; }
 +  // MoE groups named by MB_SPLIT_LAYERS ("N", "a-b", list; "mtp" = group 28).
 +  static std::vector<int> MbGroups() {
@@ -2148,7 +2160,7 @@ index 0ef8ca47..f314cdb5 100644
 +    if (spec.find_first_of(",-")==std::string::npos && spec!="mtp") {
 +      for (int g=0;g<std::stoi(spec) && g<moe;++g) groups.push_back(g);
 +      return groups;
-     }
++    }
 +    size_t pos=0;
 +    while (pos<spec.size()) {
 +      const size_t end=std::min(spec.find(',',pos),spec.size());
@@ -2160,7 +2172,7 @@ index 0ef8ca47..f314cdb5 100644
 +        for (int g=a;g<=b;++g) groups.push_back(g);
 +      }
 +      pos=end+1;
-+    }
+     }
 +    return groups;
 +  }
 +  // "layers.<i>.experts.*" (or "mtp_layers.0.experts.*") whose MoE group is remote in inverted mode.
