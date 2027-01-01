@@ -215,7 +215,7 @@ index baba746a..3376a75f 100644
    gpu::InputGrid grid{input,a_->x,a_->shortcut,{w.input,a_->expert_mid},{},{},{w.logits,a_->beta},{},{}};
    if (next) {
 diff --git a/engine/model/nemochonk/forward.h b/engine/model/nemochonk/forward.h
-index 21ad5b28..333216a1 100644
+index 21ad5b28..8b042683 100644
 --- a/engine/model/nemochonk/forward.h
 +++ b/engine/model/nemochonk/forward.h
 @@ -397,6 +397,10 @@ class Network final : public Model {
@@ -229,7 +229,15 @@ index 21ad5b28..333216a1 100644
  #ifdef __HIPCC__
      if (vision) vision_ws_.Init();
      if (!exact_) {
-@@ -984,6 +988,13 @@ class Network final : public Model {
+@@ -884,6 +888,7 @@ class Network final : public Model {
+     } dump_tok_guard{dump_tokens_, dump_tokens_};
+     if (route_dump_.Enabled()) dump_tokens_ = tokens;
+     int m = int(tokens.size());
++    mb_pass_rows_ = m;
+ #ifdef __HIPCC__
+     mid_ckpt_.valid = false;
+     mid_ckpt_.copied_layers = 0;
+@@ -984,6 +989,13 @@ class Network final : public Model {
        const bool allow_bf16 = !exact_ && !pass_ && m > gpu::kMaxVerify && LayerAblate(i).rank == 0;
        auto* fmt_out = allow_bf16 ? &update_fmt : nullptr;
        update_fmt = kernels::native_wide::BufFormat::kFp32;
@@ -243,7 +251,15 @@ index 21ad5b28..333216a1 100644
  #else
        Wide(a_->x,l.first,m);
        if (dflash_active_) {
-@@ -1697,6 +1708,10 @@ class Network final : public Model {
+@@ -1276,6 +1288,7 @@ class Network final : public Model {
+   int UnreadFinalRows(int m) const;
+   bool FuseDecode(int m) const { return !exact_ && !prefill_ && !native_prefill_.decode && m<=gpu::kFusedRows; }
+   bool NativeScopeActive() const noexcept;
++  int mb_pass_rows_ = 0;  // mb-split: rows of the current Target pass (adaptive small-prefill threshold)
+   bool UseNativeMx8(int m) const noexcept;
+   bool UseNativeBf16(int m) const noexcept;
+   void RunNativeGdpScan(const RecurrentWeights&, kernels::GdpRows, int, int, bool, bool = true, int = 0, bool = true);
+@@ -1697,6 +1710,10 @@ class Network final : public Model {
      if (next) {
        const bool draft=layer==kDsa;
        const bool routed=!draft && DynamicRouted(m);
@@ -254,7 +270,7 @@ index 21ad5b28..333216a1 100644
        gpu::InputGrid grid{a_->gpu.prepared,a_->x,a_->shortcut,{w.q.q8,a_->q},{w.k.q8,a_->k},
                            {w.v.q8,a_->v},{w.ik.q8,a_->ik},{next->gate.q8,a_->routing},{next->down.q8,a_->down}};
        auto project=[&] {
-@@ -1924,6 +1939,18 @@ class Network final : public Model {
+@@ -1924,6 +1941,18 @@ class Network final : public Model {
      }
      auto table = w.table;
  #ifdef __HIPCC__
@@ -273,7 +289,7 @@ index 21ad5b28..333216a1 100644
      if (!draft && (DynamicRouted(m) || (!exact_ && m * kTop > workspace_layout::kRoutedSlots))) RoutedMixture(w,m);
      else {
        const float* bptr=UniformBiasPtr(w,m,draft);
-@@ -2164,6 +2191,15 @@ class Network final : public Model {
+@@ -2164,6 +2193,15 @@ class Network final : public Model {
    const WeightPlan plan_;
    Buffer work_;
    Workspace* a_;
@@ -977,10 +993,21 @@ index 4e90f66e..299973be 100644
    if (active<=7) return 2;
    return 1;
 diff --git a/engine/model/nemochonk/native_prefill_forward.h b/engine/model/nemochonk/native_prefill_forward.h
-index a1a45b23..c2d3e3ce 100644
+index a1a45b23..9d4360cc 100644
 --- a/engine/model/nemochonk/native_prefill_forward.h
 +++ b/engine/model/nemochonk/native_prefill_forward.h
-@@ -983,76 +983,96 @@ inline void Network::NativeMixture(const ExpertWeights& w, int m, bool shortcut_
+@@ -186,6 +186,10 @@ inline void Network::Prefill(std::span<const int> ids, int pos, int logits, bool
+ inline bool Network::NativeScopeActive() const noexcept {
+   if (exact_ || native_prefill_.mode == trunk::NativePrefill::kOff) return false;
+   if (pass_ || verifying_ || dflash_wide_verify_ || fork_.Branched()) return false;
++  // mb-split: MB_NATIVE_MIN_ROWS=<rows> sends prompt passes below that size to the trunk-weight path (R9700-resident
++  // k54 tiles) instead of the native prefill weights (which MB_PREFILL_WEIGHTS_DEVICE places in GTT).
++  static const int mb_min=[] { const char* e=std::getenv("MB_NATIVE_MIN_ROWS"); return e ? std::atoi(e) : 0; }();
++  if (mb_min && prefill_ && mb_pass_rows_ < mb_min) return false;
+   return prefill_ || native_prefill_.decode;
+ }
+ 
+@@ -983,76 +987,96 @@ inline void Network::NativeMixture(const ExpertWeights& w, int m, bool shortcut_
    const bool has_huff = w.gate.lossless.words && w.down.lossless.words && w.up.lossless.words;
    const bool huff_brief = has_huff && final_rows::UseHuffmanBrief(m, std::min(64, native_prefill_.mx8_tile_min - 1));
  
@@ -1134,7 +1161,7 @@ index a1a45b23..c2d3e3ce 100644
    const bool ov_up = use_bf16 && m > 8 && !huff_brief && ((native_prefill_.overlap_mask & 4u) != 0) && !prof && !need_routed;
    const bool ov_sh = use_mx8 && m >= native_prefill_.mx8_tile_min &&
                       ((native_prefill_.overlap_mask & 8u) != 0) && !prof && !need_routed;
-@@ -1062,6 +1082,45 @@ inline void Network::NativeMixture(const ExpertWeights& w, int m, bool shortcut_
+@@ -1062,6 +1086,45 @@ inline void Network::NativeMixture(const ExpertWeights& w, int m, bool shortcut_
  
    auto run_experts = [&] {
      native_prefill_detail::EventTimer tm(prof ? &prof->experts_ms : nullptr);
@@ -1844,7 +1871,7 @@ index f6e57624..82b420fb 100644
          } else {
            Require(q->xh && q->partial && q->done, "invalid GDP split scratch");
 diff --git a/engine/model/nemochonk/weights.h b/engine/model/nemochonk/weights.h
-index 0ef8ca47..fc14631d 100644
+index 0ef8ca47..f314cdb5 100644
 --- a/engine/model/nemochonk/weights.h
 +++ b/engine/model/nemochonk/weights.h
 @@ -1,4 +1,5 @@
@@ -1895,14 +1922,17 @@ index 0ef8ca47..fc14631d 100644
  #endif
    }
    const uint16_t* Bf(const std::string& key) const {
-@@ -516,6 +527,22 @@ class Weights {
+@@ -516,6 +527,25 @@ class Weights {
      Buffer::Fetch(&invalid,bad,sizeof(invalid));
      Require(!invalid,"invalid projection weight or scale");
    }
 +  // mb-split: MB_PREFILL_WEIGHTS_DEVICE=<HIP id> places the prefill-only weight arenas (MXFP8 scaled, GDP Q5) on that
 +  // device (iGPU GTT); the trunk device reads them over PCIe during prompt passes only.
-+  template <class F> static void MbOnPrefillDevice(F&& f) {
-+    const char* dev = std::getenv("MB_PREFILL_WEIGHTS_DEVICE");
++  // MB_PFW_ARENAS=scaled|gdp|both (default both) picks which prefill-only arenas move.
++  template <class F> static void MbOnPrefillDevice(F&& f, const char* arena = "both") {
++    const char* which = std::getenv("MB_PFW_ARENAS");
++    const char* dev = (!which || std::string(which) == "both" || std::string(which) == arena)
++                          ? std::getenv("MB_PREFILL_WEIGHTS_DEVICE") : nullptr;
 +    int prev = -1;
 +    if (dev) {
 +      HIP_OK(hipGetDevice(&prev));
@@ -1918,34 +1948,34 @@ index 0ef8ca47..fc14631d 100644
    void PackNativePrefill(const ShardFiles& shards, const Layout& schema, const Index& index,
                           const Offsets& offsets, trunk::NativePrefill mode, bool load_head,
                           bool load_lossless) {
-@@ -542,7 +569,7 @@ class Weights {
+@@ -542,7 +572,7 @@ class Weights {
            scaled_total += ScaledMatrixBytes(int(t.shape[0]), int(t.shape[1]));
          }
        }
 -      if (scaled_total) scaled_arena_.Allocate(scaled_total);
-+      if (scaled_total) MbOnPrefillDevice([&] { scaled_arena_.Allocate(scaled_total); });
++      if (scaled_total) MbOnPrefillDevice([&] { scaled_arena_.Allocate(scaled_total); }, "scaled");
      }
      size_t scaled_pos = 0;
  
-@@ -563,7 +590,7 @@ class Weights {
+@@ -563,7 +593,7 @@ class Weights {
          for (const auto& [part, rows, bits] : kGdpParts) gdp_total += GroupedMatrixBytes(rows, kWidth, bits);
          if (!grouped_.contains(p + "wo")) gdp_total += GroupedMatrixBytes(kWidth, 1536, 6);
        }
 -      if (gdp_total) native_gdp_arena_.Allocate(gdp_total);
-+      if (gdp_total) MbOnPrefillDevice([&] { native_gdp_arena_.Allocate(gdp_total); });
++      if (gdp_total) MbOnPrefillDevice([&] { native_gdp_arena_.Allocate(gdp_total); }, "gdp");
        size_t gdp_pos = 0;
        auto alloc_gdp = [&](const std::string& key, int n, int k, int bits) -> kernels::g64::Matrix {
          const size_t count = size_t(n) * size_t(k);
-@@ -672,7 +699,7 @@ class Weights {
+@@ -672,7 +702,7 @@ class Weights {
            scaled_total += ScaledMatrixBytes(int(t.shape[0]), int(t.shape[1]));
          }
        }
 -      if (scaled_total) scaled_arena_.Allocate(scaled_total);
-+      if (scaled_total) MbOnPrefillDevice([&] { scaled_arena_.Allocate(scaled_total); });
++      if (scaled_total) MbOnPrefillDevice([&] { scaled_arena_.Allocate(scaled_total); }, "scaled");
      }
      size_t scaled_pos = 0;
      auto read = [&](const std::string& name, void* dst) {
-@@ -747,20 +774,118 @@ class Weights {
+@@ -747,20 +777,118 @@ class Weights {
    // storage in slabs instead of scanning the checkpoint twice or making
    // one device allocation per expert. No matrix crosses a slab boundary.
    void StoreScales(const std::string& key, std::span<const uint32_t> words) {
@@ -2070,7 +2100,7 @@ index 0ef8ca47..fc14631d 100644
    Buffer grouped_arena_;
    std::unordered_map<std::string,kernels::g64::Matrix> grouped_;
    Buffer native_gdp_arena_;
-@@ -782,17 +907,79 @@ class Weights {
+@@ -782,17 +910,79 @@ class Weights {
  #endif
    }
    void Reserve(const Layout& schema, const Index& index) {

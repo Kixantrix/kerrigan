@@ -627,3 +627,22 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
   - Default: **E** (2 whole + 120/512). It beats the recommended config at every N (+2.5% N=1, +1% N=4, +5.5% N=8, +1% deep) with no prefill trade.
   - Throughput option: **D** (+4% / +6% / +8.6%, deep +3%, but ~+0.25 s short-tail TTFT from prefill weights in GTT).
   - Light-context option: B (+7% / +11% / +15%; never for deep multi-agent).
+
+**Fractional split: finer sweep and short-tail TTFT (Jan 1, 20:00–21:20Z).**
+- Sweep around D, all with prefill weights in GTT (bars: deep 4×188K ≥ D's 261; N=8 per-stream ≥ 40):
+
+| Config | R9700 KV tier | N=1 | N=4 | N=8 (min/stream) | 4×188K |
+|---|---|---|---|---|---|
+| **D: 2 whole + 148** | 14 segments | 167.5 | 301.1 | 363.7 (45.4) | **261.4** |
+| F: 3 whole + 135 | 13 | 156.5 | 299.5 | 363.1 (45.3) | 260.7 |
+| G: 2 whole + 160 | 11 | 166.3 | 297.7 | 370.4 (46.2) | **188.2** |
+| H: 2 whole + 175 | 8 | 162.6 | 310.5 | 375.9 (46.9) | **68.8** |
+
+  - Below ~12–13 R9700 KV segments, deep multi-agent decode collapses: live KV spills to GTT. **D stays the agent default** (coordinator ruling).
+- **Adaptive small-prefill (`MB_NATIVE_MIN_ROWS`):** prompt passes below the threshold skip native prefill and take the trunk-weight path. That path fails on gfx1201 in this build (redacted engine error on the first 637-token prefill, HTTP 503), the same breakage seen earlier with `native_prefill=off`. Not usable without repairing that path.
+- **Per-arena prefill weights in GTT (`MB_PFW_ARENAS`)**, on E's layout (2 whole + 120, 16 segments):
+  - Scaled only: 640 tokens 0.39 s, 1.6K 0.62 s, warm 12K+1.3K 0.60 s.
+  - GDP only: 0.35 / 0.55 / 0.50 s.
+  - Against none (E: 0.30 / ~0.5 / ~0.43 s) and both (D: 0.50 / 0.70 / 0.67 s).
+  - Even a ~100-token pass pays +0.26 s with both arenas in GTT: the R9700 reads GTT at roughly 9 GB/s, once per pass. Per-pass staging would pay the same.
+  - **Conclusion:** D-level decode with E-level short-tail TTFT is not reachable by placing prefill weights. Keep D for agent loops and E for chat (E meets the ≤0.30 s / ≤0.45 s targets).
