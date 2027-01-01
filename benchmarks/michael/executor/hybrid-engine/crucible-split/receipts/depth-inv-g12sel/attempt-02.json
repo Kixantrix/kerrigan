@@ -1,0 +1,50 @@
+{
+ "n": 2,
+ "kind": "code-edit",
+ "targetTokens": 131072,
+ "promptChars": 523221,
+ "promptSha256": "b6e5f1c78d7ab9d77b07119961ff09a02f1c2cbc6630dddaa1ffed77c6a4d91f",
+ "healthBefore": {
+  "busy": null,
+  "in_flight": null,
+  "queued": null,
+  "slots": null
+ },
+ "reasoningChars": 546,
+ "ttftSeconds": 54.60813715400218,
+ "wallSeconds": 55.61200639600065,
+ "usage": {
+  "prompt_tokens": 156819,
+  "completion_tokens": 183,
+  "total_tokens": 157002,
+  "completion_tokens_details": {
+   "reasoning_tokens": 134
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "serverTimings": {
+  "cache_n": 0,
+  "prompt_n": 156819,
+  "prompt_ms": 54503.002453999216,
+  "prompt_per_token_ms": 0.34755356464458526,
+  "prompt_per_second": 2877.2543335086166,
+  "predicted_n": 183,
+  "predicted_ms": 1013.1173199988552,
+  "predicted_per_token_ms": 5.536160218572979,
+  "predicted_per_second": 180.6306104807356,
+  "draft_n": 153,
+  "draft_n_accepted": 122,
+  "draft_rounds": 59
+ },
+ "finishReason": "stop",
+ "score": {
+  "parsed": true,
+  "exact": true
+ },
+ "replySha256": "607d614ed1876346ee8818b3fdd8351fd60fed7c9f7250d56aad79d528876b39",
+ "replyHead": "```python\ndef compute_tariff(units, rate, discount):\n    subtotal = units * rate\n    reduced = subtotal - discount * 2\n    return max(round(reduced, 2), 0)\n```",
+ "prefillTokPerSec": 2871.7148793731903,
+ "decodeTokPerSec": 182.29465785373512
+}

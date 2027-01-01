@@ -413,3 +413,46 @@ reuse.
 
   - Stock passed the same probes (8/8 and exact at 32K–512K; 8/8 at ~1M). No systematic quality loss.
   - Prefill at depth is 0.81–1.27K tok/s, against stock ≈ 2.9K. This is the remaining gap.
+
+**Prefill tuning (01:50–03:40Z; coordinator: prefill ≥ stock, iGPU well above 23%, then TTFT under N=4):**
+- **TileProduct gfx12 half-fragment loads.** Each lane reads only its own k-half from LDS: 1,460 → 2,270 tok/s at 12K.
+- **Prompt mirror.** The 6 R9700-hosted expert layers are also mirrored in iGPU GTT, for prompts only (`g_prefill_map`). All prompt experts therefore run on the iGPU while the R9700 runs the trunk: 2,493 / 2,375.
+- **Early prompt experts** (`mbrx_prefill_async`, `MB_SPLIT_NO_EARLY_PREFILL=1` disables it).
+  - The layer loop makes an inputs-only `NativeMixture` call for the next E layer before the current mixer. The shortcut input is pre-mixer, so this projects, routes, pushes all rows and starts the iGPU experts, using a dedicated pack buffer so the mixer's packed input survives.
+  - The E layer then only collects.
+  - Logprobs are bitwise identical to the non-early build. 12K: 2,493 → 3,372.
+- **Native gfx12 WMMA in the remaining shim-bound trunk kernels.** The `MB_JOIN`/`MB_WMMA_*`/`MB_ACC_FIX` helpers in `panel.h` keep accumulators native across K and convert once.
+  - Covers PanelBody (Panel3072, PackedDense, DensePanelKernel, native_wide), brief::Dense, g64::TileProduct, LogitPanel, GatherRows (head index remap `AccRow`), and the PanelIndexScoresFp8* / select_stream scorers (one conversion per 8-WMMA loop).
+  - Same arithmetic as the shim, so lp1 logprobs are bitwise identical before and after.
+  - Small prompts had a 0.3–0.5 s floor from Panel3072 at ~0.9 ms per call via the shim. That floor is gone.
+
+Prefill, single request, unique prompt (s; tok/s in brackets). Stock was measured the same session on the same box.
+
+| Prompt tokens | Stock | Inverted, before (mirror) | + early | + native g12 panel | **+ native g12 gather/select** |
+|---|---|---|---|---|---|
+| ~100 | 0.19 | 0.33 | 0.50 | 0.14 | 0.19 |
+| ~640 | 0.35 | 0.35 | 0.49 | 0.23 | 0.24 |
+| ~1,640 | 0.67 | 0.70 | 0.76 | 0.47 | 0.48 |
+| 12K | 3.95 (3,049) | 4.83 (2,493) | 3.57 (3,372) | 3.42 (3,518) | **3.12 (3,857)** |
+| 48K | 16.8 (2,865) | 20.2 (2,375) | 16.2 (2,958) | 15.7 (3,064) | **12.8 (3,746)** |
+| 188K | 72.6 (2,590, TTFT) | – | 88.4 (2,128) | 86.4 (TTFT) | **62.0 (3,035, TTFT)** |
+
+TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore_eos, so the probe is the 4th; cold = unique prompt, warm = same prefix + ~1.3K new tokens, prefix cached; reasoning_effort low; receipts `ttft-*.jsonl`):
+
+| Prompt | Stock idle | Stock N=4 | Inverted idle | **Inverted N=4** |
+|---|---|---|---|---|
+| 12K cold / warm | 4.04 / 0.63 | 6.28 / 0.89 | 3.21 / 0.43 | **4.41 / 0.58** |
+| 48K cold / warm | 16.7 / 0.71 | 25.8 / 1.03 | 12.9 / 0.47 | **17.3 / 0.62** |
+| 188K cold / warm | 72.6 / 0.86 | 105.3 / 1.22 | 62.0 / 0.72 | **77.8 / 0.87** |
+
+(`bg_decode_tps` in those receipts counts SSE chunks per second, not tokens; MTP emits several tokens per chunk.)
+
+- **Utilisation, prefill 12K** (rocprof): iGPU **70.9%** busy (PackedW2 784, PackedW1 696, FirstW1 496, PromptW2 277 ms over a 3.3 s window). R9700 38.6% (TileProduct 584, GatherRows 226, ScanUnits 221). The iGPU expert work is now the prefill bottleneck.
+  - At 48K, before the gather/select change, both devices were at 58% and the R9700 was dominated by GatherRows 3.1 s and the index scorers 2.3 s.
+- **Decode unchanged** (fresh server): N=1 160.7, N=4 252.3–253.1 (none/high).
+  - The 512 MiB conversation cache, a limit forced by R9700 free memory, thrashes after long-prompt runs. Some 1.5K conc prompts then miss the cache, and N=4 reads ~210–235. This matters for agent sessions and is listed as a disclosed limitation of this config.
+- **Quality vs stock:**
+  - lp1: top-1 8/8, top-20 overlap 17–20.
+  - Long prompts (`tools/lplong.py`, a secret code buried in 20K/90K filler): top-1 5/5, overlap 18–20, max |Δlogprob| 0.38–0.69.
+  - Depth probe: 8/8 retrieval at 128K and 256K, code edit exact at 128K. The 256K code edit exceeds ctx (HTTP 400, as before). Prefill at depth is now 3,164 (128K) / 2,682 (256K), against 1,267 / 1,102 before.
+  - Greedy remains coherent. n1≠n4 as for stock (batch-dependent numerics).

@@ -1,0 +1,81 @@
+{
+ "window_ms": 3294.003486633301,
+ "Agent 1": {
+  "busy_pct": 38.6,
+  "top": [
+   [
+    "void crucible::nemochonk::kernels::native_tile::TileProduct<",
+    584
+   ],
+   [
+    "crucible::nemochonk::kernels::native_gather::detail::GatherRows<false>",
+    226
+   ],
+   [
+    "rucible::nemochonk::kernels::native_scan::ring_detail::ScanUnits<true>",
+    221
+   ],
+   [
+    "nemochonk::kernels::native_select_fp8::PanelIndexScoresFp8Tiled<false>",
+    71
+   ],
+   [
+    "true, 2, false, crucible::nemochonk::kernels::native_wide::HeldUpdate>",
+    41
+   ],
+   [
+    "ochonk::kernels::native_wide::detail::WideHoldPanelKernel<2, 2, false>",
+    19
+   ],
+   [
+    "crucible::nemochonk::gpu::RoutePrepared",
+    17
+   ],
+   [
+    "oid crucible::nemochonk::kernels::native_select::detail::SelectRow<16>",
+    14
+   ],
+   [
+    "::native_wide::detail::WideDsaPanelKernel<true, false, true, 2, false>",
+    11
+   ],
+   [
+    "crucible::nemochonk::kernels::native_prefill::Mx8Prefill, true, 16, 4>",
+    7
+   ]
+  ]
+ },
+ "Agent 2": {
+  "busy_pct": 70.9,
+  "top": [
+   [
+    "crucible_mbrx::nemochonk::kernels::linear::PackedW2",
+    784
+   ],
+   [
+    "void crucible_mbrx::nemochonk::kernels::linear::PackedW1<true>",
+    696
+   ],
+   [
+    "void crucible_mbrx::nemochonk::kernels::brief::FirstW1<16, 8>",
+    496
+   ],
+   [
+    "void crucible_mbrx::nemochonk::kernels::sparse::PromptW2<4>",
+    277
+   ],
+   [
+    "crucible_mbrx::nemochonk::gpu::MixNorm",
+    45
+   ],
+   [
+    "crucible_mbrx::nemochonk::kernels::linear::GroupInput",
+    30
+   ],
+   [
+    "oid crucible_mbrx::nemochonk::kernels::linear::GroupKernel<false, 128>",
+    6
+   ]
+  ]
+ }
+}
