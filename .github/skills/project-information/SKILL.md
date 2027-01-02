@@ -51,6 +51,12 @@ the agent's inferred username; `boundary` explicitly distinguishes personal
 and enterprise contexts. Do not mix contexts, credentials or private evidence
 into a public record. Source owners retain authority over their original
 issues/artifacts; the record is a summary, not authority to rewrite them.
+Repository URL namespaces identify storage, not accountable project ownership.
+Task/action/blocker owners identify responsibility for that item and may be
+null; they need not equal `project.owner`. An issue author/assignee can inform
+a reviewed owner proposal but is not automatic designation. If no tracker or
+accountable owner is designated, keep an incomplete draft outside the canonical
+block rather than inventing required identity fields.
 
 ## Scaffold
 
@@ -78,6 +84,12 @@ Link existing plans/tasks as sources + artifacts rather than copying a tracker.
 Do not remove or rewrite human decisions without explicit source authority;
 preserve surrounding human prose byte-for-byte. Project identity fields are
 immutable in the helper; owner/repository migrations need separate review.
+For example, if an old status summary says "decision pending" but the original
+human decision explicitly declined that option, retain the decision's source
+and revision, reconcile the summary, and do not create a new decision action.
+If source authority or newer intent conflicts, stop at a reviewed draft.
+At an artifact handoff, update only its evidenced availability and relevant
+progress; do not silently turn a prior human release hold into release approval.
 
 Every assertion/status/metric reading is a claim with `value`, `assurance`,
 `source_ids`, `observed_at`, and `review_after`. `reported` means a source says
