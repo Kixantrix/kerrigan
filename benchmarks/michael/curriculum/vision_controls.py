@@ -22,9 +22,11 @@ FILES = "files"  # whole candidate files from vision-controls/<task>/ (a plausib
 # Successors that reuse a predecessor's control files unchanged.
 CONTROL_DIRS = {"airball-connect-previs-v2": "airball-connect-previs"}
 CONTROLS = {
+    "airball-shared-switch-v2": "airball-shared-switch",  # same control edits as its predecessor
     "airball-connect-previs": FILES,
     "airball-connect-previs-v2": FILES,
     "voxel-ring-occlusion-v2": BASE,
+    "voxel-ring-occlusion-v3": BASE,
     "airball-shared-switch": {
         "frontend/apps/admin/src/routes/PictureQuality.svelte": [
             ("{auto ? 'Auto: on' : 'Auto: off, you choose below'}", "{auto ? 'Auto is on' : 'Auto is off'}"),
@@ -40,14 +42,20 @@ CONTROLS = {
 
 
 def control(task: str) -> bytes:
-    if CONTROLS[task] == BASE:
+    if isinstance(CONTROLS[task], str) and CONTROLS[task] in CONTROLS:
+        return _control(task, CONTROLS[CONTROLS[task]])
+    return _control(task, CONTROLS[task])
+
+
+def _control(task, how) -> bytes:
+    if how == BASE:
         agent = curriculum.agent_files(task)
         return specs.bundle({path: agent[path] for path in specs.candidate_files(task)})
-    if CONTROLS[task] == FILES:
+    if how == FILES:
         return specs.bundle({path: (HERE / "vision-controls" / CONTROL_DIRS.get(task, task) / Path(path).name).read_bytes()
                              for path in specs.candidate_files(task)})
     files = specs.unbundle(task, specs.reference(task))
-    for path, edits in CONTROLS[task].items():
+    for path, edits in how.items():
         text = files[path].decode()
         for old, new in edits:
             if text.count(old) != 1:
@@ -64,8 +72,14 @@ def run(task: str) -> dict:
     return {"task": task, "phase": "no_image_control", "status": report["status"], "counts": report["counts"],
             "failed": failed, "image_only_rows": expected, "discriminates": report["status"] == "graded"
             and sorted(failed) == sorted(expected), "image_id": report.get("image_id"), "browser": report.get("browser"),
-            "edits": (CONTROLS[task] if CONTROLS[task] in (BASE, FILES) else
-                      {path: [list(edit) for edit in edits] for path, edits in CONTROLS[task].items()})}
+            "edits": _describe(task)}
+
+
+def _describe(task):
+    how = CONTROLS[task]
+    if isinstance(how, str) and how in CONTROLS:
+        how = CONTROLS[how]
+    return how if how in (BASE, FILES) else {path: [list(edit) for edit in edits] for path, edits in how.items()}
 
 
 if __name__ == "__main__":

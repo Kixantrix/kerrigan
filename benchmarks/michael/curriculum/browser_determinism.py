@@ -18,7 +18,7 @@ from pathlib import Path
 from benchmarks.michael.replay_grader import api, specs
 from benchmarks.michael.tasks import curriculum
 
-TASKS = ["airball-shared-switch", "airball-connect-previs-v2", "voxel-ring-occlusion-v2"]
+TASKS = ["airball-shared-switch-v2", "airball-connect-previs-v2", "voxel-ring-occlusion-v3"]
 
 
 def base(task):

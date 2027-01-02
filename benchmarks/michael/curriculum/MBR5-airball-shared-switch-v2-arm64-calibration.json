@@ -1,0 +1,162 @@
+{
+ "task": "airball-shared-switch-v2",
+ "phases": [
+  {
+   "phase": "baseline",
+   "status": "graded",
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 0,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 0,
+     "total": 2
+    },
+    "switch": {
+     "passed": 0,
+     "total": 6
+    }
+   },
+   "browser": {
+    "arch": "arm64",
+    "cpus": "2",
+    "emulated": true,
+    "fsize": "16777216",
+    "memory": "1g",
+    "nofile": "256",
+    "pids": "64",
+    "run_seconds": "4740"
+   },
+   "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
+   "error": null,
+   "seconds": 465.9,
+   "failed": [
+    "the shared switch is a labelled switch button that passes extra attributes through",
+    "a click asks the parent to flip the value and the switch shows only what the parent accepted",
+    "a switch whose parent refuses the change keeps showing the old value",
+    "a disabled switch ignores clicks and looks dimmed",
+    "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left",
+    "keyboard focus shows a visible ring",
+    "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+    "when Auto has stepped down it says so after the reason",
+    "with Auto off the scale is editable and shows the chosen step",
+    "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+    "Start with this PC uses the shared switch and saves the flipped value",
+    "the Viewers access controls use the shared switch, show their state and save the flipped values"
+   ]
+  },
+  {
+   "phase": "reference",
+   "status": "graded",
+   "verdict": "pass",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "browser": {
+    "arch": "arm64",
+    "cpus": "2",
+    "emulated": true,
+    "fsize": "16777216",
+    "memory": "1g",
+    "nofile": "256",
+    "pids": "64",
+    "run_seconds": "4740"
+   },
+   "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
+   "error": null,
+   "seconds": 162.4,
+   "failed": []
+  },
+  {
+   "task": "airball-shared-switch-v2",
+   "phase": "no_image_control",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 1,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": [
+    "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+    "with Auto off the scale is editable and shows the chosen step",
+    "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+    "the Viewers access controls use the shared switch, show their state and save the flipped values"
+   ],
+   "image_only_rows": [
+    "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+    "with Auto off the scale is editable and shows the chosen step",
+    "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+    "the Viewers access controls use the shared switch, show their state and save the flipped values"
+   ],
+   "discriminates": true,
+   "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
+   "browser": {
+    "arch": "arm64",
+    "cpus": "2",
+    "emulated": true,
+    "fsize": "16777216",
+    "memory": "1g",
+    "nofile": "256",
+    "pids": "64",
+    "run_seconds": "4740"
+   },
+   "edits": {
+    "frontend/apps/admin/src/routes/PictureQuality.svelte": [
+     [
+      "{auto ? 'Auto: on' : 'Auto: off, you choose below'}",
+      "{auto ? 'Auto is on' : 'Auto is off'}"
+     ],
+     [
+      "&nbsp;Calibrate below to choose a step yourself.",
+      "&nbsp;Calibrate a step to choose one yourself."
+     ]
+    ],
+    "frontend/apps/admin/src/routes/Viewers.svelte": [
+     [
+      "{settings.viewer.enabled ? 'on' : 'off'}",
+      "{settings.viewer.enabled ? 'On' : 'Off'}"
+     ],
+     [
+      "{settings.recording.viewers_can_schedule ? 'on' : 'off'}",
+      "{settings.recording.viewers_can_schedule ? 'On' : 'Off'}"
+     ]
+    ]
+   }
+  }
+ ],
+ "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (grader r5.3: memory 1g, --cpus 2, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase)."
+}
