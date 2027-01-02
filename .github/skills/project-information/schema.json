@@ -32,12 +32,35 @@
       }
     },
     "standing": {"$ref": "#/$defs/claim"},
+    "headline": {"$ref": "#/$defs/claim"},
+    "latest_progress": {"$ref": "#/$defs/claim"},
+    "headline_visual": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["artifact_id", "version", "alt"],
+      "properties": {
+        "artifact_id": {"$ref": "#/$defs/id"}, "alt": {"$ref": "#/$defs/text"},
+        "version": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[!-~]+$"},
+        "focal_point": {"$ref": "#/$defs/point"},
+        "crop": {
+          "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"],
+          "properties": {
+            "x": {"$ref": "#/$defs/fraction"}, "y": {"$ref": "#/$defs/fraction"},
+            "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+          }
+        }
+      }
+    },
+    "preview": {
+      "type": "object", "additionalProperties": false, "required": ["latest_artifact_id", "last_working_artifact_id"],
+      "properties": {"latest_artifact_id": {"$ref": "#/$defs/optionalId"}, "last_working_artifact_id": {"$ref": "#/$defs/optionalId"}}
+    },
     "pillars": {
       "type": "array", "maxItems": 50,
       "items": {
         "type": "object", "additionalProperties": false,
         "required": ["id", "title", "standing"],
-        "properties": {"id": {"$ref": "#/$defs/id"}, "title": {"$ref": "#/$defs/text"}, "standing": {"$ref": "#/$defs/claim"}}
+        "properties": {"id": {"$ref": "#/$defs/id"}, "title": {"$ref": "#/$defs/text"}, "standing": {"$ref": "#/$defs/claim"}, "parent_id": {"$ref": "#/$defs/optionalId"}}
       }
     },
     "checkpoints": {
@@ -47,6 +70,7 @@
         "required": ["id", "title", "pillar_id", "implementation", "verification", "release"],
         "properties": {
           "id": {"$ref": "#/$defs/id"}, "title": {"$ref": "#/$defs/text"}, "pillar_id": {"$ref": "#/$defs/optionalId"},
+          "parent_id": {"$ref": "#/$defs/optionalId"},
           "implementation": {"$ref": "#/$defs/claim"}, "verification": {"$ref": "#/$defs/claim"}, "release": {"$ref": "#/$defs/claim"}
         }
       }
@@ -78,11 +102,32 @@
       "items": {
         "type": "object", "additionalProperties": false,
         "required": ["id", "kind", "source_id"],
-        "properties": {"id": {"$ref": "#/$defs/id"}, "kind": {"$ref": "#/$defs/text"}, "source_id": {"$ref": "#/$defs/id"}}
+        "properties": {
+          "id": {"$ref": "#/$defs/id"}, "kind": {"$ref": "#/$defs/text"}, "source_id": {"$ref": "#/$defs/id"},
+          "resource": {
+            "type": "object", "additionalProperties": false,
+            "required": ["version", "label", "uri", "media_type", "access", "availability"],
+            "properties": {
+              "version": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[!-~]+$"},
+              "label": {"$ref": "#/$defs/text"}, "uri": {"$ref": "#/$defs/uri"},
+              "media_type": {"type": "string", "maxLength": 100, "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$"},
+              "access": {"enum": ["public", "authenticated"]}, "availability": {"$ref": "#/$defs/claim"},
+              "viewer_uri": {"$ref": "#/$defs/uri"}, "source_pr": {"$ref": "#/$defs/uri"},
+              "thumbnail_artifact_id": {"$ref": "#/$defs/optionalId"},
+              "derived_from_id": {"$ref": "#/$defs/optionalId"},
+              "checkpoint_id": {"$ref": "#/$defs/optionalId"}
+            }
+          }
+        }
       }
     }
   },
   "$defs": {
+    "fraction": {"type": "number", "minimum": 0, "maximum": 1},
+    "point": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y"],
+      "properties": {"x": {"$ref": "#/$defs/fraction"}, "y": {"$ref": "#/$defs/fraction"}}
+    },
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"},
     "optionalId": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9-]{0,63}$"},
     "text": {"type": "string", "minLength": 1, "maxLength": 2000},
@@ -90,7 +135,10 @@
     "time": {"type": "string", "format": "date-time"},
     "statement": {
       "type": "object", "additionalProperties": false, "required": ["id", "statement"],
-      "properties": {"id": {"$ref": "#/$defs/id"}, "statement": {"$ref": "#/$defs/claim"}}
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "statement": {"$ref": "#/$defs/claim"},
+        "owner": {"type": ["string", "null"], "minLength": 1, "maxLength": 200}
+      }
     },
     "claim": {
       "type": "object", "additionalProperties": false,
