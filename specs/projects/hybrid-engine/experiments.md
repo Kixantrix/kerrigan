@@ -674,3 +674,27 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
 - Wall 47.7 min; verified median 638 s (IQR 393–1112). 412/412 requests HTTP 200.
 - Against stock Nano high on the same Strix v31 harness (N=4): 24/26, 94.1 min wall, median 597 s. Same pass count, about 2× faster wall time, per-task time ~7% higher at twice the concurrency.
 - Two earlier attempts are preserved ungraded in owned state: mbr7-v31-nano-fracD-high-n8-full26 (switched to E) and mbr7-v31-nano-fracE-high-n8-full26 (vision off). Both were stopped on user decisions.
+
+**Vision equivalence and image-task variance (Jan 1–2).**
+- Greedy T=0, thinking off, "list every visible text", on 4 task images (`tools/image_lp.py`): stock Crucible (iGPU, vision on) and E+vision give **identical text** and identical prompt token counts on all 4. So do E+vision with the encoder weights on the R9700 and two passes of each config. The chat endpoint offers no logprobs, and the stock binary has no embedding dump, so greedy-text identity is the proxy.
+- Airball image tasks (v31 r53 harness):
+
+| Condition | Passes | Details |
+|---|---|---|
+| E+vision, 2 repeats | 1/6 | connect-previs-v2 passes in r2 |
+| Stock control | 0/3 | — |
+| r5b stock | 1/3 | single repeat |
+
+  The same near-misses recur everywhere (voxel-v2 rings 2/4; shared-switch reuse/quality), so this is variance, not a split regression.
+
+**R9700 power-cap sweep, E+vision (Jan 2, `tools/pwsweep.py`, `receipts/pwsweep-Evis.jsonl`).** GPU hwmon power (no wall meter); single runs.
+
+| Cap | N=1 | N=4 | N=8 | R9700 W at N=8 | tok/J at N=8 | 640-token prefill | 12K prefill |
+|---|---|---|---|---|---|---|---|
+| 300 W | 165.6 | 286.4 | 355.7 | 257 | 1.03 | 0.23–0.28 s | 3.14 s |
+| 270 W | 165.0 | 285.4 | 353.6 | 260 | 1.02 | 0.23 s | 3.15 s |
+| 240 W | 163.8 | 282.9 | 349.5 | 236 | 1.07 | 0.23 s | 3.16 s |
+| 210 W | 161.3 | 279.2 | 345.2 | 205 | 1.17 | 0.23 s | 3.17 s |
+
+- No knee inside the allowed 210–300 W range. The 210 W floor costs ~3% decode and saves ~50 W (+13% tok/J). Prefill doesn't change. The iGPU draws ~54–89 W regardless.
+- The cap was restored to 300 W. hwmon's power1_average lags, so the short windows are ±10 W.
