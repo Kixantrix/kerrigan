@@ -157,7 +157,7 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 
 | Work type | Established | Provisional | Most reliable |
 |---|---|---|---|
-| Design × medium | insufficient evidence | GPT 6.2 Astra | GPT 6.2 Astra |
+| Design × medium | insufficient evidence | GPT 6.2 Astra | Gemini 4 Neon |
 | Experiment × large | insufficient evidence | insufficient evidence | Claude Sonnet 5.5 |
 | Experiment × medium | insufficient evidence | insufficient evidence | insufficient evidence |
 | Experiment × small | insufficient evidence | insufficient evidence | Claude Sonnet 5.5 |
@@ -169,12 +169,25 @@ Raw attempt counts differ because Sonnet and MAI also ran earlier rounds with th
 | Orchestrate × medium | insufficient evidence | insufficient evidence | insufficient evidence |
 | Research × medium | insufficient evidence | insufficient evidence | Claude Sonnet 5.5 |
 | Research × small | insufficient evidence | Claude Opus 5.5 | Claude Opus 5.5 |
-| Review and repair × medium | insufficient evidence | Claude Sonnet 5.5 | Claude Sonnet 5.5 |
+| Review and repair × large | insufficient evidence | insufficient evidence | insufficient evidence |
+| Review and repair × medium | Claude Sonnet 5.5 | Claude Sonnet 5.5 | Claude Sonnet 5.5 |
 | Understand and plan × small | insufficient evidence | Claude Sonnet 5.5 | Claude Sonnet 5.5 |
 
 Established: n≥5, 95% lower bound ≥80%, fastest. Provisional (weaker): n≥6 across ≥2 tasks, point success ≥90%, lower bound ≥50%, fastest. Every run is a fresh session; selection roles in admission are disclosed per scorecard.
 
 Public anchors are scored only here, never in work-type routing. Raw is upstream-comparable; adjusted excludes failures confined to disclosed flagged behaviours (`anchor-overspecified`). Graded on the shared Colima VM (effective 2 GiB / 2 CPU cap). nginx base calibrates 2/8 natively vs 1/8 retained (admission holds). ansible and qutebrowser are admitted as `public-anchor-as-is`. element-web and tutanota: host-architecture-unavailable (amd64 verifiers under arm64 emulation exceed their frozen 300/330 s budget at 1 CPU; blocked pending the user's Rosetta decision; never graded on the Linux boxes).
+
+## Image tasks (vision input)
+
+A separate track: these packages give the agent screenshots or rendered frames that the text rows never had a path to see, so they are not in the text suite above. Every repeat is a fresh session; cells are passes / scored repeats.
+
+| Model | Deployment | airball-connect-previs-v2 | airball-shared-switch-v4 | voxel-ring-occlusion-v3 | Total (95% Wilson) | Failure labels |
+|---|---|---:|---:|---:|---:|---|
+| [Claude Sonnet 5.5 (Copilot CLI native, view_image on, image tasks only; v31 Mac harness, 2 repeats)](claude-sonnet-5.5-image-view-v31.md) | cloud | 2/2 | 2/2 | 2/2 | 6/6 (61%–100%) | none |
+| [Claude Opus 5.5 (Copilot CLI native, view_image on, image tasks only; v31 Mac harness, 2 repeats)](claude-opus-5.5-image-view-v31.md) | cloud | 2/2 | 2/2 | 0/2 | 4/6 (30%–90%) | `model-failure-unclassified` ×2 |
+| [GPT 6.2 Sol (Copilot CLI native, view_image on, image tasks only; v31 Mac harness, 2 repeats)](gpt-6.2-sol-image-view-v31.md) | cloud | 0/2 | 1/2 | 0/2 | 1/6 (3%–56%) | `budget-noncompletion` ×1, `did-not-view-images` ×5 |
+| [Gemini 4 Neon (Copilot CLI native, view_image on, image tasks only; v31 Mac harness, 2 repeats)](gemini-4-neon-image-view-v31.md) | cloud | 2/2 | 2/2 | 2/2 | 6/6 (61%–100%) | none |
+| [NemoChonk Nano 95B-A7B preview (home Strix ai-02, Crucible 0.63.0 + mb-split fractional E, vision on, high effort; IMAGE tasks only; HARNESS: Copilot CLI BYOK v31, harness host Mac; 2 repeats, never pooled)](crucible-nano-splitE-vis-img-cli-byok-v31-mac.md) | self-hosted infrastructure | 2/2 | 2/2 | 2/2 | 6/6 (61%–100%) | none |
 
 ## Concurrency
 

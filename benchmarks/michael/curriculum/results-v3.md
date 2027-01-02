@@ -302,6 +302,44 @@ reference writes with stdin EPIPE. No anchor admission or subject slot has
 started, so the seven anchors have no scored cells (see
 [MB-R3 block](../../../.specify/blocks/MB-R3.yaml)).
 
+## Image tasks (vision input, epoch v31 r54/r56)
+
+Three image packages (airball-connect-previs-v2, voxel-ring-occlusion-v3,
+airball-shared-switch-v4), each run in 2 repeats per model. The Copilot CLI
+`view_image` tool was on and the Mac was the harness host (safety proofs
+`mbr7-v31r54-mac-safety` and `mbr7-v31r56-mac-safety`; grader r5.3 and r5.6).
+
+- **Repeat indexing.** Each repeat is its own root at physical repeat 1. Its
+  logical `repeatIndex` is bound in the hash-chained `admission.json` (cloud) or
+  `byok.json` (Nano) descriptor. One source epoch per seal is shared across
+  roots.
+- **switch-v2 superseded.** The r54 switch-v2 slots are listed as superseded by
+  the native switch-v4 reruns (coordinator ruling B). The v2 outputs are kept.
+- **Nano.** Served from ai-02 (split E, vision on, high effort, R9700 at 210 W)
+  over cross-host BYOK.
+- **Separate track.** The overview keeps these tasks out of the 26-task text
+  suite and lists them in their own section.
+
+| Model | connect-previs-v2 | switch-v4 | voxel-v3 | Total | Failure labels |
+|---|---:|---:|---:|---:|---|
+| NemoChonk Nano (BYOK, ai-02) | 2/2 | 2/2 | 2/2 | 6/6 | none |
+| Claude Sonnet 5.5 | 2/2 | 2/2 | 2/2 | 6/6 | none |
+| Gemini 4 Neon | 2/2 | 2/2 | 2/2 | 6/6 | none |
+| Claude Opus 5.5 | 2/2 | 2/2 | 0/2 | 4/6 | model ×2 (a row visible in the frames) |
+| GPT 6.2 Sol | 0/2 | 1/2 | 0/2 | 1/6 | `did-not-view-images` ×5, `budget-noncompletion` ×1 |
+
+- **GPT 6.2 Sol's failures** are attributed to the model. It made 0–1
+  `view_image` calls where images were declared and tried to decode the images
+  from bytes instead. Image forwarding to GPT 6.2 Sol was verified directly: it
+  described switch-permissions-1280.png accurately.
+- **Cloud budget rule (new).** GPT's connect-previs r2 ran into the frozen
+  512-action budget (`partial`). It is scored as a fail with
+  `budget-noncompletion`, the same rule the local rows already follow. A model
+  attribution is still required.
+- **Candidate load hang.** A candidate page that hangs its own load and stays
+  ungraded on a sealed host would count as a fail labeled
+  `candidate-load-hang`. No image row triggered this rule.
+
 ## Local-laptop window (first operational local condition)
 
 Target `local-laptop: mtplx-inkling-2-mini-optimized-quality` (MTPLX 2.13.2 on

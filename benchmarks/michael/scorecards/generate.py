@@ -8,6 +8,7 @@ from statistics import median, quantiles
 
 from benchmarks.michael.curriculum.metrics import wilson
 from benchmarks.michael.matrix import generate, pooled
+from benchmarks.michael.tasks import curriculum
 
 HERE = Path(__file__).resolve().parent
 NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "claude-opus-5.5": "Claude Opus 5.5",
@@ -20,6 +21,11 @@ NAMES = {"claude-sonnet-5.5": "Claude Sonnet 5.5", "mai-code-2": "MAI Code 2", "
          "mtplx-qwen38-27b-optimized-speed": "Qwen 3.8 27B (local, native config)",
          "mtplx-bonsai-2-27b-optimized-speed-split": "Bonsai 2 27B (local, native config, split tools)",
          "claude-sonnet-5.5-parallel-v30": "Claude Sonnet 5.5 (Copilot CLI native, parallel tools ON v30; single repeat, control, not pooled)",
+         "claude-sonnet-5.5-image-view-v31": "Claude Sonnet 5.5 (Copilot CLI native, view_image on, image tasks only; v31 Mac harness, 2 repeats)",
+         "claude-opus-5.5-image-view-v31": "Claude Opus 5.5 (Copilot CLI native, view_image on, image tasks only; v31 Mac harness, 2 repeats)",
+         "gpt-6.2-sol-image-view-v31": "GPT 6.2 Sol (Copilot CLI native, view_image on, image tasks only; v31 Mac harness, 2 repeats)",
+         "gemini-4-neon-image-view-v31": "Gemini 4 Neon (Copilot CLI native, view_image on, image tasks only; v31 Mac harness, 2 repeats)",
+         "crucible-nano-splitE-vis-img-cli-byok-v31-mac": "NemoChonk Nano 95B-A7B preview (home Strix ai-02, Crucible 0.63.0 + mb-split fractional E, vision on, high effort; IMAGE tasks only; HARNESS: Copilot CLI BYOK v31, harness host Mac; 2 repeats, never pooled)",
          "claude-sonnet-5.5-split": "Claude Sonnet 5.5 (split tools control, single repeat, not pooled)", "mai-code-2-split": "MAI Code 2 (split tools control, single repeat, not pooled)",
          "luce-home-strix": "Inkling-2-mini (home Strix, Lucebox IQ4_NL+DSpark, split tools)",
          "inkling-2-mini-sq-20-home-strix": "Inkling-2-mini (home Strix, Strata SQv2-20+DFlash2, split tools)",
@@ -89,7 +95,7 @@ def base_model(model):
     for prefix, name in BASE_MODELS:
         if model.startswith(prefix):
             return name
-    return NAMES.get(model.removesuffix("-split").removesuffix("-parallel-v30"), model)
+    return NAMES.get(model.removesuffix("-split").removesuffix("-parallel-v30").removesuffix("-image-view-v31"), model)
 
 
 def spread(values):
@@ -137,6 +143,7 @@ MODEL_BY_CONDITION = {"MB-R3/home-strix/ai01-qwen4-h0232-full": "halogen-qwen4-3
                       "MB-R3/byok/v31-nano-crucible-high-n4-strix": "crucible-nano-high-n4-cli-byok-v31-strix",
                       "MB-R3/byok/v31-nano-crucible-low-n4-strix": "crucible-nano-low-n4-cli-byok-v31-strix",
                       "MB-R3/byok/v31-nano-splitE-vis-high-n8-strix": "crucible-nano-splitE-vis-high-n8-cli-byok-v31-strix",
+                      "MB-R3/byok/v31-nano-splitE-vis-img-mac": "crucible-nano-splitE-vis-img-cli-byok-v31-mac",
                       "MB-R3/byok/v30-glimmer-mac-splash-medium-8task": "splash-glimmer-mac-medium-cli-byok-v30",
                       "MB-R3/home-strix/twobox-dsv4-ds4q4": "deepseek-v4-flash-ds4-twobox",
                       "MB-R3/home-strix/ai02-qwen4-lcpp": "qwen4-35b-a3b-lcpp",
@@ -153,7 +160,8 @@ def config_row(record):
             break
     if record.get("deployment_class") == "cloud":
         suffix = ("-split" if "/split-v1" in str(record.get("condition", "")) else
-                  "-parallel-v30" if "/cloud-v30-" in str(record.get("condition", "")) else "")
+                  "-parallel-v30" if "/cloud-v30-" in str(record.get("condition", "")) else
+                  "-image-view-v31" if "/cloud-v31r5" in str(record.get("condition", "")) else "")
     else:
         condition = str(record.get("condition", ""))
         # The full-context supplement merges into its home row (the 192 KiB cap only gated admission).
@@ -364,6 +372,8 @@ def harness(card):
     if card["deployment"] == "cloud":
         if any("/cloud-v30-" in c for c in card["conditions"]):
             return "Copilot CLI (native MXC route); parallel tools on (v30, CLI default)"
+        if any("/cloud-v31r5" in c for c in card["conditions"]):
+            return "Copilot CLI (native MXC route, view_image on); parallel tools on (v31, CLI default)"
         return "Copilot CLI (native MXC route); parallel tools off (v≤29)"
     return "bench client (local adapter: Copilot CLI's tool set, own agent loop/prompting/history)"
 
@@ -588,6 +598,12 @@ def scorecard(card, value, blind):
                        "frozen rows, with inference.allowMultipleToolCalls omitted so the CLI default (parallel tool calls) "
                        "applies; earlier epochs pinned it false. One run per latest task (26), not pooled with the frozen "
                        "row. Comparison with the frozen row (same 26 tasks, all its repeats): MBR5-parallel-tools-v30.json.")
+    if any("/cloud-v31r5" in c for c in card["conditions"]):
+        caveats.append("Image-task epoch v31 (r54/r56): native cloud runs of the 3 image tasks only (airball-connect-previs-v2, "
+                       "voxel-ring-occlusion-v3, airball-shared-switch-v4) with the CLI's view_image tool on, harness host Mac "
+                       "(safety proofs mbr7-v31r54-mac-safety / mbr7-v31r56-mac-safety, grader r5.3 / r5.6). 2 repeats per task, "
+                       "one root per repeat (logical repeatIndex bound in admission.json). switch-v2 slots from r54 are superseded "
+                       "by native switch-v4 reruns (coordinator ruling B); the v2 outputs are kept. Not pooled with text-task rows.")
     if any("/byok/" in c for c in card["conditions"]):
         caveats.append("HARNESS: stock Copilot CLI 1.0.115 (the same pinned CLI + MXC native route, mb_action broker, tasks, "
                        "budgets and grading as the cloud native rows), with a BYOK OpenAI-compatible provider pointing at the "
@@ -600,7 +616,8 @@ def scorecard(card, value, blind):
                        "call ends the attempt). Epoch v30: allowMultipleToolCalls omitted, so the CLI default (parallel "
                        "tool calls) applies; tool requests still reach the broker serially in arrival order and each "
                        "counts as one action. Never pooled with bench-client rows of the same model.")
-    if any(c.split("/byok/")[-1].startswith(("v30-glimmer-", "v30-nano-", "v31-nano-")) for c in card["conditions"] if "/byok/" in c):
+    if any(c.split("/byok/")[-1].startswith(("v30-glimmer-", "v30-nano-", "v31-nano-")) and "/byok/v31-nano-splitE-vis-img-" not in c
+           for c in card["conditions"] if "/byok/" in c):
         caveats.append("Effort: unlike the other BYOK rows, a transparent effort proxy (effort_proxy_v2) sets reasoning_effort "
                        "(and chat_template_kwargs.reasoning_effort) on each chat request, because the CLI sends none; sampling "
                        "is server-side. Glimmer's template turns effort into a 'Reasoning strength' system line (low 8, medium "
@@ -616,13 +633,20 @@ def scorecard(card, value, blind):
            for c in card["conditions"]):
         caveats.append("Co-run: Glimmer medium N=4 (R9700) and Nano high N=4 (iGPU) ran concurrently on ai-02 from the Mac "
                        "harness (lane A layout under load); Nano was graded after release (deferred).")
-    if any("/byok/v31-nano-splitE-" in c for c in card["conditions"]):
+    if any("/byok/v31-nano-splitE-" in c and "/byok/v31-nano-splitE-vis-img-" not in c for c in card["conditions"]):
         caveats.append("Engine condition: Crucible 0.63.0 with the mb-split plugin (config E), split across ai-02's R9700 and "
                        "iGPU; numerically equivalent to stock (same summation order), not byte-identical. Vision on (tower "
                        "weights in iGPU memory); text-only 26. Harness host Strix ai-01 (mbench uid, mbwrap, per-uid nft egress; safety proof "
                        "mbr7-v31r53-safety, grader r5.3); model on ai-02 over a cross-host queue. Parity rule: pass rates "
                        "compare across harness hosts, timings only with Strix (v31) rows. Two "
                        "ungraded attempts were stopped on user decisions (config D; E without vision) and are preserved, unscored.")
+    if any("/byok/v31-nano-splitE-vis-img-" in c for c in card["conditions"]):
+        caveats.append("Image tasks only (the 3 image packages, 2 repeats each; view_image on, --vision 8). Engine: Crucible 0.63.0 "
+                       "+ mb-split config E on ai-02 (R9700 capped at 210 W), vision tower in iGPU memory, high effort via the "
+                       "effort proxy; numerically equivalent to stock, not byte-identical. Harness host Mac (cross-host BYOK to "
+                       "ai-02 :8772; safety proofs mbr7-v31r54-mac-safety / mbr7-v31r56-mac-safety). Repeats ran in parallel and "
+                       "shared the Nano server with the live Clanker endpoint; timings are not compared. switch-v2 slots are "
+                       "superseded by switch-v4 reruns. The stock-Crucible control was skipped (coordinator).")
     if any("/byok/v30-glimmer-mac-splash-medium-8task" in c for c in card["conditions"]):
         caveats.append("8-task tuning subset only (not the full 26); a local-laptop row on the Mac's Splash server.")
     if any("/byok/v30-fn-ai01" in c for c in card["conditions"]):
@@ -823,6 +847,8 @@ def kind(c):
         return "superseded"
     if model.endswith(("-split", "-parallel-v30")) and c["deployment"] == "cloud":
         return "control"
+    if model.endswith(("-image-view-v31", "-vis-img-cli-byok-v31-mac")):
+        return "image tasks only"
     if model in DEPRIORITIZED:
         return "partial (deprioritized by user)"
     return None
@@ -862,10 +888,45 @@ def best_section(cards, task_list):
     return lines + [""], best
 
 
+def vision_task(task):
+    """Image-input packages are their own track: text rows had no vision path, so they never enter the text suite."""
+    try:
+        return "(vision input" in curriculum.meta(task)["title"]
+    except (ValueError, FileNotFoundError):  # round-1/2 tasks are not curriculum packages
+        return False
+
+
+def image_section(cards):
+    rows = [(c, [r for r in c["rows"] if vision_task(r["task"])]) for c in cards]
+    rows = [(c, v) for c, v in rows if v]
+    if not rows:
+        return []
+    tasks = sorted({r["task"] for _, v in rows for r in v})
+    lines = ["## Image tasks (vision input)", "",
+             "A separate track: these packages give the agent screenshots or rendered frames that the text rows never "
+             "had a path to see, so they are not in the text suite above. Every repeat is a fresh session; cells are "
+             "passes / scored repeats.", "",
+             "| Model | Deployment | " + " | ".join(tasks) + " | Total (95% Wilson) | Failure labels |",
+             "|---|---|" + "---:|" * len(tasks) + "---:|---|"]
+    for c, v in rows:
+        cells = []
+        for task in tasks:
+            got = [r["resolved"] for r in v if r["task"] == task]
+            cells.append(f"{sum(got)}/{len(got)}" if got else "—")
+        labels = Counter(m for r in v for m in r.get("failure_modes", []))
+        lines.append(f"| [{c['name']}]({c['model']}.md) | {c['deployment']} | " + " | ".join(cells) +
+                     f" | {ci(sum(r['resolved'] for r in v), len(v))} | "
+                     f"{', '.join(f'`{k}` ×{n}' for k, n in sorted(labels.items())) or 'none'} |")
+    return lines + [""]
+
+
 def overview(cards, value):
+    images = image_section(cards)
+    cards = [c for c in cards if any(not vision_task(r["task"]) for r in c["rows"]) or not c["rows"]]
     columns = sorted({f for c in cards for f in c["families"]})
     name = lambda m: NAMES.get(m, m) if m else "insufficient evidence"
-    task_list = sorted({r["task"] for c in cards if c["deployment"] == "cloud" for r in c["rows"]})
+    task_list = sorted({r["task"] for c in cards if c["deployment"] == "cloud" for r in c["rows"]
+                        if not vision_task(r["task"])})
     best_lines, best = best_section(cards, task_list)
     order = []
     for base in dict.fromkeys(base_model(c["model"]) for c in cards):
@@ -954,7 +1015,7 @@ def overview(cards, value):
                      f"{name(row['most_reliable'])} |")
     lines += ["", "Established: n≥5, 95% lower bound ≥80%, fastest. Provisional (weaker): n≥6 across ≥2 tasks, "
               "point success ≥90%, lower bound ≥50%, fastest. Every run is a fresh session; selection roles in "
-              "admission are disclosed per scorecard.", "", ANCHOR_NOTES, ""]
+              "admission are disclosed per scorecard.", "", ANCHOR_NOTES, ""] + images
     return "\n".join(lines)
 
 

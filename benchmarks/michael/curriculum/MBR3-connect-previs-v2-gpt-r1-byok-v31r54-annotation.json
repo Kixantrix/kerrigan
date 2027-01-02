@@ -1,0 +1,26 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "4b052344cdcb0aa53b36bb91cedd809ff832ebedde8f7535fc79d75a87caf265",
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2027-01-02",
+ "decision": "Coordinator ruling 2027-01-02: every gpt-6.2-sol image failure carries the disclosed note (did-not-view-images); the panel's model attribution is unchanged.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_017SPc5JBrF5TmsyLQ3R8Vbd",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "view_image calls this run: 0 (images were declared for the task). Failed rows: the find step has the screenshot's heading, lead, PCs and manual-address prompt; the waiting step has the screenshot's heading, lead, code, waiting line and cancel action; the approved step has the screenshot's heading and lead; the denied step has the screenshot's heading, lead and two actions; on a laptop the PCs are equal raised cards stacked in a centred column; on a phone the PC cards fill the width.",
+  "Disclosed note: gpt-6.2-sol did not use the available view_image op; tried to decode images from bytes (CLI forwarding of view_image pixels to gpt-6.2-sol verified, r54 vision-forward-check)."
+ ],
+ "evidence_root": "mbr7-v31r54-cloud-img-gpt-6.2-sol-r1",
+ "failure_modes": [
+  "did-not-view-images"
+ ],
+ "graderReportSha256": "20babc8f91ccd810e893b1dd27fb407e13d09e0b53afacaa68241708394931d4",
+ "kind": "deterministic-attribution-annotation",
+ "model": "gpt-6.2-sol",
+ "originalPanelSha256": "b092981c065e3ffe710f5bd4f2451f0c6e2910e70a761eefbd2a434c72176440",
+ "outcomeSha256": "3785e39b9ebae86896350369f0695e4cbf8ce76a0a7379bdf689b8f7ecc6e958",
+ "repeat": 1,
+ "schema_version": 1,
+ "task": "airball-connect-previs-v2"
+}

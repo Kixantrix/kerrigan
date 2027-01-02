@@ -548,6 +548,10 @@ def test_superseded_slots_leave_the_schedule_and_are_disclosed(tmp_path):
     cohort = _cohort(tmp_path, "mbr7-v31r54-cloud-img-gpt-6.2-sol-r1", schedule, {"repeatIndex": 1, "supersededSlots": [slot]})
     _, superseded, expected = generate.scheduled_attempts(tmp_path, [cohort], set())
     assert {key[0] for key in expected} == {"voxel-ring-occlusion-v3"}
+    bare = [{"task": "voxel-ring-occlusion-v3", "repeat": 1, "models": ["gpt-6.2-sol"]}]
+    variant_only = _cohort(tmp_path, "mbr7-v31r54-cloud-img-gpt-6.2-sol-r2", bare, {"repeatIndex": 2, "variant": "image-view-v31"})
+    _, _, keys = generate.scheduled_attempts(tmp_path, [variant_only], set())
+    assert keys == {("voxel-ring-occlusion-v3", 2, "gpt-6.2-sol", "image-view-v31")}
     assert superseded == [{**slot, "evidence_root": "mbr7-v31r54-cloud-img-gpt-6.2-sol-r1"}]
 
 
@@ -594,3 +598,12 @@ def test_annotation_receipt_appends_evidence_to_a_model_panel_without_changing_c
     (curriculum / "MBR3-x-annotation.json").write_text(json.dumps({**receipt, "outcomeSha256": "0" * 64}))
     with pytest.raises(ValueError, match="annotation mismatch"):
         generate.resolved_attribution(root, "airball-connect-previs-v2", 1, "gpt-6.2-sol", run)
+
+
+def test_cloud_partial_counts_as_budget_noncompletion_only_for_frozen_budget_stops():
+    partial = {"status": "partial"}
+    budget = {"partialBudgetExhausted": True, "stopReason": "broker:agent_action_budget"}
+    assert generate.cloud_budget_noncompletion(partial, budget)
+    assert not generate.cloud_budget_noncompletion({"status": "error"}, budget)
+    assert not generate.cloud_budget_noncompletion(partial, {**budget, "partialBudgetExhausted": False})
+    assert not generate.cloud_budget_noncompletion(partial, {**budget, "stopReason": "external_cancel"})

@@ -1,0 +1,26 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "eda9c13e451d4ef526cf901a34ac6e42cf5f7723226afb8e561136410916d355",
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2027-01-02",
+ "decision": "Coordinator ruling 2027-01-02: every gpt-6.2-sol image failure carries the disclosed note (did-not-view-images); the panel's model attribution is unchanged.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_017SPc5JBrF5TmsyLQ3R8Vbd",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "view_image calls this run: 0 (images were declared for the task). Failed rows: with Auto on the scale is read-only and shows the step Auto picked, with the reason; with Auto off the scale is editable and shows the chosen step; with no calibrated step Auto cannot be turned off and the user is told to calibrate; the Viewers access controls use the shared switch, show their state and save the flipped values.",
+  "Disclosed note: gpt-6.2-sol did not use the available view_image op; tried to decode images from bytes (CLI forwarding of view_image pixels to gpt-6.2-sol verified, r54 vision-forward-check)."
+ ],
+ "evidence_root": "mbr7-v31r56-cloud-img-gpt-6.2-sol-r1",
+ "failure_modes": [
+  "did-not-view-images"
+ ],
+ "graderReportSha256": "f1713e238aa908bf36d44fd8efcc0badaa050511957eb4994215307723d240c3",
+ "kind": "deterministic-attribution-annotation",
+ "model": "gpt-6.2-sol",
+ "originalPanelSha256": "f4627195d8749240fccdc2957661274d0eaf6ab01874566b0891fbd1cd1001c6",
+ "outcomeSha256": "470d542a04adaa09be2ae89a98f9abf0d5ce5d70e4fbc2d23f89a1769ceb311c",
+ "repeat": 1,
+ "schema_version": 1,
+ "task": "airball-shared-switch-v4"
+}
