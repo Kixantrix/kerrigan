@@ -177,6 +177,8 @@ verification; retaining an old preview never certifies the current build.
 
 Static resource/viewer links must not have query strings (no signed expiring
 credentials); source URLs must not contain credential/signature query fields.
+All URI fields reject credential-bearing fragments such as OAuth access-token
+responses; ordinary source/viewer anchors remain allowed.
 No tokens, private bytes or secrets anywhere in the record. HTTPS/`access`
 metadata is not authorization. A consumer must resolve only separately
 registered same-project artifact/version identities under its authenticated

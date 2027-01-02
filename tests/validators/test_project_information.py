@@ -226,6 +226,22 @@ class ProjectInformationTests(unittest.TestCase):
                 record["updated_at"] = "2027-01-01T12:00:00" + offset
                 self.assertIn("RFC3339", "\n".join(validate_record(record)))
 
+    def test_credential_fragments_rejected_and_anchors_preserved(self):
+        for target in ("source", "resource", "viewer"):
+            for fragment in ("access_token=not-a-real-secret&token_type=bearer",
+                             "%61uth=not-a-real-secret", "key=not-a-real-secret"):
+                with self.subTest(target=target, fragment=fragment):
+                    record = copy.deepcopy(self.record)
+                    if target == "source":
+                        record["sources"][0]["uri"] += "#" + fragment
+                    else:
+                        resource = record["artifacts"][1]["resource"]
+                        resource["viewer_uri" if target == "viewer" else "uri"] = resource["uri"] + "#" + fragment
+                    self.assertIn("without credentials", "\n".join(validate_record(record)))
+        self.record["sources"][0]["uri"] += "#human-decisions"
+        self.record["artifacts"][1]["resource"]["viewer_uri"] = "https://host.example/view#preview"
+        self.assertEqual(validate_record(self.record), [])
+
     def test_cli_checks_original_crlf_bytes(self):
         block = render_block(self.record)
         raw = (block + "\n" * 30000).replace("\n", "\r\n").encode("utf-8")

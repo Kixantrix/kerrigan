@@ -16,6 +16,14 @@ SCHEMA_PATH = Path(__file__).resolve().parents[2] / ".github/skills/project-info
 START = "<!-- project-information:v1 -->"
 END = "<!-- /project-information -->"
 MAX_BYTES = 60000
+CREDENTIAL_PARAMETER = re.compile(
+    r"token|secret|signature|credential|password|api.?key|authorization|^auth$|(?:^|[_-])key$|^sig$|^se$",
+    re.IGNORECASE,
+)
+
+
+def _credential_parameters(parameters: str) -> bool:
+    return any(CREDENTIAL_PARAMETER.search(key) for key, _ in parse_qsl(parameters))
 
 
 def _time(value: str) -> datetime:
@@ -29,6 +37,7 @@ def _uri(value: str) -> bool:
         url = urlsplit(value)
         return bool(url.scheme == "https" and url.hostname and url.username is None
                     and url.password is None and url.port in (None, 443)
+                    and not _credential_parameters(url.fragment)
                     and not re.search(r"[\s\\<>]", value))
     except ValueError:
         return False
@@ -235,8 +244,7 @@ def _extension_errors(record, sources, reference):
             elif field == "last_working_artifact_id" and resource["availability"]["value"] != "available":
                 errors.append(f"$.preview.{field}: last-working preview requires available evidence")
     for source in sources.values():
-        keys = [key.lower() for key, _ in parse_qsl(urlsplit(source["uri"]).query)]
-        if any(re.search(r"token|secret|signature|credential|password|api.?key|authorization|^auth$|(?:^|[_-])key$|^sig$|^se$", key) for key in keys):
+        if _credential_parameters(urlsplit(source["uri"]).query):
             errors.append(f"$.sources.{source['id']}.uri: credentials/signed expiring URLs are forbidden")
     return errors
 
