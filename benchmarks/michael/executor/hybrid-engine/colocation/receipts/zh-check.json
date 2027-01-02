@@ -1,0 +1,167 @@
+[
+ {
+  "kind": "chat",
+  "thinking": true,
+  "prompt": "你好！今天有点累，能给我推荐一个放松的周末活动吗？",
+  "answer": "你好，先辛苦了 🌿\n\n推荐一个**轻松的“微散步”**：周末下午去家附近的公园、湖边或河边慢慢走，不打卡、不计步，想休息就坐在长凹上。随后可以去咖啡馆坐半小时，喝杯喜欢的饮料，顺着走就行。\n\n如果今天已经很累，就只做最短版——出门十分钟呼吸新鲜空气，再回家好好休息，也算把周末过好了。",
+  "seconds": 4.0,
+  "usage": {
+   "prompt_tokens": 32,
+   "completion_tokens": 511,
+   "total_tokens": 543,
+   "completion_tokens_details": {
+    "reasoning_tokens": 395
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  }
+ },
+ {
+  "kind": "chat",
+  "thinking": false,
+  "prompt": "你好！今天有点累，能给我推荐一个放松的周末活动吗？",
+  "answer": "你好呀！听起来你这个周末挺需要一次“优雅的停机维护”的。给你推荐一个低压力、容易落地的方案：\n\n### option：半日放空计划\n**目标：不赶效率，不“打卡”**\n- **上午 9:30**：晚起床 20 分钟，喝一杯温的水，不看手机刷前 10 分钟\n- **10:00**：去附近公园/河边/绿植多的地方散步 30–45 分钟，走慢一点，不用计步\n- **12:00**：随便吃点好吃的，不用精致，重点是“好好吃饭”\n- **下午**：找一杯咖啡/奶茶，坐 20 分钟；或者去做个小手工/画个简单东西，不用成品\n- **傍晚前**：回家洗个热水澡，把手机放远一点，听一段轻音乐或白噪音\n- **晚上**：早点躺下，不用追剧到破功\n\n### 如果你想“完全不动”\n可以换成：**在家做一次 30 分钟的“极简 SPA”**\n热水澡 → 简单护肤 → 看一集喜欢的综艺/电影 → 拉开窗帘透透气 → 去阳台/窗边坐 10 分钟。\n\n你更倾向于“出门走走”，还是“窝在家里”？告诉我你所在的城市或附近有没有适合散步的地方，我可以再给你安排得更具体一点。",
+  "seconds": 3.0,
+  "usage": {
+   "prompt_tokens": 34,
+   "completion_tokens": 332,
+   "total_tokens": 366,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  }
+ },
+ {
+  "kind": "reasoning",
+  "thinking": true,
+  "prompt": "小明有 3 个苹果，他给了小红 1 个，又买了 5 个，然后吃掉了 2 个。小明现在有几个苹果？请简单说明计算过程。",
+  "answer": "小明现在有 **5 个苹果**。\n\n计算过程：  \n- 初始有 3 个，给小红 1 个：3 − 1 = 2  \n- 又买了 5 个：2 + 5 = 7  \n- 吃掉 2 个：7 − 2 = **5**\n\n也就是：3 − 1 + 5 − 2 = 5。",
+  "seconds": 1.3,
+  "usage": {
+   "prompt_tokens": 60,
+   "completion_tokens": 232,
+   "total_tokens": 292,
+   "completion_tokens_details": {
+    "reasoning_tokens": 145
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  }
+ },
+ {
+  "kind": "reasoning",
+  "thinking": false,
+  "prompt": "小明有 3 个苹果，他给了小红 1 个，又买了 5 个，然后吃掉了 2 个。小明现在有几个苹果？请简单说明计算过程。",
+  "answer": "小明最初有 3 个苹果：\n- 给小红 1 个：3 − 1 = 2 个\n- 买了 5 个：2 + 5 = 7 个\n- 吃掉 2 个：7 − 2 = 5 个\n\n**小明现在有 5 个苹果。**",
+  "seconds": 0.5,
+  "usage": {
+   "prompt_tokens": 62,
+   "completion_tokens": 71,
+   "total_tokens": 133,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  }
+ },
+ {
+  "kind": "zh->en",
+  "thinking": true,
+  "prompt": "请把这句话翻译成英文：“我们下周一上午十点在会议室讨论新项目的预算。”",
+  "answer": "We’ll discuss the budget for the new project in the conference room next Monday at 10 a.m.",
+  "seconds": 4.1,
+  "usage": {
+   "prompt_tokens": 38,
+   "completion_tokens": 617,
+   "total_tokens": 655,
+   "completion_tokens_details": {
+    "reasoning_tokens": 593
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  }
+ },
+ {
+  "kind": "zh->en",
+  "thinking": false,
+  "prompt": "请把这句话翻译成英文：“我们下周一上午十点在会议室讨论新项目的预算。”",
+  "answer": "We will discuss the budget for the new project at 10:00 AM in the conference room next Monday.",
+  "seconds": 0.2,
+  "usage": {
+   "prompt_tokens": 40,
+   "completion_tokens": 23,
+   "total_tokens": 63,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  }
+ },
+ {
+  "kind": "en->zh",
+  "thinking": true,
+  "prompt": "Translate into natural Simplified Chinese: \"The recording will start automatically when the game begins, and you can watch it later on your TV.\"",
+  "answer": "游戏开始时，系统会自动录制，之后你可以在电视上观看。",
+  "seconds": 2.3,
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 342,
+   "total_tokens": 385,
+   "completion_tokens_details": {
+    "reasoning_tokens": 322
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  }
+ },
+ {
+  "kind": "en->zh",
+  "thinking": false,
+  "prompt": "Translate into natural Simplified Chinese: \"The recording will start automatically when the game begins, and you can watch it later on your TV.\"",
+  "answer": "当游戏开始时，录制将自动进行，之后您可以在电视上观看。",
+  "seconds": 0.3,
+  "usage": {
+   "prompt_tokens": 45,
+   "completion_tokens": 19,
+   "total_tokens": 64,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  }
+ },
+ {
+  "kind": "explain",
+  "thinking": true,
+  "prompt": "用两三句话解释一下什么是机器学习，适合给小学生听。",
+  "answer": "机器学习就像教小狗认猫：先给它看很多猫的图片，让它自己找出“猫长啥样”的规律。这样，以后即使没见过的猫出现，它也能认出来，不用人一步一步告诉它怎么做。",
+  "seconds": 3.7,
+  "usage": {
+   "prompt_tokens": 32,
+   "completion_tokens": 489,
+   "total_tokens": 521,
+   "completion_tokens_details": {
+    "reasoning_tokens": 429
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  }
+ },
+ {
+  "kind": "explain",
+  "thinking": false,
+  "prompt": "用两三句话解释一下什么是机器学习，适合给小学生听。",
+  "answer": "机器学习就是让电脑通过多做练习来变聪明。比如给电脑看很多猫和狗的图片，慢慢它就能自己认出哪个是猫了。",
+  "seconds": 0.4,
+  "usage": {
+   "prompt_tokens": 34,
+   "completion_tokens": 38,
+   "total_tokens": 72,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  }
+ }
+]

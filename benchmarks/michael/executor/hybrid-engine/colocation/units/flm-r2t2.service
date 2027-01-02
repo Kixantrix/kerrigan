@@ -1,0 +1,12 @@
+[Unit]
+Description=FastFlowLM Confucius4-R2T2 ASR on the XDNA2 NPU (loopback only; ai-02 co-residence test, mirrors ai-01)
+After=network.target
+[Service]
+User=ops
+Group=ops
+SupplementaryGroups=render
+LimitMEMLOCK=infinity
+WorkingDirectory=/srv/cache/flm
+ExecStart=/usr/bin/flm serve --asr r2t2:1.7b --host 127.0.0.1 --port 52626
+Restart=on-failure
+RestartSec=10

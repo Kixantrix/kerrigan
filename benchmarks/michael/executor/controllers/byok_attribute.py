@@ -68,9 +68,23 @@ def query_with_backoff(owned, qroot, name, req, safety):
 
 
 live.query = query_with_backoff
+
+# Judge-harness change (coordinator ruling A, 2027-01-02): large attribution requests are paged in 4 KiB reads, which
+# exceeded the 128-action budget inherited from the validator policy (gpt-5.6-sol never reached RESULT.json). Judge
+# queries only get MB_ATTR_JUDGE_ACTIONS (default 512); subject trials and the sealed source are unchanged.
+JUDGE_ACTIONS = int(os.environ.get("MB_ATTR_JUDGE_ACTIONS", "512"))
+_request_material = live.request_material
+
+
+def request_material_judge(req, **kw):
+    files, policy, instruction = _request_material(req, **kw)
+    return files, {**policy, "actions": max(policy["actions"], JUDGE_ACTIONS)}, instruction
+
+
+live.request_material = request_material_judge
 for out in sorted(root.glob(f"*/repeat-1/{M}/outcome.json")):
     task = out.parts[-4]
-    if json.loads(out.read_bytes()).get("status") != "fail":
+    if json.loads(out.read_bytes()).get("status") not in ("fail", "partial"):  # partial = budget noncompletion, also scored
         continue
     where = root / "attribution" / task / "repeat-1" / M
     if (where / "attribution.json").exists():

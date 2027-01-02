@@ -1,0 +1,15 @@
+[Unit]
+Description=Clanker decision model (Strands Decider E2B on the ai-02 iGPU via ROCm; loopback only; co-residence test)
+After=network-online.target
+[Service]
+User=ops
+Group=ops
+Environment=HF_HOME=/srv/decider/hf
+Environment=OMP_NUM_THREADS=8
+Environment=TORCH_NUM_THREADS=8
+Environment=HIP_VISIBLE_DEVICES=1
+WorkingDirectory=/srv/decider
+ExecStart=/srv/decider/.venv-rocm/bin/strands-decider serve StrandsAgents/strands-decider-E2B-gemma4-v2-2611 --host 127.0.0.1 --port 8792 --device cuda
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=1800

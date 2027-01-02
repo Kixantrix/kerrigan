@@ -1,0 +1,96 @@
+{
+ "tts": [
+  {
+   "lang": "en",
+   "seconds_audio": 4.53,
+   "synth_s": 0.731,
+   "rtf": 0.161
+  },
+  {
+   "lang": "en",
+   "seconds_audio": 3.44,
+   "synth_s": 0.519,
+   "rtf": 0.151
+  },
+  {
+   "lang": "zh",
+   "seconds_audio": 4.83,
+   "synth_s": 0.87,
+   "rtf": 0.18
+  },
+  {
+   "lang": "zh",
+   "seconds_audio": 3.55,
+   "synth_s": 0.602,
+   "rtf": 0.17
+  }
+ ],
+ "stt": [
+  {
+   "lang": "en",
+   "said": "Can you check whether the garage door is closed and tell me the weather for tomorrow morning?",
+   "heard": "Can you check whether the garage door is closed and tell me the weather for tomorrow morning?",
+   "latency_s": 1.025,
+   "rtf": 0.226
+  },
+  {
+   "lang": "en",
+   "said": "Remind me to call the dentist on Tuesday at three in the afternoon.",
+   "heard": "Remind me to call the dentist on Tuesday at three in the afternoon.",
+   "latency_s": 0.807,
+   "rtf": 0.234
+  },
+  {
+   "lang": "zh",
+   "said": "请帮我查一下明天早上的天气，然后提醒我带伞。",
+   "heard": "请帮我查一下明天早上的天气，然后提醒我带",
+   "latency_s": 0.81,
+   "rtf": 0.168
+  },
+  {
+   "lang": "zh",
+   "said": "我们今天晚上七点在餐厅见面，好吗？",
+   "heard": "我们今天晚上七点在餐厅见面好吗？",
+   "latency_s": 0.656,
+   "rtf": 0.185
+  }
+ ],
+ "decider": [
+  {
+   "text": "Can you check whether the garage door is closed and tell me the weather for tomorrow morning?",
+   "latency_ms": 160,
+   "route": "home",
+   "addressed": 0.9378
+  },
+  {
+   "text": "Remind me to call the dentist on Tuesday at three in the afternoon.",
+   "latency_ms": 157,
+   "route": "calendar",
+   "addressed": 0.9625
+  },
+  {
+   "text": "请帮我查一下明天早上的天气，然后提醒我带伞。",
+   "latency_ms": 162,
+   "route": "chat",
+   "addressed": 0.9623
+  },
+  {
+   "text": "我们今天晚上七点在餐厅见面，好吗？",
+   "latency_ms": 155,
+   "route": "calendar",
+   "addressed": 0.0908
+  },
+  {
+   "text": "Turn off the living room lights.",
+   "latency_ms": 155,
+   "route": "home",
+   "addressed": 0.9454
+  },
+  {
+   "text": "Honey, did you feed the cat?",
+   "latency_ms": 154,
+   "route": "chat",
+   "addressed": 0.2126
+  }
+ ]
+}

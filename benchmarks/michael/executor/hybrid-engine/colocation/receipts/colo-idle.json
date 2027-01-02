@@ -1,0 +1,96 @@
+{
+ "tts": [
+  {
+   "lang": "en",
+   "seconds_audio": 4.53,
+   "synth_s": 0.568,
+   "rtf": 0.125
+  },
+  {
+   "lang": "en",
+   "seconds_audio": 3.44,
+   "synth_s": 0.429,
+   "rtf": 0.124
+  },
+  {
+   "lang": "zh",
+   "seconds_audio": 4.83,
+   "synth_s": 0.663,
+   "rtf": 0.137
+  },
+  {
+   "lang": "zh",
+   "seconds_audio": 3.54,
+   "synth_s": 0.467,
+   "rtf": 0.132
+  }
+ ],
+ "stt": [
+  {
+   "lang": "en",
+   "said": "Can you check whether the garage door is closed and tell me the weather for tomorrow morning?",
+   "heard": "Can you check whether the garage door is closed and tell me the weather for tomorrow morning?",
+   "latency_s": 0.869,
+   "rtf": 0.192
+  },
+  {
+   "lang": "en",
+   "said": "Remind me to call the dentist on Tuesday at three in the afternoon.",
+   "heard": "Remind me to call the dentist on Tuesday at three in the afternoon.",
+   "latency_s": 0.622,
+   "rtf": 0.181
+  },
+  {
+   "lang": "zh",
+   "said": "请帮我查一下明天早上的天气，然后提醒我带伞。",
+   "heard": "请帮我查一下明天早上的天气，然后提醒我带",
+   "latency_s": 0.617,
+   "rtf": 0.128
+  },
+  {
+   "lang": "zh",
+   "said": "我们今天晚上七点在餐厅见面，好吗？",
+   "heard": "我们今天晚上七点在餐厅见面好吗？",
+   "latency_s": 0.49,
+   "rtf": 0.138
+  }
+ ],
+ "decider": [
+  {
+   "text": "Can you check whether the garage door is closed and tell me the weather for tomorrow morning?",
+   "latency_ms": 100,
+   "route": "home",
+   "addressed": 0.9378
+  },
+  {
+   "text": "Remind me to call the dentist on Tuesday at three in the afternoon.",
+   "latency_ms": 99,
+   "route": "calendar",
+   "addressed": 0.9625
+  },
+  {
+   "text": "请帮我查一下明天早上的天气，然后提醒我带伞。",
+   "latency_ms": 101,
+   "route": "chat",
+   "addressed": 0.9623
+  },
+  {
+   "text": "我们今天晚上七点在餐厅见面，好吗？",
+   "latency_ms": 99,
+   "route": "calendar",
+   "addressed": 0.0908
+  },
+  {
+   "text": "Turn off the living room lights.",
+   "latency_ms": 98,
+   "route": "home",
+   "addressed": 0.9454
+  },
+  {
+   "text": "Honey, did you feed the cat?",
+   "latency_ms": 98,
+   "route": "chat",
+   "addressed": 0.2126
+  }
+ ]
+}

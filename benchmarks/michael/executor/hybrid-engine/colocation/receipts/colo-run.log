@@ -1,0 +1,20 @@
+== stack loaded, idle  MemAvailable 26G  GTT 80G
+  idle N 1 agg 165.4 per-min 165.0
+  idle N 4 agg 286.8 per-min 71.6
+  idle N 8 agg 356.6 per-min 44.5
+  idle p640 {"prompt_tokens": 636, "s": 0.23, "prefill_tps": 2727.6}
+  idle p640 {"prompt_tokens": 638, "s": 0.23, "prefill_tps": 2752.6}
+  idle warm12k {"bg": 0, "words": 6000, "phase": "warm", "ttft_s": 0.426, "prompt_tokens": 13348, "cached_tokens": 12032, "bg_decode_tps": null}
+== stack active (simulated call load: TTS + STT + decider loop)
+  active N 1 agg 159.4 per-min 159.1
+  active N 4 agg 270.7 per-min 67.6
+  active N 8 agg 335.5 per-min 41.9
+  active p640 {"prompt_tokens": 637, "s": 0.25, "prefill_tps": 2555.0}
+  active p640 {"prompt_tokens": 635, "s": 0.25, "prefill_tps": 2575.3}
+  active warm12k {"bg": 0, "words": 6000, "phase": "warm", "ttft_s": 0.449, "prompt_tokens": 13344, "cached_tokens": 12032, "bg_decode_tps": null}
+== components under Nano N=8 load
+  tts rtf [0.161, 0.151, 0.18, 0.17]
+  stt s [1.025, 0.807, 0.81, 0.656] ['Can you check whether the garage door is closed and tell me the weather for tomorrow morning?', 'Remind me to call the dentist on Tuesday at three in the afternoon.', '请帮我查一下明天早上的天气，然后提醒我带', '我们今天晚上七点在餐厅见面好吗？']
+  decider ms [160, 157, 162, 155, 155, 154]
+  decider eval under Nano: http://127.0.0.1:8792/v1/systemone: alone 78/107 = 73%, with rules 86/107 | latency median 252 ms, p90 256 ms, max 260 ms
+== end  MemAvailable 26G  swap 0G

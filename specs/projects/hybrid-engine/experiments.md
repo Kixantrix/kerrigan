@@ -698,3 +698,10 @@ TTFT under load (`tools/ttft_load.py`: 3 background streams decoding with ignore
 
 - No knee inside the allowed 210–300 W range. The 210 W floor costs ~3% decode and saves ~50 W (+13% tok/J). Prefill doesn't change. The iGPU draws ~54–89 W regardless.
 - The cap was restored to 300 W. hwmon's power1_average lags, so the short windows are ±10 W.
+
+**Co-residence with the Clanker voice/decision stack (Jan 2).** See `benchmarks/michael/executor/hybrid-engine/colocation/README.md`.
+- Decider on the iGPU, R2T2 STT on the NPU, Kokoro TTS on CPU, all next to E+vision.
+- Idle stack: no measurable Nano cost. Simulated call load: −4% / −6% / −6% at N=1/4/8, N=8 per-stream 41.9 tok/s, TTFT +0.02 s.
+- Under Nano load: decider 100 → 157 ms, STT +20–30%, TTS RTF 0.13 → 0.17.
+- Memory: iGPU GTT 86.6 GB used; MemAvailable 26 GiB.
+- Chinese: coherent and correct; the voice round trip works.
