@@ -1,0 +1,1131 @@
+[
+ {
+  "root": "mbr7-v31r5b-vision-nano-crucible-high-img",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "nemochonk-nano-95b-a7b-preview",
+  "original": {
+   "verdict": "pass",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31r5b-vision-nano-crucible-high-img",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "nemochonk-nano-95b-a7b-preview",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31r5b-vision-glimmer-r9700-medium-img",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "glimmer",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 3,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 5,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "fail",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 5,
+     "total": 6
+    }
+   },
+   "failed": [
+    "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left"
+   ]
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31r5b-vision-glimmer-r9700-medium-img",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "glimmer",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-nano-fracE-vis-high-img",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "nemochonk-nano-95b-a7b-preview",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 3,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-nano-fracE-vis-high-img",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "nemochonk-nano-95b-a7b-preview",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-nano-fracE-vis-high-img-r2",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "nemochonk-nano-95b-a7b-preview",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-nano-fracE-vis-high-img-r2",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "nemochonk-nano-95b-a7b-preview",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-nano-crucible-high-img-ctl",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "nemochonk-nano-95b-a7b-preview",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 3,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-nano-crucible-high-img-ctl",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "nemochonk-nano-95b-a7b-preview",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-claude-opus-5.5-r1",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "claude-opus-5.5",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-claude-opus-5.5-r1",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "claude-opus-5.5",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-claude-opus-5.5-r2",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "claude-opus-5.5",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-claude-opus-5.5-r2",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "claude-opus-5.5",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-claude-sonnet-5.5-r1",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "claude-sonnet-5.5",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-claude-sonnet-5.5-r1",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "claude-sonnet-5.5",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-claude-sonnet-5.5-r2",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "claude-sonnet-5.5",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 3,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-claude-sonnet-5.5-r2",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "claude-sonnet-5.5",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-gemini-4-neon-r1",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "gemini-4-neon",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 3,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-gemini-4-neon-r1",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "gemini-4-neon",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-gemini-4-neon-r2",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "gemini-4-neon",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 3,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-gemini-4-neon-r2",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "gemini-4-neon",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 2
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-gpt-6.2-sol-r1",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "gpt-6.2-sol",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 0,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "fail",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 1,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": [
+    "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+    "with Auto off the scale is editable and shows the chosen step",
+    "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+    "the Viewers access controls use the shared switch, show their state and save the flipped values"
+   ]
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-gpt-6.2-sol-r1",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "gpt-6.2-sol",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "fail",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 1,
+     "total": 2
+    }
+   },
+   "failed": [
+    "a moon beyond the far ring arc passes under it"
+   ]
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-gpt-6.2-sol-r2",
+  "task": "airball-shared-switch",
+  "successor": "airball-shared-switch-v2",
+  "model": "gpt-6.2-sol",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 1,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "pass",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 2,
+     "total": 2
+    },
+    "quality": {
+     "passed": 4,
+     "total": 4
+    },
+    "reuse": {
+     "passed": 2,
+     "total": 2
+    },
+    "switch": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "failed": []
+  },
+  "nonScoring": true
+ },
+ {
+  "root": "mbr7-v31-cloud-img-gpt-6.2-sol-r2",
+  "task": "voxel-ring-occlusion-v2",
+  "successor": "voxel-ring-occlusion-v3",
+  "model": "gpt-6.2-sol",
+  "original": {
+   "verdict": "fail",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 2,
+     "total": 4
+    }
+   }
+  },
+  "regrade": {
+   "verdict": "fail",
+   "status": "graded",
+   "counts": {
+    "preservation": {
+     "passed": 3,
+     "total": 3
+    },
+    "rings": {
+     "passed": 1,
+     "total": 2
+    }
+   },
+   "failed": [
+    "a moon beyond the far ring arc passes under it"
+   ]
+  },
+  "nonScoring": true
+ }
+]

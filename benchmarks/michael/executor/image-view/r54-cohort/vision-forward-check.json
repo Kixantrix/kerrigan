@@ -1,0 +1,16 @@
+{
+ "gpt-6.2-sol": {
+  "nativeStop": "session_idle",
+  "ops": [
+   "view_image"
+  ],
+  "final": "The image shows a wide, dark panel with a thin border and rounded corners. Its contents are left-aligned in three rows:\n\n- Heading: “What viewers may do”\n- Toggle label: “Viewers can add to the recording queue: on”\n- Helper text: “Controllers always can; a Viewer can only change what it added itself.”\n\nThe toggle is **on**, with a blue track and a white knob on the right."
+ },
+ "gemini-4-neon": {
+  "nativeStop": "session_idle",
+  "ops": [
+   "view_image"
+  ],
+  "final": "**Layout:** A wide, dark-themed rounded panel (`984×131`) with a subtle border and three left-aligned vertical rows: a heading, a toggle switch with an inline label, and helper text below.\n\n**Visible text (verbatim):**\n- `What viewers may do` (bold white heading)\n- `Viewers can add to the recording queue: on` (bold white label beside the switch)\n- `Controllers always can; a Viewer can only change what it added itself.` (smaller muted gray helper text)\n\n**Control state:**\n- One pill-shaped toggle switch in the **on** state (blue track with a white circular thumb on the right)."
+ }
+}
