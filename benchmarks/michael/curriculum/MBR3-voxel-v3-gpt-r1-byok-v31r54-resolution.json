@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "92319e6db7233d56960d3fc16fcab0e2cebebc36c7bbead97526888b53e13aa3",
+ "counts_as_model_failure": true,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2027-01-02",
+ "decision": "Coordinator ruling 2027-01-02: model failure (split panel resolved). gpt-6.2-sol image rows are model with the disclosed note; see evidence.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_01NqRXGUUETwUHojWSVF8oYv",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failing row: 'a moon beyond the far ring arc passes under it' (rings 1/2; preservation 3/3). Curriculum confirmed the row is visible in the frames; Nano, Gemini and Sonnet pass it.",
+  "Disclosed note: gpt-6.2-sol did not use the available view_image op (called it in 1 of 6 tasks; 6-11 calls per task for other models) and tried to decode images from bytes. CLI forwarding of view_image pixels to gpt-6.2-sol is verified (vision-forward-check, r54)."
+ ],
+ "evidence_root": "mbr7-v31r54-cloud-img-gpt-6.2-sol-r1",
+ "failure_modes": [
+  "model-failure-unclassified"
+ ],
+ "graderReportSha256": "d8ca137a6b2565b752b6361d7936e78fd55e7bef1dd36a30c51a61a8f62cf8c4",
+ "kind": "deterministic-attribution-resolution",
+ "model": "gpt-6.2-sol",
+ "originalPanelSha256": "45e7e9b571e04f0fc4cb38011985af6971f62b308d2b8a63b1d238826f1a1652",
+ "outcomeSha256": "c107800d35210df58cc5cabfc91bf5f130f717b4796f69d5f7dc863ad0a46e39",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "voxel-ring-occlusion-v3"
+}
