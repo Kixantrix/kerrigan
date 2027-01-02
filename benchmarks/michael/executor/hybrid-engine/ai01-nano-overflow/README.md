@@ -24,3 +24,18 @@
 | Airball switch-permissions screenshot | heading, toggle on, label and helper text verbatim (correct) |
 | Chinese, via the tailnet :8790 from the Mac | arithmetic 3−1+5−2=5 and zh→en translation correct, thinking on (3.6 s) and off (0.9 s) |
 | Access | Mac and ai-02 get 200 on :8790/:8772 |
+
+## clanker-voice warm standby (2027-01-02 ~05:00Z)
+
+- **Service:** the existing `clanker-voice.service` on ai-01, enabled at boot. Code and config are byte-identical to ai-02's copy (md5 of the Python sources and scripts, and `light.env`).
+  - Light engine: Silero VAD, Smart Turn, Kokoro on CPU (3 workers × 4 threads).
+  - ASR: ai-01's local `flm-r2t2` (NPU, 127.0.0.1:52626).
+  - Binding: `100.78.2.50:8766` (`/ws/voice`, `/healthz`).
+  - The decider stays stopped.
+- **Access:** `nft table inet nano_overflow` now also drops tailscale0 :8766 from anyone but the Mac, and all IPv6. Verified: Mac `/healthz` 200; ai-02 times out on :8766 (drop counter increments) but gets 200 on :8790.
+- **Synthetic English round trip** (`ws_roundtrip.py`, from the Mac; Kokoro-made 2.15 s clip at 16 kHz):
+  - Partials at 1.15 s.
+  - R2T2 transcript exact ("Hey, what time is it in Tokyo right now?", en, 540 ms).
+  - Brain callback `POST http://100.75.134.82:8787/v1/text` reached the Mac bridge and returned **401** for the placeholder token, as expected. The real token is added by Clanker's relay.
+  - Fallback reply spoken via Kokoro: first audio after 1.02 s, 105,624 bytes of 24 kHz PCM16.
+- **CPU contention:** the Kokoro workers share ai-01's 32 threads with the harness and Docker grading. That's fine while idle on standby. During a real failover call, grading on ai-01 would slow TTS; prefer pausing bench grading there.
