@@ -1,0 +1,9 @@
+[Unit]
+Description=Clanker e2e: restrict tailnet :8790/:8766 on ai-02 to the Mac (nft table inet clanker_e2e)
+After=network-online.target tailscaled.service
+Before=nano-tailnet-proxy.service clanker-voice.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/clanker-e2e.nft
+ExecStop=/usr/sbin/nft delete table inet clanker_e2e

@@ -1,0 +1,15 @@
+[Unit]
+Description=R9700 board power cap 210 W for the deployed Nano split (log and continue on failure)
+After=systemd-modules-load.service
+Wants=systemd-modules-load.service
+Before=user@1000.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sh -c 'for i in $(seq 30); do ls /sys/bus/pci/devices/0000:*/hwmon/hwmon*/power1_cap >/dev/null 2>&1 && exit 0; sleep 1; done; exit 0'
+ExecStart=/usr/local/sbin/r9700-powercap.sh 210
+RemainAfterExit=yes
+SuccessExitStatus=0 1 2
+
+[Install]
+WantedBy=multi-user.target

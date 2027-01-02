@@ -1,0 +1,11 @@
+# Clanker e2e exposure on ai-02: Nano proxy :8790 and voice :8766 reachable on the tailnet ONLY from the Mac
+# (100.75.134.82). Tailscale's ts-input accepts all tailscale0 traffic before ufw, so this separate table enforces it.
+table inet clanker_e2e
+delete table inet clanker_e2e
+table inet clanker_e2e {
+  chain input {
+    type filter hook input priority -10; policy accept;
+    iifname "tailscale0" tcp dport { 8766, 8790 } ip saddr != 100.75.134.82 counter drop
+    iifname "tailscale0" tcp dport { 8766, 8790 } meta nfproto ipv6 counter drop
+  }
+}

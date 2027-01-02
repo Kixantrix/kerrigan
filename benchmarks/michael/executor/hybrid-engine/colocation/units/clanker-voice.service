@@ -1,5 +1,5 @@
 [Unit]
-Description=Clanker light voice server (CPU VAD/turn/TTS; ASR on the NPU via flm-r2t2; loopback only; co-residence test)
+Description=Clanker light voice server (CPU VAD/turn/TTS; ASR on the NPU via flm-r2t2; tailnet 100.102.141.104 (ufw: Mac only); Clanker e2e test)
 After=network-online.target flm-r2t2.service
 [Service]
 User=ops
@@ -9,6 +9,6 @@ Environment=PA_VOICE_ENGINE=light
 Environment=PA_VOICE_ASR_URL=http://127.0.0.1:52626/v1
 Environment=PA_VOICE_ASR_MODEL=r2t2:1.7b
 WorkingDirectory=/srv/voice/personal-selfhost/services/personal-assistant-voice
-ExecStart=/srv/voice/personal-selfhost/services/personal-assistant-voice/scripts/run.sh --host 127.0.0.1 --port 8766
+ExecStart=/srv/voice/personal-selfhost/services/personal-assistant-voice/scripts/run.sh --host 100.102.141.104 --port 8766
 Restart=on-failure
 RestartSec=10

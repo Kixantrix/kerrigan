@@ -35,3 +35,12 @@ Full-capability single-box test setup. The user asked to fit the decision and sp
 - STT quirks, both in R2T2 rather than Nano:
   - The last syllable of one clip was clipped (带伞 heard as 带). Nano still inferred the umbrella.
   - A short Mandarin reply was re-transcribed in English ("7:00 in the restaurant"), which looks like language auto-detect on short clips.
+
+## Clanker end-to-end exposure (Jan 2; coordinator go, Mac-only)
+
+- **Nano:** `http://100.102.141.104:8790/v1`, model `nemochonk-nano-95b-a7b-preview`. Served through `nano-tailnet-proxy.service` (effort_proxy_v2 with effort `none`: a pure passthrough that rewrites Host for Crucible's allowed-host check, streams SSE, and logs timings to `~/nc/proxylog-clanker-e2e.jsonl`). Crucible itself stays on 127.0.0.1:8790.
+- **Voice:** clanker-voice rebound to `100.102.141.104:8766` (`/ws/voice`, `/healthz`). The decider (:8792) and STT (:52626) stay on loopback.
+- **Access control:** `clanker-e2e-fw.service` loads `nft table inet clanker_e2e` (priority −10), which drops tailscale0 TCP 8790/8766 from any source other than the Mac (100.75.134.82), and all IPv6.
+  - ufw alone can't do this: Tailscale's `ts-input` chain ACCEPTs all tailscale0 traffic before ufw's chains. Matching ufw allow/deny rules were added too, but they are informational only.
+- **Verified:** the Mac gets 200 on /v1/models and /healthz; ai-01 times out on both (drop counter increments); other bench ports are unaffected. ai-02 → Mac bridge `http://100.75.134.82:8787/` and `/health` both return HTTP 200.
+- **Tear-down:** `sudo systemctl stop clanker-e2e-fw nano-tailnet-proxy`; rebind clanker-voice to 127.0.0.1; delete ufw rules 1–4.
