@@ -23,6 +23,8 @@ issue's raw body**, using standalone lines:
 ````
 
 Use [schema.json](schema.json) and the entirely [synthetic example](example.json).
+See [requirement coverage and installation](coverage.md) and the
+[real public project rehearsal](real-project.md).
 The offline helper is [project_information.py](../../../tools/validators/project_information.py).
 Consumers need Issues read permission, not Contents permission. Links to plans
 are references, not a requirement to fetch their file contents. PR metadata
@@ -115,6 +117,58 @@ but leaves a read/write race. An integration must supply a guarded writer or
 exclusive edit coordination including human editors before unattended writes;
 otherwise stop at a reviewed draft. Do not claim the helper prevents races at
 the remote API. Preserve title, labels, assignees and other issue fields.
+
+## Optional card and artifact information (additive v1)
+
+`headline` and `latest_progress` are optional evidenced claims, not unevidenced
+card text. Keep headlines concise. Blockers may specify an optional nullable
+`owner`; unknown ownership is not guessed. Optional `parent_id` nests pillars within
+pillars and checkpoints/milestones within checkpoints; references must resolve
+without cycles. Titles and standing describe the project's actual lifecycle.
+
+An artifact may optionally carry `resource`: immutable `version`, `label`,
+stable HTTPS `uri`, `media_type`, `access` (`public` or `authenticated`), and
+an independent `availability` claim (`available`, `unavailable` or unknown/null).
+Version identifies an immutable snapshot (digest, commit/path or registered
+artifact version), not mutable aliases `latest`, `HEAD`, `main` or `master`
+(rejected case-insensitively). It requires a revised source. Optional
+`viewer_uri`, `source_pr`, `thumbnail_artifact_id`, `derived_from_id` and
+`checkpoint_id` link viewing, provenance, original/enhanced media and context.
+PR must belong to a listed repository. Thumbnail references resolve to image
+resources; derived/thumbnail links and parent links must not cycle.
+Use a new artifact ID for a new version; the update helper refuses changing an
+existing resource's version/URI/type/access identity.
+
+`headline_visual` is absent/null for no selected visual, or contains explicit
+`artifact_id`, matching `version`, and meaningful `alt` text. Optional
+`focal_point: {x,y}` and `crop: {x,y,width,height}` use normalized coordinates
+0..1; width/height must be positive and the crop must fit inside the image.
+The selected artifact must be an image resource. Do not fabricate a picture,
+embed bytes or generate thumbnails. Missing, unregistered, inaccessible or
+undecodable bytes use a text/placeholder fallback, retaining the project card.
+An image reference is not proof of available or authorized image bytes.
+
+Optional `preview` selects nullable `latest_artifact_id` and
+`last_working_artifact_id`. Both resolve to versioned resources; last-working
+requires an available claim, but may be stale. Keep it when the newest preview
+is unavailable. Preview availability is independent of CI, merge, release and
+verification; retaining an old preview never certifies the current build.
+
+Static resource/viewer links must not have query strings (no signed expiring
+credentials); source URLs must not contain credential/signature query fields.
+No tokens, private bytes or secrets anywhere in the record. HTTPS/`access`
+metadata is not authorization. A consumer must resolve only separately
+registered same-project artifact/version identities under its authenticated
+session and project boundary. External links remain link-only unless an
+authorized connector supplies bytes. Never fetch arbitrary URLs, execute
+preview code, or bypass access controls. Image MIME allowlists, raster decoding,
+safe sandboxing/CSP and same-origin delivery belong to the consumer. This skill
+does not register resources or promise image support in any application.
+
+Clanker may later use these stable context IDs and authorized sources. Its
+viewport/playback state and durable worker requests belong to linked runtime
+interfaces, not static project standing. Notification aggregation, navigation,
+dark compact UI, settings and compute scheduling remain consumer/runtime-owned.
 
 ## Validation
 

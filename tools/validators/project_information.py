@@ -10,7 +10,7 @@ import math
 import re
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / ".github/skills/project-information/schema.json"
 START = "<!-- project-information:v1 -->"
@@ -79,6 +79,10 @@ def _schema_errors(value, rule, root, path="$"):
             finite = False
         if not finite:
             errors.append(f"{path}: number must be finite and representable as binary64")
+        for bound in ("minimum", "maximum", "exclusiveMinimum"):
+            if bound in rule and (value < rule[bound] if bound == "minimum" else
+                                  value > rule[bound] if bound == "maximum" else value <= rule[bound]):
+                errors.append(f"{path}: violates {bound} {rule[bound]}")
     if isinstance(value, list):
         if rule.get("uniqueItems") and len({json.dumps(v, sort_keys=True) for v in value}) != len(value):
             errors.append(f"{path}: duplicate values")
@@ -131,6 +135,7 @@ def validate_record(record) -> list[str]:
         reference(item["checkpoint_id"], "checkpoints", f"$.actions.{item['id']}.checkpoint_id")
     for item in record["artifacts"]:
         reference(item["source_id"], "sources", f"$.artifacts.{item['id']}.source_id")
+    errors.extend(_extension_errors(record, sources, reference))
 
     def claims(value, path="$"):
         if isinstance(value, dict):
@@ -156,6 +161,82 @@ def validate_record(record) -> list[str]:
             for i, item in enumerate(value):
                 claims(item, f"{path}[{i}]")
     claims(record)
+    return errors
+
+
+def _extension_errors(record, sources, reference):
+    errors = []
+    artifacts = {a["id"]: a for a in record["artifacts"]}
+
+    def image(aid, path):
+        reference(aid, "artifacts", path)
+        if aid in artifacts and not artifacts[aid].get("resource", {}).get("media_type", "").startswith("image/"):
+            errors.append(f"{path}: requires an image artifact resource")
+
+    def cycles(edges, path):
+        for start in edges:
+            seen, current = set(), start
+            while current in edges and current is not None:
+                if current in seen:
+                    errors.append(f"{path}: reference cycle at '{current}'")
+                    break
+                seen.add(current)
+                current = edges[current]
+
+    for group in ("pillars", "checkpoints"):
+        for item in record[group]:
+            reference(item.get("parent_id"), group, f"$.{group}.{item['id']}.parent_id")
+        cycles({item["id"]: item.get("parent_id") for item in record[group]}, f"$.{group}.parent_id")
+    visual = record.get("headline_visual")
+    if visual is not None:
+        image(visual["artifact_id"], "$.headline_visual.artifact_id")
+        selected = artifacts.get(visual["artifact_id"], {}).get("resource", {})
+        if selected and selected["version"] != visual["version"]:
+            errors.append("$.headline_visual.version: must match selected artifact resource version")
+        if not visual["alt"].strip():
+            errors.append("$.headline_visual.alt: meaningful alternative text required")
+        crop = visual.get("crop")
+        if crop and (crop["x"] + crop["width"] > 1 or crop["y"] + crop["height"] > 1):
+            errors.append("$.headline_visual.crop: rectangle must stay within normalized image bounds")
+    for aid, artifact in artifacts.items():
+        resource = artifact.get("resource")
+        if resource is None:
+            continue
+        path = f"$.artifacts.{aid}.resource"
+        if resource["version"].lower() in ("latest", "head", "main", "master"):
+            errors.append(f"{path}.version: mutable aliases are not immutable artifact versions")
+        source = sources[artifact["source_id"]] if artifact["source_id"] in sources else None
+        if source and not source["revision"]:
+            errors.append(f"{path}: versioned resource requires a source revision")
+        if resource["availability"]["value"] not in (None, "available", "unavailable"):
+            errors.append(f"{path}.availability: expected available, unavailable or unknown/null")
+        reference(resource.get("checkpoint_id"), "checkpoints", path + ".checkpoint_id")
+        reference(resource.get("derived_from_id"), "artifacts", path + ".derived_from_id")
+        if resource.get("thumbnail_artifact_id") is not None:
+            image(resource["thumbnail_artifact_id"], path + ".thumbnail_artifact_id")
+        for field in ("uri", "viewer_uri", "source_pr"):
+            if field in resource and urlsplit(resource[field]).query:
+                errors.append(f"{path}.{field}: static artifact links must not contain query credentials or signed URLs")
+        if "source_pr" in resource:
+            parsed = urlsplit(resource["source_pr"])
+            repo = f"https://{parsed.netloc}/" + "/".join(parsed.path.split("/")[1:3])
+            if (not re.fullmatch(r"/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/[1-9]\d*", parsed.path)
+                    or parsed.fragment or repo not in record["project"]["repositories"]):
+                errors.append(f"{path}.source_pr: expected canonical PR in a listed repository")
+    for field in ("derived_from_id", "thumbnail_artifact_id"):
+        cycles({aid: a.get("resource", {}).get(field) for aid, a in artifacts.items()}, "$.artifacts." + field)
+    for field, aid in record.get("preview", {}).items():
+        reference(aid, "artifacts", "$.preview." + field)
+        if aid in artifacts:
+            resource = artifacts[aid].get("resource")
+            if not resource:
+                errors.append(f"$.preview.{field}: requires a versioned artifact resource")
+            elif field == "last_working_artifact_id" and resource["availability"]["value"] != "available":
+                errors.append(f"$.preview.{field}: last-working preview requires available evidence")
+    for source in sources.values():
+        keys = [key.lower() for key, _ in parse_qsl(urlsplit(source["uri"]).query)]
+        if any(re.search(r"token|secret|signature|credential|password|api.?key|^sig$|^se$", key) for key in keys):
+            errors.append(f"$.sources.{source['id']}.uri: credentials/signed expiring URLs are forbidden")
     return errors
 
 
@@ -215,6 +296,12 @@ def replace_record(current_body: str, record: dict, *, expected_digest: str) -> 
         raise ValueError("project identity/ownership/repositories are immutable during update")
     if _time(record["updated_at"]) < _time(previous["updated_at"]):
         raise ValueError("updated_at must not move backwards")
+    old_artifacts = {a["id"]: a for a in previous["artifacts"]}
+    for artifact in record["artifacts"]:
+        old = old_artifacts.get(artifact["id"], {}).get("resource")
+        if old and (not artifact.get("resource") or any(
+                old[key] != artifact["resource"][key] for key in ("version", "uri", "media_type", "access"))):
+            raise ValueError("artifact version/URI/type/access identity is immutable; use a new artifact ID")
     match = _span(current_body)
     result = current_body[:match.start()] + block + current_body[match.end():]
     extract_record(result)

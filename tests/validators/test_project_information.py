@@ -1,6 +1,7 @@
 """PI-001 synthetic unit/integration checks; environment: cloud-linux."""
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -173,6 +174,113 @@ class ProjectInformationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         with self.assertRaisesRegex(ValueError, "60000"):
             extract_record("x" * 60001)
+
+    def test_original_v1_records_remain_valid(self):
+        old = copy.deepcopy(self.record)
+        old.pop("headline_visual")
+        old.pop("preview")
+        old["artifacts"] = old["artifacts"][:1]
+        self.assertEqual(validate_record(old), [])
+        self.assertEqual(extract_record(render_block(old)), old)
+
+    def test_visual_bounds_versions_and_fallback(self):
+        for change, message in [
+            ({"artifact_id": "missing"}, "unknown artifacts"),
+            ({"artifact_id": "measurement-report"}, "image artifact"),
+            ({"version": "wrong"}, "match selected"),
+            ({"alt": " "}, "alternative text"),
+            ({"focal_point": {"x": -0.1, "y": 0.5}}, "minimum"),
+            ({"crop": {"x": 0.9, "y": 0, "width": 0.2, "height": 1}}, "image bounds"),
+            ({"crop": {"x": 0, "y": 0, "width": 0, "height": 1}}, "exclusiveMinimum"),
+        ]:
+            with self.subTest(change=change):
+                record = copy.deepcopy(self.record)
+                record["headline_visual"].update(change)
+                self.assertIn(message, "\n".join(validate_record(record)))
+        self.record["headline_visual"] = None
+        self.assertEqual(validate_record(self.record), [])
+        self.record["artifacts"][1]["resource"]["availability"].update(value=None, assurance="unknown")
+        self.record["preview"]["last_working_artifact_id"] = None
+        self.assertEqual(validate_record(self.record), [])
+
+    def test_artifact_links_relationships_and_independent_preview(self):
+        self.assertEqual(validate_record(self.record), [])
+        for change, message in [
+            ({"version": "latest"}, "mutable aliases"),
+            ({"uri": "https://host.example/image?X-Amz-Signature=secret"}, "signed URLs"),
+            ({"viewer_uri": "https://host.example/view?token=secret"}, "signed URLs"),
+            ({"source_pr": "https://github.com/other/repo/pull/1"}, "listed repository"),
+            ({"derived_from_id": "snapshot-v2"}, "reference cycle"),
+            ({"checkpoint_id": "missing"}, "unknown checkpoints"),
+            ({"thumbnail_artifact_id": "measurement-report"}, "image artifact"),
+        ]:
+            with self.subTest(change=change):
+                record = copy.deepcopy(self.record)
+                record["artifacts"][2]["resource"].update(change)
+                self.assertIn(message, "\n".join(validate_record(record)))
+        self.record["preview"]["last_working_artifact_id"] = "snapshot-v2"
+        self.assertIn("requires available evidence", "\n".join(validate_record(self.record)))
+        self.record["preview"]["last_working_artifact_id"] = "snapshot-v1"
+        self.record["artifacts"][1]["resource"]["thumbnail_artifact_id"] = "snapshot-v2"
+        self.record["artifacts"][2]["resource"]["thumbnail_artifact_id"] = "snapshot-v1"
+        self.assertIn("cycle", "\n".join(validate_record(self.record)))
+
+    def test_nested_context_cycles_and_immutable_artifact_update(self):
+        for group in ("pillars", "checkpoints"):
+            with self.subTest(group=group):
+                record = copy.deepcopy(self.record)
+                child = copy.deepcopy(record[group][0])
+                child["id"] = "child"
+                child["parent_id"] = record[group][0]["id"]
+                record[group].append(child)
+                self.assertEqual(validate_record(record), [])
+                record[group][0]["parent_id"] = "child"
+                self.assertIn("cycle", "\n".join(validate_record(record)))
+        body = render_block(self.record)
+        for key, value in [("version", "snapshot-3"), ("uri", "https://host.example/different"),
+                           ("media_type", "image/jpeg"), ("access", "public")]:
+            with self.subTest(key=key):
+                changed = copy.deepcopy(self.record)
+                changed["artifacts"][2]["resource"][key] = value
+                with self.assertRaisesRegex(ValueError, "immutable"):
+                    replace_record(body, changed, expected_digest=body_digest(body))
+        changed = copy.deepcopy(self.record)
+        changed["artifacts"][2]["resource"]["availability"]["value"] = "available"
+        self.assertEqual(extract_record(replace_record(body, changed, expected_digest=body_digest(body))), changed)
+
+    def test_real_project_scaffold_update_and_stale_rejection(self):
+        skill = ROOT / ".github/skills/project-information"
+        record = json.loads((skill / "real-project.json").read_text())
+        # The gh display snapshot adds exactly one final LF absent from raw body.
+        original = (skill / "real-project-issue.md").read_text().removesuffix("\n")
+        self.assertEqual(body_digest(original), "54b7450bade47c9c303493597f94ca6784eeeed8c779dcc9bc5e5be9ae8c09cc")
+        self.assertNotIn(START, original)
+        plan = (ROOT / "assets/_playbook-test/voxel/plan.md").read_text()
+        self.assertIn("Pure-Python voxel writer", plan)
+        self.assertIn("39d15b6980bd765f9cdc3d031b86b46ca24032fb", record["sources"][1]["uri"])
+        model = (ROOT / "assets/_playbook-test/voxel/exports/ship.glb").read_bytes()
+        digest = hashlib.sha256(model).hexdigest()
+        self.assertEqual("sha256:" + digest, record["sources"][2]["revision"])
+        self.assertEqual(len(model), 34404)
+        scaffold = original + "\n\n" + render_block(record) + "\n"
+        self.assertEqual(extract_record(scaffold, issue_url=record["project"]["tracking_issue"]), record)
+        updated = copy.deepcopy(record)
+        updated["updated_at"] = "2027-01-02T04:38:00Z"
+        implementation = updated["checkpoints"][0]["implementation"]
+        implementation.update(value="Committed export bytes inspected; model validity not checked.",
+                              assurance="verified", source_ids=["model"], observed_at=updated["updated_at"])
+        updated["latest_progress"] = copy.deepcopy(implementation)
+        updated["metrics"] = [{"id": "export-bytes", "label": "Committed export size", "unit": "bytes",
+                               "reading": {**implementation, "value": len(model)}}]
+        self.reviewed_body = replace_record(scaffold, updated, expected_digest=body_digest(scaffold))
+        self.assertTrue(self.reviewed_body.startswith(original + "\n\n"))
+        self.assertEqual(extract_record(self.reviewed_body), updated)
+        self.assertEqual(updated["project"], record["project"])
+        self.assertEqual(updated["artifacts"], record["artifacts"])
+        self.assertEqual(updated["checkpoints"][0]["verification"]["assurance"], "unknown")
+        self.assertIsNone(updated["headline_visual"])
+        with self.assertRaisesRegex(ValueError, "stale issue body"):
+            replace_record(scaffold + "\nHuman edit", updated, expected_digest=body_digest(scaffold))
 
 
 if __name__ == "__main__":

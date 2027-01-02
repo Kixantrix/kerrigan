@@ -75,5 +75,40 @@
       }
     }
   ],
-  "artifacts": [{"id": "measurement-report", "kind": "test-report", "source_id": "test-report"}]
+  "artifacts": [
+    {"id": "measurement-report", "kind": "test-report", "source_id": "test-report"},
+    {
+      "id": "snapshot-v1", "kind": "image", "source_id": "test-report",
+      "resource": {
+        "version": "snapshot-1", "label": "Synthetic observation snapshot",
+        "uri": "https://github.com/example-org/sample-observatory/releases/tag/snapshot-1",
+        "media_type": "image/png", "access": "authenticated",
+        "availability": {
+          "value": "available", "assurance": "reported", "source_ids": ["test-report"],
+          "observed_at": "2027-01-01T12:00:00Z", "review_after": "2027-01-03T12:00:00Z"
+        },
+        "checkpoint_id": "first-measurement"
+      }
+    },
+    {
+      "id": "snapshot-v2", "kind": "image", "source_id": "test-report",
+      "resource": {
+        "version": "snapshot-2", "label": "Synthetic failed newest snapshot",
+        "uri": "https://github.com/example-org/sample-observatory/releases/tag/snapshot-2",
+        "media_type": "image/png", "access": "authenticated",
+        "availability": {
+          "value": "unavailable", "assurance": "reported", "source_ids": ["test-report"],
+          "observed_at": "2027-01-01T12:00:00Z", "review_after": "2027-01-03T12:00:00Z"
+        },
+        "derived_from_id": "snapshot-v1",
+        "source_pr": "https://github.com/example-org/sample-observatory/pull/2"
+      }
+    }
+  ],
+  "headline_visual": {
+    "artifact_id": "snapshot-v1", "version": "snapshot-1",
+    "alt": "Synthetic observation snapshot, retained while the newest preview is unavailable",
+    "focal_point": {"x": 0.5, "y": 0.5}, "crop": {"x": 0, "y": 0, "width": 1, "height": 1}
+  },
+  "preview": {"latest_artifact_id": "snapshot-v2", "last_working_artifact_id": "snapshot-v1"}
 }
