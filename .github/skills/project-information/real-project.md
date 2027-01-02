@@ -40,12 +40,22 @@ Canonical project content remains at the linked issue and repository artifacts.
 
 ## Reproducible exercise
 
+An installed satellite can validate the bundled record offline:
+
 ```bash
-python3 -m unittest tests.validators.test_project_information.ProjectInformationTests.test_real_project_scaffold_update_and_stale_rejection -v
 python3 tools/validators/project_information.py .github/skills/project-information/real-project.json
 ```
 
-The test checks actual committed plan/model bytes against pinned citations,
+That command validates the fixture, not the scaffold/update rehearsal. For the
+full exercise, use the reviewed **upstream Kerrigan checkout at the installed
+source pin**, which includes the tests and committed plan/model fixtures:
+
+```bash
+python3 -m unittest tests.validators.test_project_information.ProjectInformationTests.test_real_project_scaffold_update_and_stale_rejection -v
+```
+
+These tests and build fixtures are not distributed in the satellite bundle.
+The upstream test checks actual committed plan/model bytes against pinned citations,
 loads the real issue snapshot, asserts no existing record, scaffolds a local
 draft, validates/extracts, performs an evidenced update, validates/extracts
 again, checks stable IDs and exact human-prose preservation, and rejects a

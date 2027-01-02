@@ -49,10 +49,15 @@ Before upgrading, ensure:
 
 ### Pinned project-information skill (narrow, offline upgrade)
 
-**PI-DIST-001 preparation:** no default release is selected yet. Do not roll out
-an unpublished feature commit. A maintainer must first confirm the canonical
-skill revision is merged into Kerrigan main through protected review, record
-its **full commit SHA**, and review the hash manifest. Manifest generation does
+**Initial reviewed release:** skill/source
+`60f352c6055ba5b77f7fe068343cad860a02e7c1`
+([PR #438](https://github.com/Kixantrix/kerrigan/pull/438)), with installer
+`1c1025f2a206f2aacf484ab7aa945bc8fcb298ec`
+([PR #439](https://github.com/Kixantrix/kerrigan/pull/439)); the source release
+includes the same installer bytes. For later releases, first confirm the
+canonical revision is merged into Kerrigan main through protected review,
+record its **full commit SHA**, and review the hash manifest. Do not roll out
+an unpublished feature commit. Manifest generation does
 not certify merge, release, provenance or authorization. No satellite is
 automatically discovered, fetched or modified.
 
@@ -103,6 +108,26 @@ The schema and semantic helper always share the same pin. Git blob SHA and
 SHA-256 checks bind the bundle to the supplied manifest; hashes are integrity
 checks, not a signature authenticating an arbitrary local Git repository.
 
+**Target CI integration is separate from the managed bundle.** Before applying,
+inspect the satellite's documented checks and test-collateral rules. Some
+satellites require every `tools/validators/*.py` file to appear in
+`.github/test-mapping.yml`; others only validate entries already present.
+Installing the helper can therefore introduce a failing unmapped-validator
+gate even when all eight payload hashes and offline examples are correct.
+Do not classify that failure as an unrelated baseline problem or bypass it.
+
+When required, explicitly include the mapping file and focused helper tests
+in the adoption task's scope. Add an honest mapping to the test module without
+replacing existing entries. The approved source's
+[helper tests](../tests/validators/test_project_information.py) can be reused
+after checking target paths and dependencies; cover extraction/scaffolding,
+malformed records, preservation, identity and stale-update rejection.
+These are target-owned integration files, not installer payloads: leave the
+manifest and managed receipt unchanged. Run the collateral test and helper
+tests, then the satellite's required checks. Unrelated pre-existing gate
+failures require a separate repair; do not broaden the adoption into product
+refactors, dependency exemptions or test suppression.
+
 Discovery uses the existing `.github/skills/<name>/SKILL.md` convention; no
 AGENTS rewrite, global install, tokens, preset edit, or runtime cross-repository
 access is required. Hosts supporting repository-local skills can discover it
@@ -130,8 +155,10 @@ termination. Pause all other bundle writers during apply. After interruption,
 inspect the lock, Git diff, receipt and hashes before removing a stale lock or
 restoring specific files from your reviewed backup; an incomplete rollback is
 reported explicitly. Do not automatically retry or broadly reset the worktree.
-Commit the reviewed bundle + receipt together through the satellite's normal
-protected review; the installer does not commit, merge or write issue bodies.
+Commit the reviewed bundle + receipt and any required target CI integration
+together through the satellite's normal protected review. A local installation
+or open PR is not adoption on satellite main. The installer does not commit,
+merge or write issue bodies.
 
 ### Satellite compatibility audit (before later per-repository dispatch)
 
