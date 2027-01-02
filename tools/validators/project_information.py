@@ -19,7 +19,7 @@ MAX_BYTES = 60000
 
 
 def _time(value: str) -> datetime:
-    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)", value):
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)", value):
         raise ValueError("use an RFC3339 timestamp with timezone")
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
@@ -236,7 +236,7 @@ def _extension_errors(record, sources, reference):
                 errors.append(f"$.preview.{field}: last-working preview requires available evidence")
     for source in sources.values():
         keys = [key.lower() for key, _ in parse_qsl(urlsplit(source["uri"]).query)]
-        if any(re.search(r"token|secret|signature|credential|password|api.?key|^sig$|^se$", key) for key in keys):
+        if any(re.search(r"token|secret|signature|credential|password|api.?key|authorization|^auth$|(?:^|[_-])key$|^sig$|^se$", key) for key in keys):
             errors.append(f"$.sources.{source['id']}.uri: credentials/signed expiring URLs are forbidden")
     return errors
 
@@ -316,9 +316,10 @@ def main(argv=None) -> int:
     parser.add_argument("--issue-body", action="store_true")
     args = parser.parse_args(argv)
     try:
-        text = args.file.read_text(encoding="utf-8")
-        if len(text.encode("utf-8")) > MAX_BYTES:
+        raw = args.file.read_bytes()
+        if len(raw) > MAX_BYTES:
             raise ValueError("input exceeds 60000 UTF-8 bytes")
+        text = raw.decode("utf-8")
         record = extract_record(text) if args.issue_body else json.loads(text, object_pairs_hook=_pairs)
         errors = validate_record(record)
         if errors:
