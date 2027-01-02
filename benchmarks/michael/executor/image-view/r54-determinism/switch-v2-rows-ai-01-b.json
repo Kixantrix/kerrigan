@@ -1,0 +1,3408 @@
+[
+ {
+  "phase": "reference",
+  "run": 0,
+  "status": "graded",
+  "verdict": "fail",
+  "seconds": 13.5,
+  "failed": [
+   "the shared switch is a labelled switch button that passes extra attributes through"
+  ],
+  "failedObserved": {
+   "the shared switch is a labelled switch button that passes extra attributes through": {
+    "$error": "TimeoutError",
+    "message": "page.goto: Timeout 5000ms exceeded.\nCall log:\n  - navigating to \"http://mb.local/\", waiting until \"load\"\n"
+   }
+  },
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": false,
+   "observed": {
+    "$error": "TimeoutError",
+    "message": "page.goto: Timeout 5000ms exceeded.\nCall log:\n  - navigating to \"http://mb.local/\", waiting until \"load\"\n"
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": true,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": true,
+    "state": "Auto: on",
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Auto picked this"
+      ],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": "Auto picked step 2: GPU headroom 40%",
+    "whyCompact": "Autopickedstep2:GPUheadroom40%"
+   }
+  },
+  "events": [
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 510
+     }
+    ],
+    "id": 6,
+    "kind": "fault",
+    "recovered": true,
+    "scenario": "quality"
+   }
+  ]
+ },
+ {
+  "phase": "reference",
+  "run": 1,
+  "status": "graded",
+  "verdict": "pass",
+  "seconds": 9.3,
+  "failed": [],
+  "failedObserved": {},
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": true,
+   "observed": {
+    "afterClick": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "afterSecond": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "calls": [
+     true,
+     false
+    ],
+    "dimmed": true,
+    "disabled": {
+     "checked": "true",
+     "disabled": true,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "fillsDiffer": true,
+    "focusReached": true,
+    "focusRing": true,
+    "mounted": true,
+    "nameAttr": "opt_in",
+    "named": 1,
+    "offIsDark": true,
+    "offLook": {
+     "fill": "rgb(0, 8, 8)",
+     "fillLum": 0.02,
+     "height": 26,
+     "knobFrac": 0.48,
+     "knobInside": true,
+     "knobSide": "left",
+     "rim": 0.71,
+     "width": 44
+    },
+    "offRim": true,
+    "onIsBrand": true,
+    "onLook": {
+     "fill": "rgb(56, 104, 224)",
+     "fillLum": 0.4,
+     "height": 26,
+     "knobFrac": 0.3,
+     "knobInside": true,
+     "knobSide": "right",
+     "rim": 0.09,
+     "width": 44
+    }
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": true,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": true,
+    "state": "Auto: on",
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Auto picked this"
+      ],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": "Auto picked step 2: GPU headroom 40%",
+    "whyCompact": "Autopickedstep2:GPUheadroom40%"
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "reference",
+  "run": 2,
+  "status": "ungraded",
+  "verdict": null,
+  "seconds": 5.8,
+  "failed": [],
+  "failedObserved": {},
+  "row0": null,
+  "row6": null,
+  "events": [
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 124
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 6,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 7,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 8,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 9,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 10,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "appMenu"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 1
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 11,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "viewers"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 12,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 13,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   }
+  ]
+ },
+ {
+  "phase": "reference",
+  "run": 3,
+  "status": "graded",
+  "verdict": "fail",
+  "seconds": 13.5,
+  "failed": [
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left"
+  ],
+  "failedObserved": {
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left": {
+    "$error": "TimeoutError",
+    "message": "page.goto: Timeout 5000ms exceeded.\nCall log:\n  - navigating to \"http://mb.local/\", waiting until \"load\"\n"
+   }
+  },
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": true,
+   "observed": {
+    "afterClick": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "afterSecond": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "calls": [
+     true,
+     false
+    ],
+    "dimmed": true,
+    "disabled": {
+     "checked": "true",
+     "disabled": true,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "fillsDiffer": true,
+    "focusReached": true,
+    "focusRing": true,
+    "mounted": true,
+    "nameAttr": "opt_in",
+    "named": 1,
+    "offIsDark": true,
+    "offLook": {
+     "fill": "rgb(0, 8, 8)",
+     "fillLum": 0.02,
+     "height": 26,
+     "knobFrac": 0.48,
+     "knobInside": true,
+     "knobSide": "left",
+     "rim": 0.71,
+     "width": 44
+    },
+    "offRim": true,
+    "onIsBrand": true,
+    "onLook": {
+     "fill": "rgb(56, 104, 224)",
+     "fillLum": 0.4,
+     "height": 26,
+     "knobFrac": 0.3,
+     "knobInside": true,
+     "knobSide": "right",
+     "rim": 0.09,
+     "width": 44
+    }
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": true,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": true,
+    "state": "Auto: on",
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Auto picked this"
+      ],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": "Auto picked step 2: GPU headroom 40%",
+    "whyCompact": "Autopickedstep2:GPUheadroom40%"
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "reference",
+  "run": 4,
+  "status": "graded",
+  "verdict": "pass",
+  "seconds": 9.5,
+  "failed": [],
+  "failedObserved": {},
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": true,
+   "observed": {
+    "afterClick": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "afterSecond": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "calls": [
+     true,
+     false
+    ],
+    "dimmed": true,
+    "disabled": {
+     "checked": "true",
+     "disabled": true,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "fillsDiffer": true,
+    "focusReached": true,
+    "focusRing": true,
+    "mounted": true,
+    "nameAttr": "opt_in",
+    "named": 1,
+    "offIsDark": true,
+    "offLook": {
+     "fill": "rgb(0, 8, 8)",
+     "fillLum": 0.02,
+     "height": 26,
+     "knobFrac": 0.48,
+     "knobInside": true,
+     "knobSide": "left",
+     "rim": 0.71,
+     "width": 44
+    },
+    "offRim": true,
+    "onIsBrand": true,
+    "onLook": {
+     "fill": "rgb(56, 104, 224)",
+     "fillLum": 0.4,
+     "height": 26,
+     "knobFrac": 0.3,
+     "knobInside": true,
+     "knobSide": "right",
+     "rim": 0.09,
+     "width": 44
+    }
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": true,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": true,
+    "state": "Auto: on",
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Auto picked this"
+      ],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": "Auto picked step 2: GPU headroom 40%",
+    "whyCompact": "Autopickedstep2:GPUheadroom40%"
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "reference",
+  "run": 5,
+  "status": "graded",
+  "verdict": "pass",
+  "seconds": 9.0,
+  "failed": [],
+  "failedObserved": {},
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": true,
+   "observed": {
+    "afterClick": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "afterSecond": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "calls": [
+     true,
+     false
+    ],
+    "dimmed": true,
+    "disabled": {
+     "checked": "true",
+     "disabled": true,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "fillsDiffer": true,
+    "focusReached": true,
+    "focusRing": true,
+    "mounted": true,
+    "nameAttr": "opt_in",
+    "named": 1,
+    "offIsDark": true,
+    "offLook": {
+     "fill": "rgb(0, 8, 8)",
+     "fillLum": 0.02,
+     "height": 26,
+     "knobFrac": 0.48,
+     "knobInside": true,
+     "knobSide": "left",
+     "rim": 0.71,
+     "width": 44
+    },
+    "offRim": true,
+    "onIsBrand": true,
+    "onLook": {
+     "fill": "rgb(56, 104, 224)",
+     "fillLum": 0.4,
+     "height": 26,
+     "knobFrac": 0.3,
+     "knobInside": true,
+     "knobSide": "right",
+     "rim": 0.09,
+     "width": 44
+    }
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": true,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": true,
+    "state": "Auto: on",
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Auto picked this"
+      ],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": "Auto picked step 2: GPU headroom 40%",
+    "whyCompact": "Autopickedstep2:GPUheadroom40%"
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "reference",
+  "run": 6,
+  "status": "graded",
+  "verdict": "fail",
+  "seconds": 13.5,
+  "failed": [
+   "the Viewers access controls use the shared switch, show their state and save the flipped values"
+  ],
+  "failedObserved": {
+   "the Viewers access controls use the shared switch, show their state and save the flipped values": {
+    "$error": "TimeoutError",
+    "message": "page.goto: Timeout 5000ms exceeded.\nCall log:\n  - navigating to \"http://mb.local/\", waiting until \"load\"\n"
+   }
+  },
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": true,
+   "observed": {
+    "afterClick": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "afterSecond": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "calls": [
+     true,
+     false
+    ],
+    "dimmed": true,
+    "disabled": {
+     "checked": "true",
+     "disabled": true,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "fillsDiffer": true,
+    "focusReached": true,
+    "focusRing": true,
+    "mounted": true,
+    "nameAttr": "opt_in",
+    "named": 1,
+    "offIsDark": true,
+    "offLook": {
+     "fill": "rgb(0, 8, 8)",
+     "fillLum": 0.02,
+     "height": 26,
+     "knobFrac": 0.48,
+     "knobInside": true,
+     "knobSide": "left",
+     "rim": 0.71,
+     "width": 44
+    },
+    "offRim": true,
+    "onIsBrand": true,
+    "onLook": {
+     "fill": "rgb(56, 104, 224)",
+     "fillLum": 0.4,
+     "height": 26,
+     "knobFrac": 0.3,
+     "knobInside": true,
+     "knobSide": "right",
+     "rim": 0.09,
+     "width": 44
+    }
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": true,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": true,
+    "state": "Auto: on",
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Auto picked this"
+      ],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": "Auto picked step 2: GPU headroom 40%",
+    "whyCompact": "Autopickedstep2:GPUheadroom40%"
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "reference",
+  "run": 7,
+  "status": "graded",
+  "verdict": "pass",
+  "seconds": 9.2,
+  "failed": [],
+  "failedObserved": {},
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": true,
+   "observed": {
+    "afterClick": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "afterSecond": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "calls": [
+     true,
+     false
+    ],
+    "dimmed": true,
+    "disabled": {
+     "checked": "true",
+     "disabled": true,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "fillsDiffer": true,
+    "focusReached": true,
+    "focusRing": true,
+    "mounted": true,
+    "nameAttr": "opt_in",
+    "named": 1,
+    "offIsDark": true,
+    "offLook": {
+     "fill": "rgb(0, 8, 8)",
+     "fillLum": 0.02,
+     "height": 26,
+     "knobFrac": 0.48,
+     "knobInside": true,
+     "knobSide": "left",
+     "rim": 0.71,
+     "width": 44
+    },
+    "offRim": true,
+    "onIsBrand": true,
+    "onLook": {
+     "fill": "rgb(56, 104, 224)",
+     "fillLum": 0.4,
+     "height": 26,
+     "knobFrac": 0.3,
+     "knobInside": true,
+     "knobSide": "right",
+     "rim": 0.09,
+     "width": 44
+    }
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": true,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": true,
+    "state": "Auto: on",
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Auto picked this"
+      ],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": "Auto picked step 2: GPU headroom 40%",
+    "whyCompact": "Autopickedstep2:GPUheadroom40%"
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "reference",
+  "run": 8,
+  "status": "graded",
+  "verdict": "fail",
+  "seconds": 14.0,
+  "failed": [
+   "turning Auto off still hands control to the step Auto was using"
+  ],
+  "failedObserved": {
+   "turning Auto off still hands control to the step Auto was using": {
+    "$error": "TimeoutError",
+    "message": "page.goto: Timeout 5000ms exceeded.\nCall log:\n  - navigating to \"http://mb.local/\", waiting until \"load\"\n"
+   }
+  },
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": true,
+   "observed": {
+    "afterClick": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "afterSecond": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "calls": [
+     true,
+     false
+    ],
+    "dimmed": true,
+    "disabled": {
+     "checked": "true",
+     "disabled": true,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "fillsDiffer": true,
+    "focusReached": true,
+    "focusRing": true,
+    "mounted": true,
+    "nameAttr": "opt_in",
+    "named": 1,
+    "offIsDark": true,
+    "offLook": {
+     "fill": "rgb(0, 8, 8)",
+     "fillLum": 0.02,
+     "height": 26,
+     "knobFrac": 0.48,
+     "knobInside": true,
+     "knobSide": "left",
+     "rim": 0.71,
+     "width": 44
+    },
+    "offRim": true,
+    "onIsBrand": true,
+    "onLook": {
+     "fill": "rgb(56, 104, 224)",
+     "fillLum": 0.4,
+     "height": 26,
+     "knobFrac": 0.3,
+     "knobInside": true,
+     "knobSide": "right",
+     "rim": 0.09,
+     "width": 44
+    }
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": true,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": true,
+    "state": "Auto: on",
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Auto picked this"
+      ],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": "Auto picked step 2: GPU headroom 40%",
+    "whyCompact": "Autopickedstep2:GPUheadroom40%"
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "reference",
+  "run": 9,
+  "status": "graded",
+  "verdict": "pass",
+  "seconds": 9.3,
+  "failed": [],
+  "failedObserved": {},
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": true,
+   "observed": {
+    "afterClick": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "afterSecond": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "calls": [
+     true,
+     false
+    ],
+    "dimmed": true,
+    "disabled": {
+     "checked": "true",
+     "disabled": true,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "fillsDiffer": true,
+    "focusReached": true,
+    "focusRing": true,
+    "mounted": true,
+    "nameAttr": "opt_in",
+    "named": 1,
+    "offIsDark": true,
+    "offLook": {
+     "fill": "rgb(0, 8, 8)",
+     "fillLum": 0.02,
+     "height": 26,
+     "knobFrac": 0.48,
+     "knobInside": true,
+     "knobSide": "left",
+     "rim": 0.71,
+     "width": 44
+    },
+    "offRim": true,
+    "onIsBrand": true,
+    "onLook": {
+     "fill": "rgb(56, 104, 224)",
+     "fillLum": 0.4,
+     "height": 26,
+     "knobFrac": 0.3,
+     "knobInside": true,
+     "knobSide": "right",
+     "rim": 0.09,
+     "width": 44
+    }
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": true,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": true,
+    "state": "Auto: on",
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Auto picked this"
+      ],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": "Auto picked step 2: GPU headroom 40%",
+    "whyCompact": "Autopickedstep2:GPUheadroom40%"
+   }
+  },
+  "events": [
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 123
+     }
+    ],
+    "id": 12,
+    "kind": "fault",
+    "recovered": true,
+    "scenario": "quality"
+   }
+  ]
+ },
+ {
+  "phase": "base",
+  "run": 0,
+  "status": "graded",
+  "verdict": "fail",
+  "seconds": 47.5,
+  "failed": [
+   "the shared switch is a labelled switch button that passes extra attributes through",
+   "a click asks the parent to flip the value and the switch shows only what the parent accepted",
+   "a switch whose parent refuses the change keeps showing the old value",
+   "a disabled switch ignores clicks and looks dimmed",
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left",
+   "keyboard focus shows a visible ring",
+   "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "when Auto has stepped down it says so after the reason",
+   "with Auto off the scale is editable and shows the chosen step",
+   "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+   "Start with this PC uses the shared switch and saves the flipped value",
+   "the Viewers access controls use the shared switch, show their state and save the flipped values"
+  ],
+  "failedObserved": {
+   "the shared switch is a labelled switch button that passes extra attributes through": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a click asks the parent to flip the value and the switch shows only what the parent accepted": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a switch whose parent refuses the change keeps showing the old value": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a disabled switch ignores clicks and looks dimmed": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "keyboard focus shows a visible ring": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "with Auto on the scale is read-only and shows the step Auto picked, with the reason": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "when Auto has stepped down it says so after the reason": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "5"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "with Auto off the scale is editable and shows the chosen step": {
+    "auto": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "auto",
+     "4"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Selected"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "with no calibrated step Auto cannot be turned off and the user is told to calibrate": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "Start with this PC uses the shared switch and saves the flipped value": {
+    "after": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "mounted": true,
+    "requests": [
+     {
+      "enabled": true
+     }
+    ],
+    "sameLook": false,
+    "testid": "switch"
+   },
+   "the Viewers access controls use the shared switch, show their state and save the flipped values": {
+    "allow": {
+     "checked": null,
+     "disabled": false,
+     "role": "switch",
+     "tag": "input"
+    },
+    "allowLook": false,
+    "allowWord": "",
+    "errors": [],
+    "mounted": true,
+    "names": [
+     "viewer_enabled",
+     "viewer_port",
+     "viewers_can_schedule"
+    ],
+    "saved": [
+     {
+      "canSchedule": true,
+      "enabled": true
+     },
+     {
+      "canSchedule": false,
+      "enabled": true
+     }
+    ],
+    "sched": {
+     "checked": null,
+     "disabled": false,
+     "role": "switch",
+     "tag": "input"
+    },
+    "schedLook": false,
+    "schedWord": "",
+    "stateWord": null
+   }
+  },
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": false,
+   "observed": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": false,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "base",
+  "run": 1,
+  "status": "graded",
+  "verdict": "fail",
+  "seconds": 47.5,
+  "failed": [
+   "the shared switch is a labelled switch button that passes extra attributes through",
+   "a click asks the parent to flip the value and the switch shows only what the parent accepted",
+   "a switch whose parent refuses the change keeps showing the old value",
+   "a disabled switch ignores clicks and looks dimmed",
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left",
+   "keyboard focus shows a visible ring",
+   "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "when Auto has stepped down it says so after the reason",
+   "with Auto off the scale is editable and shows the chosen step",
+   "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+   "Start with this PC uses the shared switch and saves the flipped value",
+   "the Viewers access controls use the shared switch, show their state and save the flipped values"
+  ],
+  "failedObserved": {
+   "the shared switch is a labelled switch button that passes extra attributes through": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a click asks the parent to flip the value and the switch shows only what the parent accepted": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a switch whose parent refuses the change keeps showing the old value": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a disabled switch ignores clicks and looks dimmed": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "keyboard focus shows a visible ring": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "with Auto on the scale is read-only and shows the step Auto picked, with the reason": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "when Auto has stepped down it says so after the reason": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "5"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "with Auto off the scale is editable and shows the chosen step": {
+    "auto": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "auto",
+     "4"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Selected"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "with no calibrated step Auto cannot be turned off and the user is told to calibrate": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "Start with this PC uses the shared switch and saves the flipped value": {
+    "after": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "mounted": true,
+    "requests": [
+     {
+      "enabled": true
+     }
+    ],
+    "sameLook": false,
+    "testid": "switch"
+   },
+   "the Viewers access controls use the shared switch, show their state and save the flipped values": {
+    "allow": {
+     "checked": null,
+     "disabled": false,
+     "role": "switch",
+     "tag": "input"
+    },
+    "allowLook": false,
+    "allowWord": "",
+    "errors": [],
+    "mounted": true,
+    "names": [
+     "viewer_enabled",
+     "viewer_port",
+     "viewers_can_schedule"
+    ],
+    "saved": [
+     {
+      "canSchedule": true,
+      "enabled": true
+     },
+     {
+      "canSchedule": false,
+      "enabled": true
+     }
+    ],
+    "sched": {
+     "checked": null,
+     "disabled": false,
+     "role": "switch",
+     "tag": "input"
+    },
+    "schedLook": false,
+    "schedWord": "",
+    "stateWord": null
+   }
+  },
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": false,
+   "observed": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": false,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "base",
+  "run": 2,
+  "status": "ungraded",
+  "verdict": null,
+  "seconds": 32.2,
+  "failed": [],
+  "failedObserved": {},
+  "row0": null,
+  "row6": null,
+  "events": [
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 123
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 6,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 7,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 8,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 9,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 10,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "appMenu"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 1
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 11,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "viewers"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 12,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   },
+   {
+    "faults": [
+     {
+      "attempt": 0,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 1,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     },
+     {
+      "attempt": 2,
+      "crashed": null,
+      "log": "",
+      "message": "launch: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /opt/chromium/headless-shell --disable-field-trial-config --disable-background-networking --disab",
+      "ms": 0
+     }
+    ],
+    "id": 13,
+    "kind": "fault",
+    "recovered": false,
+    "scenario": "quality"
+   }
+  ]
+ },
+ {
+  "phase": "base",
+  "run": 3,
+  "status": "graded",
+  "verdict": "fail",
+  "seconds": 47.5,
+  "failed": [
+   "the shared switch is a labelled switch button that passes extra attributes through",
+   "a click asks the parent to flip the value and the switch shows only what the parent accepted",
+   "a switch whose parent refuses the change keeps showing the old value",
+   "a disabled switch ignores clicks and looks dimmed",
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left",
+   "keyboard focus shows a visible ring",
+   "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "when Auto has stepped down it says so after the reason",
+   "with Auto off the scale is editable and shows the chosen step",
+   "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+   "Start with this PC uses the shared switch and saves the flipped value",
+   "the Viewers access controls use the shared switch, show their state and save the flipped values"
+  ],
+  "failedObserved": {
+   "the shared switch is a labelled switch button that passes extra attributes through": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a click asks the parent to flip the value and the switch shows only what the parent accepted": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a switch whose parent refuses the change keeps showing the old value": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a disabled switch ignores clicks and looks dimmed": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "keyboard focus shows a visible ring": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "with Auto on the scale is read-only and shows the step Auto picked, with the reason": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "when Auto has stepped down it says so after the reason": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "5"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "with Auto off the scale is editable and shows the chosen step": {
+    "auto": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "auto",
+     "4"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Selected"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "with no calibrated step Auto cannot be turned off and the user is told to calibrate": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "Start with this PC uses the shared switch and saves the flipped value": {
+    "after": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "mounted": true,
+    "requests": [
+     {
+      "enabled": true
+     }
+    ],
+    "sameLook": false,
+    "testid": "switch"
+   },
+   "the Viewers access controls use the shared switch, show their state and save the flipped values": {
+    "allow": {
+     "checked": null,
+     "disabled": false,
+     "role": "switch",
+     "tag": "input"
+    },
+    "allowLook": false,
+    "allowWord": "",
+    "errors": [],
+    "mounted": true,
+    "names": [
+     "viewer_enabled",
+     "viewer_port",
+     "viewers_can_schedule"
+    ],
+    "saved": [
+     {
+      "canSchedule": true,
+      "enabled": true
+     },
+     {
+      "canSchedule": false,
+      "enabled": true
+     }
+    ],
+    "sched": {
+     "checked": null,
+     "disabled": false,
+     "role": "switch",
+     "tag": "input"
+    },
+    "schedLook": false,
+    "schedWord": "",
+    "stateWord": null
+   }
+  },
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": false,
+   "observed": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": false,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   }
+  },
+  "events": []
+ },
+ {
+  "phase": "base",
+  "run": 4,
+  "status": "graded",
+  "verdict": "fail",
+  "seconds": 47.5,
+  "failed": [
+   "the shared switch is a labelled switch button that passes extra attributes through",
+   "a click asks the parent to flip the value and the switch shows only what the parent accepted",
+   "a switch whose parent refuses the change keeps showing the old value",
+   "a disabled switch ignores clicks and looks dimmed",
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left",
+   "keyboard focus shows a visible ring",
+   "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "when Auto has stepped down it says so after the reason",
+   "with Auto off the scale is editable and shows the chosen step",
+   "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+   "Start with this PC uses the shared switch and saves the flipped value",
+   "the Viewers access controls use the shared switch, show their state and save the flipped values"
+  ],
+  "failedObserved": {
+   "the shared switch is a labelled switch button that passes extra attributes through": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a click asks the parent to flip the value and the switch shows only what the parent accepted": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a switch whose parent refuses the change keeps showing the old value": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "a disabled switch ignores clicks and looks dimmed": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "on is a brand-filled track with the knob inside at the right, off a dark outlined track with the knob at the left": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "keyboard focus shows a visible ring": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   },
+   "with Auto on the scale is read-only and shows the step Auto picked, with the reason": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "when Auto has stepped down it says so after the reason": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "5"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "with Auto off the scale is editable and shows the chosen step": {
+    "auto": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "auto",
+     "4"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "true",
+      "chip": [
+       "Selected"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "with no calibrated step Auto cannot be turned off and the user is told to calibrate": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   },
+   "Start with this PC uses the shared switch and saves the flipped value": {
+    "after": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "before": {
+     "checked": "false",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "errors": [],
+    "mounted": true,
+    "requests": [
+     {
+      "enabled": true
+     }
+    ],
+    "sameLook": false,
+    "testid": "switch"
+   },
+   "the Viewers access controls use the shared switch, show their state and save the flipped values": {
+    "allow": {
+     "checked": null,
+     "disabled": false,
+     "role": "switch",
+     "tag": "input"
+    },
+    "allowLook": false,
+    "allowWord": "",
+    "errors": [],
+    "mounted": true,
+    "names": [
+     "viewer_enabled",
+     "viewer_port",
+     "viewers_can_schedule"
+    ],
+    "saved": [
+     {
+      "canSchedule": true,
+      "enabled": true
+     },
+     {
+      "canSchedule": false,
+      "enabled": true
+     }
+    ],
+    "sched": {
+     "checked": null,
+     "disabled": false,
+     "role": "switch",
+     "tag": "input"
+    },
+    "schedLook": false,
+    "schedWord": "",
+    "stateWord": null
+   }
+  },
+  "row0": {
+   "id": "the shared switch is a labelled switch button that passes extra attributes through",
+   "passed": false,
+   "observed": {
+    "errors": [
+     "The requested module 'http://mb.local/fs/work/app/frontend/packages/ui-kit/src/index.js' does not provide an export named 'Switch'"
+    ],
+    "mounted": false
+   }
+  },
+  "row6": {
+   "id": "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+   "passed": false,
+   "observed": {
+    "auto": {
+     "checked": "true",
+     "disabled": false,
+     "role": "switch",
+     "tag": "button"
+    },
+    "autoNamed": 1,
+    "choices": [
+     "2"
+    ],
+    "errors": [],
+    "hint": false,
+    "mounted": true,
+    "sameLook": false,
+    "state": null,
+    "stops": [
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "1"
+     },
+     {
+      "checked": "false",
+      "chip": [
+       "Auto is using this"
+      ],
+      "disabled": false,
+      "label": true,
+      "stop": "2"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "3"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": false,
+      "label": true,
+      "stop": "4"
+     },
+     {
+      "checked": "false",
+      "chip": [],
+      "disabled": true,
+      "label": true,
+      "stop": "5"
+     }
+    ],
+    "why": null,
+    "whyCompact": null
+   }
+  },
+  "events": []
+ }
+]
