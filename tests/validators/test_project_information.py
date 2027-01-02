@@ -226,6 +226,20 @@ class ProjectInformationTests(unittest.TestCase):
                 record["updated_at"] = "2027-01-01T12:00:00" + offset
                 self.assertIn("RFC3339", "\n".join(validate_record(record)))
 
+    def test_malformed_percent_escapes_rejected(self):
+        for target in ("source", "resource", "viewer"):
+            for suffix in ("%GG", "%", "%A"):
+                with self.subTest(target=target, suffix=suffix):
+                    record = copy.deepcopy(self.record)
+                    if target == "source":
+                        record["sources"][0]["uri"] += "/" + suffix
+                    else:
+                        resource = record["artifacts"][1]["resource"]
+                        resource["viewer_uri" if target == "viewer" else "uri"] = resource["uri"] + "/" + suffix
+                    self.assertTrue(validate_record(record))
+        self.record["sources"][0]["uri"] += "#human%20decisions"
+        self.assertEqual(validate_record(self.record), [])
+
     def test_credential_fragments_rejected_and_anchors_preserved(self):
         for target in ("source", "resource", "viewer"):
             for fragment in ("access_token=not-a-real-secret&token_type=bearer",

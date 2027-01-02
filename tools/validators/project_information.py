@@ -38,6 +38,7 @@ def _uri(value: str) -> bool:
         return bool(url.scheme == "https" and url.hostname and url.username is None
                     and url.password is None and url.port in (None, 443)
                     and not _credential_parameters(url.fragment)
+                    and not re.search(r"%(?![0-9A-Fa-f]{2})", value)
                     and not re.search(r"[\s\\<>]", value))
     except ValueError:
         return False
