@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "validators"))
@@ -207,6 +208,36 @@ class ProjectInformationTests(unittest.TestCase):
         updated["standing"]["value"] += " Keep human prose."
         self.assertEqual(extract_record(replace_record(block, updated,
                          expected_digest=body_digest(block))), updated)
+
+    def test_source_authentication_parameters_rejected(self):
+        for key in ("authorization", "auth", "key", "access_key", "api-key",
+                    "AUTH", "%61uth", "X-Amz-Credential", "sig"):
+            with self.subTest(key=key):
+                record = copy.deepcopy(self.record)
+                record["sources"][0]["uri"] += f"?{key}=not-a-real-secret"
+                self.assertIn("forbidden", "\n".join(validate_record(record)))
+        self.record["sources"][0]["uri"] += "?view=summary"
+        self.assertEqual(validate_record(self.record), [])
+
+    def test_invalid_timezone_offsets_rejected(self):
+        for offset in ("+00:60", "-01:99", "+24:00"):
+            with self.subTest(offset=offset):
+                record = copy.deepcopy(self.record)
+                record["updated_at"] = "2027-01-01T12:00:00" + offset
+                self.assertIn("RFC3339", "\n".join(validate_record(record)))
+
+    def test_cli_checks_original_crlf_bytes(self):
+        block = render_block(self.record)
+        raw = (block + "\n" * 30000).replace("\n", "\r\n").encode("utf-8")
+        self.assertGreater(len(raw), 60000)
+        self.assertLess(len(raw.decode().replace("\r\n", "\n").encode()), 60000)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "issue.md"
+            path.write_bytes(raw)
+            result = subprocess.run([sys.executable, str(ROOT / "tools/validators/project_information.py"),
+                                     str(path), "--issue-body"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("60000", result.stdout)
 
     def test_visual_bounds_versions_and_fallback(self):
         for change, message in [
