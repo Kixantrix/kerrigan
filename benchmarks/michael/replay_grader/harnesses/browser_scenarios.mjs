@@ -48,12 +48,12 @@ async function drained(ms = 5000 * SCALE) {
   const end = Date.now() + ms;
   while (Date.now() < end && others() > BASE_OTHERS) await new Promise((r) => setTimeout(r, 25));
 }
-async function reset() {
+async function reset(drain = true) {
   await context?.close().catch(() => {});
   await browser?.close().catch(() => {});
   context = null;
   browser = null;
-  await drained();
+  if (drain) await drained();
 }
 async function page() {
   try {
@@ -67,8 +67,30 @@ async function page() {
       reducedMotion: "reduce", javaScriptEnabled: true });
     const created = await context.newPage();
     created.on("crash", () => { crashed = "renderer crashed"; });
+    // Navigation stalls: on ai-01 and the Mac a routed page's "load" sometimes never fires although every request
+    // reached the route and the page's JavaScript still runs. A goto timeout on a page that still answers
+    // evaluate() is a grader fault (retried on a fresh browser); a page that no longer answers (e.g. a candidate
+    // module looping forever) keeps the TimeoutError as its observation.
+    const inflight = new Set();
+    created.on("request", (r) => inflight.add(r));
+    created.on("requestfinished", (r) => inflight.delete(r));
+    created.on("requestfailed", (r) => inflight.delete(r));
+    const goto = created.goto.bind(created);
+    created.goto = async (url, options) => {
+      try {
+        return await goto(url, options);
+      } catch (error) {
+        if (error?.name !== "TimeoutError") throw error;
+        const state = await Promise.race([created.evaluate(() => document.readyState).catch(() => null),
+          new Promise((r) => setTimeout(() => r(null), 2000 * SCALE))]);
+        if (state === null) throw error;
+        throw new GraderFault(`navigation stalled (readyState ${state}; pending ${[...inflight].slice(0, 4)
+          .map((r) => r.url()).join(" ") || "none"})`);
+      }
+    };
     return created;
   } catch (error) {
+    if (error instanceof GraderFault) throw error;
     throw new GraderFault(`launch: ${String(error?.message ?? error).slice(0, 200)}`);
   }
 }
@@ -129,5 +151,5 @@ for (const [index, probe] of probes.entries()) {
   crashed = null;
   process.stdout.write(JSON.stringify({ id: index, value: project(value) }) + "\n");
 }
-await reset();
+await reset(false);  // nothing is launched after the last probe
 process.exit(0);

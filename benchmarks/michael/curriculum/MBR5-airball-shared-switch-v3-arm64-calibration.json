@@ -35,7 +35,7 @@
    },
    "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
    "error": null,
-   "seconds": 448.3,
+   "seconds": 451.1,
    "failed": [
     "the shared switch is a labelled switch button that passes extra attributes through",
     "a click asks the parent to flip the value and the switch shows only what the parent accepted",
@@ -85,7 +85,7 @@
    },
    "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
    "error": null,
-   "seconds": 144.4,
+   "seconds": 136.8,
    "failed": []
   },
   {
@@ -158,5 +158,5 @@
    }
   }
  ],
- "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (grader r5.4: memory 1g, --cpus 2, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase)."
+ "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (grader r5.5: memory 1g, --cpus 2, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase)."
 }
