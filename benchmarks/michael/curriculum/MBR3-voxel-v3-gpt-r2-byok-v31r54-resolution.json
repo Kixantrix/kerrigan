@@ -14,7 +14,7 @@
  ],
  "evidence_root": "mbr7-v31r54-cloud-img-gpt-6.2-sol-r2",
  "failure_modes": [
-  "model-failure-unclassified"
+  "did-not-view-images"
  ],
  "graderReportSha256": "cf65805f34620a7a9a948cbda671ce2ec52de8821b9e014ba185ca5f2066c574",
  "kind": "deterministic-attribution-resolution",

@@ -1,0 +1,11 @@
+# ai-01 Nano overflow exposure: tailnet :8790 (OpenAI) and :8772 (bench proxy) only from the Mac (100.75.134.82) and ai-02
+# (100.102.141.104). Tailscale's ts-input accepts all tailscale0 traffic before ufw, so this table enforces it.
+table inet nano_overflow
+delete table inet nano_overflow
+table inet nano_overflow {
+  chain input {
+    type filter hook input priority -10; policy accept;
+    iifname "tailscale0" tcp dport { 8772, 8790 } ip saddr != { 100.75.134.82, 100.102.141.104 } counter drop
+    iifname "tailscale0" tcp dport { 8772, 8790 } meta nfproto ipv6 counter drop
+  }
+}

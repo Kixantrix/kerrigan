@@ -1,0 +1,34 @@
+# Podman Quadlet, ai-01: Nano overflow / recovery brain (user decision 2027-01-02). Stock Crucible 0.63.0 serving
+# NemoChonk Nano 95B-A7B preview on the iGPU ONLY (HIP device 1); the R9700 is left completely free (reserved for training).
+# 4 streams x 262,144, MTP, vision on. Loopback only (Crucible refuses a non-loopback bind without an API key); the tailnet
+# face is nano-tailnet.service (:8790, high-effort default) and the bench proxy nano-bench.service (:8772), both Mac/ai-02
+# only via nft table inet nano_overflow. Replaces Halogen Qwen4 (parked in ~/.config/containers/systemd-parked/).
+[Unit]
+Description=Crucible 0.63.0 NemoChonk Nano on the ai-01 iGPU (4 x 262K, vision, MTP; loopback :8790)
+StartLimitIntervalSec=0
+
+[Container]
+ContainerName=crucible-nano
+Image=ghcr.io/jaedync/crucible-strix-halo:v0.63.0
+Network=host
+Volume=/srv/models/nemochonk-hf:/models:ro
+Volume=/srv/models/nemochonk-k54:/trunk:ro
+AddDevice=/dev/kfd
+AddDevice=/dev/dri
+GroupAdd=keep-groups
+Environment=HIP_VISIBLE_DEVICES=1
+SecurityLabelDisable=true
+PodmanArgs=--shm-size=4g --ulimit memlock=-1:-1 --cap-drop=ALL --security-opt no-new-privileges --security-opt seccomp=unconfined
+Exec=/models --trunk /trunk --host 127.0.0.1 --port 8790 --temperature 1.0 --top-p 1.0 --min-p 0.005 --ctx 262144 --streams 4
+
+[Service]
+# mb-guard admission: iGPU plan + 12 GiB host reserve must fit before the model loads.
+ExecStartPre=/usr/bin/python3 /home/ops/nc/mb_guard.py check --backend crucible --igpu-gib 80
+MemoryMax=96G
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=15
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=default.target

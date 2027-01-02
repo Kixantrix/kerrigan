@@ -1,0 +1,11 @@
+[Unit]
+Description=Nano overflow bench proxy (100.78.2.50:8772 -> 127.0.0.1:8790, high effort, per-request log; nft: Mac + ai-02 only)
+After=crucible-nano.service
+StartLimitIntervalSec=0
+[Service]
+Environment=MB_PROXY_LOG=/home/ops/nc/proxylog-nano-overflow-bench.jsonl
+ExecStart=/usr/bin/python3 /home/ops/nc/effort_proxy_v2.py 100.78.2.50:8772 127.0.0.1:8790 high nemochonk-nano-95b-a7b-preview
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=default.target
