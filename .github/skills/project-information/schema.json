@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project information v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "project", "updated_at", "sources", "standing", "pillars", "checkpoints", "blockers", "next_checkpoint_id", "actions", "metrics", "artifacts"],
+  "properties": {
+    "version": {"const": 1},
+    "project": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "owner", "boundary", "repositories", "tracking_issue"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/text"},
+        "owner": {"$ref": "#/$defs/text"},
+        "boundary": {"enum": ["personal", "enterprise"]},
+        "repositories": {"type": "array", "minItems": 1, "maxItems": 30, "uniqueItems": true, "items": {"$ref": "#/$defs/uri"}},
+        "tracking_issue": {"$ref": "#/$defs/uri"}
+      }
+    },
+    "updated_at": {"$ref": "#/$defs/time"},
+    "sources": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "uri", "revision", "observed_at"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"}, "uri": {"$ref": "#/$defs/uri"},
+          "revision": {"type": ["string", "null"], "minLength": 1, "maxLength": 200, "pattern": "^[!-~]+$"},
+          "observed_at": {"$ref": "#/$defs/time"}
+        }
+      }
+    },
+    "standing": {"$ref": "#/$defs/claim"},
+    "pillars": {
+      "type": "array", "maxItems": 50,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "title", "standing"],
+        "properties": {"id": {"$ref": "#/$defs/id"}, "title": {"$ref": "#/$defs/text"}, "standing": {"$ref": "#/$defs/claim"}}
+      }
+    },
+    "checkpoints": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "title", "pillar_id", "implementation", "verification", "release"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"}, "title": {"$ref": "#/$defs/text"}, "pillar_id": {"$ref": "#/$defs/optionalId"},
+          "implementation": {"$ref": "#/$defs/claim"}, "verification": {"$ref": "#/$defs/claim"}, "release": {"$ref": "#/$defs/claim"}
+        }
+      }
+    },
+    "blockers": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/statement"}},
+    "next_checkpoint_id": {"$ref": "#/$defs/optionalId"},
+    "actions": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "kind", "statement", "owner", "checkpoint_id"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"}, "kind": {"enum": ["work", "human-decision"]},
+          "statement": {"$ref": "#/$defs/claim"}, "owner": {"type": ["string", "null"], "minLength": 1, "maxLength": 200},
+          "checkpoint_id": {"$ref": "#/$defs/optionalId"}
+        }
+      }
+    },
+    "metrics": {
+      "type": "array", "maxItems": 50,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "label", "unit", "reading"],
+        "properties": {"id": {"$ref": "#/$defs/id"}, "label": {"$ref": "#/$defs/text"}, "unit": {"$ref": "#/$defs/text"}, "reading": {"$ref": "#/$defs/claim"}}
+      }
+    },
+    "artifacts": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "kind", "source_id"],
+        "properties": {"id": {"$ref": "#/$defs/id"}, "kind": {"$ref": "#/$defs/text"}, "source_id": {"$ref": "#/$defs/id"}}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+    "optionalId": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "uri": {"type": "string", "format": "uri", "maxLength": 2048},
+    "time": {"type": "string", "format": "date-time"},
+    "statement": {
+      "type": "object", "additionalProperties": false, "required": ["id", "statement"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "statement": {"$ref": "#/$defs/claim"}}
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "assurance", "source_ids", "observed_at", "review_after"],
+      "properties": {
+        "value": {"type": ["string", "number", "null"], "minLength": 1, "maxLength": 2000},
+        "assurance": {"enum": ["reported", "verified", "unknown"]},
+        "source_ids": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "observed_at": {"$ref": "#/$defs/time"},
+        "review_after": {"$ref": "#/$defs/time"}
+      }
+    }
+  }
+}

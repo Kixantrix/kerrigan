@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "project": {
+    "id": "sample-observatory",
+    "name": "Synthetic Observatory",
+    "owner": "example-org",
+    "boundary": "personal",
+    "repositories": ["https://github.com/example-org/sample-observatory"],
+    "tracking_issue": "https://github.com/example-org/sample-observatory/issues/1"
+  },
+  "updated_at": "2027-01-01T12:00:00Z",
+  "sources": [
+    {
+      "id": "tracking",
+      "uri": "https://github.com/example-org/sample-observatory/issues/1",
+      "revision": "updated_at:2027-01-01T10:00:00Z",
+      "observed_at": "2027-01-01T11:00:00Z"
+    },
+    {
+      "id": "test-report",
+      "uri": "https://github.com/example-org/sample-observatory/actions/runs/123",
+      "revision": "run:123:attempt:1",
+      "observed_at": "2027-01-01T11:00:00Z"
+    }
+  ],
+  "standing": {
+    "value": "Awaiting a direction decision",
+    "assurance": "reported", "source_ids": ["tracking"],
+    "observed_at": "2027-01-01T12:00:00Z", "review_after": "2027-01-03T12:00:00Z"
+  },
+  "pillars": [
+    {
+      "id": "signal", "title": "Signal quality",
+      "standing": {
+        "value": null, "assurance": "unknown", "source_ids": [],
+        "observed_at": "2027-01-01T12:00:00Z", "review_after": "2027-01-03T12:00:00Z"
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "first-measurement", "title": "First meaningful measurement", "pillar_id": "signal",
+      "implementation": {
+        "value": "Recorded", "assurance": "reported", "source_ids": ["tracking"],
+        "observed_at": "2027-01-01T12:00:00Z", "review_after": "2027-01-03T12:00:00Z"
+      },
+      "verification": {
+        "value": "Synthetic fixture passed", "assurance": "verified", "source_ids": ["test-report"],
+        "observed_at": "2027-01-01T12:00:00Z", "review_after": "2027-01-03T12:00:00Z"
+      },
+      "release": {
+        "value": null, "assurance": "unknown", "source_ids": [],
+        "observed_at": "2027-01-01T12:00:00Z", "review_after": "2027-01-03T12:00:00Z"
+      }
+    }
+  ],
+  "blockers": [],
+  "next_checkpoint_id": "first-measurement",
+  "actions": [
+    {
+      "id": "choose-window", "kind": "human-decision", "owner": null,
+      "checkpoint_id": "first-measurement",
+      "statement": {
+        "value": "Choose the next observation window", "assurance": "reported", "source_ids": ["tracking"],
+        "observed_at": "2027-01-01T12:00:00Z", "review_after": "2027-01-03T12:00:00Z"
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "id": "samples", "label": "Accepted samples", "unit": "count",
+      "reading": {
+        "value": 12, "assurance": "verified", "source_ids": ["test-report"],
+        "observed_at": "2027-01-01T12:00:00Z", "review_after": "2027-01-03T12:00:00Z"
+      }
+    }
+  ],
+  "artifacts": [{"id": "measurement-report", "kind": "test-report", "source_id": "test-report"}]
+}

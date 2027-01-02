@@ -50,7 +50,20 @@ These validators check for repo staleness and are not part of standard CI. Run m
 
 ---
 
-## Adding a new validator
+### Opt-in project information
+
+`project_information.py` validates an explicitly supplied v1 JSON record or raw
+tracking-issue body (`--issue-body`); it does not scan projects or register a new
+mandatory workflow. See the [skill and contract](../../.github/skills/project-information/SKILL.md).
+It also exposes offline extraction and whole-body-digest guarded replacement;
+no API reads/writes or atomic remote-write guarantee.
+
+```bash
+python3 tools/validators/project_information.py .github/skills/project-information/example.json
+python3 -m unittest tests.validators.test_project_information -v
+```
+
+## Adding a registered validator
 
 1. Place the script in `tools/validators/<name>.py`.
 2. Ensure it exits `0` on success and non-zero on failure.
