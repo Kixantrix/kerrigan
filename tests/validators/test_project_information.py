@@ -8,7 +8,9 @@ import subprocess
 import sys
 import unittest
 
-from tools.validators.project_information import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "validators"))
+
+from project_information import (
     END, START, body_digest, extract_record, render_block, replace_record, validate_record,
 )
 
