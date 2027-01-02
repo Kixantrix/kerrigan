@@ -184,7 +184,8 @@ def _sources(args: argparse.Namespace, stats=None):
                          "(me-bench never reads session logs from default locations)")
     from mebench import session_mine
     found = list(sessions.discover(args.copilot or [], args.claude or [], args.store or [],
-                                   exclude=set(args.exclude or []), stats=stats, app_dbs=args.app_db or []))
+                                   exclude=set(args.exclude or []), stats=stats, app_dbs=args.app_db or [],
+                                   exclude_prefixes=tuple(getattr(args, "exclude_prefix", None) or [])))
     if getattr(args, "episodes", False):
         found = [e for s in found for e in session_mine.split_episodes(s)]
     return found
@@ -223,13 +224,44 @@ def summarize_sessions(found, approvals: dict, stats) -> dict:  # noqa: C901
                              "failed_sources": stats.failed_sources}}
 
 
+IMAGE_MODE_EXCLUDED_PREFIXES = ("a45ee9a4", "aedc6f27")  # benchmark-operator sessions, never opened
+
+
+def summarize_image_attachments(found) -> dict:
+    """Aggregates only: image-attachment counts per repo and month. No text, ids, paths or image content."""
+    from collections import Counter
+    sessions_with, images, by_type = Counter(), Counter(), Counter()
+    for session in found:
+        count = sum(t.images for t in session.turns if t.role == "user")
+        by_type.update(k for t in session.turns if t.role == "user" for k in t.attachment_types)
+        if not count:
+            continue
+        key = f"{session.repo or 'unknown'} {(session.started or 'unknown')[:7]}"
+        sessions_with[key] += 1
+        images[key] += count
+    rows = [{"repo": k.split(" ")[0], "month": k.split(" ")[1], "sessions_with_images": sessions_with[k],
+             "image_attachments": images[k]} for k in sorted(sessions_with)]
+    return {"sessions_scanned": len(found), "sessions_with_images": sum(sessions_with.values()),
+            "image_attachments": sum(images.values()), "by_repo_month": rows,
+            "attachment_types": dict(sorted(by_type.items())),
+            "excluded_prefixes": list(IMAGE_MODE_EXCLUDED_PREFIXES)}
+
+
 def _sessions_list(args: argparse.Namespace) -> int:
     from mebench import session_mine
     from mebench.redact import Redactor
     from mebench import sessions
     approvals = session_mine.load_approvals(Path(args.approvals) if args.approvals else None)
     stats = sessions.Stats()
+    if args.image_attachments:
+        args.exclude_prefix = list(dict.fromkeys([*(args.exclude_prefix or []), *IMAGE_MODE_EXCLUDED_PREFIXES]))
     found = _sources(args, stats)
+    if args.image_attachments:
+        text = json.dumps({"dry_run": True, **summarize_image_attachments(found)}, indent=1)
+        if args.summary_out:
+            Path(args.summary_out).write_text(text + "\n")
+        print(text)
+        return 0
     if args.summary:
         summary = summarize_sessions(found, approvals, stats)
         text = json.dumps({"dry_run": True, **summary}, indent=1)
@@ -468,6 +500,8 @@ def parser() -> argparse.ArgumentParser:
         cmd.add_argument("--claude", action="append", help="Claude Code projects directory (repeatable)")
         cmd.add_argument("--store", action="append", help="Copilot session store database (repeatable)")
         cmd.add_argument("--exclude", action="append", help="session id or directory name never to open (repeatable)")
+        cmd.add_argument("--exclude-prefix", action="append",
+                         help="session id or directory-name prefix never to open (repeatable)")
         cmd.add_argument("--app-db", action="append",
                          help="GitHub Copilot app data.db: model and token totals only (repeatable)")
         cmd.add_argument("--episodes", action="store_true",
@@ -478,6 +512,9 @@ def parser() -> argparse.ArgumentParser:
     list_cmd.add_argument("--approvals", help="approvals file, to show each session's state")
     list_cmd.add_argument("--summary", action="store_true", help="aggregate counts only; no per-session lines")
     list_cmd.add_argument("--summary-out", help="also write the aggregate summary JSON here")
+    list_cmd.add_argument("--image-attachments", action="store_true",
+                          help="aggregate image-attachment counts per repo and month only (no content); "
+                               "always skips the a45ee9a4*/aedc6f27* session dirs")
     list_cmd.set_defaults(func=_sessions_list)
 
     approve_cmd = ssub.add_parser("approve", help="Approve (or --reject) sessions or whole sources.")

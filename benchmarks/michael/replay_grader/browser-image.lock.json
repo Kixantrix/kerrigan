@@ -1,0 +1,121 @@
+{
+ "schema_version": 1,
+ "base_image": "node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
+ "dockerfile_sha256": "31ec2c1dfdefa1f53279baeac7dc90e171b9aad737ad06180d150bb44169041b",
+ "npm": {
+  "package_json_sha256": "552eced7c17c8531e9107e7027a99d5c54b89b64fdbed6bae5a5a0109a8eaa87",
+  "package_lock_sha256": "1dbf5cd86d504ff0dee71fdaa0d317811f2b51e914c6cb89d29f13def7db52ee",
+  "playwright-core": "1.57.0",
+  "svelte": "5.60.2"
+ },
+ "chromium": {
+  "product": "chromium-headless-shell",
+  "revision": "1200",
+  "version": "143.0.7499.4",
+  "zips": {
+   "amd64": {
+    "url": "https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1200/chromium-headless-shell-linux.zip",
+    "sha256": "a9a525cb3832d59a810f78f8ba6c5ed3592a6a488984627f5d827c2a365c8a5a"
+   },
+   "arm64": {
+    "url": "https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1200/chromium-headless-shell-linux-arm64.zip",
+    "sha256": "2321e3d1d497b21b79aa822d6c9e13c5b155249a9df7cf028f009f1159907c75"
+   }
+  },
+  "executable": "/opt/chromium/headless-shell",
+  "model": "selected inside the container by process.arch (harnesses/browser_scenarios.mjs, browser/smoke.mjs); containment identical for both (--cpus 1, 256m, pids 64).",
+  "flags_common": [
+   "--no-sandbox",
+   "--no-zygote",
+   "--disable-dev-shm-usage",
+   "--disable-gpu",
+   "--disable-crash-reporter",
+   "--disable-breakpad",
+   "--disable-extensions",
+   "--no-first-run"
+  ],
+  "model_by_arch": {
+   "amd64": {
+    "flags_extra": [
+     "--single-process"
+    ],
+    "model": "a fresh single-process Chromium per page, the previous one closed first",
+    "calibrated": "native ai-02 (rootless podman, --cpus 1, 256m) at 032a142; the multi-process model of 1d8c28b timed out there (CPU-starved at --cpus 1)"
+   },
+   "arm64": {
+    "flags_extra": [
+     "--in-process-gpu",
+     "--enable-features=NetworkServiceInProcess2",
+     "--renderer-process-limit=1"
+    ],
+    "model": "one multi-process Chromium per run (pids peak 57/64), a fresh incognito context per page",
+    "calibrated": "native Mac Colima at 1d8c28b (executor 3c789959); --single-process lost every page after the first there"
+   }
+  }
+ },
+ "debian": "bookworm packages from the base image's sources (snapshot.debian.org unreachable from the build host); installed versions recorded per arch in dpkg_lock",
+ "containment": {
+  "network": "none",
+  "user": "65534:65534",
+  "read_only_root": true,
+  "cap_drop": "ALL",
+  "pids": 64,
+  "memory_native": "256m (Chromium needs ~200 MB across a run's page navigations; 128m held one page only)",
+  "memory_emulated": "1g (qemu-user translator counted in the container; disclosed per report)",
+  "nofile": 256,
+  "fsize": 16777216,
+  "work_tmpfs": "16m noexec (Chromium profile via TMPDIR=HOME=/work; ~52 KB used)",
+  "nofile_note": "Chromium navigations fail at the default 64; 128 measured sufficient, 256 for margin",
+  "fsize_note": "the /work tmpfs size; Chromium (--disable-dev-shm-usage) backs screenshot buffers with TMPDIR files over 1 MB",
+  "timeout_scale": "MB_TIMEOUT_SCALE=8 in the container and an 8x candidate deadline under emulation, 1 natively",
+  "cpus": 2,
+  "cpus_note": "browser image only (other runtimes keep --cpus 1): ai-02 rootless podman at --cpus 1 timed out probes (coordinator ruling 2026-12-30)",
+  "fault_policy": {
+   "retries": 2,
+   "retried": "browser launch failure, renderer crash, browser disconnect ('Target page, context or browser has been closed') during a probe; each rerun on a fresh browser; before each retry the adapter waits until the container's pid cgroup has drained (bounded 5 s x scale) and backs off 1 s x attempt; any navigation timeout (page.goto, or a scenario's mb-navigation-stall app-ready probe) counts as a grader fault",
+   "persisting_fault": "probe reports $grader_error; the host refuses to grade the run (status ungraded, error 'GraderError:grader-error: ...'), never a row fail",
+   "timeouts": "never retried; per-probe 60 s x MB_TIMEOUT_SCALE, all probes share MB_RUN_SECONDS = run budget - 60 s; a timeout is a row observation with elapsed_ms and budget_ms",
+   "run_budget_seconds": "max(task candidate_seconds, 600), x8 under emulation",
+   "events": "retried faults and timeouts are logged (mb-browser-* stderr lines) into report.browser_events",
+   "note": "a candidate page that hangs its own load (e.g. a module looping forever) is therefore ungraded rather than failed (ruled acceptable 2027-01-02)"
+  }
+ },
+ "images": {
+  "amd64": {
+   "tag": "michael-replay-grader-browser:r5-amd64",
+   "id": "sha256:30f176d4855e39d545d25000af50ebebba376429a8e0ebdd38570c96e0d6a4f0",
+   "size_bytes": 224703260,
+   "docker_save_sha256": "bc4fb748fc8ef476f0829a22235658c8d3e5b51eaa300fd607eea35f36d2a5c5",
+   "dpkg_lock": "browser/dpkg-amd64.lock",
+   "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4",
+   "content_manifest_sha256": "2b51a000b022948840a593d7a7c0ba376a695dac591a305140e11187f1e2a282",
+   "tarball": {
+    "file": "browser-r5-amd64.tar.gz",
+    "command": "docker save michael-replay-grader-browser:r5-amd64 | gzip -n -6",
+    "sha256": "35f45e8e8afe205708edd172d87608e66e5f0889454567c15e9c273c7b163d33"
+   }
+  },
+  "arm64": {
+   "tag": "michael-replay-grader-browser:r5-arm64",
+   "id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
+   "size_bytes": 231138845,
+   "docker_save_sha256": "a3b68ec701e3da26242bcf7691d26892fe5c02f36eb69308cc30dd367d714a6c",
+   "dpkg_lock": "browser/dpkg-arm64.lock",
+   "dpkg_lock_sha256": "b81b938024b2c4e4e716eebe7dc4122ba658860880b6f423b78a22ffeae996f4",
+   "content_manifest_sha256": "1bf5f52b8add2da8a7002ac2febf1180d3cc265b1ff556d5d0115ed867a84d2a",
+   "tarball": {
+    "file": "browser-r5-arm64.tar.gz",
+    "command": "docker save michael-replay-grader-browser:r5-arm64 | gzip -n -6",
+    "sha256": "dfb5b6109f8978832b8d3d69dd42c7928d01dc74552ca47b7713a6213b4db099"
+   }
+  }
+ },
+ "distribution": "Option C (coordinator): load the docker-save tarball (sha256 in images[arch].tarball) with docker/podman load. If the tarball cannot be transferred, build Dockerfile.browser on the host: the grader accepts any image whose content manifest (browser/manifest.sh, run with no network) equals images[arch].content_manifest_sha256, caching the attestation per image ID; any other image is refused.",
+ "content_manifest": {
+  "script": "browser/manifest.sh",
+  "script_sha256": "4811eb369618bdff2a709ed81d9ca36775c43fa1cd3fdf7028fd4aabec535c57",
+  "note": "Deterministic hash over every file's path, mode, size and sha256, computed by api.attest_browser_image (sh -c, no mounts, no network). Excluded: volatile build paths and the CA trust store / container-runtime markers that build hosts inject. Verified equal across three independent builds per arch: this host, ai-02 (podman, amd64) and the Mac (Colima, arm64), from the executor's per-file listings (kixantrix-michael-bench-local-executor-2 benchmarks/michael/executor/browser-grader)."
+ },
+ "dpkg_note": "dpkg_lock lists Package=Version without architecture; both arches resolve the same versions, so the two lists (and their sha256) are legitimately identical.",
+ "grader_revision": "r5.6 (2027-01-02): r5.4 plus navigation faults (coordinator ruling): any page.goto timeout, and a scenario-raised mb-navigation-stall, is a grader fault (retried on a fresh browser with backoff; persistent -> ungraded), with readyState and pending request URLs recorded; no pid drain after the last probe; image bytes unchanged from r5"
+}

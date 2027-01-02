@@ -256,3 +256,41 @@ def test_assumed_prices_are_labelled(tmp_path):
                     "price": {"mode": "hardware"}}]})
     md = report.markdown(report.build([run], profile=prof))
     assert "box (assumed prices)" in md and "Assumptions (not measured or invoiced): box: user: $4k each" in md
+
+
+def test_image_attachment_mode_counts_per_repo_and_month_only(tmp_path, capsys):
+    import os
+    from session_fixtures import _claude, _events
+    root = tmp_path / "state"
+    def session(name, repo, attachments, when="2026-11-03T09:00:00Z"):
+        (root / name).mkdir(parents=True)
+        _events(root / name / "events.jsonl", [
+            ("session.start", {"sessionId": name, "startTime": when, "context": {"repository": repo}}),
+            ("user.message", {"content": "fix the switch, see screenshot SECRET-TEXT", "attachments": attachments}),
+            ("assistant.message", {"content": "done"})])
+    session("s1", "owner/airball-dvr", [{"type": "file", "path": "/Users/me/Desktop/shot.PNG"},
+                                        {"type": "image", "mimeType": "image/jpeg", "displayName": "x"}])
+    session("s2", "owner/airball-dvr", [{"type": "blob", "mimeType": "image/png"}], when="2026-12-09T09:00:00Z")
+    session("s3", "owner/kerrigan", [{"type": "file", "path": "/repo/notes.md"}])
+    for skipped in ("a45ee9a4-0000", "aedc6f27-1111"):
+        session(skipped, "owner/secret-ops", [{"type": "image", "mimeType": "image/png"}])
+        os.chmod(root / skipped / "events.jsonl", 0)  # opening it would raise
+    claude = tmp_path / "claude" / "proj"
+    claude.mkdir(parents=True)
+    _claude(claude / "c1.jsonl", [{"type": "user", "message": {"content": [
+        {"type": "image", "source": {"type": "base64", "data": "AAAA"}}, {"type": "text", "text": "look"}]}}],
+        session="c1", cwd="/repo")
+    try:
+        assert cli.main(["sessions", "list", "--image-attachments", "--copilot", str(root),
+                         "--claude", str(tmp_path / "claude")]) == 0
+    finally:
+        for skipped in ("a45ee9a4-0000", "aedc6f27-1111"):
+            os.chmod(root / skipped / "events.jsonl", 0o644)
+    out = capsys.readouterr().out
+    data = json.loads(out)
+    assert data["sessions_with_images"] == 3 and data["image_attachments"] == 4
+    rows = {(r["repo"], r["month"]): (r["sessions_with_images"], r["image_attachments"]) for r in data["by_repo_month"]}
+    assert rows[("owner/airball-dvr", "2026-11")] == (1, 2) and rows[("owner/airball-dvr", "2026-12")] == (1, 1)
+    assert ("owner/kerrigan", "2026-11") not in rows and data["attachment_types"]["file"] == 2
+    for leaked in ("SECRET-TEXT", "shot.PNG", "/Users/me", "notes.md", "AAAA", "secret-ops", "0000", "1111"):
+        assert leaked not in out

@@ -1,0 +1,30 @@
+{
+ "task": "airball-shared-switch",
+ "ruling": "coordinator 2027-01-02: task-caused (two rows); go for airball-shared-switch-v2",
+ "trials": "grader r5.3 at native source 08211299: cloud claude-sonnet-5.5, claude-opus-5.5, gpt-6.2-sol, gemini-4-neon x2 each (Mac, Copilot CLI); local Nano E+vision x2, Nano stock control, r5b Nano, r5b Glimmer (executor report 2027-01-02; reports under the executor's owned dir mbr7-v31-cloud-img-<model>-r<n>/ and mbr7-v31-nano-*img*/)",
+ "defects": [
+  {
+   "row": "the Viewers access controls use the shared switch, show their state and save the flipped values",
+   "issue": "the probe read each state word via page.locator('label', {has: switch}).innerText(), requiring an undisclosed <label> wrapper; TASK.md only says each switch is labelled with its text and shows its state. The call was unbounded (Playwright's 30 s default), so the TimeoutError discarded the whole probe; failed in 10 runs with locator.innerText Timeout 30000ms",
+   "fix": "state word read from the nearest ancestor of the switch whose text contains its label (any element); every scenario action bounded by page.setDefaultTimeout(5000 x scale)"
+  },
+  {
+   "row": "when Auto has stepped down it says so after the reason",
+   "issue": "7/11 runs rendered the reason and the stepped-down sentence as adjacent elements, so innerText joined them as 'fpsIt has stepped down'; wording correct, only DOM whitespace differed (stops identical in pass and fail runs)",
+   "fix": "auto-why wording compared whitespace-insensitively (whyCompact), for both auto-why rows; the null checks are unchanged"
+  }
+ ],
+ "observed": {
+  "failing_why": "Auto picked step 5: steady at 31 fpsIt has stepped down for now to keep playback smooth.",
+  "passing_why": "Auto picked step 5: steady at 31 fps It has stepped down for now to keep playback smooth.",
+  "failing_runs": [
+   "cloud claude-sonnet-5.5 r2",
+   "gemini-4-neon r1",
+   "gemini-4-neon r2",
+   "gpt-6.2-sol r1",
+   "local Nano E+vision r1",
+   "Nano stock control"
+  ]
+ },
+ "successor": "airball-shared-switch-v2"
+}

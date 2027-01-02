@@ -1,0 +1,35 @@
+schema_version = "1.4"
+artifacts = ["/app/frontend/apps/viewer/src/lib/layers.js"]
+
+[task]
+name = "kixantrix/michael-airball-scene-layers"
+version = "1.0.0"
+description = "Implement a pure scene-layer planner (stream allow-list, DRM/host exclusions, layer cap, decode budget, fallbacks) for a video player"
+keywords = ["michael-bench", "implement"]
+
+[metadata]
+family = "Implement"
+source_repo = "Kixantrix/airball-dvr"
+base_ref = "02a7d31d3c0326b06004aa1d3f4e46887382d341"
+reference_ref = "7063f0b66cda3d25bf3c58638fc567f8f93afb69"
+history_status = "merged"
+privacy = "private-sanitized"
+outcome_evidence = "held_out_tests"
+estimated_agent_minutes = 25
+denominators = "{\"budget\": 1, \"contract\": 1, \"plan\": 6, \"streams\": 4}"
+task_size = "{\"files_to_read\": 3, \"hidden_checks\": 12, \"hidden_clauses\": 12, \"lines_to_read\": 85, \"oracle_files_changed\": 1, \"oracle_lines_added\": 107, \"oracle_lines_removed\": 1, \"writable_files\": 1}"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 3600.0
+user = "65534"
+network_mode = "no-network"
+
+[environment]
+cpus = 1
+memory_mb = 1024
+workdir = "/app"

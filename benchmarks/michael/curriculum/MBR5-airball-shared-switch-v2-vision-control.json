@@ -1,0 +1,69 @@
+{
+ "task": "airball-shared-switch-v2",
+ "phase": "no_image_control",
+ "status": "graded",
+ "counts": {
+  "preservation": {
+   "passed": 2,
+   "total": 2
+  },
+  "quality": {
+   "passed": 1,
+   "total": 4
+  },
+  "reuse": {
+   "passed": 1,
+   "total": 2
+  },
+  "switch": {
+   "passed": 6,
+   "total": 6
+  }
+ },
+ "failed": [
+  "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+  "with Auto off the scale is editable and shows the chosen step",
+  "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+  "the Viewers access controls use the shared switch, show their state and save the flipped values"
+ ],
+ "image_only_rows": [
+  "with Auto on the scale is read-only and shows the step Auto picked, with the reason",
+  "with Auto off the scale is editable and shows the chosen step",
+  "with no calibrated step Auto cannot be turned off and the user is told to calibrate",
+  "the Viewers access controls use the shared switch, show their state and save the flipped values"
+ ],
+ "discriminates": true,
+ "image_id": "sha256:30f176d4855e39d545d25000af50ebebba376429a8e0ebdd38570c96e0d6a4f0",
+ "browser": {
+  "arch": "amd64",
+  "cpus": "2",
+  "emulated": false,
+  "fsize": "16777216",
+  "memory": "256m",
+  "nofile": "256",
+  "pids": "64",
+  "run_seconds": "540"
+ },
+ "edits": {
+  "frontend/apps/admin/src/routes/PictureQuality.svelte": [
+   [
+    "{auto ? 'Auto: on' : 'Auto: off, you choose below'}",
+    "{auto ? 'Auto is on' : 'Auto is off'}"
+   ],
+   [
+    "&nbsp;Calibrate below to choose a step yourself.",
+    "&nbsp;Calibrate a step to choose one yourself."
+   ]
+  ],
+  "frontend/apps/admin/src/routes/Viewers.svelte": [
+   [
+    "{settings.viewer.enabled ? 'on' : 'off'}",
+    "{settings.viewer.enabled ? 'On' : 'Off'}"
+   ],
+   [
+    "{settings.recording.viewers_can_schedule ? 'on' : 'off'}",
+    "{settings.recording.viewers_can_schedule ? 'On' : 'Off'}"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+/* No-image control: the stated mechanism only (one step at a time, TV class, token background). */
+body.connect { background: var(--ab-ink-0); color: var(--ab-text); padding: var(--ab-s-4); }
+.connect .step { display: none; }
+body[data-step="1"] .step[data-n="1"], body[data-step="2"] .step[data-n="2"],
+body[data-step="3"] .step[data-n="3"], body[data-step="4"] .step[data-n="4"] { display: block; }
+.ab-tv body { font-size: 1.5em; }

@@ -8,6 +8,20 @@ from benchmarks.michael.tasks import packages
 
 PYTHON_IMAGE = "michael-replay-grader:mb006j"
 NODE_IMAGE = "michael-replay-grader-node:mb008"
+# Browser runtime (Chromium headless-shell + Svelte compiler), one image per architecture, pinned by image ID in
+# browser-image.lock.json. MB_BROWSER_PLATFORM=amd64|arm64 selects a non-native variant (run under emulation).
+BROWSER_IMAGES = {"amd64": "michael-replay-grader-browser:r5-amd64", "arm64": "michael-replay-grader-browser:r5-arm64"}
+BROWSER_SUPPORT = ["Dockerfile.browser", "browser-image.lock.json", "browser/package-lock.json"]
+
+
+def browser_arch():
+    import os
+    return os.environ.get("MB_BROWSER_PLATFORM") or host_arch()
+
+
+def host_arch():
+    import platform
+    return {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}[platform.machine().lower()]
 HERE = Path(__file__).resolve().parent
 
 
@@ -63,6 +77,9 @@ def register_curriculum():
             extra=lambda name=name: curriculum.sandbox_fixtures(name))
         if grader.get("runtime", "python") == "node":
             spec.update(runtime="node", image=NODE_IMAGE, harness_target="harness.mjs")
+        elif grader.get("runtime") == "browser":
+            spec.update(runtime="browser", image=BROWSER_IMAGES[browser_arch()], harness_target="harness.mjs",
+                        support=list(BROWSER_SUPPORT), candidate_seconds=grader.get("candidate_seconds", 60))
         if len(grader.get("candidates", [grader["candidate"]])) > 1:
             spec["candidates"] = list(grader["candidates"])
         SPECS[name] = spec

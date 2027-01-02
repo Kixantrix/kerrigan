@@ -27,6 +27,7 @@ PYTHONPATH=src python -m pytest
 | `me-bench public import DATASET@VERSION --store tasks/ --limit N` | Imports a stable subset of a Harbor registry dataset as public-eval tasks, reported separately. |
 | `me-bench --egress-log FILE [--egress-enforce] <command>` and `me-bench egress check FILE --setups setups.yaml` | Logs (or blocks) every host a command and its Python subprocesses contact, then checks the log against the configured endpoints. |
 | `me-bench sessions list --summary [--exclude ID]` | Aggregate-only dry run: counts by month, class, work type and redaction kind, plus parse errors. No previews. |
+| `me-bench sessions list --image-attachments [--exclude-prefix P]` | Aggregate-only: sessions with image attachments and image counts per repo and month, plus attachment-type counts. Images are detected from attachment metadata (type, MIME type, file extension) and never read. Always skips `a45ee9a4*` and `aedc6f27*` session dirs without opening them. |
 | `me-bench judges probe --setups setups.yaml` | One real call per judge to check it answers with no tools. This uses quota. |
 | `me-bench sessions list\|approve\|mine` | Mines your agent sessions (explicit sources, redaction, approval). |
 

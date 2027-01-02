@@ -1,0 +1,180 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voxel Solar System â€” preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: #08090c; color: #aeb2bd;
+    font: 13.5px/1.55 "Inter", "Segoe UI", system-ui, sans-serif;
+    display: flex; justify-content: center; padding: 26px 22px 40px;
+  }
+  .wrap { display: flex; gap: 40px; align-items: flex-start; max-width: 1180px; width: 100%; }
+
+  /* ---- device ---- */
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #shell {
+    position: relative; border-radius: 22px; overflow: hidden;
+    background: #000; cursor: grab; touch-action: none;
+    box-shadow: 0 0 0 1px #23262f, 0 0 0 7px #101218, 0 26px 60px -18px rgba(0,0,0,.95);
+  }
+  #shell:active { cursor: grabbing; }
+  #screen { width: 100%; height: 100%; display: block; }
+  #flash {
+    position: absolute; left: 50%; bottom: 18px; transform: translate(-50%, 6px);
+    background: rgba(14,16,22,.92); border: 1px solid #2c303b; color: #dfe3ec;
+    padding: 6px 13px; border-radius: 999px; font-size: 12px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  #flash.show { opacity: 1; transform: translate(-50%, 0); }
+
+  #dots { display: flex; gap: 7px; }
+  .dot {
+    width: 7px; height: 7px; padding: 0; border-radius: 50%; cursor: pointer;
+    background: #2b2f3a; border: none; transition: background .18s, transform .18s;
+  }
+  .dot.on { background: #8d93a6; transform: scale(1.25); }
+
+  .hint { font-size: 11.5px; color: #5c6070; letter-spacing: .01em; }
+  kbd {
+    background: #16181f; border: 1px solid #2a2d37; border-bottom-width: 2px;
+    border-radius: 4px; padding: 0 4px; font: inherit; font-size: 10.5px; color: #949aa8;
+  }
+
+  /* ---- panel ---- */
+  .side { flex: 1; min-width: 300px; max-width: 420px; padding-top: 4px; }
+  h1 { font-size: 17px; font-weight: 600; color: #eceef3; margin: 0 0 3px; letter-spacing: .005em; }
+  #blurb { font-size: 12.5px; color: #6e7382; margin: 0 0 22px; min-height: 34px; }
+  .group { margin-bottom: 20px; }
+  .lbl {
+    font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+    color: #565a68; margin-bottom: 8px;
+  }
+  .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #101219; border: 1px solid #232630; color: #b3b8c4;
+    padding: 7px 13px; border-radius: 9px; cursor: pointer; font: inherit; font-size: 12.5px;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .pill:hover { background: #171a22; }
+  .pill.on { background: #1c2029; border-color: #454b5c; color: #f0f2f6; }
+  .pill.sm { padding: 5px 11px; font-size: 12px; }
+  .swatches { display: inline-flex; gap: 2px; }
+  .swatches i { width: 8px; height: 8px; border-radius: 2px; display: block; }
+
+  select {
+    background: #101219; border: 1px solid #232630; color: #b3b8c4;
+    border-radius: 9px; padding: 7px 10px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  select option:disabled { color: #4a4e5a; }
+
+  .meta {
+    border-top: 1px solid #191c23; margin-top: 24px; padding-top: 16px;
+    display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 12px;
+  }
+  .meta dt { color: #565a68; }
+  .meta dd { margin: 0; color: #9aa0ae; font-variant-numeric: tabular-nums; }
+  .status { display: inline-flex; align-items: center; gap: 6px; }
+  .status::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%; background: #3f4450;
+  }
+  .status.busy::before { background: #6fd1a0; box-shadow: 0 0 7px #6fd1a0; }
+  .status.idle::before { background: #3f4450; }
+  .note { font-size: 11.5px; color: #565a68; margin-top: 14px; line-height: 1.5; }
+
+  @media (max-width: 860px) {
+    .wrap { flex-direction: column; align-items: center; }
+    .side { max-width: 660px; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="stage">
+    <div id="shell">
+      <canvas id="screen"></canvas>
+      <div id="flash"></div>
+    </div>
+    <div id="dots"></div>
+    <div class="hint">
+      drag the screen or press <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to change pages &middot; <kbd>F</kbd> to fold
+    </div>
+  </div>
+
+  <div class="side">
+    <h1>Voxel Solar System</h1>
+    <p id="blurb"></p>
+
+    <div class="group">
+      <div class="lbl">System</div>
+      <div class="row" id="themes"></div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Device</div>
+      <div class="row" id="devices"></div>
+      <div class="row" style="margin-top:7px">
+        <button class="pill" id="fold">Unfold</button>
+        <span class="hint" id="panel-label"></span>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Ambient event</div>
+      <div class="row">
+        <select id="event">
+          <option value="" data-label="">jump to next&hellip;</option>
+          <option value="comet" data-label="comet">comet</option>
+          <option value="shootingStar" data-label="shooting star">shooting star</option>
+          <option value="satellite" data-label="satellite">satellite</option>
+          <option value="ship" data-label="ship">ship</option>
+          <option value="twinkle" data-label="twinkle">twinkle</option>
+          <option value="starPulse" data-label="star pulse">star pulse</option>
+          <option value="aurora" data-label="aurora">aurora</option>
+          <option value="iceDrift" data-label="ice drift">ice drift</option>
+          <option value="flare" data-label="solar flare">solar flare</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Time</div>
+      <div class="row" id="speeds"></div>
+      <div class="row" style="margin-top:7px">
+        <button class="pill sm" id="shuffle">skip 6 hours</button>
+      </div>
+    </div>
+
+    <dl class="meta">
+      <dt>renderer</dt><dd><span class="status idle" id="status">dormant</span></dd>
+      <dt>schedule</dt><dd id="nextev">&mdash;</dd>
+      <dt>scene clock</dt><dd id="clock">&mdash;</dd>
+    </dl>
+
+    <p class="note">
+      This runs the same renderer the wallpaper uses, at true Fold panel
+      resolution, with the same frame scheduler and easing constants. When it
+      says <em>dormant</em>, the phone would be doing nothing at all.
+      Orbital periods are hours to days, so use the time controls to see the
+      system rearrange itself.
+    </p>
+  </div>
+
+</div>
+
+<script src="js/mathx.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/voxel.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/events.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/preview.js"></script>
+</body>
+</html>
+

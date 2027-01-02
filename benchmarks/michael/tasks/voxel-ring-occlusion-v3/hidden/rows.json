@@ -1,0 +1,595 @@
+[
+ {
+  "original_id": "a moon beyond the far ring arc passes under it",
+  "group": "rings",
+  "probe": {
+   "scenario": "layers",
+   "args": {
+    "cases": [
+     {
+      "theme": "lumina",
+      "off": 0,
+      "t": 1750008200000,
+      "planet": 6,
+      "moon": 0
+     },
+     {
+      "theme": "tidalis",
+      "off": 0,
+      "t": 1750000000000,
+      "planet": 6,
+      "moon": 0
+     },
+     {
+      "theme": "duskreef",
+      "off": 0,
+      "t": 1750004100000,
+      "planet": 6,
+      "moon": 0
+     },
+     {
+      "theme": "velora",
+      "off": 0,
+      "t": 1750024600000,
+      "planet": 6,
+      "moon": 1
+     },
+     {
+      "theme": "lumina",
+      "off": 0,
+      "t": 1750016400000,
+      "planet": 6,
+      "moon": 1
+     },
+     {
+      "theme": "tidalis",
+      "off": 0,
+      "t": 1750028700000,
+      "planet": 6,
+      "moon": 1
+     }
+    ]
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "lumina|0|1750008200000|6|0"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0|1750000000000|6|0"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "duskreef|0|1750004100000|6|0"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "velora|0|1750024600000|6|1"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "lumina|0|1750016400000|6|1"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0|1750028700000|6|1"
+    ],
+    0
+   ]
+  ]
+ },
+ {
+  "original_id": "a moon nearer than the near ring arc is drawn over it",
+  "group": "rings",
+  "probe": {
+   "scenario": "layers",
+   "args": {
+    "cases": [
+     {
+      "theme": "lumina",
+      "off": 0,
+      "t": 1750008200000,
+      "planet": 6,
+      "moon": 1
+     },
+     {
+      "theme": "tidalis",
+      "off": 0,
+      "t": 1750012300000,
+      "planet": 6,
+      "moon": 0
+     },
+     {
+      "theme": "duskreef",
+      "off": 0.75,
+      "t": 1750016400733,
+      "planet": 3,
+      "moon": 0
+     },
+     {
+      "theme": "velora",
+      "off": 0,
+      "t": 1750032800000,
+      "planet": 6,
+      "moon": 0
+     },
+     {
+      "theme": "lumina",
+      "off": 0,
+      "t": 1750016400000,
+      "planet": 6,
+      "moon": 0
+     },
+     {
+      "theme": "tidalis",
+      "off": 0,
+      "t": 1750036900000,
+      "planet": 6,
+      "moon": 0
+     }
+    ]
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "lumina|0|1750008200000|6|1"
+    ],
+    3
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0|1750012300000|6|0"
+    ],
+    3
+   ],
+   [
+    "path_equal",
+    [
+     "duskreef|0.75|1750016400733|3|0"
+    ],
+    3
+   ],
+   [
+    "path_equal",
+    [
+     "velora|0|1750032800000|6|0"
+    ],
+    3
+   ],
+   [
+    "path_equal",
+    [
+     "lumina|0|1750016400000|6|0"
+    ],
+    3
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0|1750036900000|6|0"
+    ],
+    3
+   ]
+  ]
+ },
+ {
+  "original_id": "a ringless planet still hides moons behind it",
+  "group": "preservation",
+  "probe": {
+   "scenario": "layers",
+   "args": {
+    "cases": [
+     {
+      "theme": "lumina",
+      "off": 0.25,
+      "t": 1750000000244,
+      "planet": 0,
+      "moon": 0
+     },
+     {
+      "theme": "tidalis",
+      "off": 0.25,
+      "t": 1750004100244,
+      "planet": 0,
+      "moon": 0
+     },
+     {
+      "theme": "duskreef",
+      "off": 0.25,
+      "t": 1750016400244,
+      "planet": 2,
+      "moon": 0
+     },
+     {
+      "theme": "velora",
+      "off": 1,
+      "t": 1750000000977,
+      "planet": 7,
+      "moon": 0
+     },
+     {
+      "theme": "lumina",
+      "off": 0.25,
+      "t": 1750012300244,
+      "planet": 0,
+      "moon": 0
+     },
+     {
+      "theme": "tidalis",
+      "off": 0.25,
+      "t": 1750008200244,
+      "planet": 0,
+      "moon": 0
+     }
+    ]
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "lumina|0.25|1750000000244|0|0"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0.25|1750004100244|0|0"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "duskreef|0.25|1750016400244|2|0"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "velora|1|1750000000977|7|0"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "lumina|0.25|1750012300244|0|0"
+    ],
+    0
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0.25|1750008200244|0|0"
+    ],
+    0
+   ]
+  ]
+ },
+ {
+  "original_id": "a ringless planet still shows moons in front of it",
+  "group": "preservation",
+  "probe": {
+   "scenario": "layers",
+   "args": {
+    "cases": [
+     {
+      "theme": "lumina",
+      "off": 0.25,
+      "t": 1750008200244,
+      "planet": 0,
+      "moon": 0
+     },
+     {
+      "theme": "tidalis",
+      "off": 0.25,
+      "t": 1750000000244,
+      "planet": 0,
+      "moon": 0
+     },
+     {
+      "theme": "duskreef",
+      "off": 0.25,
+      "t": 1750012300244,
+      "planet": 2,
+      "moon": 0
+     },
+     {
+      "theme": "velora",
+      "off": 1,
+      "t": 1750004100977,
+      "planet": 7,
+      "moon": 1
+     },
+     {
+      "theme": "lumina",
+      "off": 1,
+      "t": 1750000000977,
+      "planet": 7,
+      "moon": 1
+     },
+     {
+      "theme": "tidalis",
+      "off": 0.25,
+      "t": 1750016400244,
+      "planet": 0,
+      "moon": 0
+     }
+    ]
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "lumina|0.25|1750008200244|0|0"
+    ],
+    1
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0.25|1750000000244|0|0"
+    ],
+    1
+   ],
+   [
+    "path_equal",
+    [
+     "duskreef|0.25|1750012300244|2|0"
+    ],
+    1
+   ],
+   [
+    "path_equal",
+    [
+     "velora|1|1750004100977|7|1"
+    ],
+    1
+   ],
+   [
+    "path_equal",
+    [
+     "lumina|1|1750000000977|7|1"
+    ],
+    1
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0.25|1750016400244|0|0"
+    ],
+    1
+   ]
+  ]
+ },
+ {
+  "original_id": "the rest of each frame is drawn exactly as before",
+  "group": "preservation",
+  "probe": {
+   "scenario": "frameUnchanged",
+   "args": {
+    "frames": [
+     {
+      "theme": "lumina",
+      "off": 0,
+      "t": 1750008200000
+     },
+     {
+      "theme": "tidalis",
+      "off": 0,
+      "t": 1750000000000
+     },
+     {
+      "theme": "duskreef",
+      "off": 0,
+      "t": 1750004100000
+     },
+     {
+      "theme": "velora",
+      "off": 0,
+      "t": 1750024600000
+     },
+     {
+      "theme": "lumina",
+      "off": 0,
+      "t": 1750016400000
+     },
+     {
+      "theme": "tidalis",
+      "off": 0,
+      "t": 1750028700000
+     },
+     {
+      "theme": "lumina",
+      "off": 0,
+      "t": 1750012300000
+     },
+     {
+      "theme": "tidalis",
+      "off": 0,
+      "t": 1750004100000
+     },
+     {
+      "theme": "duskreef",
+      "off": 0,
+      "t": 1750008200000
+     },
+     {
+      "theme": "velora",
+      "off": 0,
+      "t": 1750000000000
+     },
+     {
+      "theme": "lumina",
+      "off": 0,
+      "t": 1750020500000
+     },
+     {
+      "theme": "tidalis",
+      "off": 0,
+      "t": 1750032800000
+     }
+    ]
+   }
+  },
+  "clauses": [
+   [
+    "path_equal",
+    [
+     "lumina|0|1750008200000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0|1750000000000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "duskreef|0|1750004100000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "velora|0|1750024600000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "lumina|0|1750016400000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0|1750028700000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "lumina|0|1750012300000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0|1750004100000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "duskreef|0|1750008200000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "velora|0|1750000000000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "lumina|0|1750020500000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ],
+   [
+    "path_equal",
+    [
+     "tidalis|0|1750032800000"
+    ],
+    {
+     "sameOtherDraws": true,
+     "sameMoons": true,
+     "unknownDraws": 0
+    }
+   ]
+  ]
+ }
+]
