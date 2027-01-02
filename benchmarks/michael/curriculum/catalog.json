@@ -2131,7 +2131,7 @@
    "long_horizon": false,
    "summary": "Vision input: target screenshots of the switch in each screen; build one shared ui-kit Switch and use it for Auto, Start with this PC and the Viewers toggles.",
    "history_status": "merged",
-   "package": "airball-shared-switch-v2",
+   "package": "airball-shared-switch-v3",
    "provenance_kind": "merged-pr",
    "grader_image": "michael-replay-grader-browser:r5",
    "round": 5,
@@ -2149,7 +2149,8 @@
     "hidden_clauses": 63
    },
    "retired_packages": [
-    "airball-shared-switch"
+    "airball-shared-switch",
+    "airball-shared-switch-v2"
    ]
   },
   {

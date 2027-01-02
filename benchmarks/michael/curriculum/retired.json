@@ -449,7 +449,7 @@
   },
   "airball-shared-switch": {
    "by": "coordinator ruling 2027-01-02",
-   "superseded_by": "airball-shared-switch-v2",
+   "superseded_by": "airball-shared-switch-v3",
    "reason": "task-caused (r5.3 cohort): the Viewers probe required an undisclosed <label> wrapper and an unbounded innerText timed out the probe; the stepped-down auto-why check compared DOM whitespace between adjacent elements",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR5-airball-shared-switch-task-adjudication.json",
@@ -463,6 +463,15 @@
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR5-voxel-ring-occlusion-v2-task-adjudication.json",
     "sha256": "4b8613d7af4c4d4d3c21fb6ed3f5f7bf988b6d48e217af3cc4b6d8e27cc5ee97"
+   }
+  },
+  "airball-shared-switch-v2": {
+   "by": "coordinator ruling 2027-01-02",
+   "superseded_by": "airball-shared-switch-v3",
+   "reason": "nondeterministic on ai-01 (r54): the 5 s default action bound also bounded page.goto, which sometimes exceeds 5 s there, so random rows failed with a navigation TimeoutError",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-airball-shared-switch-v2-task-adjudication.json",
+    "sha256": "33f99290fe5ef984dba8de5c36f896fa062d43e271471dac42667ccae139f9d7"
    }
   }
  },

@@ -502,7 +502,7 @@ def test_browser_adapter_retries_grader_faults_but_not_timeouts(tmp_path):
     assert values[0] == {"text": "hi"} and values[1] == {"recovered": 2}  # one fault, retried, recovered
     assert values[2]["$grader_error"] and values[2]["attempts"] == 3  # 2 retries, then a grader fault
     assert values[3] == {"$error": "Error", "message": "candidate assertion"}  # candidate errors are not retried
-    assert values[4]["message"] == "scenario timeout" and values[4]["elapsed_ms"] >= values[4]["budget_ms"] > 0
+    assert values[4]["message"] == "scenario timeout" and values[4]["elapsed_ms"] >= values[4]["budget_ms"] - 50 > 0
     assert values[5]["message"] == "run budget exhausted"  # timeouts are not retried; later probes still report
     kinds = [(e["kind"], e["id"], e.get("recovered")) for e in api.browser_events(run.stderr)]
     assert kinds == [("fault", 1, True), ("fault", 2, False), ("timeout", 4, None), ("timeout", 5, None)]

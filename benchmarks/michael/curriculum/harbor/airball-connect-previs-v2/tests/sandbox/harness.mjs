@@ -35,16 +35,30 @@ class ProbeTimeout extends Error {}
 let browser = null;
 let context = null;
 let crashed = null;
+// Single-process relaunches: a new Chromium launched while the closed one's processes still count against the
+// container's 64-pid cgroup can die at launch ("Target page, context or browser has been closed", ai-01). Wait
+// (bounded) until the cgroup holds no more tasks outside this Node process than it did at startup (Node's own
+// thread count grows, so it is subtracted).
+const read = (path) => { try { return readFileSync(path, "utf8"); } catch { return null; } };
+const threads = () => Number((read("/proc/self/status") ?? "").match(/^Threads:\s+(\d+)/m)?.[1] ?? NaN);
+const others = () => Number(read("/sys/fs/cgroup/pids.current")) - threads();
+const BASE_OTHERS = others();
+async function drained(ms = 5000 * SCALE) {
+  if (!Number.isFinite(BASE_OTHERS)) return;
+  const end = Date.now() + ms;
+  while (Date.now() < end && others() > BASE_OTHERS) await new Promise((r) => setTimeout(r, 25));
+}
 async function reset() {
   await context?.close().catch(() => {});
   await browser?.close().catch(() => {});
   context = null;
   browser = null;
+  await drained();
 }
 async function page() {
   try {
     if (context) await context.close().catch(() => {});
-    if (SINGLE && browser) await browser.close().catch(() => {});
+    if (SINGLE && browser) { await browser.close().catch(() => {}); browser = null; await drained(); }
     if (SINGLE || !browser || !browser.isConnected()) {
       browser = await chromium.launch({ executablePath: "/opt/chromium/headless-shell", args: ARGS, logger,
         timeout: 60000 * SCALE });
@@ -101,7 +115,7 @@ for (const [index, probe] of probes.entries()) {
       } else if (isFault(error)) {
         faults.push({ attempt, message, ms: Date.now() - started, crashed, log: log.join("\n").slice(-1024) });
         await reset();
-        if (attempt < RETRIES) continue;
+        if (attempt < RETRIES) { await new Promise((r) => setTimeout(r, 1000 * (attempt + 1) * SCALE)); continue; }
         value = { $grader_error: "browser launch or crash", attempts: attempt + 1, faults };
       } else {
         value = { $error: String(error?.name ?? "Error"), message };
