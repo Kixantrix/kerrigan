@@ -36,7 +36,8 @@ def digest(data):
 def git(root, *args):
     result = subprocess.run(
         ["git", "-C", str(root), *args], capture_output=True, check=False,
-        env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1"},
+        env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1",
+             "GIT_ALLOW_PROTOCOL": "", "GIT_TERMINAL_PROMPT": "0"},
     )
     if result.returncode:
         raise InstallError(f"git {' '.join(args)}: {result.stderr.decode(errors='replace').strip()}")
@@ -56,10 +57,16 @@ def safe_path(root, relative):
 
 
 def worktree(directory):
-    absolute = Path(os.path.abspath(directory))
-    for path in (absolute, *absolute.parents):
+    raw = Path(directory)
+    if not raw.is_absolute():
+        raw = Path.cwd() / raw
+    path = Path(raw.anchor)
+    # Check each supplied prefix before abspath can erase symlink/.. traversal.
+    for part in raw.parts[1:]:
+        path = path / part
         if path.is_symlink():
             raise InstallError(f"symlink worktree path is not allowed: {path}")
+    absolute = Path(os.path.abspath(raw))
     if not absolute.is_dir():
         raise InstallError(f"worktree directory does not exist: {absolute}")
     top = Path(os.fsdecode(git(absolute, "rev-parse", "--show-toplevel")).strip()).resolve()

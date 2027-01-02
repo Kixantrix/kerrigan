@@ -64,6 +64,9 @@ worktree roots, with no symlink path components. The source must have the
 reviewed commit object locally and matching checked-out bundle bytes. A local
 checkout or transferred Git bundle supports entirely offline installation.
 The installer never fetches or executes source scripts.
+Git lazy fetching and all transports are disabled even for partial/promisor
+clones; a missing local object fails instead of retrieving it. Supplied path
+components are checked for symlinks before normalization can erase `..`.
 
 ```bash
 # SOURCE is a separate reviewed Kerrigan checkout, TARGET one authorized satellite.

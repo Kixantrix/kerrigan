@@ -206,6 +206,40 @@ class InstallationTests(unittest.TestCase):
         with self.assertRaisesRegex(installer.InstallError, "regular file"):
             installer.make_manifest(self.source, revision)
 
+    def test_symlink_dotdot_is_checked_before_path_normalization(self):
+        external = self.root / "external"
+        external.mkdir()
+        child = external / "child"
+        child.mkdir()
+        other = external / "target"
+        other.mkdir()
+        self.git(other, "init", "-q")
+        link = self.root / "link"
+        link.symlink_to(child, target_is_directory=True)
+        supplied = str(link) + "/../target"
+        self.assertEqual(Path(supplied).resolve(), other)
+        with self.assertRaisesRegex(installer.InstallError, "symlink"):
+            installer.install(self.source, supplied, self.manifest)
+        self.assertFalse((self.target / ".github").exists())
+        self.assertFalse((other / ".github").exists())
+        with self.assertRaisesRegex(installer.InstallError, "symlink"):
+            installer.worktree(str(link) + "/../source")
+
+    def test_missing_partial_clone_blobs_do_not_trigger_transport(self):
+        self.git(self.source, "config", "uploadpack.allowFilter", "true")
+        partial = self.root / "partial"
+        subprocess.run(["git", "clone", "-q", "--filter=blob:none", "--no-checkout",
+                        self.source.as_uri(), str(partial)], check=True)
+        # A local promisor remote is available: unrestricted Git would fetch it.
+        with self.assertRaises(installer.InstallError):
+            installer.make_manifest(partial, self.revision)
+        path = installer.FILES[0]
+        unrestricted = subprocess.check_output(
+            ["git", "-C", str(partial), "show", f"{self.revision}:{path}"],
+            stderr=subprocess.DEVNULL,
+        )
+        self.assertEqual(unrestricted, (self.source / path).read_bytes())
+
     def test_symlink_target_source_and_root_attacks(self):
         outside = self.root / "outside"
         outside.mkdir()
