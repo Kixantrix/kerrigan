@@ -72,7 +72,7 @@
   "cpus_note": "browser image only (other runtimes keep --cpus 1): ai-02 rootless podman at --cpus 1 timed out probes (coordinator ruling 2026-12-30)",
   "fault_policy": {
    "retries": 2,
-   "retried": "browser launch failure, renderer crash, browser disconnect ('Target page, context or browser has been closed') during a probe; each rerun on a fresh browser; before each retry the adapter waits until the container's pid cgroup has drained (bounded 5 s x scale) and backs off 1 s x attempt",
+   "retried": "browser launch failure, renderer crash, browser disconnect ('Target page, context or browser has been closed') during a probe; each rerun on a fresh browser; before each retry the adapter waits until the container's pid cgroup has drained (bounded 5 s x scale) and backs off 1 s x attempt; a navigation stall (goto timeout while the page still answers evaluate within 2 s x scale) counts as a grader fault",
    "persisting_fault": "probe reports $grader_error; the host refuses to grade the run (status ungraded, error 'GraderError:grader-error: ...'), never a row fail",
    "timeouts": "never retried; per-probe 60 s x MB_TIMEOUT_SCALE, all probes share MB_RUN_SECONDS = run budget - 60 s; a timeout is a row observation with elapsed_ms and budget_ms",
    "run_budget_seconds": "max(task candidate_seconds, 600), x8 under emulation",
@@ -116,5 +116,5 @@
   "note": "Deterministic hash over every file's path, mode, size and sha256, computed by api.attest_browser_image (sh -c, no mounts, no network). Excluded: volatile build paths and the CA trust store / container-runtime markers that build hosts inject. Verified equal across three independent builds per arch: this host, ai-02 (podman, amd64) and the Mac (Colima, arm64), from the executor's per-file listings (kixantrix-michael-bench-local-executor-2 benchmarks/michael/executor/browser-grader)."
  },
  "dpkg_note": "dpkg_lock lists Package=Version without architecture; both arches resolve the same versions, so the two lists (and their sha256) are legitimately identical.",
- "grader_revision": "r5.4 (2027-01-02): r5.3 plus pid-cgroup drain after each browser close and 1 s x attempt backoff before launch/crash retries (ai-01 launch faults); image bytes unchanged from r5"
+ "grader_revision": "r5.5 (2027-01-02): r5.4 plus navigation-stall classification: a page.goto timeout on a page whose JavaScript still answers within 2 s is a grader fault (retried on a fresh browser; persistent -> ungraded), a page that no longer answers keeps the TimeoutError as a row observation; no pid drain after the last probe; image bytes unchanged from r5"
 }

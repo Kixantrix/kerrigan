@@ -477,6 +477,20 @@ export async function closeOnce(args, ctx) {
 export async function closeAlways(args, ctx) { return kill(await ctx.page()); }
 export async function hang(args, ctx) { await ctx.page(); return new Promise(() => {}); }
 export async function boom() { throw new Error("candidate assertion"); }
+async function routed(ctx, body, stallOnce) {
+  const page = await ctx.page();
+  await page.route("http://mb.local/**", (route) => {
+    if (route.request().url().endsWith("/slow.png")) {
+      if (stallOnce && !existsSync("/work/stalled")) { writeFileSync("/work/stalled", "1"); return; }  // never fulfilled
+      return route.fulfill({ status: 404, body: "" });
+    }
+    return route.fulfill({ contentType: "text/html", body });
+  });
+  await page.goto("http://mb.local/", { timeout: 1500 });
+  return { loaded: await page.evaluate(() => document.readyState) };
+}
+export async function stallOnce(args, ctx) { return routed(ctx, '<img src="/slow.png">', true); }
+export async function busyLoop(args, ctx) { return routed(ctx, "<script>for (;;) {}</script>", false); }
 """
 
 
@@ -487,7 +501,7 @@ def test_browser_adapter_retries_grader_faults_but_not_timeouts(tmp_path):
     app.mkdir()
     (app / "scenarios.mjs").write_text(FAULT_SCENARIOS)
     (app / "harness.mjs").write_bytes((api.HERE / "harnesses/browser_scenarios.mjs").read_bytes())
-    names = ["ok", "closeOnce", "closeAlways", "boom", "hang", "ok"]
+    names = ["ok", "closeOnce", "closeAlways", "boom", "stallOnce", "busyLoop", "hang", "ok"]
     (app / "probes.json").write_text(json.dumps([{"scenario": n} for n in names]))
     app.chmod(0o755)
     for f in app.iterdir():
@@ -495,14 +509,16 @@ def test_browser_adapter_retries_grader_faults_but_not_timeouts(tmp_path):
     run = subprocess.run(["docker", "run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
                           "--memory", "256m", "--cpus", "2", "--pids-limit", "64", "--ulimit", "nofile=256:256",
                           "--tmpfs", "/work:rw,noexec,nosuid,size=16m,mode=1777", "-v", f"{app}:/work/app:ro",
-                          "--user", "65534:65534", "-e", "TMPDIR=/work", "-e", "HOME=/work", "-e", "MB_RUN_SECONDS=15",
+                          "--user", "65534:65534", "-e", "TMPDIR=/work", "-e", "HOME=/work", "-e", "MB_RUN_SECONDS=30",
                           specs.BROWSER_IMAGES["amd64"], "node", "/work/app/harness.mjs"],
                          capture_output=True, timeout=300)
     values = [json.loads(line)["value"] for line in run.stdout.splitlines()]
     assert values[0] == {"text": "hi"} and values[1] == {"recovered": 2}  # one fault, retried, recovered
     assert values[2]["$grader_error"] and values[2]["attempts"] == 3  # 2 retries, then a grader fault
     assert values[3] == {"$error": "Error", "message": "candidate assertion"}  # candidate errors are not retried
-    assert values[4]["message"] == "scenario timeout" and values[4]["elapsed_ms"] >= values[4]["budget_ms"] - 50 > 0
-    assert values[5]["message"] == "run budget exhausted"  # timeouts are not retried; later probes still report
+    assert values[4] == {"loaded": "complete"}  # a stalled load on a responsive page is a grader fault, retried
+    assert values[5]["$error"] == "TimeoutError" and "page.goto" in values[5]["message"]  # a hung page is not
+    assert values[6]["message"] == "scenario timeout" and values[6]["elapsed_ms"] >= values[6]["budget_ms"] - 50 > 0
+    assert values[7]["message"] == "run budget exhausted"  # timeouts are not retried; later probes still report
     kinds = [(e["kind"], e["id"], e.get("recovered")) for e in api.browser_events(run.stderr)]
-    assert kinds == [("fault", 1, True), ("fault", 2, False), ("timeout", 4, None), ("timeout", 5, None)]
+    assert kinds == [("fault", 1, True), ("fault", 2, False), ("fault", 4, True), ("timeout", 6, None), ("timeout", 7, None)]
