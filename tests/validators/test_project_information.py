@@ -1,0 +1,179 @@
+"""PI-001 synthetic unit/integration checks; environment: cloud-linux."""
+
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+from tools.validators.project_information import (
+    END, START, body_digest, extract_record, render_block, replace_record, validate_record,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+EXAMPLE = ROOT / ".github/skills/project-information/example.json"
+
+
+class ProjectInformationTests(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads(EXAMPLE.read_text())
+
+    def test_unknown_stale_and_separate_lifecycle(self):
+        self.record["standing"]["review_after"] = self.record["standing"]["observed_at"]
+        self.assertEqual(validate_record(self.record), [])
+        checkpoint = self.record["checkpoints"][0]
+        self.assertEqual(checkpoint["release"]["assurance"], "unknown")
+        self.assertEqual(extract_record(render_block(self.record)), self.record)
+
+    def test_claim_evidence_and_freshness_errors(self):
+        for change, message in [
+            ({"source_ids": []}, "require source evidence"),
+            ({"source_ids": ["missing"]}, "unknown sources ID"),
+            ({"assurance": "unknown"}, "unknown requires null"),
+            ({"value": None}, "require a value"),
+            ({"observed_at": "2027-01-04T12:00:00Z"}, "observed_at <= updated_at"),
+            ({"review_after": "2026-01-01T12:00:00Z"}, "review_after >= observed_at"),
+            ({"observed_at": "2027-01-01T10:00:00Z"}, "source observation exceeds"),
+        ]:
+            with self.subTest(change=change):
+                record = copy.deepcopy(self.record)
+                record["standing"].update(change)
+                self.assertIn(message, "\n".join(validate_record(record)))
+        self.record["sources"][1]["revision"] = None
+        self.assertIn("requires a source revision", "\n".join(validate_record(self.record)))
+
+    def test_duplicate_ids_and_bad_references(self):
+        for group in ["sources", "pillars", "checkpoints", "actions", "metrics", "artifacts"]:
+            with self.subTest(group=group):
+                record = copy.deepcopy(self.record)
+                record[group].append(copy.deepcopy(record[group][0]))
+                self.assertIn("duplicate IDs", "\n".join(validate_record(record)))
+        self.record["next_checkpoint_id"] = "missing"
+        self.record["checkpoints"][0]["pillar_id"] = "missing"
+        self.record["actions"][0]["checkpoint_id"] = "missing"
+        self.record["artifacts"][0]["source_id"] = "missing"
+        self.assertEqual(len(validate_record(self.record)), 4)
+
+    def test_schema_and_uri_bounds(self):
+        for field, value, message in [
+            ("version", 2, "expected version 1"),
+            ("version", True, "expected version 1"),
+            ("updated_at", "2027-01-01", "RFC3339"),
+            ("metrics", [{}] * 51, "length outside"),
+            ("standing", {"value": "bare assertion"}, "required"),
+        ]:
+            with self.subTest(field=field):
+                record = copy.deepcopy(self.record)
+                record[field] = value
+                self.assertIn(message, "\n".join(validate_record(record)))
+        for uri in ["http://github.com/a/b", "https://user:secret@github.com/a/b",
+                    "https://github.com/a/b/extra", "https://github.com/a/b?x=1",
+                    "https://github.com/../b", "https://github.com/a/%62"]:
+            with self.subTest(uri=uri):
+                record = copy.deepcopy(self.record)
+                record["project"]["repositories"] = [uri]
+                self.assertTrue(validate_record(record))
+        self.record["metrics"][0]["reading"]["value"] = float("inf")
+        self.assertIn("finite", "\n".join(validate_record(self.record)))
+        self.record["metrics"][0]["reading"]["value"] = 10 ** 1000
+        self.assertIn("binary64", "\n".join(validate_record(self.record)))
+
+    def test_record_and_containing_issue_identity(self):
+        self.assertEqual(extract_record(render_block(self.record),
+                         issue_url=self.record["project"]["tracking_issue"]), self.record)
+        with self.assertRaisesRegex(ValueError, "containing issue"):
+            extract_record(render_block(self.record), issue_url="https://github.com/a/b/issues/2")
+        self.record["project"]["tracking_issue"] = "https://github.com/a/b/pull/1"
+        self.assertIn("canonical repository issue", "\n".join(validate_record(self.record)))
+
+    def test_malformed_multiple_and_duplicate_json_sections(self):
+        block = render_block(self.record)
+        for body in ["no record", block + "\n" + block, block.replace(END, ""),
+                     block.replace(":v1", ":v2"), block.replace("```json", "```"),
+                     block.replace('"version": 1,', '"version": 1, "version": 1,'),
+                     block + "\n<!-- project-information:v1 -->",
+                     block.replace(START, "prefix " + START)]:
+            with self.subTest(body=body[:80]):
+                with self.assertRaises(ValueError):
+                    extract_record(body)
+
+    def test_existing_record_update_preserves_human_prose(self):
+        before = "# Human plan\r\nKeep the approved direction: café.\r\n\r\n"
+        after = "\r\n\r\n## Human decisions\r\nDo not release yet.\r\n"
+        original = before + render_block(self.record).replace("\n", "\r\n") + after
+        self.record["standing"]["value"] = "Waiting for owner"
+        updated = replace_record(original, self.record, expected_digest=body_digest(original))
+        self.assertTrue(updated.startswith(before))
+        self.assertTrue(updated.endswith(after))
+        self.assertEqual(extract_record(updated), self.record)
+        self.assertEqual(extract_record(updated)["actions"][0]["kind"], "human-decision")
+
+    def test_concurrent_prose_or_record_edit_rejected(self):
+        body = render_block(self.record)
+        for latest in [body + "\nNew human decision", body.replace("Recorded", "Changed")]:
+            with self.subTest(latest=latest[-30:]):
+                with self.assertRaisesRegex(ValueError, "stale issue body"):
+                    replace_record(latest, self.record, expected_digest=body_digest(body))
+
+    def test_identity_and_backward_time_rejected(self):
+        body = render_block(self.record)
+        changed = copy.deepcopy(self.record)
+        changed["project"]["owner"] = "another-owner"
+        with self.assertRaisesRegex(ValueError, "immutable"):
+            replace_record(body, changed, expected_digest=body_digest(body))
+        changed = copy.deepcopy(self.record)
+        changed["updated_at"] = "2027-01-01T11:30:00Z"
+        def move_observation(value):
+            if isinstance(value, dict):
+                if "assurance" in value:
+                    value["observed_at"] = "2027-01-01T11:00:00Z"
+                for child in value.values():
+                    move_observation(child)
+            elif isinstance(value, list):
+                for child in value:
+                    move_observation(child)
+        move_observation(changed)
+        with self.assertRaisesRegex(ValueError, "backwards"):
+            replace_record(body, changed, expected_digest=body_digest(body))
+        with self.assertRaisesRegex(ValueError, "required"):
+            replace_record(body, {}, expected_digest=body_digest(body))
+
+    def test_source_revision_time_and_duplicate_evidence(self):
+        for change, message in [
+            ({"revision": " "}, "required pattern"),
+            ({"observed_at": "2027-01-03T12:00:00Z"}, "exceeds updated_at"),
+            ({"uri": "https://@github.com/a/b"}, "without credentials"),
+        ]:
+            with self.subTest(change=change):
+                record = copy.deepcopy(self.record)
+                record["sources"][0].update(change)
+                self.assertIn(message, "\n".join(validate_record(record)))
+        self.record["standing"]["source_ids"] *= 2
+        self.assertIn("duplicate values", "\n".join(validate_record(self.record)))
+
+    def test_utf8_record_and_rendered_block_bounds(self):
+        block = render_block(self.record) + "\n"
+        boundary = block + "x" * (60000 - len(block.encode("utf-8")))
+        self.assertEqual(extract_record(boundary), self.record)
+        with self.assertRaisesRegex(ValueError, "60000"):
+            extract_record(boundary + "x")
+        statement = self.record["standing"]
+        self.record["blockers"] = [
+            {"id": f"block-{i}", "statement": {**statement, "value": "é" * 1900}}
+            for i in range(20)
+        ]
+        self.assertIn("60000", "\n".join(validate_record(self.record)))
+        with self.assertRaisesRegex(ValueError, "60000"):
+            render_block(self.record)
+
+    def test_cli_and_oversized_body(self):
+        result = subprocess.run([sys.executable, str(ROOT / "tools/validators/project_information.py"),
+                                 str(EXAMPLE)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        with self.assertRaisesRegex(ValueError, "60000"):
+            extract_record("x" * 60001)
+
+
+if __name__ == "__main__":
+    unittest.main()

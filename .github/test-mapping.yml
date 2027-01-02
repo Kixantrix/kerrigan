@@ -25,6 +25,10 @@ mappings:
     notes: "Simple metrics extraction script, manual verification needed"
 
   # Validators - Critical validation tools
+  - source: "tools/validators/project_information.py"
+    tests: "tests/validators/test_project_information.py"
+    notes: "Opt-in v1 record validation and offline issue-body preservation"
+
   - source: "tools/validators/check_artifacts.py"
     tests: "tests/test_automation.py"
     notes: "Artifact validator tested in automation test suite"
