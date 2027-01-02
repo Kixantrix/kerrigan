@@ -1,0 +1,27 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "f02c9b2043e7c3ff1e509450c2a766fe5e1456348384086bef410be14561f11f",
+ "counts_as_model_failure": true,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2027-01-02",
+ "decision": "Coordinator ruling 2027-01-02: model failure (split panel resolved). see evidence.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_01NqRXGUUETwUHojWSVF8oYv",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failing row: 'a moon beyond the far ring arc passes under it' (rings 1/2; preservation 3/3). It is the same row Opus r1 fails (ruled model by the panel) and both gpt runs fail. Curriculum confirmed the row is visible in the frames; Nano, Gemini and Sonnet pass it."
+ ],
+ "evidence_root": "mbr7-v31r54-cloud-img-claude-opus-5.5-r2",
+ "failure_modes": [
+  "model-failure-unclassified"
+ ],
+ "graderReportSha256": "1ecf6fb47af204c08dbc89a28beb74f964f1300fd9263152165734fde5d5e041",
+ "kind": "deterministic-attribution-resolution",
+ "model": "claude-opus-5.5",
+ "originalPanelSha256": "98197b07d46a41e7461d4fd90dbf83b618e25eab2b89c1e8c7861676e8d9e6eb",
+ "outcomeSha256": "8ab82e7cb9d4201f8271ee3b53ec2832abc4e991fc160142cbefcc7be44e51f1",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "voxel-ring-occlusion-v3"
+}

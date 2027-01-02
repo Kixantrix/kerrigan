@@ -1,0 +1,28 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "ec71db2b0a2fd85f0c771aa3b380158455ebf62fe906fe750fff4c2cd25fe032",
+ "counts_as_model_failure": true,
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2027-01-02",
+ "decision": "Coordinator ruling 2027-01-02: model failure (split panel resolved). gpt-6.2-sol image rows are model with the disclosed note; see evidence.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_01NqRXGUUETwUHojWSVF8oYv",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "Only failing row: 'the Viewers access controls use the shared switch, show their state and save the flipped values' (reuse 1/2; switch 6/6, quality 4/4, preservation 2/2). Observed allowWord is empty: the allow switch shows no state word. It is a real observation, not a navigation timeout, and identical in gpt r2 (ruled model).",
+  "Disclosed note: gpt-6.2-sol did not use the available view_image op (called it in 1 of 6 tasks; 6-11 calls per task for other models) and tried to decode images from bytes. CLI forwarding of view_image pixels to gpt-6.2-sol is verified (vision-forward-check, r54)."
+ ],
+ "evidence_root": "mbr7-v31r54-cloud-img-gpt-6.2-sol-r1",
+ "failure_modes": [
+  "model-failure-unclassified"
+ ],
+ "graderReportSha256": "063bebc0a89376f555edbcf67e24385b2a5abc3bd372583cc636e5ca3de631db",
+ "kind": "deterministic-attribution-resolution",
+ "model": "gpt-6.2-sol",
+ "originalPanelSha256": "a88f9722964353c151a448e78480420e153550024edcc0b829c85c88aff6eb05",
+ "outcomeSha256": "34780f7c2514e179ac2a84c0bb3b32cb6351a4f35bbdf28a4d41e14b7ad02008",
+ "repeat": 1,
+ "schema_version": 1,
+ "subject_rerun": false,
+ "task": "airball-shared-switch-v2"
+}
