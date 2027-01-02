@@ -185,6 +185,29 @@ class ProjectInformationTests(unittest.TestCase):
         self.assertEqual(validate_record(old), [])
         self.assertEqual(extract_record(render_block(old)), old)
 
+    def test_array_values_in_enum_and_const_fields_return_errors(self):
+        for target, key in [("record", "version"), ("claim", "assurance"),
+                            ("project", "boundary"), ("resource", "access")]:
+            with self.subTest(key=key):
+                record = copy.deepcopy(self.record)
+                parent = {"record": record, "claim": record["standing"],
+                          "project": record["project"],
+                          "resource": record["artifacts"][1]["resource"]}[target]
+                parent[key] = ["invalid"]
+                self.assertTrue(validate_record(record))
+                with self.assertRaises(ValueError):
+                    render_block(record)
+
+    def test_marker_text_round_trips_and_updates(self):
+        self.record["standing"]["value"] = f"Describe {START} and {END} literally."
+        block = render_block(self.record)
+        self.assertEqual(block.count("<!-- project-information"), 1)
+        self.assertEqual(extract_record(block), self.record)
+        updated = copy.deepcopy(self.record)
+        updated["standing"]["value"] += " Keep human prose."
+        self.assertEqual(extract_record(replace_record(block, updated,
+                         expected_digest=body_digest(block))), updated)
+
     def test_visual_bounds_versions_and_fallback(self):
         for change, message in [
             ({"artifact_id": "missing"}, "unknown artifacts"),

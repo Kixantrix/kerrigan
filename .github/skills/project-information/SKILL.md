@@ -9,6 +9,13 @@ Maintain information, not a competing task tracker. Reuse existing GitHub
 tracking issues and Spec Kit/Kerrigan plans, tasks, briefings and artifacts.
 This skill is opt-in; it does not require every repository to adopt it.
 
+Use scaffold at project kickoff or when adopting this contract, after resolving
+existing canonical records. Update at a meaningful checkpoint/milestone,
+changed blocker or human decision, new verified evidence, or artifact handoff.
+Do not rewrite standing on every tool call or silently treat an AFK human as
+permission for exclusive editing. Reuse the canonical tracking issue below;
+publish only through the stated authorization/concurrency gates.
+
 ## Contract and discovery
 
 The only canonical record is **one v1 JSON block in one designated tracking
@@ -107,6 +114,8 @@ draft_body = replace_record(latest_raw_body, record, expected_digest=expected)
 Read raw Markdown, not rendered HTML. The helper rejects malformed, unknown
 version, missing/multiple blocks, duplicate JSON keys, invalid references,
 identity changes, backward record timestamps and any whole-body digest change.
+`render_block` escapes literal `<` in JSON strings so marker-like source text
+round-trips without creating additional record sections.
 Re-read and reconcile on stale updates; never retry by dropping the guard.
 It performs **no network requests or writes**.
 

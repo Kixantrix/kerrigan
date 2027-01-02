@@ -86,8 +86,9 @@ def _schema_errors(value, rule, root, path="$"):
     if isinstance(value, list):
         if rule.get("uniqueItems") and len({json.dumps(v, sort_keys=True) for v in value}) != len(value):
             errors.append(f"{path}: duplicate values")
-        for i, item in enumerate(value):
-            errors.extend(_schema_errors(item, rule["items"], root, f"{path}[{i}]"))
+        if "items" in rule:
+            for i, item in enumerate(value):
+                errors.extend(_schema_errors(item, rule["items"], root, f"{path}[{i}]"))
     return errors
 
 
@@ -280,7 +281,8 @@ def render_block(record: dict) -> str:
     errors = validate_record(record)
     if errors:
         raise ValueError("\n".join(errors))
-    block = START + "\n```json\n" + json.dumps(record, indent=2, ensure_ascii=False, allow_nan=False) + "\n```\n" + END
+    payload = json.dumps(record, indent=2, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
+    block = START + "\n```json\n" + payload + "\n```\n" + END
     if len(block.encode("utf-8")) > MAX_BYTES:
         raise ValueError("rendered block exceeds 60000 UTF-8 bytes")
     return block
