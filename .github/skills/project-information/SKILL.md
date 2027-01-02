@@ -195,14 +195,26 @@ dark compact UI, settings and compute scheduling remain consumer/runtime-owned.
 
 ## Validation
 
+From an installed satellite bundle, these offline commands validate a record
+or extract and validate an already marked issue body:
+
 ```bash
 python3 tools/validators/project_information.py .github/skills/project-information/example.json
 python3 tools/validators/project_information.py /path/to/raw-issue-body.md --issue-body
+```
+
+Record validation alone does not exercise scaffolding or replacement. The
+following unit/integration suite requires the reviewed **upstream Kerrigan
+checkout at the installed source pin**, including its tests and fixtures:
+
+```bash
 python3 -m unittest tests.validators.test_project_information -v
 ```
 
-These are portable unit/integration checks declared `cloud-linux`; they run
-offline against synthetic existing-record updates. Report the actual host used.
+The suite is not part of the eight-file satellite bundle. Run it from that
+upstream checkout, not from an arbitrary satellite root. These upstream
+unit/integration checks are declared `cloud-linux` and run offline against
+synthetic existing-record updates. Report the actual host used.
 Maximum raw body/record is 60,000 UTF-8 bytes; collections/text are bounded in
 the schema. Errors name the failing field; stale and unknown states are valid.
 Consumers validate structure **and** semantic references/evidence rules, match
