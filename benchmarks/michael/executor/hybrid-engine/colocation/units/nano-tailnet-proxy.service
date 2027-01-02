@@ -1,0 +1,10 @@
+[Unit]
+Description=Nano OpenAI passthrough on the tailnet (100.102.141.104:8790 -> Crucible 127.0.0.1:8790; no effort injection; ufw: Mac 100.75.134.82 only)
+After=network-online.target tailscaled.service
+[Service]
+User=ops
+Group=ops
+Environment=MB_PROXY_LOG=/home/ops/nc/proxylog-clanker-e2e.jsonl
+ExecStart=/usr/bin/python3 /home/ops/nc/effort_proxy_v2.py 100.102.141.104:8790 127.0.0.1:8790 none
+Restart=on-failure
+RestartSec=5
