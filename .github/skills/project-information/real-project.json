@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "project": {
+    "id": "voxel-hero-ship", "name": "Voxel Hero Ship - Track C",
+    "owner": "Kixantrix", "boundary": "personal",
+    "repositories": ["https://github.com/Kixantrix/kerrigan"],
+    "tracking_issue": "https://github.com/Kixantrix/kerrigan/issues/419"
+  },
+  "updated_at": "2027-01-02T04:37:58Z",
+  "sources": [
+    {
+      "id": "tracking", "uri": "https://github.com/Kixantrix/kerrigan/issues/419",
+      "revision": "updated_at:2026-06-20T03:47:33Z", "observed_at": "2027-01-02T04:37:58Z"
+    },
+    {
+      "id": "plan",
+      "uri": "https://github.com/Kixantrix/kerrigan/blob/39d15b6980bd765f9cdc3d031b86b46ca24032fb/assets/_playbook-test/voxel/plan.md",
+      "revision": "39d15b6980bd765f9cdc3d031b86b46ca24032fb", "observed_at": "2027-01-02T04:37:58Z"
+    },
+    {
+      "id": "model",
+      "uri": "https://github.com/Kixantrix/kerrigan/blob/39d15b6980bd765f9cdc3d031b86b46ca24032fb/assets/_playbook-test/voxel/exports/ship.glb",
+      "revision": "sha256:9ad5e3ca391ea701e036c913421bbfd2260368f03ba00e22823bdd3bca7f5d51",
+      "observed_at": "2027-01-02T04:37:58Z"
+    }
+  ],
+  "standing": {
+    "value": "The plan records a deterministic headless export pipeline; current qualification has not been checked.",
+    "assurance": "reported", "source_ids": ["plan"],
+    "observed_at": "2027-01-02T04:37:58Z", "review_after": "2027-01-03T04:37:58Z"
+  },
+  "headline": {
+    "value": "Voxel hero ship: committed export, qualification unknown",
+    "assurance": "reported", "source_ids": ["plan"],
+    "observed_at": "2027-01-02T04:37:58Z", "review_after": "2027-01-03T04:37:58Z"
+  },
+  "headline_visual": null,
+  "pillars": [
+    {
+      "id": "reproducible-assets", "title": "Reproducible engine-ready asset",
+      "standing": {
+        "value": "Source generator and build/smoke paths are documented.",
+        "assurance": "reported", "source_ids": ["plan"],
+        "observed_at": "2027-01-02T04:37:58Z", "review_after": "2027-01-03T04:37:58Z"
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "validate-export", "title": "Validate regenerated export against Track C criteria",
+      "pillar_id": "reproducible-assets",
+      "implementation": {
+        "value": "The plan describes generated ship.glb and ship.vox.",
+        "assurance": "reported", "source_ids": ["plan"],
+        "observed_at": "2027-01-02T04:37:58Z", "review_after": "2027-01-03T04:37:58Z"
+      },
+      "verification": {
+        "value": null, "assurance": "unknown", "source_ids": [],
+        "observed_at": "2027-01-02T04:37:58Z", "review_after": "2027-01-03T04:37:58Z"
+      },
+      "release": {
+        "value": null, "assurance": "unknown", "source_ids": [],
+        "observed_at": "2027-01-02T04:37:58Z", "review_after": "2027-01-03T04:37:58Z"
+      }
+    }
+  ],
+  "blockers": [], "next_checkpoint_id": "validate-export",
+  "actions": [
+    {
+      "id": "confirm-export-criteria", "kind": "work", "owner": "Kixantrix",
+      "checkpoint_id": "validate-export",
+      "statement": {
+        "value": "Tracking issue requests regeneration, glTF validity, manifold/budget, power-of-two textures and determinism evidence.",
+        "assurance": "reported", "source_ids": ["tracking"],
+        "observed_at": "2027-01-02T04:37:58Z", "review_after": "2027-01-03T04:37:58Z"
+      }
+    }
+  ],
+  "metrics": [],
+  "artifacts": [
+    {"id": "project-plan", "kind": "plan", "source_id": "plan"},
+    {
+      "id": "ship-glb-39d15b69", "kind": "model", "source_id": "model",
+      "resource": {
+        "version": "sha256:9ad5e3ca391ea701e036c913421bbfd2260368f03ba00e22823bdd3bca7f5d51",
+        "label": "Committed voxel ship glTF binary",
+        "uri": "https://github.com/Kixantrix/kerrigan/blob/39d15b6980bd765f9cdc3d031b86b46ca24032fb/assets/_playbook-test/voxel/exports/ship.glb",
+        "media_type": "model/gltf-binary", "access": "public",
+        "source_pr": "https://github.com/Kixantrix/kerrigan/pull/422", "checkpoint_id": "validate-export",
+        "availability": {
+          "value": null, "assurance": "unknown", "source_ids": [],
+          "observed_at": "2027-01-02T04:37:58Z", "review_after": "2027-01-03T04:37:58Z"
+        }
+      }
+    }
+  ],
+  "preview": {"latest_artifact_id": "ship-glb-39d15b69", "last_working_artifact_id": null}
+}
