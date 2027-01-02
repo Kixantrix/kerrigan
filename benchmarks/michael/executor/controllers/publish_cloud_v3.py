@@ -22,6 +22,11 @@ ALLOWED = {"mbr3-expanded-v5", "mbr3-foal-v6", "mbr3-successors-v7c", "mbr3-gapf
            "mbr4-round4b-v19", "mbr4-round4b-rerun-v19b", "mbr4-round4b-rerun-v19c", "mbr4-split-control-v19",
            "mbr4-round4c-v20", "mbr4-round4c-cont-v21", "mbr5-round5-v22", "mbr5-round5-rerun-v22b",
            "mbr5-anchors-ewtt-v22", "mbr5-anchors-ewtt-b-v22c", "mbr3-cloud-v30-sonnet"}
+# Native image-view cloud rows (2027-01-02, coordinator ruling B): one byok_cohort root per model and repeat; each root's
+# admission.json carries its logical repeatIndex, the image-view-v31 variant, the shared per-seal epoch and superseded slots.
+IMAGE_ROOTS = {f"mbr7-v31{seal}-cloud-img-{model}-r{repeat}" for seal in ("r54", "r56") for repeat in (1, 2)
+               for model in ("claude-sonnet-5.5", "claude-opus-5.5", "gpt-6.2-sol", "gemini-4-neon")}
+ALLOWED |= IMAGE_ROOTS
 CONTINUES = {"mbr4-round4b-rerun-v19b": ("mbr4-round4b-v19", "mbr4-round4b-v19 (executor parent merge changed native "
                                          "sources for ~1 min: 25 slots refused, 1 failed the post-run source check, "
                                          "58 never reached after the driver crashed)"),
@@ -119,17 +124,28 @@ def publish(aliases, *, verify_only=False):
         root = OWNED / alias
         safety_bytes, schedule_bytes = (root / "safety.json").read_bytes(), (root / "schedule.json").read_bytes()
         safety, schedule = json.loads(safety_bytes), json.loads(schedule_bytes)
-        shapes = {generate.variant_key(row) for row in schedule}
+        admission_bytes = (root / "admission.json").read_bytes() if (root / "admission.json").exists() else None
+        admission = json.loads(admission_bytes) if admission_bytes else {}
+        repeat_index = admission.get("repeatIndex")
+        logical = (lambda repeat: repeat_index) if repeat_index else (lambda repeat: repeat)
+        dropped = {(e["task"], e["repeat"], e["model"]) for e in admission.get("supersededSlots", [])}
+        shapes = {generate.variant_key(row) or admission.get("variant") for row in schedule}
         assert len(shapes) == 1
         shape_value = next(iter(shapes))
         alias_shape[alias] = shape_value
         variant = ({"toolShape": shape_value} if shape_value == "split-v1" else
                    {"variant": shape_value} if shape_value else {})
-        epoch = alias.removeprefix("mbr3-")
+        epoch = admission.get("epoch") or alias.removeprefix("mbr3-")
         assert safety["passed"] is True
-        assert epoch not in plan["source_epochs"]
+        owner = safety["source"]["benchmarks/michael/local_transport/owner.mjs"]
+        if admission.get("epoch") and epoch in plan["source_epochs"]:  # roots sharing one seal share its epoch
+            assert plan["source_epochs"][epoch] == {"ownerSha256": owner, "safetySha256": sha(safety_bytes)}
+        else:
+            assert epoch not in plan["source_epochs"]
         selected = {(row["task"], row["repeat"], model) for row in schedule for model in row["models"]}
         assert len(selected) == sum(len(row["models"]) for row in schedule)
+        assert dropped <= selected and (not repeat_index or {r for _, r, _ in selected} == {1})
+        selected -= dropped
         excluded = []
         for task, repeat, model in sorted(selected):
             run = root / "trials" / task / f"repeat-{repeat}" / model
@@ -144,7 +160,7 @@ def publish(aliases, *, verify_only=False):
                            (json.loads(c.read_bytes()).get("task"), json.loads(c.read_bytes()).get("repeat"),
                             json.loads(c.read_bytes()).get("model")) == (task, repeat, model)
                            for c in DEST.glob("MBR3-*-resolution.json"))
-            if outcome["status"] == "fail" and (cause == "model" or resolved):
+            if outcome["status"] in ("fail", "partial") and (cause == "model" or resolved):  # partial is scored too
                 continue
             assert cause in ("harness", "task", "unresolved"), (task, repeat, model, cause)
             adjudication = None
@@ -154,7 +170,8 @@ def publish(aliases, *, verify_only=False):
                         alias, task, repeat, model):
                     adjudication = {"file": candidate.name, "sha256": sha(candidate.read_bytes())}
                     cause = "task"
-            excluded.append({"task": task, "repeat": repeat, "model": model, "evidence_root": alias, **variant,
+            excluded.append({"task": task, "repeat": logical(repeat), "model": model, "evidence_root": alias, **variant,
+                             **({"physicalRepeat": repeat} if repeat_index else {}),
                              "outcomeSha256": sha((run / "outcome.json").read_bytes()),
                              "attributionSha256": sha(attribution.read_bytes()),
                              "failure_modes": {"harness": ["harness-error"], "task": ["task-caused"]}.get(
@@ -169,7 +186,7 @@ def publish(aliases, *, verify_only=False):
         keys = {(e["task"], e["repeat"], e["model"]) for e in excluded}
         selected = done - keys
         plan.setdefault("excluded_priors", []).extend(excluded)
-        rows = generate.ledger_records(root, selected=selected)
+        rows = generate.ledger_records(root, selected=selected, **({"repeat_index": repeat_index} if repeat_index else {}))
         assert all(row["deployment_class"] == "cloud" for row in rows)
         expected_records.extend(rows)
         plan["cohortSchedules"].append({"evidence_root": alias, "sha256": sha(schedule_bytes),
@@ -180,15 +197,18 @@ def publish(aliases, *, verify_only=False):
                                                        "inference: frozen condition cannot be replaced)"}
                                            if alias == "mbr3-models-fill-earlier-v13b" else
                                            {"continues": CONTINUES[alias][0], "rerunOf": CONTINUES[alias][1]}
-                                           if alias in CONTINUES else {})})
-        plan["source_epochs"][epoch] = {
-            "ownerSha256": safety["source"]["benchmarks/michael/local_transport/owner.mjs"],
-            "safetySha256": sha(safety_bytes)}
-        plan["attempts"].extend({"task": t, "repeat": r, "model": m, "evidence_root": alias, "source_epoch": epoch,
+                                           if alias in CONTINUES else {}),
+                                        **({"admission": {"sha256": sha(admission_bytes)}} if admission_bytes else {})})
+        plan["source_epochs"][epoch] = {"ownerSha256": owner, "safetySha256": sha(safety_bytes)}
+        plan["attempts"].extend({"task": t, "repeat": logical(r), "model": m, "evidence_root": alias, "source_epoch": epoch,
                                  **variant}
                                 for t, r, m in sorted(selected))
         keep(root / "safety.json")
         keep(root / "schedule.json")
+        if admission_bytes:
+            keep(root / "admission.json")
+        for kept in sorted(root.glob("attempts-*/**/outcome.json")) + sorted(root.glob("attempts-*/NOTE.txt")):
+            keep(kept)  # preserved harness attempts (e.g. transport_probe_failed a1), rerun in trials/
         if (root / "repeated-summary.json").exists():
             keep(root / "repeated-summary.json")
         if alias.startswith("mbr3-anchors"):
@@ -284,7 +304,8 @@ def publish(aliases, *, verify_only=False):
         (staged_curriculum / archive_path.name).write_bytes(data)
         staged_index = staged_curriculum / index_path.name
         staged_index.write_bytes(encode(verification))
-        for resolution in [*DEST.glob("MBR3-*-resolution.json"), *DEST.glob("MBR3-*-task-adjudication.json")]:
+        for resolution in [*DEST.glob("MBR3-*-resolution.json"), *DEST.glob("MBR3-*-task-adjudication.json"),
+                           *DEST.glob("MBR3-*-annotation.json")]:
             (staged_curriculum / resolution.name).write_bytes(resolution.read_bytes())
         original_repository = generate.ROOT
         try:
@@ -295,7 +316,8 @@ def publish(aliases, *, verify_only=False):
     core, _ = generate.sealed_epoch_records(DEST / "MBR3-core-verification.json")
     assert len(records) == len(core) + len(expected_records)
     shape = lambda row: ("split-v1" if "/split-v1" in row["condition"] else
-                         "parallel-tools-v30" if "/cloud-v30-" in row["condition"] else None)
+                         "parallel-tools-v30" if "/cloud-v30-" in row["condition"] else
+                         "image-view-v31" if "/cloud-v31r5" in row["condition"] else None)
     actual = {(row["task"], row["repeat"], row["model"], shape(row)): row for row in records}
     assert len(actual) == len(records)
     for row in expected_records:

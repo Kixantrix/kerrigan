@@ -68,7 +68,7 @@ None observed in scored runs.
 
 ## Routing picks
 
-- Not currently a pick in any work type.
+- Design × medium: most reliable (cloud, pooled across conditions)
 
 ## Caveats
 

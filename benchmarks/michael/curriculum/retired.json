@@ -410,6 +410,78 @@
      "sha256": "29192a9b55b9771beac8c827348f3e4c7dac4328a3fccc224dad0f1eb4a84e54"
     }
    ]
+  },
+  "voxel-ring-occlusion": {
+   "by": "executor vision-discrimination run (round 5)",
+   "superseded_by": "voxel-ring-occlusion-v3",
+   "reason": "task-caused (no vision discrimination): TASK.md named the moon, the far arc and the layering intent, so Glimmer (medium) and Nano (high) passed 7/7 with the image absent (c1)",
+   "evidence": [
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-glimmer-r9700-medium-c1-noimages/glimmer.json",
+     "sha256": "c950281ca8ad9cefc36775a81212d8432755040089e0a6324f0df65c3dce783b"
+    },
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-glimmer-r9700-medium-c1-noimages/seal.json",
+     "sha256": "65de8b0943b99bed8f7bf7ce2dc520f33f5e8d911df4ee86c21ac1cb4741b157"
+    },
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-nano-crucible-high-c1-noimages/nemochonk-nano-95b-a7b-preview.json",
+     "sha256": "cb896ea7b08e90a76f2eb87b97efdde6ce3afe992f2546430205b8a81d7ed225"
+    },
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-nano-crucible-high-c1-noimages/seal.json",
+     "sha256": "4a190992c247b7b30dd976378a24aa58d875d040f7671a6c2086177f68be59aa"
+    },
+    {
+     "path": "benchmarks/michael/executor/image-view/voxel-v1-c1/mbr7-v31-image-glimmer-r9700-medium-c1-noimages/safety.json",
+     "sha256": "9232273aca096c96417a07cee86d272aa748946df0d57ecf12e3cbcfeefa8ff5"
+    }
+   ]
+  },
+  "airball-connect-previs": {
+   "by": "coordinator ruling 2026-12-30",
+   "superseded_by": "airball-connect-previs-v2",
+   "reason": "task-caused (r5b, all 4 trials): the approved-step lead required Unicode '\u2026' (indistinguishable from '...' in a screenshot, no exact-string contract), and the footer check used an undisclosed 0+-12 px limit",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-airball-connect-previs-task-adjudication.json",
+    "sha256": "c31bfab4e87110ee4178a2b12e7c9572b723a424d79108e6aea60b542758ee21"
+   }
+  },
+  "airball-shared-switch": {
+   "by": "coordinator ruling 2027-01-02",
+   "superseded_by": "airball-shared-switch-v4",
+   "reason": "task-caused (r5.3 cohort): the Viewers probe required an undisclosed <label> wrapper and an unbounded innerText timed out the probe; the stepped-down auto-why check compared DOM whitespace between adjacent elements",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-airball-shared-switch-task-adjudication.json",
+    "sha256": "5d6947cb2b874c350b52d895c1c7b46cface25bc766e765ab1500527a6e3be69"
+   }
+  },
+  "voxel-ring-occlusion-v2": {
+   "by": "coordinator ruling 2027-01-02",
+   "superseded_by": "voxel-ring-occlusion-v3",
+   "reason": "task-caused (r5.3 cohort): rows 2 and 3 grade the oracle's mid-radius depth threshold for moons inside the ring band, which neither the frames nor TASK.md convey (identical fails across four vendors; hidden cases pixel-identical across variants)",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-voxel-ring-occlusion-v2-task-adjudication.json",
+    "sha256": "4b8613d7af4c4d4d3c21fb6ed3f5f7bf988b6d48e217af3cc4b6d8e27cc5ee97"
+   }
+  },
+  "airball-shared-switch-v2": {
+   "by": "coordinator ruling 2027-01-02",
+   "superseded_by": "airball-shared-switch-v4",
+   "reason": "nondeterministic on ai-01 (r54): the 5 s default action bound also bounded page.goto, which sometimes exceeds 5 s there, so random rows failed with a navigation TimeoutError",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-airball-shared-switch-v2-task-adjudication.json",
+    "sha256": "33f99290fe5ef984dba8de5c36f896fa062d43e271471dac42667ccae139f9d7"
+   }
+  },
+  "airball-shared-switch-v3": {
+   "by": "coordinator ruling 2027-01-02",
+   "superseded_by": "airball-shared-switch-v4",
+   "reason": "nondeterministic (r55): page.goto waiting for 'load' sometimes never completed on ai-01 and the Mac, failing random rows with a navigation TimeoutError",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-airball-shared-switch-v3-task-adjudication.json",
+    "sha256": "c4b2ff957167cf780a2211484d94f579777936864eb07ccc8affebedc419a32a"
+   }
   }
  },
  "note": "Retired v1 packages are preserved byte-for-byte for provenance and are never re-admitted or scored.",

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect and approval: Airball DVR previs</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="connect.css">
+</head>
+<body class="connect">
+<!-- No-image control: written from TASK.md alone (mechanism right, copy and layout guessed). -->
+<header class="row"><i data-i="mark"></i><b>Airball</b></header>
+<main>
+  <section class="step" data-n="1">
+    <h1>Connect to a PC</h1>
+    <p class="muted">Choose a PC on your network.</p>
+    <ul class="list">
+      <li><a class="btn" href="?step=2"><i data-i="home"></i>Living room PC</a></li>
+      <li><a class="btn" href="?step=2"><i data-i="home"></i>Office PC</a></li>
+    </ul>
+    <p><input class="in" placeholder="PC address" aria-label="PC address"> <button class="btn">Connect</button></p>
+  </section>
+  <section class="step" data-n="2">
+    <h1>Waiting for approval</h1>
+    <p class="muted">Approve this device on the PC. Code: 4821</p>
+    <button class="btn ghost">Cancel</button>
+  </section>
+  <section class="step" data-n="3">
+    <h1><i data-i="check"></i> Approved</h1>
+    <p class="muted">You can start watching.</p>
+  </section>
+  <section class="step" data-n="4">
+    <h1><i data-i="x"></i> Not approved</h1>
+    <p class="muted">The owner declined this device.</p>
+    <a class="btn" href="?step=1">Back</a>
+  </section>
+</main>
+<footer class="muted">Airball DVR previs</footer>
+<script src="previs.js"></script>
+</body>
+</html>

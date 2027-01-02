@@ -83,6 +83,7 @@ Public anchors are scored only here, never in work-type routing. Raw is upstream
 - Operate × small: most reliable (cloud, pooled across conditions)
 - Orchestrate × large: most reliable (cloud, pooled across conditions)
 - Research × medium: most reliable (cloud, pooled across conditions)
+- Review and repair × medium: established (cloud, pooled across conditions)
 - Review and repair × medium: provisional (cloud, pooled across conditions)
 - Review and repair × medium: most reliable (cloud, pooled across conditions)
 - Understand and plan × small: provisional (cloud, pooled across conditions)

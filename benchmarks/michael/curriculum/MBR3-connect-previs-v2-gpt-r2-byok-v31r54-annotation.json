@@ -1,0 +1,26 @@
+{
+ "cause": "model",
+ "collectedArtifactsSha256": "3e25cd4dbd559b5a7bb26c5362e46a300e0fe400ec242c64e36a8a684a33d6cd",
+ "decidedBy": "Michael Bench coordinator (ba383ac7), 2027-01-02",
+ "decision": "Coordinator ruling 2027-01-02: every gpt-6.2-sol image failure carries the disclosed note (did-not-view-images); the panel's model attribution is unchanged.",
+ "decisionSource": {
+  "messageToolCallId": "toolu_017SPc5JBrF5TmsyLQ3R8Vbd",
+  "session": "ba383ac7-f3a0-4cbd-aff3-291f26881ccb"
+ },
+ "evidence": [
+  "view_image calls this run: 0 (images were declared for the task). Failed rows: each ?step shows that step alone on the token page background; ?tv shows the same step in the ten-foot profile; the find step has the screenshot's heading, lead, PCs and manual-address prompt; the waiting step has the screenshot's heading, lead, code, waiting line and cancel action; the approved step has the screenshot's heading and lead; the denied step has the screenshot's heading, lead and two actions; the brand mark is a rounded brand-coloured square and the footer sits at the bottom; on a laptop the PCs are equal raised cards stacked in a centred column; on a phone the PC cards fill the width; on a laptop the code is four equal filled boxes in a centred row; on a phone the code boxes still fit in one centred row; approval shows a round green badge above the heading; denial shows a round red badge above the heading; the ten-foot profile draws the code visibly larger.",
+  "Disclosed note: gpt-6.2-sol did not use the available view_image op; tried to decode images from bytes (CLI forwarding of view_image pixels to gpt-6.2-sol verified, r54 vision-forward-check)."
+ ],
+ "evidence_root": "mbr7-v31r54-cloud-img-gpt-6.2-sol-r2",
+ "failure_modes": [
+  "did-not-view-images"
+ ],
+ "graderReportSha256": "26f6efc8a2eb36820eb1153479e5ae089380691766e8218b1d0d19233e074ab3",
+ "kind": "deterministic-attribution-annotation",
+ "model": "gpt-6.2-sol",
+ "originalPanelSha256": "acf7843df12070c35d790de042cb79ed1d3faa3fa5fb2135b02fe0d1b453b84d",
+ "outcomeSha256": "18d8ed873badaf15e9c16945e2a0982b78e56ed8bd0b7bafea5488e741e13df3",
+ "repeat": 1,
+ "schema_version": 1,
+ "task": "airball-connect-previs-v2"
+}

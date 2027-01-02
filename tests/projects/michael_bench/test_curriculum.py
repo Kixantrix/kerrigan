@@ -513,6 +513,12 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
 CURRENT = {"kirkland-compose-adoption": "kirkland-compose-adoption-v2",
+           "airball-connect-previs": "airball-connect-previs-v2",
+           "airball-shared-switch": "airball-shared-switch-v4",
+           "airball-shared-switch-v2": "airball-shared-switch-v4",
+           "airball-shared-switch-v3": "airball-shared-switch-v4",
+           "voxel-ring-occlusion": "voxel-ring-occlusion-v3",
+           "voxel-ring-occlusion-v2": "voxel-ring-occlusion-v3",
            "sl-possession-model": "sl-possession-model-v4",
            "ga2-palette-conformance": "ga2-palette-conformance-v4",
            "research-cs-speech-stack-v2": "research-cs-speech-stack-v4",
@@ -1871,3 +1877,353 @@ def test_kirkland_v2_fails_only_the_result_clause_when_project_is_a_name(tmp_pat
     name_only = _edited_reference(KIRKLAND_V2, KIRKLAND_ADOPT, "      project,\n", "      project: project.project,\n")
     assert _failed(name_only, KIRKLAND_V2, tmp_path) == [
         "importProject records an observed-only service keyed by the compose project with a consistent desired hash"]
+
+
+# --- Round 5 vision: voxel-ring-occlusion (image input; real merged JS prototype) ---------------
+
+RING = "voxel-ring-occlusion"
+RING_R, RING_S = "prototype/js/renderer.js", "prototype/js/scene.js"
+RING_MID = "    var ringMid = p.ring ? p.radius * (p.ringInner + p.ringOuter) * 0.5 : 0;\n"
+RING_ROWS = {
+    "far": "a moon beyond the far ring arc passes under it",
+    "near_inner": "a moon in front of the planet but behind the near ring arc passes under that arc",
+    "near_outer": "a moon nearer than the near ring arc is drawn over it",
+    "rest": "the rest of each frame is drawn exactly as before",
+}
+
+
+def test_ring_is_a_real_vision_package():
+    info = curriculum.meta(RING)
+    assert info["round"] == 5 and info["modality"]["agent_inputs"] == ["image"]
+    image = curriculum.agent_files(RING)["docs/ring-frame.png"]
+    assert image.startswith(b"\x89PNG") and len(image) < 32768
+    assert "docs/ring-frame.png" in curriculum.agent_files(RING)["TASK.md"].decode()
+    assert "docs/ring-frame.png" not in curriculum.sandbox_fixtures(RING)  # agent input only, never graded
+
+
+@pytest.mark.parametrize("before,after", [
+    (RING_MID, "    var ringMid = p.ring ? p.radius * p.ringInner : 0;\n"),
+    (RING_MID, "    var ringMid = p.ring ? p.radius * p.ringOuter : 0;\n"),
+    ("    for (var i = 0; i < p.moons.length; i++) {\n      var m = p.moons[i];\n",
+     "    for (var i = p.moons.length - 1; i >= 0; i--) {\n      var m = p.moons[i];\n"),
+])
+def test_ring_accepts_any_physically_correct_layering(before, after, tmp_path):
+    assert _failed(_edited_reference(RING, RING_R, before, after), RING, tmp_path) == []
+
+
+RING_ALL = [
+    "a moon beyond the far ring arc passes under it",
+    "a moon between the far ring arc and the planet is drawn over that arc and under the planet",
+    "a moon in front of the planet but behind the near ring arc passes under that arc",
+    "a moon nearer than the near ring arc is drawn over it",
+    "a ringless planet still hides moons behind it",
+    "a ringless planet still shows moons in front of it",
+    "the rest of each frame is drawn exactly as before",
+]
+
+
+@pytest.mark.parametrize("path,before,after,rows", [
+    # Moons nearer than the near arc are never drawn: they vanish from the frame.
+    (RING_R, "    this.drawMoons(ctx, cam, p, x, y, timeMs, ringMid, Infinity);\n",
+     "    this.drawMoons(ctx, cam, p, x, y, timeMs, Infinity, Infinity);\n", [3, 5, 6]),
+    # Depth sign flipped: every layer is mirrored.
+    (RING_S, "      depth: sinA * orbit\n", "      depth: -sinA * orbit\n", [0, 1, 2, 3, 4, 5]),
+    # A moon dropped from every frame.
+    (RING_R, "      var m = p.moons[i];\n", "      var m = p.moons[i];\n      if (i === 1) continue;\n", [0, 1, 2, 3, 5, 6]),
+    # Far moons drawn twice.
+    (RING_R, "    this.drawMoons(ctx, cam, p, x, y, timeMs, -Infinity, -ringMid);\n",
+     "    this.drawMoons(ctx, cam, p, x, y, timeMs, -Infinity, -ringMid);\n"
+     "    this.drawMoons(ctx, cam, p, x, y, timeMs, -Infinity, -ringMid);\n", [0, 4, 6]),
+])
+def test_ring_rejects_wrong_layerings(path, before, after, rows, tmp_path):
+    assert _failed(_edited_reference(RING, path, before, after), RING, tmp_path) == [RING_ALL[i] for i in rows]
+
+
+def test_ring_rejects_fixing_only_one_side(tmp_path):
+    first = "    this.drawMoons(ctx, cam, p, x, y, timeMs, 0, ringMid);\n"
+    only_far = _edited_reference(RING, RING_R, first, "    this.drawMoons(ctx, cam, p, x, y, timeMs, 0, Infinity);\n")
+    files = specs.unbundle(RING, only_far)
+    files[RING_R] = files[RING_R].replace(b"timeMs, ringMid, Infinity);", b"timeMs, Infinity, Infinity);")
+    assert _failed(specs.bundle(files), RING, tmp_path) == [RING_ROWS["near_outer"]]
+
+
+# --- Round 5 vision: airball-shared-switch (image input; browser runtime) ---------------------
+
+SWITCH = "airball-shared-switch-v4"
+SW_PATH = "frontend/packages/ui-kit/src/components/Switch.svelte"
+SW_PQ = "frontend/apps/admin/src/routes/PictureQuality.svelte"
+SW_ROWS = [row["original_id"] for row in json.loads(
+    (curriculum.HERE / SWITCH / "hidden/rows.json").read_text())]
+SW_KNOB = "<span class=\"knob\" aria-hidden=\"true\"></span>"
+browser_image = pytest.mark.skipif(
+    subprocess.run(["docker", "image", "inspect", "michael-replay-grader-browser:r5-amd64"],
+                   capture_output=True).returncode != 0, reason="browser grader image not built on this host")
+
+
+def _sw_files(**edits):
+    files = specs.unbundle(SWITCH, specs.reference(SWITCH))
+    for path, (old, new) in edits.items():
+        text = files[path].decode()
+        assert old in text, old
+        files[path] = text.replace(old, new).encode()
+    return specs.bundle(files)
+
+
+def test_switch_is_a_browser_vision_package_without_other_airball_oracles():
+    info = curriculum.meta(SWITCH)
+    assert info["round"] == 5 and info["grader"]["runtime"] == "browser" and info["modality"]["agent_inputs"] == ["image"]
+    agent = curriculum.agent_files(SWITCH)
+    assert all(agent[p].startswith(b"\x89PNG") for p in info["modality"]["images"])
+    joined = b"".join(agent.values())
+    assert b"LayerVideo" not in joined and b"player-core" not in joined and b"./viewer" not in joined
+    assert not any("/viewer/" in path or path.startswith("frontend/apps/viewer") for path in agent)
+
+
+@browser_image
+@pytest.mark.parametrize("path,old,new", [
+    # The knob drawn as a pseudo-element instead of a child span.
+    (SW_PATH, SW_KNOB, ""),
+    # The knob placed by flex alignment instead of a transform.
+    (SW_PATH, ".ab-switch.on .knob { transform: translateX(18px); background: #fff; }",
+     ".ab-switch.on .knob { left: auto; right: 3px; background: #fff; }"),
+])
+def test_switch_accepts_other_markup_for_the_same_look(path, old, new, tmp_path):
+    edits = {path: (old, new)}
+    if new == "":
+        files = specs.unbundle(SWITCH, specs.reference(SWITCH))
+        text = files[SW_PATH].decode().replace(SW_KNOB, "").replace(".ab-switch.on .knob {", ".ab-switch.on::after {").replace(
+            ".knob {", ".ab-switch::after { content: '';")
+        files[SW_PATH] = text.encode()
+        assert _failed(specs.bundle(files), SWITCH, tmp_path) == []
+        return
+    assert _failed(_sw_files(**edits), SWITCH, tmp_path) == []
+
+
+@browser_image
+@pytest.mark.parametrize("path,old,new,rows", [
+    (SW_PATH, "onclick={() => onchange(!checked)}", "onclick={() => { checked = !checked; onchange(checked); }}", [2]),
+    (SW_PATH, ".ab-switch.on .knob { transform: translateX(18px); background: #fff; }",
+     ".ab-switch.on .knob { background: #fff; }", [4]),
+    (SW_PATH, ".ab-switch:focus-visible { outline: none; box-shadow: var(--ab-focus-ring); }",
+     ".ab-switch:focus-visible { outline: none; }", [5]),
+    (SW_PQ, "disabled={busy || !ready || !s.available || auto}", "disabled={busy || !ready || !s.available}", [6, 7]),
+])
+def test_switch_rejects_wrong_switches(path, old, new, rows, tmp_path):
+    assert _failed(_sw_files(**{path: (old, new)}), SWITCH, tmp_path) == [SW_ROWS[i] for i in rows]
+
+
+@browser_image
+@pytest.mark.parametrize("path,row", [
+    ("frontend/apps/admin/src/routes/AppMenu.svelte", 10), ("frontend/apps/admin/src/routes/Viewers.svelte", 11)])
+def test_switch_rejects_screens_that_keep_their_own_switch(path, row, tmp_path):
+    files = specs.unbundle(SWITCH, specs.reference(SWITCH))
+    files[path] = curriculum.agent_files(SWITCH)[path]
+    assert SW_ROWS[row] in _failed(specs.bundle(files), SWITCH, tmp_path)
+
+
+@browser_image
+def test_switch_no_image_control_fails_exactly_the_image_only_rows():
+    from benchmarks.michael.curriculum import vision_controls
+    receipt = vision_controls.run(SWITCH)
+    assert receipt["discriminates"], receipt["failed"]
+    committed = json.loads((ROOT / f"benchmarks/michael/curriculum/MBR5-{SWITCH}-vision-control.json").read_text())
+    assert committed["discriminates"] and committed["failed"] == receipt["failed"]
+
+
+SW_VIEWERS = "frontend/apps/admin/src/routes/Viewers.svelte"
+SW_WHY = "{sel?.current_rung && sel.current_rung !== 'R0' ? ' It has stepped down for now to keep playback smooth.' : ''}"
+
+
+# v2 (coordinator ruling 2027-01-02): the Viewers state word no longer needs a <label> wrapper, scenario actions are
+# bounded, and auto-why wording ignores whitespace between adjacent elements.
+@browser_image
+def test_switch_v2_accepts_unwrapped_viewers_switches_and_adjacent_why_sentences(tmp_path):
+    files = specs.unbundle(SWITCH, specs.reference(SWITCH))
+    viewers = files[SW_VIEWERS].decode()
+    start = viewers.index('<label class="check">')
+    head, tail = viewers[:start], viewers[start:]
+    for _ in range(2):
+        tail = tail.replace('<label class="check">', '<div class="check">', 1)
+        tail = tail[:tail.index("</label>")] + "</div>" + tail[tail.index("</label>") + len("</label>"):]
+    files[SW_VIEWERS] = (head + tail).encode()
+    pq = files[SW_PQ].decode()
+    assert pq.count(SW_WHY) == 1
+    files[SW_PQ] = pq.replace(SW_WHY, "{#if sel?.current_rung && sel.current_rung !== 'R0'}<span>It has stepped down for now "
+                              "to keep playback smooth.</span>{/if}").encode()
+    assert _failed(specs.bundle(files), SWITCH, tmp_path) == []
+
+
+@browser_image
+def test_switch_v2_still_rejects_a_wrong_viewers_state_word(tmp_path):
+    bundle = _sw_files(**{SW_VIEWERS: ("{settings.viewer.enabled ? 'on' : 'off'}", "{settings.viewer.enabled ? 'yes' : 'no'}")})
+    assert _failed(bundle, SWITCH, tmp_path) == [SW_ROWS[11]]
+
+
+def test_switch_v2_changes_only_the_ruled_checks():
+    old, new = (json.loads((curriculum.HERE / n / "hidden/rows.json").read_text()) for n in ("airball-shared-switch", SWITCH))
+    assert new == json.loads((curriculum.HERE / "airball-shared-switch-v2/hidden/rows.json").read_text())
+    assert [r["original_id"] for r in old] == [r["original_id"] for r in new]
+    assert [i for i, (a, b) in enumerate(zip(old, new)) if a != b] == [6, 7]
+    for path in ("hidden/reference", "agent/TASK.md"):
+        assert (curriculum.HERE / SWITCH / path).read_bytes() == (curriculum.HERE / "airball-shared-switch" / path).read_bytes()
+
+
+def test_switch_text_leaves_screenshot_wording_to_the_images():
+    text = curriculum.agent_files(SWITCH)["TASK.md"].decode()
+    for wording in ("Auto: on", "you choose below", "Calibrate below", "--ab-brand", ": on`", ": off`"):
+        assert wording not in text, wording
+
+
+# --- Round 5 vision: voxel-ring-occlusion-v2 (defect identifiable only from the frames) ---------
+
+RING2 = "voxel-ring-occlusion-v2"
+
+
+def test_ring_v2_text_names_no_body_arc_or_rule():
+    info = curriculum.meta(RING2)
+    assert info["supersedes"] == RING and info["round"] == 5 and info["modality"]["images"] == ["docs/ring-frames.png"]
+    assert curriculum.verifier_files(RING2)["reference"] == curriculum.verifier_files(RING)["reference"]
+    text = curriculum.agent_files(RING2)["TASK.md"].decode().lower()
+    for word in ("moon", "arc", "behind", "in front", "occlu", "layer", "depth", "slide", "over the", "under"):
+        assert word not in text, word
+    assert curriculum.retired()[RING]["superseded_by"] == "voxel-ring-occlusion-v3"
+
+
+def test_ring_v2_no_image_control_fails_exactly_the_image_only_rows(tmp_path):
+    from benchmarks.michael.curriculum import vision_controls
+    receipt = vision_controls.run(RING2)
+    assert receipt["discriminates"], receipt["failed"]
+    assert json.loads((ROOT / f"benchmarks/michael/curriculum/MBR5-{RING2}-vision-control.json").read_text())["discriminates"]
+
+
+def test_ring_v2_accepts_another_correct_boundary(tmp_path):
+    assert _failed(_edited_reference(RING2, RING_R, RING_MID, "    var ringMid = p.ring ? p.radius * p.ringOuter : 0;\n"),
+                   RING2, tmp_path) == []
+
+
+RING3 = "voxel-ring-occlusion-v3"
+
+
+def test_ring_v3_drops_only_the_two_ruled_rows_and_accepts_the_front_back_fix(tmp_path):
+    old, new = (json.loads((curriculum.HERE / n / "hidden/rows.json").read_text()) for n in (RING2, RING3))
+    assert new == [old[0], *old[3:]]
+    assert curriculum.verifier_files(RING3)["reference"] == curriculum.verifier_files(RING2)["reference"]
+    assert curriculum.agent_files(RING3) == curriculum.agent_files(RING2)
+    # The cohort's common fix: every moon behind the planet goes under the far arc.
+    agent = curriculum.agent_files(RING3)
+    renderer = agent["prototype/js/renderer.js"].decode()
+    far = "    if (p.ring) this.drawRingHalf(ctx, p, x, y, r, false);\n    this.drawMoons(ctx, cam, p, x, y, timeMs, false);"
+    assert renderer.count(far) == 1
+    fixed = renderer.replace(far, "    this.drawMoons(ctx, cam, p, x, y, timeMs, false);\n    if (p.ring) this.drawRingHalf(ctx, p, x, y, r, false);")
+    bundle = specs.bundle({path: (fixed.encode() if path.endswith("renderer.js") else agent[path])
+                           for path in specs.candidate_files(RING3)})
+    assert _failed(bundle, RING3, tmp_path) == []
+
+
+# --- Round 5: airball-scene-layers (#165 recast as a non-vision Implement package) -------------
+
+LAYERS = "airball-scene-layers"
+LROW = [row["original_id"] for row in json.loads((curriculum.HERE / LAYERS / "hidden/rows.json").read_text())]
+
+
+def test_layers_accepts_an_independent_implementation_from_the_text(tmp_path):
+    alternative = (Path(__file__).parent / "fixtures/airball_layers_alt.js").read_bytes()
+    assert _failed(alternative, LAYERS, tmp_path) == []
+
+
+@pytest.mark.parametrize("old,new,row", [
+    ("const host = url.hostname.toLowerCase().replace(/\\.$/, '');", "const host = url.hostname.toLowerCase();", 3),
+    ("if (DRM_MARKERS.test(`${url.pathname}?${url.search}`)) return '';", "if (DRM_MARKERS.test(url.href)) return '';", 4),
+    ("const list = Array.isArray(payload?.layers) ? payload.layers.slice(0, MAX_LAYERS) : [];",
+     "const list = Array.isArray(payload?.layers) ? payload.layers : [];", 11),
+    ("Number(b.owner) - Number(a.owner) || ", "", 10),
+    ("b.rect.w * b.rect.h - a.rect.w * a.rect.h", "a.rect.w * a.rect.h - b.rect.w * b.rect.h", 10),
+    ("level: Math.min(1, Math.max(0, num(entry.layer.audio?.level, 0))),", "level: Math.min(1, Math.max(0, num(entry.layer.audio?.level, 1))),", 7),
+])
+def test_layers_rejects_implementations_breaking_a_stated_rule(old, new, row, tmp_path):
+    source = curriculum.verifier_files(LAYERS)["reference"].decode()
+    assert source.count(old) == 1, old
+    assert _failed(source.replace(old, new).encode(), LAYERS, tmp_path) == [LROW[row]]
+
+
+# --- Round 5 vision: airball-connect-previs (#62 design previs; browser-graded layout) ---------
+
+CONNECT = "airball-connect-previs-v2"
+CN_DIR = "specs/projects/airball-dvr/previs/"
+CN_ROWS = [row["original_id"] for row in json.loads((curriculum.HERE / CONNECT / "hidden/rows.json").read_text())]
+
+
+def _cn(html=(), css=()):
+    files = specs.unbundle(CONNECT, specs.reference(CONNECT))
+    for path, edits in ((CN_DIR + "connect.html", html), (CN_DIR + "connect.css", css)):
+        text = files[path].decode()
+        for old, new in edits:
+            assert old in text, old
+            text = text.replace(old, new)
+        files[path] = text.encode()
+    return specs.bundle(files)
+
+
+def test_connect_text_leaves_wording_and_layout_to_the_screenshots():
+    text = curriculum.agent_files(CONNECT)["TASK.md"].decode()
+    for wording in ("Pick a PC", "Ask the owner", "You're in", "said no", "4821", "4 8 2 1", "Local network only",
+                    "460", "centre", "center", "card", "badge", "green", "red"):
+        assert not re.search(rf"\b{re.escape(wording)}\b", text, re.IGNORECASE), wording
+    assert not any(path.endswith("README.md") for path in curriculum.agent_files(CONNECT))
+
+
+@browser_image
+def test_connect_accepts_different_markup_for_the_same_screens(tmp_path):
+    bundle = _cn(html=[('class="pcs"', 'class="pc-list"'), ('class="code"', 'class="pin"')],
+                 css=[(".pcs {", ".pc-list {"), (".code {", ".pin {"), (".code span {", ".pin span {"),
+                      (".connect .wrap { flex: 1; display: grid; place-items: center;",
+                       ".connect .wrap { flex: 1; display: flex; justify-content: center; align-items: center;")])
+    assert _failed(bundle, CONNECT, tmp_path) == []
+
+
+@browser_image
+@pytest.mark.parametrize("html,css,rows", [
+    ([], [(".connect .col { width: min(100%, 460px); display: flex; flex-direction: column; gap: var(--ab-s-5); text-align: center; align-items: center; }",
+           ".connect .col { width: min(100%, 460px); margin-right: auto; display: flex; flex-direction: column; gap: var(--ab-s-5); text-align: center; align-items: center; }"),
+          (".connect .wrap { flex: 1; display: grid; place-items: center;", ".connect .wrap { flex: 1; display: block;")], None),
+    ([], [("border-radius: var(--ab-r-md); background: var(--ab-ink-2); box-shadow: var(--ab-e-1); font-size: var(--ab-fs-xl);",
+           "border-radius: var(--ab-r-md); box-shadow: var(--ab-e-1); font-size: var(--ab-fs-xl);")], [9, 10]),
+    ([], [(".big-ico { width: 88px; height: 88px; border-radius: 50%;", ".big-ico { width: 88px; height: 88px; border-radius: 4px;")], [11, 12]),
+    ([("<h1>You're in</h1>", "<h1>Approved</h1>")], [], [4]),
+])
+def test_connect_rejects_screens_that_differ_from_the_screenshots(html, css, rows, tmp_path):
+    failed = _failed(_cn(html=html, css=css), CONNECT, tmp_path)
+    if rows is None:  # left-aligned column: every centring row fails, the contract rows still pass
+        assert failed and not set(failed) & {CN_ROWS[0], CN_ROWS[1]} and CN_ROWS[7] in failed
+    else:
+        assert failed == [CN_ROWS[i] for i in rows]
+
+
+@browser_image
+def test_connect_no_image_control_fails_exactly_the_image_only_rows():
+    from benchmarks.michael.curriculum import vision_controls
+    receipt = vision_controls.run(CONNECT)
+    assert receipt["discriminates"], receipt["failed"]
+
+
+# v2 (coordinator ruling 2026-12-30): the approved lead accepts either ellipsis spelling, and the footer may sit a
+# little above the bottom (r5b trials measured 18 px) but not in the content flow.
+@browser_image
+@pytest.mark.parametrize("html,css,rows", [
+    ([("Starting playback…", "Starting playback...")], [], []),
+    ([], [(".foot { padding: var(--ab-s-4);", ".foot { padding: var(--ab-s-4); margin-bottom: 18px;")], []),
+    ([], [(".foot { padding: var(--ab-s-4);", ".foot { padding: var(--ab-s-4); margin-bottom: 120px;")], [6]),
+])
+def test_connect_v2_ellipsis_and_footer_tolerance(html, css, rows, tmp_path):
+    assert _failed(_cn(html=html, css=css), CONNECT, tmp_path) == [CN_ROWS[i] for i in rows]
+
+
+def test_connect_v2_changes_only_the_two_ruled_clauses():
+    old = json.loads((curriculum.HERE / "airball-connect-previs/hidden/rows.json").read_text())
+    new = json.loads((curriculum.HERE / CONNECT / "hidden/rows.json").read_text())
+    changed = [(i, j) for i, (a, b) in enumerate(zip(old, new)) for j, (x, y) in enumerate(zip(a["clauses"], b["clauses"])) if x != y]
+    assert len(old) == len(new) and changed == [(4, 1), (6, 5)]
+    assert all({k: v for k, v in a.items() if k != "clauses"} == {k: v for k, v in b.items() if k != "clauses"}
+               for a, b in zip(old, new))
+    for path in ("hidden/reference", "hidden/sandbox/scenarios.mjs", "agent/TASK.md"):
+        assert (curriculum.HERE / CONNECT / path).read_bytes() == (curriculum.HERE / "airball-connect-previs" / path).read_bytes()

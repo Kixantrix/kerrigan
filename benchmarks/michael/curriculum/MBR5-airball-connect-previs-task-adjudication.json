@@ -1,0 +1,35 @@
+{
+ "task": "airball-connect-previs",
+ "ruling": "coordinator 2026-12-30: task-caused (two checks)",
+ "trials": "r5b, Glimmer and Nano, image and no-image (4 trials)",
+ "defects": [
+  {
+   "row": "the approved step has the screenshot's heading and lead",
+   "issue": "expected lead ends in Unicode U+2026; '...' is indistinguishable in a screenshot and no exact-string contract is stated; fails in all 4 trials",
+   "fix": "the clause matches the lead without its trailing ellipsis, so either spelling passes"
+  },
+  {
+   "row": "the brand mark is a rounded brand-coloured square and the footer sits at the bottom",
+   "issue": "footGap 18 px failed an undisclosed 0+-12 px limit, tighter than the stated generous tolerances; fails in all 4 trials",
+   "fix": "footGap tolerance widened to 0+-40 px (footer within 40 px of the bottom of the 360x740 viewport)"
+  }
+ ],
+ "evidence": {
+  "per-row.md": {
+   "path": "benchmarks/michael/executor/image-view/r5b/per-row.md",
+   "commit": "3295153477233b99a61438d3ee8cc17af9753c7c",
+   "sha256": "9b572c6b2299c1f03ece9f08193a38a662352001bcda1729c593f3ce3bfe4638"
+  },
+  "README.md": {
+   "path": "benchmarks/michael/executor/image-view/r5b/README.md",
+   "commit": "3295153477233b99a61438d3ee8cc17af9753c7c",
+   "sha256": "992be1e290456355a247cad7d8fe067d125188eb16ac480f2d1b7f66573febd8"
+  },
+  "trials.jsonl": {
+   "path": "benchmarks/michael/executor/image-view/r5b/trials.jsonl",
+   "commit": "3295153477233b99a61438d3ee8cc17af9753c7c",
+   "sha256": "d7627e91a6987c44af07dbf698141c1c356e301b9626486f99d51153da39bbc9"
+  }
+ },
+ "successor": "airball-connect-previs-v2"
+}

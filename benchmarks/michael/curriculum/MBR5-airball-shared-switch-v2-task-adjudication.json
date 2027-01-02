@@ -1,0 +1,49 @@
+{
+ "task": "airball-shared-switch-v2",
+ "ruling": "coordinator 2027-01-02: fix or diagnose the ai-01 nondeterminism before reseal",
+ "evidence": {
+  "MBR5-browser-determinism-ai-01.json": {
+   "path": "benchmarks/michael/executor/image-view/r54-determinism/MBR5-browser-determinism-ai-01.json",
+   "commit": "5045025244d87420dc7b399c271040ab304e3390",
+   "sha256": "b6a9bf35c1790ba717d657a72968ef574d40236a4aa6ad3795fc9c47489a1c34"
+  },
+  "MBR5-browser-determinism-mac-arm64.json": {
+   "path": "benchmarks/michael/executor/image-view/r54-determinism/MBR5-browser-determinism-mac-arm64.json",
+   "commit": "5045025244d87420dc7b399c271040ab304e3390",
+   "sha256": "f02c8efd02726a3f180197b8ec3b0180f864070dce3b610f8110b9a488cd0da1"
+  },
+  "README.md": {
+   "path": "benchmarks/michael/executor/image-view/r54-determinism/README.md",
+   "commit": "5045025244d87420dc7b399c271040ab304e3390",
+   "sha256": "7428f01ba015fea59a72b2ae361e7734ae81e9622ac3ecbdb7e452bec5c1a561"
+  },
+  "det_rows.py": {
+   "path": "benchmarks/michael/executor/image-view/r54-determinism/det_rows.py",
+   "commit": "5045025244d87420dc7b399c271040ab304e3390",
+   "sha256": "b3a2b5f88c7dbfccd0b7a4b3bd1777ee5494d2ba74af644bf93db987f872b44b"
+  },
+  "switch-v2-rows-ai-01-b.json": {
+   "path": "benchmarks/michael/executor/image-view/r54-determinism/switch-v2-rows-ai-01-b.json",
+   "commit": "5045025244d87420dc7b399c271040ab304e3390",
+   "sha256": "0dbc60bfb92465d3270c18f2167287cf8ead24b4378a45d368fd982ae4e512fe"
+  },
+  "switch-v2-rows-ai-01.json": {
+   "path": "benchmarks/michael/executor/image-view/r54-determinism/switch-v2-rows-ai-01.json",
+   "commit": "5045025244d87420dc7b399c271040ab304e3390",
+   "sha256": "97d9245bf137394af0db5200dafa5b61cc5b5356d1004bad923f9fd5efdfda88"
+  }
+ },
+ "findings": [
+  {
+   "cause": "package",
+   "issue": "v2's page.setDefaultTimeout(5000 x scale) also bounds navigation; on ai-01 page.goto to the virtual origin sometimes exceeds 5 s, so a random row observes {$error: TimeoutError, 'page.goto: Timeout 5000ms exceeded'} (reference 3/10, 2/10, 4/10 graded fail; failing runs 13.5-14 s vs 9.3 s)",
+   "fix": "airball-shared-switch-v3: navigation bounded separately at 30000 ms x scale (setDefaultNavigationTimeout); other actions stay at 5000 ms x scale"
+  },
+  {
+   "cause": "grader",
+   "issue": "Chromium launch faults on ai-01 (single-process amd64 model, 'browserType.launch: Target page, context or browser has been closed', no log tail); immediate retries failed 3/3, leaving runs ungraded",
+   "fix": "grader r5.4 adapter: after closing a browser, wait (bounded 5 s x scale) until the container's pid cgroup holds no more tasks outside the Node process than at startup, and back off 1 s x attempt before each retry"
+  }
+ ],
+ "successor": "airball-shared-switch-v3"
+}

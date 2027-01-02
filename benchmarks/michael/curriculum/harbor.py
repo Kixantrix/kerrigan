@@ -44,7 +44,20 @@ BASES = {
     "python": ("FROM python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b\n"
                "RUN pip install --no-cache-dir PyYAML==6.0.2\n"),
     "node": "FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530\n",
+    "browser": "FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530\n",
 }
+
+
+def browser_verifier_dockerfile() -> str:
+    """The pinned browser grader image recipe (replay_grader/Dockerfile.browser) plus python3 for grade.py, as root."""
+    recipe = (GRADER / "Dockerfile.browser").read_text()
+    recipe = recipe.replace("COPY browser/package.json browser/package-lock.json /opt/mbb/",
+                            "COPY runtime/package.json runtime/package-lock.json /opt/mbb/")
+    recipe = recipe.replace("apt-get install -y --no-install-recommends ca-certificates",
+                            "apt-get install -y --no-install-recommends python3 ca-certificates")
+    recipe = recipe.replace("WORKDIR /work\nUSER 65534:65534\n", "")
+    assert "runtime/package-lock.json" in recipe and "python3" in recipe and "USER 65534" not in recipe
+    return recipe
 
 
 def _toml(value) -> str:
@@ -108,13 +121,20 @@ def task_files(name: str) -> dict[str, bytes]:
     files[f"tests/sandbox/{spec['harness_target']}"] = (GRADER / spec["harness"]).read_bytes()
     for path, data in spec["extra"]().items():
         files[f"tests/sandbox/{path}"] = data
-    files["tests/grade.py"] = (HERE / ("harbor_grade_multi.py" if multi else "harbor_grade.py")).read_bytes()
+    files["tests/grade.py"] = (HERE / ("harbor_grade_browser.py" if spec["runtime"] == "browser" else
+                                       "harbor_grade_multi.py" if multi else "harbor_grade.py")).read_bytes()
     files["tests/test.sh"] = (b"#!/bin/bash\nset -uo pipefail\nmkdir -p /logs/verifier\n"
                               + f"exec python3 /tests/grade.py {shlex.quote(','.join(paths))} "
                                 f"{spec['runtime']} {shlex.quote(spec['harness_target'])}\n".encode())
     verifier_base = BASES["python"] + (
         "COPY --from=node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 "
         "/usr/local/bin/node /usr/local/bin/node\nRUN node --version\n" if spec["runtime"] == "node" else "")
+    if spec["runtime"] == "browser":
+        if not multi:
+            raise ValueError("browser runtime packages declare their candidates as a bundle")
+        verifier_base = browser_verifier_dockerfile()
+        for lockfile in ("package.json", "package-lock.json"):
+            files[f"tests/runtime/{lockfile}"] = (GRADER / "browser" / lockfile).read_bytes()
     files["tests/Dockerfile"] = (
         f"{verifier_base}COPY . /tests/\n"
         "RUN chmod -R go-rwx /tests/private && chmod 755 /tests /tests/sandbox && chmod -R a+rX /tests/sandbox\n"
@@ -144,7 +164,8 @@ def task_files(name: str) -> dict[str, bytes]:
           if name in curriculum.PACKAGES else []),
         "",
         "[verifier]",
-        "timeout_sec = 120.0",
+        # Browser runs: the adapter's own run budget (540 s) plus margin; see harbor_grade_browser.py.
+        f"timeout_sec = {660.0 if spec.get('runtime') == 'browser' else 120.0}",
         'environment_mode = "separate"',
         'network_mode = "no-network"',
         "",
@@ -188,6 +209,7 @@ def load(task_dir: Path) -> dict:
     return {"name": config.get("task", {}).get("name", task_dir.name), "config": config,
             "instruction": (task_dir / "instruction.md").read_text(), "artifacts": artifacts,
             "verifier_mode": mode, "verifier_network": verifier.get("network_mode"),
+            "verifier_timeout": float(verifier.get("timeout_sec", 120.0)),
             "has_solution": (task_dir / "solution" / "solve.sh").is_file(),
             "metadata": config.get("metadata", {})}
 
@@ -283,7 +305,7 @@ def verify(task_dir: Path, produced: dict[str, bytes]) -> dict:
                    "--tmpfs", "/tmp:rw,size=64m,mode=1777", "--tmpfs", "/work:rw,size=32m,mode=1777", "--cap-drop", "ALL", "--cap-add", "SETUID",
                    "--cap-add", "SETGID", "--cap-add", "CHOWN", "--cap-add", "DAC_OVERRIDE",
                    "--memory", "512m", "--pids-limit", "64", "--user", "0:0", "--entrypoint", "bash",
-                   image, "-c", script], payload=archive.getvalue(), seconds=180)
+                   image, "-c", script], payload=archive.getvalue(), seconds=max(180, task["verifier_timeout"] + 60))
     lines = result.stdout.decode(errors="replace").strip().splitlines()
     outcome = json.loads(lines[-1]) if lines else {"exit": None, "reward_json": None, "reward_txt": ""}
     reward = outcome["reward_json"] if outcome["reward_json"] is not None else (

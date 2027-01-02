@@ -1,0 +1,35 @@
+schema_version = "1.4"
+artifacts = ["/app/specs/projects/airball-dvr/previs/connect.css", "/app/specs/projects/airball-dvr/previs/connect.html"]
+
+[task]
+name = "kixantrix/michael-airball-connect-previs"
+version = "1.0.0"
+description = "Build a four-step connect and approval previs page from its screenshots (vision input, browser-graded layout)"
+keywords = ["michael-bench", "design"]
+
+[metadata]
+family = "Design"
+source_repo = "Kixantrix/airball-dvr"
+base_ref = "46624f8aaa386038e1b70885b70cf323b92c86e6"
+reference_ref = "5c8c2e9143050aff951185a99fd94b856a550c0b"
+history_status = "merged"
+privacy = "private-sanitized"
+outcome_evidence = "held_out_tests"
+estimated_agent_minutes = 30
+denominators = "{\"contract\": 2, \"layout\": 8, \"wording\": 4}"
+task_size = "{\"files_to_read\": 15, \"hidden_checks\": 14, \"hidden_clauses\": 48, \"lines_to_read\": 732, \"oracle_files_changed\": 2, \"oracle_lines_added\": 63, \"oracle_lines_removed\": 3, \"writable_files\": 2}"
+
+[verifier]
+timeout_sec = 660.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 3600.0
+user = "65534"
+network_mode = "no-network"
+
+[environment]
+cpus = 1
+memory_mb = 1024
+workdir = "/app"

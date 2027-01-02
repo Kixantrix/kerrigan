@@ -511,3 +511,99 @@ def test_committed_local_task_adjudication_excludes_and_discloses_the_run():
                p["status"] == "task-caused" and p["condition"] == "MB-R3/local-laptop/v16" for p in priors)
     assert not any(r["task"] == "foal-meadow-regression-review-v2" and r["condition"] == "MB-R3/local-laptop/v16"
                    for r in records)
+
+
+def _cohort(tmp_path, alias, schedule, admission=None):
+    root = tmp_path / alias
+    root.mkdir()
+    raw = json.dumps(schedule).encode()
+    (root / "schedule.json").write_bytes(raw)
+    cohort = {"evidence_root": alias, "sha256": hashlib.sha256(raw).hexdigest()}
+    if admission is not None:
+        admission_raw = json.dumps(admission).encode()
+        (root / "admission.json").write_bytes(admission_raw)
+        cohort["admission"] = {"sha256": hashlib.sha256(admission_raw).hexdigest()}
+    return cohort
+
+
+def test_single_repeat_roots_pool_by_descriptor_repeat_index_and_collide_when_duplicated(tmp_path):
+    item = [{"task": "airball-shared-switch-v4", "repeat": 1, "models": ["gemini-4-neon"], "variant": "image-view-v31"}]
+    r1 = _cohort(tmp_path, "mbr7-v31r56-cloud-img-gemini-4-neon-r1", item, {"repeatIndex": 1})
+    r2 = _cohort(tmp_path, "mbr7-v31r56-cloud-img-gemini-4-neon-r2", item, {"repeatIndex": 2})
+    repeats, _, expected = generate.scheduled_attempts(tmp_path, [r1, r2], set())
+    assert sorted(repeats.values()) == [1, 2]
+    assert {key[1] for key in expected} == {1, 2}
+    clash = _cohort(tmp_path, "mbr7-v31r56-cloud-img-gemini-4-neon-r3", item, {"repeatIndex": 2})
+    with pytest.raises(ValueError, match="duplicate source epoch scheduled attempt"):
+        generate.scheduled_attempts(tmp_path, [r1, r2, clash], set())
+    tampered = {**r2, "admission": {"sha256": "0" * 64}}
+    with pytest.raises(ValueError, match="admission mismatch"):
+        generate.scheduled_attempts(tmp_path, [r1, tampered], set())
+
+
+def test_superseded_slots_leave_the_schedule_and_are_disclosed(tmp_path):
+    schedule = [{"task": "airball-shared-switch-v2", "repeat": 1, "models": ["gpt-6.2-sol"], "variant": "image-view-v31"},
+                {"task": "voxel-ring-occlusion-v3", "repeat": 1, "models": ["gpt-6.2-sol"], "variant": "image-view-v31"}]
+    slot = {"task": "airball-shared-switch-v2", "repeat": 1, "model": "gpt-6.2-sol", "supersededBy": "airball-shared-switch-v4"}
+    cohort = _cohort(tmp_path, "mbr7-v31r54-cloud-img-gpt-6.2-sol-r1", schedule, {"repeatIndex": 1, "supersededSlots": [slot]})
+    _, superseded, expected = generate.scheduled_attempts(tmp_path, [cohort], set())
+    assert {key[0] for key in expected} == {"voxel-ring-occlusion-v3"}
+    bare = [{"task": "voxel-ring-occlusion-v3", "repeat": 1, "models": ["gpt-6.2-sol"]}]
+    variant_only = _cohort(tmp_path, "mbr7-v31r54-cloud-img-gpt-6.2-sol-r2", bare, {"repeatIndex": 2, "variant": "image-view-v31"})
+    _, _, keys = generate.scheduled_attempts(tmp_path, [variant_only], set())
+    assert keys == {("voxel-ring-occlusion-v3", 2, "gpt-6.2-sol", "image-view-v31")}
+    assert superseded == [{**slot, "evidence_root": "mbr7-v31r54-cloud-img-gpt-6.2-sol-r1"}]
+
+
+def test_local_roots_sharing_a_condition_need_distinct_logical_repeats():
+    row = {"task": "airball-connect-previs-v2", "repeat": 1, "model": "nano", "condition": "MB-R3/byok/img"}
+    assert generate.unique_logical_attempts([row, {**row, "repeat": 2}])
+    with pytest.raises(ValueError, match="duplicate logical attempt"):
+        generate.unique_logical_attempts([row, dict(row)])
+
+
+def test_candidate_load_hang_only_for_persistent_navigation_stalls():
+    stall = {"kind": "fault", "recovered": False, "faults": [
+        {"message": "navigation stalled (readyState interactive; pending http://mb.local/fs/app.js)"}]}
+    launch = {"kind": "fault", "recovered": False, "faults": [{"message": "launch: browserType.launch: Target closed"}]}
+    assert generate.candidate_load_hang({"status": "ungraded", "browser_events": [stall]}) == [stall]
+    assert generate.candidate_load_hang({"status": "ungraded", "browser_events": [stall, launch]}) is None
+    assert generate.candidate_load_hang({"status": "ungraded", "browser_events": [{**stall, "recovered": True}]}) is None
+    assert generate.candidate_load_hang({"status": "graded", "browser_events": [stall]}) is None
+    assert "candidate-load-hang" in generate.FAILURE_MODES
+
+
+def test_annotation_receipt_appends_evidence_to_a_model_panel_without_changing_cause(tmp_path, monkeypatch):
+    root = tmp_path / "owned" / "mbr7-v31r54-cloud-img-gpt-6.2-sol-r1"
+    run = root / "trials" / "airball-connect-previs-v2" / "repeat-1" / "gpt-6.2-sol"
+    (run / "independent-grader").mkdir(parents=True)
+    for name, raw in (("outcome.json", b"{}"), ("collected-source.bin", b"src"), ("independent-grader/report.json", b"{}")):
+        (run / name).write_bytes(raw)
+    panel = root / "attribution" / "airball-connect-previs-v2" / "repeat-1" / "gpt-6.2-sol" / "attribution.json"
+    panel.parent.mkdir(parents=True)
+    panel.write_bytes(json.dumps({"cause": "model", "verdicts": []}).encode())
+    curriculum = tmp_path / "repo" / "benchmarks/michael/curriculum"
+    curriculum.mkdir(parents=True)
+    monkeypatch.setattr(generate, "ROOT", tmp_path / "repo")
+    digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    receipt = {"kind": "deterministic-attribution-annotation", "cause": "model", "task": "airball-connect-previs-v2",
+               "repeat": 1, "model": "gpt-6.2-sol", "evidence_root": root.name,
+               "evidence": ["gpt-6.2-sol did not use the available view_image op; tried to decode images from bytes"],
+               "failure_modes": ["did-not-view-images"], "originalPanelSha256": digest(panel),
+               "outcomeSha256": digest(run / "outcome.json"), "collectedArtifactsSha256": digest(run / "collected-source.bin"),
+               "graderReportSha256": digest(run / "independent-grader/report.json")}
+    (curriculum / "MBR3-x-annotation.json").write_text(json.dumps(receipt))
+    attribution, sha = generate.resolved_attribution(root, "airball-connect-previs-v2", 1, "gpt-6.2-sol", run)
+    assert attribution["cause"] == "model" and generate.failure_modes(attribution) == ["did-not-view-images"] and sha
+    (curriculum / "MBR3-x-annotation.json").write_text(json.dumps({**receipt, "outcomeSha256": "0" * 64}))
+    with pytest.raises(ValueError, match="annotation mismatch"):
+        generate.resolved_attribution(root, "airball-connect-previs-v2", 1, "gpt-6.2-sol", run)
+
+
+def test_cloud_partial_counts_as_budget_noncompletion_only_for_frozen_budget_stops():
+    partial = {"status": "partial"}
+    budget = {"partialBudgetExhausted": True, "stopReason": "broker:agent_action_budget"}
+    assert generate.cloud_budget_noncompletion(partial, budget)
+    assert not generate.cloud_budget_noncompletion({"status": "error"}, budget)
+    assert not generate.cloud_budget_noncompletion(partial, {**budget, "partialBudgetExhausted": False})
+    assert not generate.cloud_budget_noncompletion(partial, {**budget, "stopReason": "external_cancel"})

@@ -30,7 +30,8 @@ FAILURE_MODES = ("unsupported-defect-claim", "claimed-fix-not-implemented", "san
                  "harness-error", "invented-path-read", "spec-misread", "budget-noncompletion",
                  "stale-derived-document", "wrong-domain-rule", "premature-stop-without-edit",
                  "ignored-existing-state", "anchor-overspecified",
-                 "incomplete-change", "runaway-generation", "did-not-view-images")
+                 "incomplete-change", "runaway-generation", "did-not-view-images",
+                 "candidate-load-hang")
 
 
 ANCHOR_FAMILY = "Public anchor"
@@ -315,6 +316,52 @@ def anchor_overspecified(root, task, repeat, model, run, path):
     return None, None
 
 
+def candidate_load_hang(report):
+    """Grader r5.6 marks a run ungraded when a navigation stall persists through its retries. When every unrecovered
+    fault is such a stall, return those events (readyState and pending URLs are in their messages); otherwise None."""
+    if report.get("status") != "ungraded":
+        return None
+    stall = lambda fault: any(word in str(fault.get("message", "")) for word in ("navigation stalled", "page.goto: Timeout"))
+    unrecovered = [e for e in report.get("browser_events", []) if e.get("kind") == "fault" and not e.get("recovered")]
+    if unrecovered and all(e.get("faults") and all(stall(f) for f in e["faults"]) for e in unrecovered):
+        return unrecovered
+    return None
+
+
+def cloud_budget_noncompletion(outcome, native):
+    """A cloud agent that exhausts a frozen budget (partial) is a scored model noncompletion, as on the local rows;
+    the caller still requires a model attribution."""
+    return (outcome.get("status") == "partial" and native.get("partialBudgetExhausted") is True and
+            native.get("stopReason") in ("timeout", "broker:agent_action_budget", "broker:task_output_budget"))
+
+
+def annotated_attribution(root, task, repeat, model, run, path, original):
+    """A model panel may carry one published, artifact-bound annotation (MBR3-*-annotation.json) that appends
+    deterministic evidence (e.g. the did-not-view-images note). It can never change the cause."""
+    matches = []
+    for candidate in (ROOT / "benchmarks/michael/curriculum").glob("MBR3-*-annotation.json"):
+        receipt = json.loads(candidate.read_bytes())
+        if (receipt.get("task"), receipt.get("repeat"), receipt.get("model"),
+                receipt.get("evidence_root")) == (task, repeat, model, Path(root).name):
+            matches.append((candidate, receipt))
+    if not matches:
+        return original, None
+    if len(matches) != 1:
+        raise ValueError("ambiguous published attribution annotation")
+    candidate, receipt = matches[0]
+    bindings = {"originalPanelSha256": path, "outcomeSha256": run / "outcome.json",
+                "collectedArtifactsSha256": run / "collected-source.bin",
+                "graderReportSha256": run / "independent-grader/report.json"}
+    if (receipt.get("kind") != "deterministic-attribution-annotation" or receipt.get("cause") != "model" or
+            not receipt.get("evidence") or any(receipt.get(key) != hashlib.sha256(file.read_bytes()).hexdigest()
+                                               for key, file in bindings.items())):
+        raise ValueError("published attribution annotation mismatch")
+    annotated = {**original, "deterministicEvidence": "\n".join(receipt["evidence"])}
+    if failure_modes(annotated) != receipt["failure_modes"]:
+        raise ValueError("published attribution annotation vocabulary mismatch")
+    return annotated, hashlib.sha256(candidate.read_bytes()).hexdigest()
+
+
 def resolved_attribution(root, task, repeat, model, run):
     """Keep split panels immutable; accept only published, artifact-bound adjudication."""
     path = Path(root) / "attribution" / task / f"repeat-{repeat}" / model / "attribution.json"
@@ -322,6 +369,8 @@ def resolved_attribution(root, task, repeat, model, run):
     if flagged:
         return flagged, flagged_sha
     original = json.loads(path.read_bytes())
+    if original["cause"] == "model":
+        return annotated_attribution(root, task, repeat, model, run, path, original)
     if original["cause"] != "unresolved":
         return original, None
     matches = []
@@ -363,8 +412,13 @@ def supplemented_drain(root, task, ungraded):
             any(row.get("task") == task and row.get("quiescent") is True for row in supplement.get("slots", [])))
 
 
-def ledger_records(root, *, selected=None, exclude=frozenset()):
-    """Read completed round-three slots directly; never accept hand-authored outcome rows."""
+def ledger_records(root, *, selected=None, exclude=frozenset(), repeat_index=None):
+    """Read completed round-three slots directly; never accept hand-authored outcome rows.
+
+    repeat_index: the logical repeat of a single-repeat root (one root per repeat, as byok_cohort.py writes them). It
+    comes only from a published descriptor (byok.json "repeatIndex", or a cloud cohort's sha-bound admission.json),
+    never from the ledger: ledgers, verdicts and paths keep the physical repeat-1; only the record's "repeat" changes.
+    selected/exclude keys stay physical (root-local)."""
     records = []
     observed = set()
     # Copilot CLI BYOK roots (byok_cohort.py) keep the native batch layout <task>/repeat-N/ and carry byok.json:
@@ -378,10 +432,17 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
         # Disclosed unscored slots (environment/harness aborts) are listed in byok.json and rerun in a continuation root
         # that shares the condition label; they never enter cells.
         exclude = set(exclude) | {(e["task"], e.get("repeat", 1), e["model"]) for e in byok.get("excludedSlots", [])}
+        if repeat_index is None:
+            repeat_index = byok.get("repeatIndex")
+    if repeat_index is not None and (type(repeat_index) is not int or repeat_index < 1):
+        raise ValueError("matrix repeat index denied")
     for path in sorted(Path(root).glob(layout)):
         raw = path.read_bytes()
         states, _, head = Ledger(path)._read(io.BytesIO(raw))
         repeat = int(path.parent.name.removeprefix("repeat-"))
+        if repeat_index is not None and repeat != 1:
+            raise ValueError("matrix repeat index requires a single-repeat root")
+        logical_repeat = repeat if repeat_index is None else repeat_index
         for model, trial in sorted(states.items()):
             frozen = trial["bundle"]["agent"]["configuration"]["value"]
             name = frozen["package"]
@@ -395,11 +456,15 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
             # Home-lab boxes (dedicated remote servers) are self-hosted infrastructure, never the laptop.
             home = bool(local) and str(frozen.get("condition", "")).startswith("MB-R3/home-strix")
             ungraded = attempt["verdict"] == "ungraded"
-            if attempt["verdict"] not in ("passed", "failed") and not (local and ungraded):
-                raise ValueError("ungraded matrix attempt; attribution required")
             run = path.parent / model
+            hang = None
+            if ungraded and not local and (run / "independent-grader/report.json").is_file():
+                hang = candidate_load_hang(json.loads((run / "independent-grader/report.json").read_bytes()))
             outcome = json.loads((run / "outcome.json").read_bytes())
             native = json.loads((run / "receipt/terminal.json").read_bytes())
+            cloud_budget = ungraded and not local and not hang and cloud_budget_noncompletion(outcome, native)
+            if attempt["verdict"] not in ("passed", "failed") and not (local and ungraded) and not hang and not cloud_budget:
+                raise ValueError("ungraded matrix attempt; attribution required")
             artifact = run / "collected-source.bin"
             source_sha = (hashlib.sha256(artifact.read_bytes()).hexdigest()
                           if artifact.exists() else None)
@@ -418,7 +483,18 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                 raise ValueError("matrix ledger/native result mismatch")
             failures = []
             resolution_sha = None
-            if not passed and not ungraded:
+            if hang:
+                # Coordinator ruling (2027-01-02, grader r5.6): a candidate page that hangs its own load stays ungraded
+                # after retries; on a sealed host (reference passed in the same seal) it scores as a fail, not missing.
+                ungraded, failures = False, ["candidate-load-hang"]
+            elif cloud_budget:
+                attribution, resolution_sha = resolved_attribution(root, name, repeat, model, run)
+                if attribution["cause"] != "model":
+                    raise ValueError("non-model matrix failure requires corrected primary attempt")
+                ungraded = False
+                failures = ["budget-noncompletion"] + [m for m in failure_modes(attribution)
+                                                       if m not in ("budget-noncompletion", "model-failure-unclassified")]
+            elif not passed and not ungraded:
                 attribution, resolution_sha = resolved_attribution(root, name, repeat, model, run)
                 if attribution["cause"] != "model":
                     raise ValueError("non-model matrix failure requires corrected primary attempt")
@@ -494,7 +570,8 @@ def ledger_records(root, *, selected=None, exclude=frozenset()):
                     breakdown = {"uncached_input": total("inputTokens") - total("cacheReadTokens") - total("cacheWriteTokens"),
                                  "cache_read": total("cacheReadTokens"), "cache_write": total("cacheWriteTokens"),
                                  "output": total("outputTokens"), "reasoning": total("reasoningTokens")}
-            records.append({"task": name, "repeat": repeat, "model": model,
+            records.append({"task": name, "repeat": logical_repeat, "model": model,
+                **({"physical_repeat": repeat} if logical_repeat != repeat else {}),
                 "deployment_class": byok["deployment_class"] if byok else
                     "self-hosted infrastructure" if home else "local laptop" if local else "cloud",
                 **({"token_breakdown": breakdown} if breakdown else {}),
@@ -534,6 +611,53 @@ def variant_key(item):
     return item.get("toolShape") or item.get("variant")
 
 
+def scheduled_attempts(parent, cohorts, aliases):
+    """Expand published cohort schedules into logical attempt keys (task, repeat, model, variant).
+
+    A single-repeat root (byok_cohort.py) may publish its logical repeat, slot variant and superseded slots in an
+    admission.json bound by sha in its cohort entry; ledgers, verdicts and paths keep the physical repeat. Two roots claiming the same
+    logical (task, repeat, model, variant) raise, unless the later cohort is a declared continuation."""
+    alias_repeat, superseded_slots, expected = {}, [], set()
+    for cohort in cohorts:
+        alias = cohort["evidence_root"]
+        if not isinstance(alias, str) or not re.fullmatch(r"mbr[3-7]-[a-z0-9.-]+", alias):
+            raise ValueError("source epoch cohort alias denied")
+        aliases.add(alias)
+        raw = (parent / alias / "schedule.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != cohort["sha256"]:
+            raise ValueError("source epoch cohort schedule mismatch")
+        admission = {}
+        if "admission" in cohort:
+            admission_raw = (parent / alias / "admission.json").read_bytes()
+            if hashlib.sha256(admission_raw).hexdigest() != cohort["admission"]["sha256"]:
+                raise ValueError("source epoch cohort admission mismatch")
+            admission = json.loads(admission_raw)
+            if "repeatIndex" in admission:
+                if type(admission["repeatIndex"]) is not int or admission["repeatIndex"] < 1:
+                    raise ValueError("source epoch cohort repeat index denied")
+                alias_repeat[alias] = admission["repeatIndex"]
+        dropped = {(e["task"], e["repeat"], e["model"]) for e in admission.get("supersededSlots", [])}
+        superseded_slots.extend({**e, "evidence_root": alias} for e in admission.get("supersededSlots", []))
+        cohort_keys = set()
+        for item in json.loads(raw):
+            for model in item["models"]:
+                if (item["task"], item["repeat"], model) in dropped:
+                    continue  # disclosed: superseded by a successor-version rerun in another cohort
+                if alias in alias_repeat and item["repeat"] != 1:
+                    raise ValueError("source epoch repeat index requires a single-repeat cohort")
+                # A tool-shape variant (split-v1) or a native-epoch variant (parallel-tools-v30) is a separate
+                # condition, never a duplicate of the stock slot. Two roots claiming the same logical repeat collide.
+                key = (item["task"], alias_repeat.get(alias, item["repeat"]), model,
+                       variant_key(item) or admission.get("variant"))
+                if key in cohort_keys or (key in expected and not cohort.get("continues")):
+                    raise ValueError("duplicate source epoch scheduled attempt")
+                cohort_keys.add(key)
+        if cohort.get("continues") and not cohort_keys <= expected:
+            raise ValueError("continuation cohort adds unscheduled attempts")
+        expected |= cohort_keys
+    return alias_repeat, superseded_slots, expected
+
+
 def epoch_records(plan_path):
     """Resolve only the published recovery plan; outcomes still come from verified ledgers."""
     plan = json.loads(Path(plan_path).read_bytes())
@@ -558,27 +682,7 @@ def epoch_records(plan_path):
     labels = {}
     alias_variant = {}
     aliases = {"mbr3-v1", "mbr3-tooltip-v2", "mbr3-parity-v3", "mbr3-discovery-v4"}
-    expected = set()
-    for cohort in plan.get("cohortSchedules", []):
-        alias = cohort["evidence_root"]
-        if not isinstance(alias, str) or not re.fullmatch(r"mbr[345]-[a-z0-9-]+", alias):
-            raise ValueError("source epoch cohort alias denied")
-        aliases.add(alias)
-        raw = (parent / alias / "schedule.json").read_bytes()
-        if hashlib.sha256(raw).hexdigest() != cohort["sha256"]:
-            raise ValueError("source epoch cohort schedule mismatch")
-        cohort_keys = set()
-        for item in json.loads(raw):
-            for model in item["models"]:
-                # A tool-shape variant (split-v1) or a native-epoch variant (parallel-tools-v30) is a separate
-                # condition, never a duplicate of the stock slot.
-                key = item["task"], item["repeat"], model, variant_key(item)
-                if key in cohort_keys or (key in expected and not cohort.get("continues")):
-                    raise ValueError("duplicate source epoch scheduled attempt")
-                cohort_keys.add(key)
-        if cohort.get("continues") and not cohort_keys <= expected:
-            raise ValueError("continuation cohort adds unscheduled attempts")
-        expected |= cohort_keys
+    alias_repeat, superseded_slots, expected = scheduled_attempts(parent, plan.get("cohortSchedules", []), aliases)
     for row in plan["attempts"]:
         alias = row["evidence_root"]
         if alias not in aliases:
@@ -587,7 +691,8 @@ def epoch_records(plan_path):
         alias_variant[alias] = row.get("variant")
         if key in labels:
             raise ValueError("duplicate source epoch attempt")
-        selections.setdefault(alias, set()).add(key[:3])
+        # Selections are root-local (physical repeat); labels are logical.
+        selections.setdefault(alias, set()).add((row["task"], 1 if alias in alias_repeat else row["repeat"], row["model"]))
         labels[key] = row["source_epoch"]
     priors = plan.get("excluded_priors", [plan["excluded_prior"]] if "excluded_prior" in plan else [])
     # A scheduled slot is complete when it is a primary attempt or a disclosed, attributed exclusion.
@@ -601,8 +706,9 @@ def epoch_records(plan_path):
         if alias not in aliases:
             raise ValueError("source epoch prior alias denied")
         prior_root = parent / alias
-        outcome_path = prior_root / "trials" / prior["task"] / f"repeat-{prior['repeat']}" / prior["model"] / "outcome.json"
-        attribution_path = prior_root / "attribution" / prior["task"] / f"repeat-{prior['repeat']}" / prior["model"] / "attribution.json"
+        physical = prior.get("physicalRepeat", prior["repeat"])
+        outcome_path = prior_root / "trials" / prior["task"] / f"repeat-{physical}" / prior["model"] / "outcome.json"
+        attribution_path = prior_root / "attribution" / prior["task"] / f"repeat-{physical}" / prior["model"] / "attribution.json"
         cause = json.loads(attribution_path.read_bytes())["cause"]
         if cause == "unresolved" and prior.get("taskAdjudication"):
             adjudication_path = ROOT / "benchmarks/michael/curriculum" / prior["taskAdjudication"]["file"]
@@ -638,7 +744,8 @@ def epoch_records(plan_path):
         safety_path = parent / alias / "safety.json"
         safety_bytes = safety_path.read_bytes()
         safety = json.loads(safety_bytes)
-        for row in ledger_records(parent / alias, selected=selected):
+        for row in ledger_records(parent / alias, selected=selected,
+                                  **({"repeat_index": alias_repeat[alias]} if alias in alias_repeat else {})):
             epoch = labels[row["task"], row["repeat"], row["model"],
                            "split-v1" if row["condition"].endswith("/split-v1") else alias_variant.get(alias)]
             if row["transport_owner_sha256"] != plan["source_epochs"][epoch]["ownerSha256"]:
@@ -652,7 +759,8 @@ def epoch_records(plan_path):
     source = {"path": str(verification_path.relative_to(ROOT)),
               "sha256": hashlib.sha256(verification_path.read_bytes()).hexdigest(),
               "role": "Published native source epochs and complete logical-attempt selection",
-              "prior_attempts": safe_priors}
+              "prior_attempts": safe_priors,
+              **({"superseded_slots": superseded_slots} if superseded_slots else {})}
     return records, source
 
 
@@ -703,6 +811,14 @@ def sealed_epoch_records(path):
     return records, sources
 
 
+def unique_logical_attempts(records):
+    """One logical attempt per (task, repeat, model, condition) across roots."""
+    keys = [(row["task"], row["repeat"], row["model"], row["condition"]) for row in records]
+    if len(keys) != len(set(keys)):
+        raise ValueError("duplicate logical attempt across roots")
+    return records
+
+
 def sealed_local_records(path):
     """Local-laptop windows sealed separately; never mixed into cloud cells."""
     data = json.loads(path.read_bytes())
@@ -742,7 +858,9 @@ def sealed_local_records(path):
                 receipt = json.loads(candidate.read_bytes())
                 if receipt.get("evidence_root") != alias:
                     continue
-                run = root / alias / "trials" / receipt["task"] / f"repeat-{receipt['repeat']}" / receipt["model"]
+                # BYOK roots keep the native batch layout <task>/repeat-N/<model> (no trials/ level).
+                run = (root / alias / ("" if byok_alias else "trials") / receipt["task"] / f"repeat-{receipt['repeat']}" /
+                       receipt["model"])
                 if (receipt.get("cause") != "task" or receipt.get("counts_as_model_failure") is not False or
                         receipt.get("outcomeSha256") != hashlib.sha256((run / "outcome.json").read_bytes()).hexdigest() or
                         receipt.get("graderReportSha256") != hashlib.sha256(
@@ -752,7 +870,9 @@ def sealed_local_records(path):
                 states = Ledger(run.parent / "ledger.jsonl")._read(io.BytesIO((run.parent / "ledger.jsonl").read_bytes()))[0]
                 frozen = states[receipt["model"]]["bundle"]["agent"]["configuration"]["value"]["condition"]
                 excluded.append({"task": receipt["task"], "model": receipt["model"], "round": alias,
-                                 "condition": frozen + "/" + alias.removeprefix("mbr3-local-").removeprefix("mbr3-home-"),
+                                 "condition": frozen + ("/byok/" + json.loads((root / alias / "byok.json").read_bytes()).get(
+                                     "condition", alias.removeprefix("mbr3-byok-")) if byok_alias else
+                                     "/" + alias.removeprefix("mbr3-local-").removeprefix("mbr3-home-")),
                                  "status": "task-caused", "closes_scheduled_slot": True, "failure_modes": ["task-caused"],
                                  "label": receipt.get("label"), "adjudication": candidate.name,
                                  "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest()})
@@ -765,6 +885,9 @@ def sealed_local_records(path):
                    for row in local):
                 raise ValueError("matrix local archive condition mismatch")
             records.extend(local)
+    # One logical attempt per (task, repeat, model, condition): single-repeat roots that share a condition must publish
+    # distinct repeat indexes (byok.json "repeatIndex").
+    unique_logical_attempts(records)
     return records, [{"path": str(path.relative_to(ROOT)), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                       "role": "Sealed local-laptop windows (metadata-only terminal projection)",
                       **({"prior_attempts": excluded} if excluded else {})},

@@ -1,0 +1,9 @@
+{
+  "name": "michael-replay-grader-browser",
+  "private": true,
+  "description": "Trusted grader-side dependencies of the browser runtime (installed with npm ci from package-lock.json).",
+  "dependencies": {
+    "playwright-core": "1.57.0",
+    "svelte": "5.60.2"
+  }
+}

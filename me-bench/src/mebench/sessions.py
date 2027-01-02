@@ -35,6 +35,8 @@ class Turn:
     timestamp: str | None = None
     origin: str | None = None  # user messages: human | agent | autopilot
     delivery: str | None = None  # Copilot: idle | steering | queued
+    images: int = 0  # image attachments on this user message (metadata only; never their content)
+    attachment_types: list[str] = field(default_factory=list)  # declared attachment types, for diagnostics
 
 
 @dataclass
@@ -114,6 +116,25 @@ class Stats:
         self.app_sessions = self.app_without_transcript = self.app_remote = None
 
 
+IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".heic", ".tif", ".tiff")
+
+
+def _attachments(data: dict) -> tuple[int, list[str]]:
+    """Image count and declared types of a Copilot user message's attachments, from metadata only
+    (type, mimeType, file extension); attachment content is never read."""
+    images, types = 0, []
+    for item in data.get("attachments") or []:
+        if not isinstance(item, dict):
+            continue
+        kind = str(item.get("type") or "unknown")
+        types.append(kind)
+        mime = str(item.get("mimeType") or item.get("mime_type") or item.get("mediaType") or "")
+        name = str(item.get("path") or item.get("displayName") or item.get("name") or "").lower()
+        if "image" in kind.lower() or mime.startswith("image/") or name.endswith(IMAGE_SUFFIXES):
+            images += 1
+    return images, types
+
+
 def parse_copilot(session_dir: Path, stats: "Stats | None" = None) -> Session | None:
     events_path = Path(session_dir) / "events.jsonl"
     if not events_path.is_file():
@@ -145,8 +166,9 @@ def parse_copilot(session_dir: Path, stats: "Stats | None" = None) -> Session | 
         elif kind == "user.message":
             src = str(data.get("source") or "")
             origin = "agent" if src.startswith("agent-") else "autopilot" if src == "autopilot" else "human"
+            images, types = _attachments(data)
             session.turns.append(Turn("user", _text(data.get("content")), timestamp=ts, origin=origin,
-                                      delivery=data.get("delivery")))
+                                      delivery=data.get("delivery"), images=images, attachment_types=types))
         elif kind == "assistant.message":
             text = _text(data.get("content"))
             if text:
@@ -214,6 +236,11 @@ def parse_claude(path: Path, stats: "Stats | None" = None) -> Session | None:
                 session.models.append(message["model"])
             if message.get("usage"):
                 usage_by_message[message.get("id") or row.get("uuid")] = message["usage"]
+        if row["type"] == "user":
+            images = sum(1 for b in blocks if isinstance(b, dict) and b.get("type") == "image")
+            if images:  # image blocks are counted, never decoded or kept
+                session.turns.append(Turn("user", "", timestamp=ts, images=images,
+                                          attachment_types=["image"] * images))
         for block in blocks:
             kind = block.get("type") if isinstance(block, dict) else "text"
             if kind == "text" and (block.get("text") or "").strip():
@@ -288,7 +315,7 @@ def parse_app_db(db: Path, exclude: set[str] = frozenset()) -> dict[str, dict]:
 
 def discover(copilot: list[Path] = (), claude: list[Path] = (), stores: list[Path] = (),
              exclude: set[str] = frozenset(), stats: Stats | None = None,
-             app_dbs: list[Path] = ()) -> Iterator[Session]:
+             app_dbs: list[Path] = (), exclude_prefixes: tuple[str, ...] = ()) -> Iterator[Session]:
     """Sessions from explicit roots: Copilot session-state dirs, Claude projects dirs, store databases.
 
     Only ``events.jsonl`` and ``workspace.yaml`` are opened in a Copilot session directory; nothing below it
@@ -298,25 +325,25 @@ def discover(copilot: list[Path] = (), claude: list[Path] = (), stores: list[Pat
     by_id: dict[str, Session] = {}
     for root in map(Path, copilot):
         for child in sorted(p for p in root.iterdir() if p.is_dir()):
-            if child.name in exclude:
+            if child.name in exclude or child.name.startswith(tuple(exclude_prefixes)):
                 continue
             try:
                 s = parse_copilot(child, stats)
             except Exception:
                 stats.failed_sessions += 1
                 continue
-            if s and s.turns and s.id not in exclude:
+            if s and s.turns and s.id not in exclude and not s.id.startswith(tuple(exclude_prefixes)):
                 by_id[s.id] = s
     for root in map(Path, claude):
         for path in sorted(root.rglob("*.jsonl")):
-            if "subagents" in path.parts or path.stem in exclude:
+            if "subagents" in path.parts or path.stem in exclude or path.stem.startswith(tuple(exclude_prefixes)):
                 continue
             try:
                 s = parse_claude(path, stats)
             except Exception:
                 stats.failed_sessions += 1
                 continue
-            if s and s.id not in exclude:
+            if s and s.id not in exclude and not s.id.startswith(tuple(exclude_prefixes)):
                 by_id[s.id] = s
     for db in map(Path, stores):
         try:
@@ -325,6 +352,8 @@ def discover(copilot: list[Path] = (), claude: list[Path] = (), stores: list[Pat
             stats.failed_sources.append(f"{Path(db).name}: {type(exc).__name__}")
             continue
         for s in found:
+            if s.id.startswith(tuple(exclude_prefixes)):
+                continue
             if s.id in by_id:
                 known = by_id[s.id]
                 known.commits += [c for c in s.commits if c not in known.commits]

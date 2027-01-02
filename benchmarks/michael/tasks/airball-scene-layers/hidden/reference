@@ -1,0 +1,107 @@
+// Scene layers (AC-036, D-28): turn GET /v1/scene/layers into what the player draws.
+//
+// The main layer is the existing player (raw + enhanced videos), moved and sized by its rect. Every other visible layer
+// is one muted-by-default <video> over it, back to front by z. Only the audio owner is audible. The plan below is pure:
+// it never touches the DOM, so the rules (https only, no DRM, at most 8 layers, a decode budget, main-only fallback)
+// are unit-tested.
+
+export const MAX_LAYERS = 8;
+const PROTECTED_HOSTS = [
+  'netflix.com', 'nflxvideo.net', 'disneyplus.com', 'disney-plus.net', 'hulu.com', 'primevideo.com', 'amazonvideo.com',
+  'max.com', 'hbomax.com', 'peacocktv.com', 'paramountplus.com', 'tv.apple.com', 'espn.com', 'foxsports.com', 'nfl.com',
+  'sling.com', 'fubo.tv',
+];
+const DRM_MARKERS = /(widevine|playready|fairplay|drm|license|licence|encrypted|ckc)/i;
+const CHANNEL_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
+
+/** Concurrent video decodes this device should be asked for, main picture included. */
+export function decodeBudget({ cores = globalThis.navigator?.hardwareConcurrency ?? 4, tv = false, native = false } = {}) {
+  if (native) return 1; // the TV shell's video is one native surface behind the page
+  if (tv) return 2;
+  if (cores >= 8) return 4;
+  return cores >= 4 ? 3 : 2;
+}
+
+/** The stream URL a layer may load, or '' when the source is not allowed (never http, never DRM-protected). */
+export function layerStreamUrl(layer, channel) {
+  const source = layer?.source ?? {};
+  if (source.kind === 'channel') {
+    const id = layer.resolved_channel || source.channel || channel;
+    return id && CHANNEL_ID.test(id) ? `/v1/hls/raw/${encodeURIComponent(id)}/live.m3u8` : '';
+  }
+  if (source.kind !== 'url_stream' || typeof source.url !== 'string') return '';
+  let url;
+  try {
+    url = new URL(source.url);
+  } catch {
+    return '';
+  }
+  if (url.protocol !== 'https:' || url.username || url.password) return '';
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  if (PROTECTED_HOSTS.some((blocked) => host === blocked || host.endsWith(`.${blocked}`))) return '';
+  if (DRM_MARKERS.test(`${url.pathname}?${url.search}`)) return '';
+  return url.href;
+}
+
+const num = (value, fallback) => (Number.isFinite(value) ? value : fallback);
+const rectOf = (rect) => {
+  const r = { x: num(rect?.x, 0), y: num(rect?.y, 0), w: num(rect?.w, 100), h: num(rect?.h, 100) };
+  r.x = Math.min(100, Math.max(0, r.x));
+  r.y = Math.min(100, Math.max(0, r.y));
+  r.w = Math.min(100 - r.x, Math.max(1, r.w));
+  r.h = Math.min(100 - r.y, Math.max(1, r.h));
+  return r;
+};
+
+export const FULL = Object.freeze({ x: 0, y: 0, w: 100, h: 100 });
+export const NO_LAYERS = Object.freeze({ active: false, main: null, extras: [], note: '', mainAudible: true });
+
+/**
+ * @param payload  the GET /v1/scene/layers answer
+ * @param channel  the channel the main player is on
+ * @param budget   concurrent decodes allowed (see decodeBudget)
+ */
+export function planLayers(payload, { channel = '', budget = decodeBudget() } = {}) {
+  const list = Array.isArray(payload?.layers) ? payload.layers.slice(0, MAX_LAYERS) : [];
+  if (!list.length) return NO_LAYERS;
+  const ordered = list.map((layer, index) => ({ layer, order: num(layer.order, index) })).sort((a, b) => a.order - b.order);
+  const isMain = ({ layer }) => layer.source?.kind === 'channel' && (layer.resolved_channel || layer.source.channel || channel) === channel;
+  const mainEntry = ordered.find(({ layer }) => layer.id === 'main' && isMain({ layer })) ?? ordered.find(isMain);
+  const owner = payload.audio_owner ?? null;
+  const mainLayer = mainEntry?.layer ?? null;
+  const main = mainLayer
+    ? { id: mainLayer.id, rect: rectOf(mainLayer.rect), order: mainEntry.order, level: num(mainLayer.audio?.level, 1) }
+    : { id: 'main', rect: FULL, order: -1, level: 1 };
+
+  const wanted = [];
+  let blocked = 0;
+  for (const entry of ordered) {
+    if (entry === mainEntry || !entry.layer.visible) continue;
+    const url = layerStreamUrl(entry.layer, channel);
+    if (!url) {
+      blocked += 1;
+      continue;
+    }
+    wanted.push({
+      id: entry.layer.id,
+      url,
+      kind: entry.layer.source.kind,
+      rect: rectOf(entry.layer.rect),
+      order: entry.order,
+      owner: owner === entry.layer.id,
+      level: Math.min(1, Math.max(0, num(entry.layer.audio?.level, 0))),
+      label: entry.layer.label ?? '',
+    });
+  }
+  // Decode budget: the main picture always takes one; the rest go to the audio owner, then the biggest pictures.
+  const room = Math.max(0, budget - 1);
+  const keep = [...wanted].sort((a, b) => Number(b.owner) - Number(a.owner) || b.rect.w * b.rect.h - a.rect.w * a.rect.h || a.order - b.order)
+    .slice(0, room);
+  const kept = new Set(keep.map((e) => e.id));
+  const extras = wanted.filter((e) => kept.has(e.id));
+  let note = '';
+  if (wanted.length && !extras.length) note = 'This device can show only the main picture, so the extra layers are hidden.';
+  else if (extras.length < wanted.length) note = 'This device can show only some of the extra layers at once.';
+  else if (blocked) note = 'A layer was skipped because its source is not allowed.';
+  return { active: true, main, extras, note, mainAudible: !extras.some((e) => e.owner) };
+}

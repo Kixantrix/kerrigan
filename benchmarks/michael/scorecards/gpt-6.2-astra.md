@@ -69,7 +69,6 @@ None observed in scored runs.
 ## Routing picks
 
 - Design × medium: provisional (cloud, pooled across conditions)
-- Design × medium: most reliable (cloud, pooled across conditions)
 
 ## Caveats
 

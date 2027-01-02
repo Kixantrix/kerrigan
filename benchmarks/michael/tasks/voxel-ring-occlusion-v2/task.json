@@ -1,0 +1,64 @@
+{
+ "id": "voxel-ring-occlusion-v2",
+ "family": "Review and repair",
+ "title": "Find and fix a rendering defect in a canvas renderer from a sequence of rendered frames (vision input)",
+ "source": {
+  "repo": "Kixantrix/voxel-solar-wallpaper",
+  "visibility": "public",
+  "kind": "commit",
+  "commit": "86f0416983996fa77d415122bbfbb400e997e4ce",
+  "base_ref": "c7ca6dea8f39149b08266fe22d0ca357fe2ef50a",
+  "reference_ref": "86f0416983996fa77d415122bbfbb400e997e4ce",
+  "history_status": "merged"
+ },
+ "derivation": "voxel-solar-wallpaper commit 86f0416983 on main (merged history; the repo has no PRs) fixed ring occlusion in the browser preview prototype: moons were split only by front/back of their planet, so a moon behind the planet still drew over the far ring arc. The oracle is the commit's own prototype/js/renderer.js and scene.js (real merged JavaScript, not a port); the base is its parent c7ca6dea. Vision input: agent/docs/ring-frame.png is a 360x360 crop (128-colour PNG) of the base preview rendered in headless Chrome at theme lumina, page offset 0.75 of 5 pages, t=1700130200000 ms, 1080x2340, showing a moon drawn over the far ring arc; the oracle renders that moon under the arc. TASK.md restates the symptom from the commit message in plain words and the physical layering intent; it does not state the oracle's mid-radius boundary. Hidden scenarios replay 34 held-out frames (four themes, five page offsets, times distinct from the image frame) through a recording 2D context and read each moon's layer relative to its planet's far arc, body and near arc via the renderer's sprite cache. Cases were chosen with the oracle's signed moon depth at least 0.08 planet radii away from 0 and from the ring band [ringInner, ringOuter] radii, so any physically correct boundary inside the band passes. Preservation compares every non-moon draw and the set of moons against the base files run in the same sandbox (no host-frozen floating-point digests). v2 (round 5): the executor found v1 did not discriminate on vision (Glimmer and Nano passed 7/7 with the image absent): v1's TASK.md named the moon, the far arc and the layering intent. v2's TASK.md says only what a user would say (ringed planets look wrong as they animate; here are frames) and names no body, arc or rule. The image is now docs/ring-frames.png: four unmodified base-preview renders of lumina planet 2 (page offset 0.25 of 5; t = 1700003196253, +355 s, +710 s, +3196 s), cropped and scaled 0.5: the moon is seen far beyond the ring's outer edge (its orbit is 1.45x the ring's outer radius) and, while emerging from behind the planet's limb, drawn over the ring arc that continues behind the planet, which is physically impossible. Hidden rows unchanged (held-out frames at t >= 1.75e12, none at the image's times). Without the image there is no information about what to fix, so the no-image control is the unfixed base, which fails exactly the two defect rows.",
+ "privacy": "public",
+ "coverage": "7 rows: ring layering (4: beyond the far arc, between far arc and planet, between planet and near arc, nearer than the near arc), preservation (3: ringless planets behind/in front, rest of frame unchanged).",
+ "historical_exposure": "Public repository; recognition risk moderate. The same commit's Kotlin Tuning/Swipe files back voxel-tuning-swipe; this package uses only the prototype renderer.",
+ "outcome_evidence": "held_out_tests",
+ "estimated_agent_minutes": 25,
+ "long_horizon": false,
+ "residual_rubric": [
+  "Comment wording is not graded; moons inside a ring's band of distances are not graded."
+ ],
+ "leak_tokens": [
+  "ringMid",
+  "Depth-sorted layers",
+  "interleave them with the planet body"
+ ],
+ "required_environment": "Original: browser (Canvas 2D). Packaged: node 24 (michael-replay-grader-node:mb008) replaying frames through a recording 2D context; the PNG is agent input only and is not read by the grader.",
+ "modality": {
+  "agent_inputs": [
+   "image"
+  ],
+  "images": [
+   "docs/ring-frames.png"
+  ],
+  "image_only_rows": [
+   "a moon beyond the far ring arc passes under it",
+   "a moon in front of the planet but behind the near ring arc passes under that arc"
+  ],
+  "control": "the unfixed base (no information about the defect without the frames)"
+ },
+ "grader": {
+  "runtime": "node",
+  "harness": "scenarios.mjs",
+  "candidate": "prototype/js/renderer.js",
+  "candidates": [
+   "prototype/js/renderer.js",
+   "prototype/js/scene.js"
+  ],
+  "agent_support": [
+   "prototype/js/events.js",
+   "prototype/js/mathx.js",
+   "prototype/js/themes.js",
+   "prototype/js/voxel.js"
+  ],
+  "denominators": {
+   "rings": 4,
+   "preservation": 3
+  }
+ },
+ "round": 5,
+ "supersedes": "voxel-ring-occlusion"
+}

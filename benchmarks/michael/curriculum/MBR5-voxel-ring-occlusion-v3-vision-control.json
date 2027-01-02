@@ -1,0 +1,25 @@
+{
+ "task": "voxel-ring-occlusion-v3",
+ "phase": "no_image_control",
+ "status": "graded",
+ "counts": {
+  "preservation": {
+   "passed": 3,
+   "total": 3
+  },
+  "rings": {
+   "passed": 1,
+   "total": 2
+  }
+ },
+ "failed": [
+  "a moon beyond the far ring arc passes under it"
+ ],
+ "image_only_rows": [
+  "a moon beyond the far ring arc passes under it"
+ ],
+ "discriminates": true,
+ "image_id": "sha256:3cae7a336ab9130c08bb60873bd92639aba1a34f9bbdbbbbe9cba251f3f53c4c",
+ "browser": null,
+ "edits": "base"
+}

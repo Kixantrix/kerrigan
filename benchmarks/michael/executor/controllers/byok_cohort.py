@@ -2,6 +2,9 @@
 mb_action broker, same tasks/budgets/grading) with the model served by a local OpenAI-compatible endpoint.
 
 usage: byok_cohort.py ROOT_ALIAS MODEL BASE_URL|- EGRESS|- TASKS_JSON [--defer] [--max-prompt N] [--max-output N] [--vision MAX_IMAGES]
+                     [--repeat N] [--repeats K]
+--repeat N is the first physical repeat (batch dir repeat-N, default 1); --repeats K runs K repeats N..N+K-1 in one root,
+repeat-major (all tasks for repeat N, then N+1) so repeats stay order-balanced. Both default to 1 (unchanged layout).
 ROOT_ALIAS under the owned dir; MODEL is the provider's model id; EGRESS is the seatbelt remote (e.g. '*:18080' or
 'localhost:8092'); BASE_URL '-' runs the cloud native route (GitHub-routed model). One fresh session per task, sequential, frozen order from TASKS_JSON.
 """
@@ -23,11 +26,17 @@ defer = "--defer" in sys.argv
 opt = lambda name, default: int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 max_prompt, max_output = opt("--max-prompt", 229376), opt("--max-output", 32768)
 vision_images = opt("--vision", 0)
+first_repeat, repeat_count = opt("--repeat", 1), opt("--repeats", 1)
+if first_repeat < 1 or repeat_count < 1:
+    sys.exit("--repeat and --repeats must be >= 1")
+repeats = list(range(first_repeat, first_repeat + repeat_count))
 # Shared work queue (coordinator, 2026-12-30): N workers each claim the next unclaimed task from an ordered list
 # (longest-expected-first from the model's own prior per-task times) instead of pre-split lanes.
 queue_file = sys.argv[sys.argv.index("--queue") + 1] if "--queue" in sys.argv else None
 # Cross-host queue (2026-12-30): workers on either harness host claim from one queue server (queue_server.py).
 queue_url = sys.argv[sys.argv.index("--queue-url") + 1] if "--queue-url" in sys.argv else None
+if (queue_file or queue_url) and repeat_count > 1:
+    sys.exit("--repeats > 1 is not supported with a shared queue (run one queue per repeat with --repeat N)")
 harness_host = os.environ.get("MB_HARNESS_HOST") or os.uname().nodename
 root = OWNED / alias
 root.mkdir(exist_ok=True)
@@ -123,8 +132,8 @@ def claimed():
             say("claimed", nxt)
             yield nxt
 cloud = base_url == "-"
-if cloud:  # cloud native layout (publish_cloud_v3): trials/<task>/repeat-1, schedule.json and safety.json at the root
-    (root / "schedule.json").write_text(json.dumps([{"task": n, "repeat": 1, "models": [model]} for n in names]))
+if cloud:  # cloud native layout (publish_cloud_v3): trials/<task>/repeat-N, schedule.json and safety.json at the root
+    (root / "schedule.json").write_text(json.dumps([{"task": n, "repeat": r, "models": [model]} for r in repeats for n in names]))
     (root / "safety.json").write_bytes(json.dumps(proof).encode())
 def claimed_remote():
     import urllib.request, urllib.parse
@@ -139,8 +148,11 @@ def claimed_remote():
         yield nxt
 
 
-for index, name in enumerate(claimed_remote() if queue_url else claimed() if queue_file else names):
-    batch = (root / "trials" if cloud else root) / name / "repeat-1"
+# Queue claims stay lazy (one claim per finished slot); a fixed list runs repeat-major.
+slots = (((first_repeat, n) for n in (claimed_remote() if queue_url else claimed())) if queue_url or queue_file
+         else [(r, n) for r in repeats for n in names])
+for index, (repeat, name) in enumerate(slots):
+    batch = (root / "trials" if cloud else root) / name / f"repeat-{repeat}"
     if (batch / model / "outcome.json").exists() or (batch / model / "deferred-outcome.json").exists():
         say("skip done", name)
         continue
@@ -151,7 +163,7 @@ for index, name in enumerate(claimed_remote() if queue_url else claimed() if que
     try:
         outcome = native.execute(OWNED, batch, name, model, [model], proof, policy=policy(name),
                                  **({"defer": True} if defer else {}))
-        say("done", index + 1, name, outcome.get("status"), outcome.get("nativeStop"), round(outcome.get("elapsedSeconds", 0)),
+        say("done", index + 1, name, *(["repeat", repeat] if repeat_count > 1 or first_repeat != 1 else []), outcome.get("status"), outcome.get("nativeStop"), round(outcome.get("elapsedSeconds", 0)),
             outcome.get("counts"))
     except (api.TrialError, FileNotFoundError) as error:
         say("slot-error", name, error)
