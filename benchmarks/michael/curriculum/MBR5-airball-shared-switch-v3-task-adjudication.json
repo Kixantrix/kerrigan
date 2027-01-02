@@ -1,0 +1,40 @@
+{
+ "task": "airball-shared-switch-v3",
+ "ruling": "coordinator 2027-01-02: option 1 (domcontentloaded + app-ready probe bounded 30 s x scale; a surviving navigation timeout is a retried grader fault -> ungraded, never a row fail)",
+ "evidence": {
+  "MBR5-browser-determinism-ai-01.json": {
+   "path": "benchmarks/michael/executor/image-view/r55-determinism/MBR5-browser-determinism-ai-01.json",
+   "commit": "9c34c52c04e045d0083f37b71e0bef1f46c8df0a",
+   "sha256": "ced6facd8f587078b5d11dc8b792c683faa20e519a86a1bc8d76774e4df4e8f8"
+  },
+  "MBR5-browser-determinism-mac-arm64.json": {
+   "path": "benchmarks/michael/executor/image-view/r55-determinism/MBR5-browser-determinism-mac-arm64.json",
+   "commit": "9c34c52c04e045d0083f37b71e0bef1f46c8df0a",
+   "sha256": "83822fb51fad1e4f9f08ff96d41c3ab8846a1fc7c8f7711f6aeb81c77babb08c"
+  },
+  "README.md": {
+   "path": "benchmarks/michael/executor/image-view/r55-determinism/README.md",
+   "commit": "9c34c52c04e045d0083f37b71e0bef1f46c8df0a",
+   "sha256": "56c2356a1c0f6bc8d21d74af6c716d12ee482c143eaed627a9742e5656563997"
+  },
+  "det_rows3.py": {
+   "path": "benchmarks/michael/executor/image-view/r55-determinism/det_rows3.py",
+   "commit": "9c34c52c04e045d0083f37b71e0bef1f46c8df0a",
+   "sha256": "805f41a67f3a7342fdaf8774fe86f508d30568f9247c5da531c000c2a61fa1c1"
+  },
+  "switch-v3-rows-ai-01.json": {
+   "path": "benchmarks/michael/executor/image-view/r55-determinism/switch-v3-rows-ai-01.json",
+   "commit": "9c34c52c04e045d0083f37b71e0bef1f46c8df0a",
+   "sha256": "cf0f44b877b739c9e4c8f37e532c8d59223554fc3d6b90d4ccad7ed7e437ba59"
+  },
+  "switch-v3-rows-mac.json": {
+   "path": "benchmarks/michael/executor/image-view/r55-determinism/switch-v3-rows-mac.json",
+   "commit": "9c34c52c04e045d0083f37b71e0bef1f46c8df0a",
+   "sha256": "31164bdb67ee80d9fc3855a6c221098e4b80e208131287bfc7a685a5b08ea2a5"
+  }
+ },
+ "issue": "page.goto waiting for 'load' sometimes never completed on ai-01 (2-3/10) and the Mac (1/10) even at 30 s; random rows observed the navigation TimeoutError",
+ "fix": "airball-shared-switch-v4: navigate with waitUntil 'domcontentloaded', then wait (30 s x scale) until the trusted mount script has run (window.__mbMounted) or the page reported an error; if neither, the scenario raises mb-navigation-stall, which grader r5.6 treats as a grader fault (retried, persistent -> ungraded)",
+ "stalled_resource": "not identified: the stall does not reproduce on the curriculum host (amd64 docker, 45+ clean runs); r5.5+ fault records list pending request URLs, so the next executor run that hits a stall names the resource",
+ "successor": "airball-shared-switch-v4"
+}

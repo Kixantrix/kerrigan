@@ -6,7 +6,7 @@
 // faults it reports $grader_error and the host refuses to grade the run. Scenario timeouts are NOT retried (a hung
 // page can be the candidate's doing): each probe has PROBE_MS, all probes share the host-given run budget, and a
 // timeout is reported with its timing. Retried faults and timeouts are logged as mb-browser-* lines on stderr.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { chromium } from "playwright-core";
 const probes = JSON.parse(readFileSync("/work/app/probes.json", "utf8"));
 // Set by the grader: 8 when the image runs under emulation (qemu-user), else 1.
@@ -48,17 +48,29 @@ async function drained(ms = 5000 * SCALE) {
   const end = Date.now() + ms;
   while (Date.now() < end && others() > BASE_OTHERS) await new Promise((r) => setTimeout(r, 25));
 }
+// A browser whose page is stuck (e.g. a candidate module looping forever in single-process Chromium) may never
+// finish close(): bound it, then kill any Chromium process left in the container.
+function killChromium() {
+  for (const pid of readdirSync("/proc").filter((d) => /^\d+$/.test(d) && Number(d) !== process.pid)) {
+    if ((read(`/proc/${pid}/cmdline`) ?? "").includes("/opt/chromium/")) { try { process.kill(Number(pid), "SIGKILL"); } catch {} }
+  }
+}
+async function closeBrowser(b) {
+  const done = await Promise.race([b.close().then(() => true, () => true),
+    new Promise((r) => setTimeout(() => r(false), 5000 * SCALE))]);
+  if (!done) killChromium();
+}
 async function reset(drain = true) {
-  await context?.close().catch(() => {});
-  await browser?.close().catch(() => {});
+  await Promise.race([context?.close().catch(() => {}), new Promise((r) => setTimeout(r, 2000 * SCALE))]);
+  if (browser) await closeBrowser(browser);
   context = null;
   browser = null;
   if (drain) await drained();
 }
 async function page() {
   try {
-    if (context) await context.close().catch(() => {});
-    if (SINGLE && browser) { await browser.close().catch(() => {}); browser = null; await drained(); }
+    if (context) await Promise.race([context.close().catch(() => {}), new Promise((r) => setTimeout(r, 2000 * SCALE))]);
+    if (SINGLE && browser) { await closeBrowser(browser); browser = null; await drained(); }
     if (SINGLE || !browser || !browser.isConnected()) {
       browser = await chromium.launch({ executablePath: "/opt/chromium/headless-shell", args: ARGS, logger,
         timeout: 60000 * SCALE });
@@ -67,10 +79,9 @@ async function page() {
       reducedMotion: "reduce", javaScriptEnabled: true });
     const created = await context.newPage();
     created.on("crash", () => { crashed = "renderer crashed"; });
-    // Navigation stalls: on ai-01 and the Mac a routed page's "load" sometimes never fires although every request
-    // reached the route and the page's JavaScript still runs. A goto timeout on a page that still answers
-    // evaluate() is a grader fault (retried on a fresh browser); a page that no longer answers (e.g. a candidate
-    // module looping forever) keeps the TimeoutError as its observation.
+    // Navigation timeouts (coordinator ruling 2027-01-02): on ai-01 and the Mac a routed page's "load" sometimes never
+    // fires. Any page.goto timeout is a grader fault (retried on a fresh browser; persistent -> ungraded), never a row
+    // result; the readyState and pending request URLs are recorded to name the stalled resource.
     const inflight = new Set();
     created.on("request", (r) => inflight.add(r));
     created.on("requestfinished", (r) => inflight.delete(r));
@@ -82,8 +93,7 @@ async function page() {
       } catch (error) {
         if (error?.name !== "TimeoutError") throw error;
         const state = await Promise.race([created.evaluate(() => document.readyState).catch(() => null),
-          new Promise((r) => setTimeout(() => r(null), 2000 * SCALE))]);
-        if (state === null) throw error;
+          new Promise((r) => setTimeout(() => r("unresponsive"), 2000 * SCALE))]);
         throw new GraderFault(`navigation stalled (readyState ${state}; pending ${[...inflight].slice(0, 4)
           .map((r) => r.url()).join(" ") || "none"})`);
       }
@@ -94,7 +104,7 @@ async function page() {
     throw new GraderFault(`launch: ${String(error?.message ?? error).slice(0, 200)}`);
   }
 }
-const CLOSED = /Target (page, context or browser )?(has been )?closed|Browser has been closed|browser has disconnected/i;
+const CLOSED = /Target (page, context or browser )?(has been )?closed|Browser has been closed|browser has disconnected|mb-navigation-stall/i;
 function isFault(error) {
   return error instanceof GraderFault || Boolean(crashed) || Boolean(browser && !browser.isConnected())
     || CLOSED.test(String(error?.message ?? ""));

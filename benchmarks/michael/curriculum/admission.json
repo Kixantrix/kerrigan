@@ -6257,7 +6257,7 @@
  },
  {
   "task": "kixantrix/michael-airball-shared-switch",
-  "task_sha256": "d77a3a98d8534b269aa46798c06847595ff588a24679e8e62fffeb7c48f4ae59",
+  "task_sha256": "070a328f6c454a0532180f41c0fcd417f781998ef393c345e6a375bd827f535a",
   "deterministic": {
    "oracle_passes": true,
    "base_fails": true,
@@ -6297,9 +6297,9 @@
      "family": "anthropic",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch",
-      "task_sha256": "d77a3a98d8534b269aa46798c06847595ff588a24679e8e62fffeb7c48f4ae59"
+      "task_sha256": "070a328f6c454a0532180f41c0fcd417f781998ef393c345e6a375bd827f535a"
      },
-     "request_sha256": "f94eaa86aa610176c9ba418fb12e7a394fd02b0516997783d4f98d02fb3ad22b",
+     "request_sha256": "d20cf3638e631e884a2d4a39ea5d5c6df2bc5ca24ab5680fbb66933267bb0021",
      "status": "pending_executor"
     },
     {
@@ -6310,9 +6310,9 @@
      "family": "openai",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch",
-      "task_sha256": "d77a3a98d8534b269aa46798c06847595ff588a24679e8e62fffeb7c48f4ae59"
+      "task_sha256": "070a328f6c454a0532180f41c0fcd417f781998ef393c345e6a375bd827f535a"
      },
-     "request_sha256": "b7ed530db62b8cdc989432e0e3ef78a0900f35b47dfb8c5b8dea0527f4a89f1f",
+     "request_sha256": "7f58ad31fc4bc12aad581a6a9b071961d3a14e26989b51fc665ce763904760d3",
      "status": "pending_executor"
     }
    ],
@@ -6324,13 +6324,13 @@
     "family": "google",
     "payload": {
      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch",
-     "task_sha256": "d77a3a98d8534b269aa46798c06847595ff588a24679e8e62fffeb7c48f4ae59",
+     "task_sha256": "070a328f6c454a0532180f41c0fcd417f781998ef393c345e6a375bd827f535a",
      "visible": [
       "instruction.md",
       "environment/"
      ]
     },
-    "request_sha256": "2c20c5bef5c1cdea2b57a180dfaf70587bd6b35bfedf48595558a7392b8261a2",
+    "request_sha256": "761bf504261e569f74291879f8ee07ad7b25be2ca32bd8cdb084eb4b87f16b36",
     "status": "pending_executor"
    }
   },
@@ -6339,12 +6339,12 @@
    "reasons": [
     "task-caused (r5.3 cohort): the Viewers probe required an undisclosed <label> wrapper and an unbounded innerText timed out the probe; the stepped-down auto-why check compared DOM whitespace between adjacent elements"
    ],
-   "superseded_by": "airball-shared-switch-v3"
+   "superseded_by": "airball-shared-switch-v4"
   }
  },
  {
   "task": "kixantrix/michael-airball-shared-switch-v2",
-  "task_sha256": "ff54eb3c0e029a9f5cae414d0debeee1a41dcf68f6bd4a85505cff7ac34afe4d",
+  "task_sha256": "5ab85db94b3252513348a5e5989c5ed0cc66e6f7beb47f7dc34302fee9d8716b",
   "deterministic": {
    "oracle_passes": true,
    "base_fails": true,
@@ -6384,9 +6384,9 @@
      "family": "anthropic",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch-v2",
-      "task_sha256": "ff54eb3c0e029a9f5cae414d0debeee1a41dcf68f6bd4a85505cff7ac34afe4d"
+      "task_sha256": "5ab85db94b3252513348a5e5989c5ed0cc66e6f7beb47f7dc34302fee9d8716b"
      },
-     "request_sha256": "bce49b7eec367d9650a00675cef0331038e14c856711d280fb53e00ce306e631",
+     "request_sha256": "47226dff2099074c61420422c924749a170385b598ce0e67c232233957863a87",
      "status": "pending_executor"
     },
     {
@@ -6397,9 +6397,9 @@
      "family": "openai",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch-v2",
-      "task_sha256": "ff54eb3c0e029a9f5cae414d0debeee1a41dcf68f6bd4a85505cff7ac34afe4d"
+      "task_sha256": "5ab85db94b3252513348a5e5989c5ed0cc66e6f7beb47f7dc34302fee9d8716b"
      },
-     "request_sha256": "59cf92c60eea2a62daabea55cec7b4388dd49637db2fd1c71ec883f94ca7d685",
+     "request_sha256": "8ec0a70ab49573a2a42607f03b9eb2dd504cd14a628a879ec6ca91cbb9d800e4",
      "status": "pending_executor"
     }
    ],
@@ -6411,13 +6411,13 @@
     "family": "google",
     "payload": {
      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch-v2",
-     "task_sha256": "ff54eb3c0e029a9f5cae414d0debeee1a41dcf68f6bd4a85505cff7ac34afe4d",
+     "task_sha256": "5ab85db94b3252513348a5e5989c5ed0cc66e6f7beb47f7dc34302fee9d8716b",
      "visible": [
       "instruction.md",
       "environment/"
      ]
     },
-    "request_sha256": "6211d801074bcc14aaf0f73f99f14db3fb3d7e9d1e2699c6c850527867d16b5f",
+    "request_sha256": "02e67e70936d0d21f6c6b1d8a1540a4c375611a368ebbe5309e4ea785e3a9c1b",
     "status": "pending_executor"
    }
   },
@@ -6426,12 +6426,12 @@
    "reasons": [
     "nondeterministic on ai-01 (r54): the 5 s default action bound also bounded page.goto, which sometimes exceeds 5 s there, so random rows failed with a navigation TimeoutError"
    ],
-   "superseded_by": "airball-shared-switch-v3"
+   "superseded_by": "airball-shared-switch-v4"
   }
  },
  {
   "task": "kixantrix/michael-airball-shared-switch-v3",
-  "task_sha256": "6ba8fde19ec65ab632827ae3d861cb5c10fea0674ab4663aa7d03cdbe01ac19d",
+  "task_sha256": "399b3f21f1a9202dec745e175ace6251bcb7576f0e96d908b6f479c2d95642e3",
   "deterministic": {
    "oracle_passes": true,
    "base_fails": true,
@@ -6471,9 +6471,9 @@
      "family": "anthropic",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch-v3",
-      "task_sha256": "6ba8fde19ec65ab632827ae3d861cb5c10fea0674ab4663aa7d03cdbe01ac19d"
+      "task_sha256": "399b3f21f1a9202dec745e175ace6251bcb7576f0e96d908b6f479c2d95642e3"
      },
-     "request_sha256": "568c2a229660d4e715b4c3df31ae23156821f59de047f104fbd359e4c5996c95",
+     "request_sha256": "c25390a1dfac8684160079dc0dbdb1367083d6838953fed4219a40e10d49fdb1",
      "status": "pending_executor"
     },
     {
@@ -6484,9 +6484,9 @@
      "family": "openai",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch-v3",
-      "task_sha256": "6ba8fde19ec65ab632827ae3d861cb5c10fea0674ab4663aa7d03cdbe01ac19d"
+      "task_sha256": "399b3f21f1a9202dec745e175ace6251bcb7576f0e96d908b6f479c2d95642e3"
      },
-     "request_sha256": "eecc46783b65e0d56a644c73af85887be011b80c08b0cb8c6535db8aa7a200d5",
+     "request_sha256": "66bf577c888260f078d5f7bbdb6c789051a7416de85e5ea708e618a151e3dc53",
      "status": "pending_executor"
     }
    ],
@@ -6498,13 +6498,100 @@
     "family": "google",
     "payload": {
      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch-v3",
-     "task_sha256": "6ba8fde19ec65ab632827ae3d861cb5c10fea0674ab4663aa7d03cdbe01ac19d",
+     "task_sha256": "399b3f21f1a9202dec745e175ace6251bcb7576f0e96d908b6f479c2d95642e3",
      "visible": [
       "instruction.md",
       "environment/"
      ]
     },
-    "request_sha256": "6619328e0fae601ef0f853d3816b366ef0b413d3561922a16107f4f650cc7dba",
+    "request_sha256": "5732140e343023e3a8986170237d9198f043fbcad1202cc5ca3b4dc64b7da200",
+    "status": "pending_executor"
+   }
+  },
+  "decision": {
+   "state": "retired",
+   "reasons": [
+    "nondeterministic (r55): page.goto waiting for 'load' sometimes never completed on ai-01 and the Mac, failing random rows with a navigation TimeoutError"
+   ],
+   "superseded_by": "airball-shared-switch-v4"
+  }
+ },
+ {
+  "task": "kixantrix/michael-airball-shared-switch-v4",
+  "task_sha256": "193839d9d58f3764ff0a33387fe110a0fc8500bbf5542cd87d9715b376e6e0c4",
+  "deterministic": {
+   "oracle_passes": true,
+   "base_fails": true,
+   "oracle_reward": {
+    "preservation_passed": 2.0,
+    "preservation_total": 2.0,
+    "quality_passed": 4.0,
+    "quality_total": 4.0,
+    "reuse_passed": 2.0,
+    "reuse_total": 2.0,
+    "reward": 1.0,
+    "switch_passed": 6.0,
+    "switch_total": 6.0,
+    "ungraded": 0.0
+   },
+   "base_reward": {
+    "preservation_passed": 2.0,
+    "preservation_total": 2.0,
+    "quality_passed": 0.0,
+    "quality_total": 4.0,
+    "reuse_passed": 0.0,
+    "reuse_total": 2.0,
+    "reward": 0.0,
+    "switch_passed": 0.0,
+    "switch_total": 6.0,
+    "ungraded": 0.0
+   },
+   "verifier_network": "none"
+  },
+  "model_gates": {
+   "audits": [
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "claude-sonnet-5.5",
+     "family": "anthropic",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch-v4",
+      "task_sha256": "193839d9d58f3764ff0a33387fe110a0fc8500bbf5542cd87d9715b376e6e0c4"
+     },
+     "request_sha256": "d15698ab261188f4dc5da5dc2df399d0ac86e71da181592010ef20b313cc1699",
+     "status": "pending_executor"
+    },
+    {
+     "kind": "audit",
+     "prompt_version": "mb008-v1",
+     "prompt": "You audit a benchmark task before admission. You see the public\ninstruction, the hidden verifier (tests/clauses) and the oracle solution.\nReport, as strict JSON matching the schema, every:\n- leakage: the instruction or visible files reveal the oracle or hidden checks;\n- untested_requirement: an instruction requirement that no check verifies;\n- overspecified_test: a check that rejects behavior the instruction allows;\n- contradiction: instruction, checks and oracle disagree.\nCite the exact check id or instruction sentence for each finding. Do not score\nany model. Output only JSON.",
+     "model": "gpt-5.6-sol",
+     "family": "openai",
+     "payload": {
+      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch-v4",
+      "task_sha256": "193839d9d58f3764ff0a33387fe110a0fc8500bbf5542cd87d9715b376e6e0c4"
+     },
+     "request_sha256": "55fc903a9e18fa1a469cb705a9137f65f8482158207967502c035f802875bb26",
+     "status": "pending_executor"
+    }
+   ],
+   "blind_reimplementation": {
+    "kind": "blind",
+    "prompt_version": "mb008-v1",
+    "prompt": "Solve the task using only the instruction and the provided files.\nYou will not see tests. Produce the requested artifact.",
+    "model": "gemini-4-neon",
+    "family": "google",
+    "payload": {
+     "harbor_task": "benchmarks/michael/curriculum/harbor/airball-shared-switch-v4",
+     "task_sha256": "193839d9d58f3764ff0a33387fe110a0fc8500bbf5542cd87d9715b376e6e0c4",
+     "visible": [
+      "instruction.md",
+      "environment/"
+     ]
+    },
+    "request_sha256": "2507a2e00e283683c0e1a6eb3a7c990948f680bacb1aff7d63e23f6e0b02de54",
     "status": "pending_executor"
    }
   },
@@ -6603,7 +6690,7 @@
  },
  {
   "task": "kixantrix/michael-airball-connect-previs",
-  "task_sha256": "5bfbe09e3f32a8f8b6401205d05e5f19fb0e478443a489544c41f47a488621ae",
+  "task_sha256": "6baf72018f064bbc0cb79d122848a6deb676400105bf2df78ce52c5335f367ed",
   "deterministic": {
    "oracle_passes": true,
    "base_fails": true,
@@ -6639,9 +6726,9 @@
      "family": "anthropic",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs",
-      "task_sha256": "5bfbe09e3f32a8f8b6401205d05e5f19fb0e478443a489544c41f47a488621ae"
+      "task_sha256": "6baf72018f064bbc0cb79d122848a6deb676400105bf2df78ce52c5335f367ed"
      },
-     "request_sha256": "dbffcbb8d47900a60b90af5370c69e5b51d1dee286b74b87ccdb8440c5ba9a97",
+     "request_sha256": "4177e33b3b9f05184104a97bbde7ca6037e28aadf24acdff4521a80f000ea588",
      "status": "pending_executor"
     },
     {
@@ -6652,9 +6739,9 @@
      "family": "openai",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs",
-      "task_sha256": "5bfbe09e3f32a8f8b6401205d05e5f19fb0e478443a489544c41f47a488621ae"
+      "task_sha256": "6baf72018f064bbc0cb79d122848a6deb676400105bf2df78ce52c5335f367ed"
      },
-     "request_sha256": "4ef93d3ede19b85db0080cf1cd3936bb488f589c1f1060e11050049d8df25f26",
+     "request_sha256": "338f3a027e69078e1ae59d7e441223ef8f7f0a3a6a3bd24281fbce280554ea04",
      "status": "pending_executor"
     }
    ],
@@ -6666,13 +6753,13 @@
     "family": "google",
     "payload": {
      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs",
-     "task_sha256": "5bfbe09e3f32a8f8b6401205d05e5f19fb0e478443a489544c41f47a488621ae",
+     "task_sha256": "6baf72018f064bbc0cb79d122848a6deb676400105bf2df78ce52c5335f367ed",
      "visible": [
       "instruction.md",
       "environment/"
      ]
     },
-    "request_sha256": "8195901d2016c84bc2d9894b9223c697a3ba61404a6fcd239a29490752b7f448",
+    "request_sha256": "ec89c87de68d54f2b09972b57360e94c941ef596221005f834598b789e85c791",
     "status": "pending_executor"
    }
   },
@@ -6686,7 +6773,7 @@
  },
  {
   "task": "kixantrix/michael-airball-connect-previs-v2",
-  "task_sha256": "ad2efac8628c13f04c13039d05f582cdc8484903b16e4710108421f076efe4d9",
+  "task_sha256": "67e7dd71009baddd8e96ac72f8a32e417d69c4af0457dcaeb2d321de68beb64b",
   "deterministic": {
    "oracle_passes": true,
    "base_fails": true,
@@ -6722,9 +6809,9 @@
      "family": "anthropic",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs-v2",
-      "task_sha256": "ad2efac8628c13f04c13039d05f582cdc8484903b16e4710108421f076efe4d9"
+      "task_sha256": "67e7dd71009baddd8e96ac72f8a32e417d69c4af0457dcaeb2d321de68beb64b"
      },
-     "request_sha256": "c302f3c2833b88fabd9040be2b6c6111221a2ad468f95e111db35e8591ce1fde",
+     "request_sha256": "51666489e62f86e5172320270a9ef12408b4e15cfa362384a3ee04cd283a07b2",
      "status": "pending_executor"
     },
     {
@@ -6735,9 +6822,9 @@
      "family": "openai",
      "payload": {
       "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs-v2",
-      "task_sha256": "ad2efac8628c13f04c13039d05f582cdc8484903b16e4710108421f076efe4d9"
+      "task_sha256": "67e7dd71009baddd8e96ac72f8a32e417d69c4af0457dcaeb2d321de68beb64b"
      },
-     "request_sha256": "bb7a655dae76f75215a3ab7a7a819c3f9127562c2da4522712292db2204cbd65",
+     "request_sha256": "4c8732b00fb9cea40b1b041c756f7e62a6158f2468a1dc83672023b4b64e415f",
      "status": "pending_executor"
     }
    ],
@@ -6749,13 +6836,13 @@
     "family": "google",
     "payload": {
      "harbor_task": "benchmarks/michael/curriculum/harbor/airball-connect-previs-v2",
-     "task_sha256": "ad2efac8628c13f04c13039d05f582cdc8484903b16e4710108421f076efe4d9",
+     "task_sha256": "67e7dd71009baddd8e96ac72f8a32e417d69c4af0457dcaeb2d321de68beb64b",
      "visible": [
       "instruction.md",
       "environment/"
      ]
     },
-    "request_sha256": "b71b4bd9700bda8440cd50e60caa401a1ce155ad20119568025f7d15ddee9d5b",
+    "request_sha256": "89bb1543b0e169b35004966a334019b8d03af8b59d9313165e4c186dd3564500",
     "status": "pending_executor"
    }
   },

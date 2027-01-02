@@ -31,7 +31,8 @@
    },
    "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
    "error": null,
-   "seconds": 54.3,
+   "seconds": 53.1,
+   "events": [],
    "failed": [
     "each ?step shows that step alone on the token page background",
     "?tv shows the same step in the ten-foot profile",
@@ -79,7 +80,8 @@
    },
    "image_id": "sha256:17ba797cd0444806b89c8ef8748a811427e4bf9135d77cad47ffe34fc07532ce",
    "error": null,
-   "seconds": 72.8,
+   "seconds": 72.6,
+   "events": [],
    "failed": []
   },
   {
@@ -143,5 +145,5 @@
    "edits": "files"
   }
  ],
- "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (grader r5.5: memory 1g, --cpus 2, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase)."
+ "note": "arm64 calibration of the pinned michael-replay-grader-browser:r5-arm64 image under qemu-user emulation on an amd64 host (grader r5.6: memory 1g, --cpus 2, 8x deadline, MB_TIMEOUT_SCALE=8; disclosed per phase)."
 }

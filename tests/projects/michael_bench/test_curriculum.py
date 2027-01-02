@@ -514,8 +514,9 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
 CURRENT = {"kirkland-compose-adoption": "kirkland-compose-adoption-v2",
            "airball-connect-previs": "airball-connect-previs-v2",
-           "airball-shared-switch": "airball-shared-switch-v3",
-           "airball-shared-switch-v2": "airball-shared-switch-v3",
+           "airball-shared-switch": "airball-shared-switch-v4",
+           "airball-shared-switch-v2": "airball-shared-switch-v4",
+           "airball-shared-switch-v3": "airball-shared-switch-v4",
            "voxel-ring-occlusion": "voxel-ring-occlusion-v3",
            "voxel-ring-occlusion-v2": "voxel-ring-occlusion-v3",
            "sl-possession-model": "sl-possession-model-v4",
@@ -1948,7 +1949,7 @@ def test_ring_rejects_fixing_only_one_side(tmp_path):
 
 # --- Round 5 vision: airball-shared-switch (image input; browser runtime) ---------------------
 
-SWITCH = "airball-shared-switch-v3"
+SWITCH = "airball-shared-switch-v4"
 SW_PATH = "frontend/packages/ui-kit/src/components/Switch.svelte"
 SW_PQ = "frontend/apps/admin/src/routes/PictureQuality.svelte"
 SW_ROWS = [row["original_id"] for row in json.loads(
