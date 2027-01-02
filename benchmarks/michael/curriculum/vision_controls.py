@@ -23,7 +23,8 @@ FILES = "files"  # whole candidate files from vision-controls/<task>/ (a plausib
 CONTROL_DIRS = {"airball-connect-previs-v2": "airball-connect-previs"}
 CONTROLS = {
     "airball-shared-switch-v2": "airball-shared-switch",
-    "airball-shared-switch-v3": "airball-shared-switch",  # same control edits as its predecessor
+    "airball-shared-switch-v3": "airball-shared-switch",
+    "airball-shared-switch-v4": "airball-shared-switch",  # same control edits as its predecessor
     "airball-connect-previs": FILES,
     "airball-connect-previs-v2": FILES,
     "voxel-ring-occlusion-v2": BASE,

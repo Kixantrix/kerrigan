@@ -449,7 +449,7 @@
   },
   "airball-shared-switch": {
    "by": "coordinator ruling 2027-01-02",
-   "superseded_by": "airball-shared-switch-v3",
+   "superseded_by": "airball-shared-switch-v4",
    "reason": "task-caused (r5.3 cohort): the Viewers probe required an undisclosed <label> wrapper and an unbounded innerText timed out the probe; the stepped-down auto-why check compared DOM whitespace between adjacent elements",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR5-airball-shared-switch-task-adjudication.json",
@@ -467,11 +467,20 @@
   },
   "airball-shared-switch-v2": {
    "by": "coordinator ruling 2027-01-02",
-   "superseded_by": "airball-shared-switch-v3",
+   "superseded_by": "airball-shared-switch-v4",
    "reason": "nondeterministic on ai-01 (r54): the 5 s default action bound also bounded page.goto, which sometimes exceeds 5 s there, so random rows failed with a navigation TimeoutError",
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR5-airball-shared-switch-v2-task-adjudication.json",
     "sha256": "33f99290fe5ef984dba8de5c36f896fa062d43e271471dac42667ccae139f9d7"
+   }
+  },
+  "airball-shared-switch-v3": {
+   "by": "coordinator ruling 2027-01-02",
+   "superseded_by": "airball-shared-switch-v4",
+   "reason": "nondeterministic (r55): page.goto waiting for 'load' sometimes never completed on ai-01 and the Mac, failing random rows with a navigation TimeoutError",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-airball-shared-switch-v3-task-adjudication.json",
+    "sha256": "c4b2ff957167cf780a2211484d94f579777936864eb07ccc8affebedc419a32a"
    }
   }
  },

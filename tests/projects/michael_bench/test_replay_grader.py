@@ -509,7 +509,7 @@ def test_browser_adapter_retries_grader_faults_but_not_timeouts(tmp_path):
     run = subprocess.run(["docker", "run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
                           "--memory", "256m", "--cpus", "2", "--pids-limit", "64", "--ulimit", "nofile=256:256",
                           "--tmpfs", "/work:rw,noexec,nosuid,size=16m,mode=1777", "-v", f"{app}:/work/app:ro",
-                          "--user", "65534:65534", "-e", "TMPDIR=/work", "-e", "HOME=/work", "-e", "MB_RUN_SECONDS=30",
+                          "--user", "65534:65534", "-e", "TMPDIR=/work", "-e", "HOME=/work", "-e", "MB_RUN_SECONDS=45",
                           specs.BROWSER_IMAGES["amd64"], "node", "/work/app/harness.mjs"],
                          capture_output=True, timeout=300)
     values = [json.loads(line)["value"] for line in run.stdout.splitlines()]
@@ -517,8 +517,8 @@ def test_browser_adapter_retries_grader_faults_but_not_timeouts(tmp_path):
     assert values[2]["$grader_error"] and values[2]["attempts"] == 3  # 2 retries, then a grader fault
     assert values[3] == {"$error": "Error", "message": "candidate assertion"}  # candidate errors are not retried
     assert values[4] == {"loaded": "complete"}  # a stalled load on a responsive page is a grader fault, retried
-    assert values[5]["$error"] == "TimeoutError" and "page.goto" in values[5]["message"]  # a hung page is not
+    assert values[5]["$grader_error"] and values[5]["attempts"] == 3  # any navigation timeout is a grader fault (ruling)
     assert values[6]["message"] == "scenario timeout" and values[6]["elapsed_ms"] >= values[6]["budget_ms"] - 50 > 0
     assert values[7]["message"] == "run budget exhausted"  # timeouts are not retried; later probes still report
     kinds = [(e["kind"], e["id"], e.get("recovered")) for e in api.browser_events(run.stderr)]
-    assert kinds == [("fault", 1, True), ("fault", 2, False), ("fault", 4, True), ("timeout", 6, None), ("timeout", 7, None)]
+    assert kinds == [("fault", 1, True), ("fault", 2, False), ("fault", 4, True), ("fault", 5, False), ("timeout", 6, None), ("timeout", 7, None)]
