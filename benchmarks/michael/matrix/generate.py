@@ -30,7 +30,7 @@ FAILURE_MODES = ("unsupported-defect-claim", "claimed-fix-not-implemented", "san
                  "harness-error", "invented-path-read", "spec-misread", "budget-noncompletion",
                  "stale-derived-document", "wrong-domain-rule", "premature-stop-without-edit",
                  "ignored-existing-state", "anchor-overspecified",
-                 "incomplete-change", "runaway-generation")
+                 "incomplete-change", "runaway-generation", "did-not-view-images")
 
 
 ANCHOR_FAMILY = "Public anchor"
@@ -99,6 +99,9 @@ def failure_modes(attribution):
         modes.append("incomplete-change")
     if any(word in lower for word in ("already delivered", "already present", "already contains")):
         modes.append("ignored-existing-state")
+    # Image tasks: the model was offered declared images via view_image but (almost) never looked (recorded note).
+    if "did not use the available view_image op" in lower:
+        modes.append("did-not-view-images")
     return modes or ["model-failure-unclassified"]
 
 
