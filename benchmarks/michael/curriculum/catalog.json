@@ -2081,7 +2081,7 @@
    "long_horizon": false,
    "summary": "Vision input: four real preview frames of a ringed planet; TASK.md names no body, arc or rule. Fix what the frames show is rendered wrongly, in the real JS prototype.",
    "history_status": "merged",
-   "package": "voxel-ring-occlusion-v2",
+   "package": "voxel-ring-occlusion-v3",
    "provenance_kind": "merged-commit",
    "grader_image": "michael-replay-grader-node:mb008",
    "round": 5,
@@ -2095,11 +2095,12 @@
     "writable_files": 2,
     "files_to_read": 12,
     "lines_to_read": 3380,
-    "hidden_checks": 7,
-    "hidden_clauses": 48
+    "hidden_checks": 5,
+    "hidden_clauses": 36
    },
    "retired_packages": [
-    "voxel-ring-occlusion"
+    "voxel-ring-occlusion",
+    "voxel-ring-occlusion-v2"
    ]
   },
   {
@@ -2130,7 +2131,7 @@
    "long_horizon": false,
    "summary": "Vision input: target screenshots of the switch in each screen; build one shared ui-kit Switch and use it for Auto, Start with this PC and the Viewers toggles.",
    "history_status": "merged",
-   "package": "airball-shared-switch",
+   "package": "airball-shared-switch-v2",
    "provenance_kind": "merged-pr",
    "grader_image": "michael-replay-grader-browser:r5",
    "round": 5,
@@ -2143,10 +2144,13 @@
     "oracle_lines_removed": 21,
     "writable_files": 5,
     "files_to_read": 43,
-    "lines_to_read": 2532,
+    "lines_to_read": 2533,
     "hidden_checks": 14,
     "hidden_clauses": 63
-   }
+   },
+   "retired_packages": [
+    "airball-shared-switch"
+   ]
   },
   {
    "id": "airball-connect-previs",

@@ -1,0 +1,12 @@
+{
+ "task": "voxel-ring-occlusion-v2",
+ "ruling": "coordinator 2027-01-02: task-caused (rows 2 and 3); go for voxel-ring-occlusion-v3, option B with fallback A",
+ "trials": "grader r5.3 at native source 08211299: cloud claude-sonnet-5.5, claude-opus-5.5, gpt-6.2-sol, gemini-4-neon x2 each; local Nano E+vision x2, Nano stock control, r5b runs (executor report 2027-01-02); identical observations across vendors (row 2: layer 0, row 3: layer 3)",
+ "analysis": {
+  "image_frames": "docs/ring-frames.png (lumina planet 2, off 0.25): moon layer base/oracle at +0 s 1/0, +355 s 1/0, +710 s 1/0, +3196 s 1/1; only the far-side defect (row 1) is shown. The models' fix (every behind-planet moon under the far arc) matches all four frames pixel for pixel.",
+  "hidden_cases": "all 24 ring-row cases render pixel-identical (Chromium, full 1080x2340 frame) for base, oracle and the models' fix: the rows grade draw order under the oracle's +-ring-mid-radius depth threshold, not visible output",
+  "option_B": "frames with visible differences exist (velora, offset 0.75, planet 3: inner-depth t=1700004431594, 1700009513768; near-side t=1700012612999, 1700019661786; 800-2400 differing pixels), but all lie at the ring's extremities where the ring halves meet and their depth approaches 0; there the oracle's threshold layering is not visibly more correct than base or the models' fix (base renders look physically plausible), so frames cannot teach rows 2/3 unambiguously",
+  "decision": "option A: drop rows 2 ('a moon between the far ring arc and the planet ...') and 3 ('a moon in front of the planet but behind the near ring arc ...'); keep row 1 (image-derived), row 4 and the three preservation rows unchanged"
+ },
+ "successor": "voxel-ring-occlusion-v3"
+}

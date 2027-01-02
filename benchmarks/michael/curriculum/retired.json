@@ -413,7 +413,7 @@
   },
   "voxel-ring-occlusion": {
    "by": "executor vision-discrimination run (round 5)",
-   "superseded_by": "voxel-ring-occlusion-v2",
+   "superseded_by": "voxel-ring-occlusion-v3",
    "reason": "task-caused (no vision discrimination): TASK.md named the moon, the far arc and the layering intent, so Glimmer (medium) and Nano (high) passed 7/7 with the image absent (c1)",
    "evidence": [
     {
@@ -445,6 +445,24 @@
    "evidence": {
     "path": "benchmarks/michael/curriculum/MBR5-airball-connect-previs-task-adjudication.json",
     "sha256": "c31bfab4e87110ee4178a2b12e7c9572b723a424d79108e6aea60b542758ee21"
+   }
+  },
+  "airball-shared-switch": {
+   "by": "coordinator ruling 2027-01-02",
+   "superseded_by": "airball-shared-switch-v2",
+   "reason": "task-caused (r5.3 cohort): the Viewers probe required an undisclosed <label> wrapper and an unbounded innerText timed out the probe; the stepped-down auto-why check compared DOM whitespace between adjacent elements",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-airball-shared-switch-task-adjudication.json",
+    "sha256": "5d6947cb2b874c350b52d895c1c7b46cface25bc766e765ab1500527a6e3be69"
+   }
+  },
+  "voxel-ring-occlusion-v2": {
+   "by": "coordinator ruling 2027-01-02",
+   "superseded_by": "voxel-ring-occlusion-v3",
+   "reason": "task-caused (r5.3 cohort): rows 2 and 3 grade the oracle's mid-radius depth threshold for moons inside the ring band, which neither the frames nor TASK.md convey (identical fails across four vendors; hidden cases pixel-identical across variants)",
+   "evidence": {
+    "path": "benchmarks/michael/curriculum/MBR5-voxel-ring-occlusion-v2-task-adjudication.json",
+    "sha256": "4b8613d7af4c4d4d3c21fb6ed3f5f7bf988b6d48e217af3cc4b6d8e27cc5ee97"
    }
   }
  },

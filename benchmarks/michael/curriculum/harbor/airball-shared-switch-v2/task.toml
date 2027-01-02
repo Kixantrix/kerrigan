@@ -1,0 +1,35 @@
+schema_version = "1.4"
+artifacts = ["/app/frontend/apps/admin/src/routes/AppMenu.svelte", "/app/frontend/apps/admin/src/routes/PictureQuality.svelte", "/app/frontend/apps/admin/src/routes/Viewers.svelte", "/app/frontend/packages/ui-kit/src/components/Switch.svelte", "/app/frontend/packages/ui-kit/src/index.js"]
+
+[task]
+name = "kixantrix/michael-airball-shared-switch-v2"
+version = "1.0.0"
+description = "Replace three inconsistent admin switches with one shared Svelte switch matching target screenshots (vision input, browser-graded)"
+keywords = ["michael-bench", "review-and-repair"]
+
+[metadata]
+family = "Review and repair"
+source_repo = "Kixantrix/airball-dvr"
+base_ref = "f722ad71988ac3ee2b85bc94e9d2fba20736b10c"
+reference_ref = "d49e7b2df3def0323934a36b2ec60739af5b2806"
+history_status = "merged"
+privacy = "private-sanitized"
+outcome_evidence = "held_out_tests"
+estimated_agent_minutes = 30
+denominators = "{\"preservation\": 2, \"quality\": 4, \"reuse\": 2, \"switch\": 6}"
+task_size = "{\"files_to_read\": 43, \"hidden_checks\": 14, \"hidden_clauses\": 63, \"lines_to_read\": 2533, \"oracle_files_changed\": 5, \"oracle_lines_added\": 48, \"oracle_lines_removed\": 21, \"writable_files\": 5}"
+
+[verifier]
+timeout_sec = 660.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 3600.0
+user = "65534"
+network_mode = "no-network"
+
+[environment]
+cpus = 1
+memory_mb = 1024
+workdir = "/app"

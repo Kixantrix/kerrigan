@@ -514,7 +514,9 @@ def test_obscured_calibration_is_distinct_without_private_functions():
 V2 = {"plan-dashboard-waves-v2": "plan-dashboard-waves", "review-conflict-predictor-v2": "review-conflict-predictor"}
 CURRENT = {"kirkland-compose-adoption": "kirkland-compose-adoption-v2",
            "airball-connect-previs": "airball-connect-previs-v2",
-           "voxel-ring-occlusion": "voxel-ring-occlusion-v2",
+           "airball-shared-switch": "airball-shared-switch-v2",
+           "voxel-ring-occlusion": "voxel-ring-occlusion-v3",
+           "voxel-ring-occlusion-v2": "voxel-ring-occlusion-v3",
            "sl-possession-model": "sl-possession-model-v4",
            "ga2-palette-conformance": "ga2-palette-conformance-v4",
            "research-cs-speech-stack-v2": "research-cs-speech-stack-v4",
@@ -1945,7 +1947,7 @@ def test_ring_rejects_fixing_only_one_side(tmp_path):
 
 # --- Round 5 vision: airball-shared-switch (image input; browser runtime) ---------------------
 
-SWITCH = "airball-shared-switch"
+SWITCH = "airball-shared-switch-v2"
 SW_PATH = "frontend/packages/ui-kit/src/components/Switch.svelte"
 SW_PQ = "frontend/apps/admin/src/routes/PictureQuality.svelte"
 SW_ROWS = [row["original_id"] for row in json.loads(
@@ -2026,6 +2028,43 @@ def test_switch_no_image_control_fails_exactly_the_image_only_rows():
     assert committed["discriminates"] and committed["failed"] == receipt["failed"]
 
 
+SW_VIEWERS = "frontend/apps/admin/src/routes/Viewers.svelte"
+SW_WHY = "{sel?.current_rung && sel.current_rung !== 'R0' ? ' It has stepped down for now to keep playback smooth.' : ''}"
+
+
+# v2 (coordinator ruling 2027-01-02): the Viewers state word no longer needs a <label> wrapper, scenario actions are
+# bounded, and auto-why wording ignores whitespace between adjacent elements.
+@browser_image
+def test_switch_v2_accepts_unwrapped_viewers_switches_and_adjacent_why_sentences(tmp_path):
+    files = specs.unbundle(SWITCH, specs.reference(SWITCH))
+    viewers = files[SW_VIEWERS].decode()
+    start = viewers.index('<label class="check">')
+    head, tail = viewers[:start], viewers[start:]
+    for _ in range(2):
+        tail = tail.replace('<label class="check">', '<div class="check">', 1)
+        tail = tail[:tail.index("</label>")] + "</div>" + tail[tail.index("</label>") + len("</label>"):]
+    files[SW_VIEWERS] = (head + tail).encode()
+    pq = files[SW_PQ].decode()
+    assert pq.count(SW_WHY) == 1
+    files[SW_PQ] = pq.replace(SW_WHY, "{#if sel?.current_rung && sel.current_rung !== 'R0'}<span>It has stepped down for now "
+                              "to keep playback smooth.</span>{/if}").encode()
+    assert _failed(specs.bundle(files), SWITCH, tmp_path) == []
+
+
+@browser_image
+def test_switch_v2_still_rejects_a_wrong_viewers_state_word(tmp_path):
+    bundle = _sw_files(**{SW_VIEWERS: ("{settings.viewer.enabled ? 'on' : 'off'}", "{settings.viewer.enabled ? 'yes' : 'no'}")})
+    assert _failed(bundle, SWITCH, tmp_path) == [SW_ROWS[11]]
+
+
+def test_switch_v2_changes_only_the_ruled_checks():
+    old, new = (json.loads((curriculum.HERE / n / "hidden/rows.json").read_text()) for n in ("airball-shared-switch", SWITCH))
+    assert [r["original_id"] for r in old] == [r["original_id"] for r in new]
+    assert [i for i, (a, b) in enumerate(zip(old, new)) if a != b] == [6, 7]
+    for path in ("hidden/reference", "agent/TASK.md"):
+        assert (curriculum.HERE / SWITCH / path).read_bytes() == (curriculum.HERE / "airball-shared-switch" / path).read_bytes()
+
+
 def test_switch_text_leaves_screenshot_wording_to_the_images():
     text = curriculum.agent_files(SWITCH)["TASK.md"].decode()
     for wording in ("Auto: on", "you choose below", "Calibrate below", "--ab-brand", ": on`", ": off`"):
@@ -2044,7 +2083,7 @@ def test_ring_v2_text_names_no_body_arc_or_rule():
     text = curriculum.agent_files(RING2)["TASK.md"].decode().lower()
     for word in ("moon", "arc", "behind", "in front", "occlu", "layer", "depth", "slide", "over the", "under"):
         assert word not in text, word
-    assert curriculum.retired()[RING]["superseded_by"] == RING2
+    assert curriculum.retired()[RING]["superseded_by"] == "voxel-ring-occlusion-v3"
 
 
 def test_ring_v2_no_image_control_fails_exactly_the_image_only_rows(tmp_path):
@@ -2057,6 +2096,25 @@ def test_ring_v2_no_image_control_fails_exactly_the_image_only_rows(tmp_path):
 def test_ring_v2_accepts_another_correct_boundary(tmp_path):
     assert _failed(_edited_reference(RING2, RING_R, RING_MID, "    var ringMid = p.ring ? p.radius * p.ringOuter : 0;\n"),
                    RING2, tmp_path) == []
+
+
+RING3 = "voxel-ring-occlusion-v3"
+
+
+def test_ring_v3_drops_only_the_two_ruled_rows_and_accepts_the_front_back_fix(tmp_path):
+    old, new = (json.loads((curriculum.HERE / n / "hidden/rows.json").read_text()) for n in (RING2, RING3))
+    assert new == [old[0], *old[3:]]
+    assert curriculum.verifier_files(RING3)["reference"] == curriculum.verifier_files(RING2)["reference"]
+    assert curriculum.agent_files(RING3) == curriculum.agent_files(RING2)
+    # The cohort's common fix: every moon behind the planet goes under the far arc.
+    agent = curriculum.agent_files(RING3)
+    renderer = agent["prototype/js/renderer.js"].decode()
+    far = "    if (p.ring) this.drawRingHalf(ctx, p, x, y, r, false);\n    this.drawMoons(ctx, cam, p, x, y, timeMs, false);"
+    assert renderer.count(far) == 1
+    fixed = renderer.replace(far, "    this.drawMoons(ctx, cam, p, x, y, timeMs, false);\n    if (p.ring) this.drawRingHalf(ctx, p, x, y, r, false);")
+    bundle = specs.bundle({path: (fixed.encode() if path.endswith("renderer.js") else agent[path])
+                           for path in specs.candidate_files(RING3)})
+    assert _failed(bundle, RING3, tmp_path) == []
 
 
 # --- Round 5: airball-scene-layers (#165 recast as a non-vision Implement package) -------------
