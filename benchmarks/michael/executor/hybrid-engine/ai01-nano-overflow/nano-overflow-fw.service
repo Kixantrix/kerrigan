@@ -1,0 +1,10 @@
+[Unit]
+Description=Nano overflow on ai-01: restrict tailnet :8790/:8772 to the Mac and ai-02 (nft table inet nano_overflow)
+After=network-online.target tailscaled.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/nano-overflow.nft
+ExecStop=/usr/sbin/nft delete table inet nano_overflow
+[Install]
+WantedBy=multi-user.target

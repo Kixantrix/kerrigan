@@ -1,0 +1,11 @@
+[Unit]
+Description=Nano overflow OpenAI endpoint on the tailnet (100.78.2.50:8790 -> Crucible 127.0.0.1:8790; reasoning_effort high when absent; nft: Mac + ai-02 only)
+After=crucible-nano.service
+StartLimitIntervalSec=0
+[Service]
+Environment=MB_PROXY_LOG=/home/ops/nc/proxylog-nano-overflow.jsonl
+ExecStart=/usr/bin/python3 /home/ops/nc/effort_proxy_v2.py 100.78.2.50:8790 127.0.0.1:8790 high
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=default.target

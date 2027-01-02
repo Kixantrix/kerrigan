@@ -1,0 +1,2 @@
+		iifname "tailscale0" tcp dport { 8772, 8790 } ip saddr != { 100.75.134.82, 100.102.141.104 } counter packets 0 bytes 0 drop
+		iifname "tailscale0" tcp dport { 8772, 8790 } meta nfproto ipv6 counter packets 0 bytes 0 drop
