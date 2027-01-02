@@ -47,6 +47,112 @@ Before upgrading, ensure:
 
 ## Upgrade Methods
 
+### Pinned project-information skill (narrow, offline upgrade)
+
+**PI-DIST-001 preparation:** no default release is selected yet. Do not roll out
+an unpublished feature commit. A maintainer must first confirm the canonical
+skill revision is merged into Kerrigan main through protected review, record
+its **full commit SHA**, and review the hash manifest. Manifest generation does
+not certify merge, release, provenance or authorization. No satellite is
+automatically discovered, fetched or modified.
+
+Use [tools/install_project_information.py](../tools/install_project_information.py)
+instead of the broad directory updater below for this component. Requirements:
+Python 3.8+ standard library and Git for installation; only Python standard
+library for the installed validator. Both paths must be explicit, real Git
+worktree roots, with no symlink path components. The source must have the
+reviewed commit object locally and matching checked-out bundle bytes. A local
+checkout or transferred Git bundle supports entirely offline installation.
+The installer never fetches or executes source scripts.
+
+```bash
+# SOURCE is a separate reviewed Kerrigan checkout, TARGET one authorized satellite.
+# PIN is the full merged skill commit SHA, not main/latest or a branch name.
+python3 tools/install_project_information.py manifest \
+  --source-dir "$SOURCE" --revision "$PIN" > project-information-release.json
+
+# Review the manifest against the approved source pin before using it.
+# No writes by default, including no target directories/lock.
+python3 tools/install_project_information.py install \
+  --source-dir "$SOURCE" --target "$TARGET" \
+  --manifest project-information-release.json
+
+# Pause editors/other updaters for this bundle; apply only after preview review.
+python3 tools/install_project_information.py install \
+  --source-dir "$SOURCE" --target "$TARGET" \
+  --manifest project-information-release.json --apply
+
+# From the satellite root (offline runtime checks):
+python3 tools/validators/project_information.py .github/skills/project-information/example.json
+python3 tools/validators/project_information.py .github/skills/project-information/real-project.json
+```
+
+Repeat the same entry point with a newly approved manifest for upgrades.
+The manifest's exact allowlist contains `SKILL.md`, `schema.json`,
+`coverage.md`, `example.json`, `real-project.md`, `real-project.json`,
+`real-project-issue.md` under `.github/skills/project-information/`, plus
+`tools/validators/project_information.py`. Small public rehearsal references
+are included to close the skill's local documentation links; they are static
+historical fixtures, **not installed project standing**. Rehearsal test commands
+in those documents refer to the full upstream source test suite, not mandatory
+satellite tests. No model/media assets or executable tests are distributed.
+The schema and semantic helper always share the same pin. Git blob SHA and
+SHA-256 checks bind the bundle to the supplied manifest; hashes are integrity
+checks, not a signature authenticating an arbitrary local Git repository.
+
+Discovery uses the existing `.github/skills/<name>/SKILL.md` convention; no
+AGENTS rewrite, global install, tokens, preset edit, or runtime cross-repository
+access is required. Hosts supporting repository-local skills can discover it
+directly; other agents can read that path explicitly. The installer writes its
+component receipt at `.github/skills/project-information/install-manifest.json`
+without changing `kerrigan-version.json`, other components, or project prose.
+The receipt is reviewable local metadata, not a signed trust root.
+
+An initial install refuses **any existing allowlisted file**, even identical
+bytes, without a managed receipt. Updates refuse missing/locally modified
+installed files when their hashes differ from the previous receipt, even if
+they match the proposed new release. There is no force/adopt/reset switch:
+review a conflict and reconcile the customization separately, or leave that
+satellite on its current pin. Never forge a receipt to conceal an adaptation.
+Unknown files outside the allowlist remain untouched. Duplicate keys, malformed
+manifests, wrong hashes, symlinks and non-root targets fail with actionable
+stderr and a nonzero exit.
+
+Each file is atomically replaced; a caught write failure restores already
+written bytes/modes and removes only newly created empty directories. The
+receipt is written last. A per-target exclusive lock serializes cooperating
+installers and the target snapshot is rechecked before writes. This is **not**
+a filesystem transaction or protection against concurrent human edits/process
+termination. Pause all other bundle writers during apply. After interruption,
+inspect the lock, Git diff, receipt and hashes before removing a stale lock or
+restoring specific files from your reviewed backup; an incomplete rollback is
+reported explicitly. Do not automatically retry or broadly reset the worktree.
+Commit the reviewed bundle + receipt together through the satellite's normal
+protected review; the installer does not commit, merge or write issue bodies.
+
+### Satellite compatibility audit (before later per-repository dispatch)
+
+Audit one authorized repository at a time. Candidate names are only a planning
+list, **not access grants**: airball-dvr, vhs-models, taste-engine, alethiometer,
+voxel-solar-wallpaper, personal-selfhost, your-voice, kirkland-prototype,
+vhs-video-stack, project-desk. Do not collect private project contents in the
+public harness.
+
+- Confirm repository/account/boundary, intended base and worktree root. Inspect
+  Kerrigan identity in `kerrigan-version.json`, `AGENTS.md`, and bootstrap support;
+  absence or a different harness is a review decision, not automatic adoption.
+- Report current component receipt/pin, all allowlisted hashes and local
+  adaptations/missing files. Check symlinks, namespace/package collisions under
+  `tools`, Python availability, host skill discovery and other active writers.
+- Record approved merged source SHA + manifest digest, dry-run result,
+  conflicts and proposed disposition. Do not update all `.github` or use the
+  broad component updater as conflict resolution.
+- After separately authorized apply, run both offline validator commands in a
+  fresh checkout, verify local skill documentation links and unchanged
+  AGENTS/project/global-version content, then use normal per-repository review.
+  Report exact commands/results and final receipt pin. Project-record creation,
+  media/worker provisioning and live application integration are separate work.
+
 ### Method 1: Automated Upgrade Script (Recommended)
 
 Use the provided PowerShell script for selective component upgrades.

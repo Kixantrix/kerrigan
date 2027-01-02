@@ -14,6 +14,14 @@ Scripts for managing pull requests and issues in the Kerrigan repository.
 
 ## Scripts
 
+### Pinned project-information installation (install_project_information.py)
+
+Offline, dry-run-by-default installation/update of only the project-information
+skill, schema and portable helper, with an explicit full upstream commit SHA,
+reviewed hash manifest and safe local-change conflicts. Requires Python 3.8+
+stdlib and Git; no default unpublished release or whole-directory upgrade.
+See the [entry point and satellite compatibility checklist](../playbooks/upgrade-satellite.md#pinned-project-information-skill-narrow-offline-upgrade).
+
 ### Upgrade Kerrigan (upgrade-kerrigan.ps1)
 
 Upgrade Kerrigan components from the main repository to get latest improvements.
